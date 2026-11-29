@@ -58,8 +58,8 @@ it out of that list, run the script, and set `locked: false`.
 A character can have a mini game: `game: { url, label }` in `js/katalog.js`
 puts a button under its description. The games live in `spiele/`, with
 `css/spiel.css` and one script per game in `js/`. Dough Vinci's game
-(`js/spiel-dough-vinci.js`) keeps its time limit, colours and pictures at the
-top of the file.
+(`js/spiel-dough-vinci.js`) keeps its time limit, colours and paintings (with
+the circles to hit) at the top of the file.
 
 ## Test mode and going live
 
@@ -130,3 +130,8 @@ each commit.
 Fonts: Bagel Fat One and Andika, both under the SIL Open Font License 1.1.
 The illustrations were trimmed of empty margins and resized for the web;
 the drawings themselves are unchanged.
+
+The four paintings in Dough Vinci's game (`images/spiel/`) are cropped
+reproductions from Wikimedia Commons of works in the public domain: Mona Lisa
+(Leonardo da Vinci), The Starry Night (Vincent van Gogh), The Scream (Edvard
+Munch, 1893) and The Great Wave off Kanagawa (Katsushika Hokusai).

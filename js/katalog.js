@@ -128,7 +128,7 @@ window.DARLINGS_CATALOGUE = [
     image: "images/dough-vinci.webp",
     imageAlt: "Dough Vinci: ein Cookie mit farbverschmierter Mütze, Jeansjacke, Pinsel und Farbpalette.",
     description: "Für ihn ist klar: Er ist der beste Künstler aller Zeiten. Hängen zwanzig Bilder an der Wand und nur eines ist von ihm, ruft er mit grosser Geste: «Neunzehn Bilder hängen am falschen Ort!» Bescheiden ist er nur im Schlaf.",
-    game: { url: "spiele/dough-vinci.html", label: "Spiel: Meisterwerk malen" },
+    game: { url: "spiele/dough-vinci.html", label: "Spiel: Nachts im Museum" },
     draft: false,
     variety: "Oreo",
     flavor: "Bunter Oreo-Cookie",
