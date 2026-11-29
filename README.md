@@ -59,8 +59,17 @@ A character can have a mini game: `game: { url, label }` in `js/katalog.js`
 puts a button under its description. The games live in `spiele/`, with
 `css/spiel.css` and one script per game in `js/`. Dough Vinci's game
 (`js/spiel-dough-vinci.js`) keeps its time limit, colours and paintings (with
-the circles to hit) at the top of the file. Adding `?zeit=20` to the game's address
-plays a round with 20 seconds, for trying things out.
+the circles to hit) at the top of the file. Each finished painting leads to the
+next hall (`HALLS`) with bigger paintings and more, smaller circles. Adding
+`?zeit=20` to the game's address plays with 20 seconds and `?saal=3` starts in
+hall 3, for trying things out.
+
+Choc Noir's game «Auf frischer Tat» (`spiele/choc-noir.html`,
+`js/spiel-choc-noir.js`) is the same night from his side: five halls with one
+puzzle each (remember footprints, spot the changes, door code, which painting,
+sneaking up) while Dough Vinci's masterpiece fills up as the clock. Time,
+penalty and clues are at the top of the file; `?zeit=60` and `?saal=4` work
+here too.
 
 ## Test mode and going live
 
@@ -132,7 +141,15 @@ Fonts: Bagel Fat One and Andika, both under the SIL Open Font License 1.1.
 The illustrations were trimmed of empty margins and resized for the web;
 the drawings themselves are unchanged.
 
-The four paintings in Dough Vinci's game (`images/spiel/`) are cropped
-reproductions from Wikimedia Commons of works in the public domain: Mona Lisa
-(Leonardo da Vinci), The Starry Night (Vincent van Gogh), The Scream (Edvard
-Munch, 1893) and The Great Wave off Kanagawa (Katsushika Hokusai).
+The paintings in the games (`images/spiel/`) are cropped reproductions from
+Wikimedia Commons of works in the public domain: Mona Lisa (Leonardo da
+Vinci), The Starry Night, Sunflowers and Bedroom in Arles (Vincent van Gogh),
+The Scream (Edvard Munch, 1893), The Great Wave off Kanagawa (Katsushika
+Hokusai), Girl with a Pearl Earring (Jan Vermeer), American Gothic (Grant
+Wood, 1930), The Creation of Adam (Michelangelo), The Kiss (Gustav Klimt), A
+Sunday Afternoon on the Island of La Grande Jatte (Georges Seurat), The Tower
+of Babel (Pieter Bruegel the Elder), The Night Watch (Rembrandt), Wanderer
+above the Sea of Fog (Caspar David Friedrich) and Water Lilies (Claude Monet).
+
+The graffiti lettering of Dough Vinci's signature is Londrina Solid Black
+(`fonts/`), SIL Open Font License 1.1.

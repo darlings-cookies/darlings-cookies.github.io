@@ -19,6 +19,9 @@
   /* For trying things out: dough-vinci.html?zeit=20 plays with 20 seconds (5 to 300). */
   var wish = Number((/[?&]zeit=(\d+)/.exec(window.location.search) || [])[1]);
   if (wish >= 5 && wish <= 300) SECONDS = wish;
+  /* And dough-vinci.html?saal=3 starts in hall 3 (1 to 30). */
+  var firstHall = Number((/[?&]saal=(\d+)/.exec(window.location.search) || [])[1]);
+  firstHall = firstHall >= 1 && firstHall <= 30 ? firstHall - 1 : 0;
 
   /* Paint pots. Two pots mixed give a new colour (see MIXES). */
   var POTS = {
@@ -83,8 +86,28 @@
       { x: 112, y: 372, r: 48, c: "RY" },     // boat
       { x: 648, y: 412, r: 44, c: "BW" },     // boat
       { x: 780, y: 480, r: 60, c: "B" }
-    ] }
+    ] },
+    /* The paintings of the later halls have no fixed circles: the game places them itself. */
+    { title: "Mädchen mit dem Perlenohrring", artist: "Jan Vermeer", file: "perle.webp" },
+    { title: "Sonnenblumen", artist: "Vincent van Gogh", file: "sonnenblumen.webp" },
+    { title: "American Gothic", artist: "Grant Wood", file: "gothic.webp" },
+    { title: "Das Schlafzimmer", artist: "Vincent van Gogh", file: "zimmer.webp" },
+    { title: "Die Erschaffung Adams", artist: "Michelangelo", file: "adam.webp" },
+    { title: "Der Kuss", artist: "Gustav Klimt", file: "kuss.webp" },
+    { title: "Ein Sonntagnachmittag", artist: "Georges Seurat", file: "jatte.webp" },
+    { title: "Der Turmbau zu Babel", artist: "Pieter Bruegel", file: "babel.webp" },
+    { title: "Die Nachtwache", artist: "Rembrandt", file: "nachtwache.webp" },
+    { title: "Der Wanderer über dem Nebelmeer", artist: "Caspar David Friedrich", file: "wanderer.webp" },
+    { title: "Seerosen", artist: "Claude Monet", file: "seerosen.webp" }
   ];
+  /* Which paintings hang in which hall (numbers = position in the list above, starting at 0).
+     After the last hall it starts again with the first one, but harder. */
+  var HALLS = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14]];
+
+  /* How hard a hall is. level 0 = the first hall. */
+  function spotCount(level) { return Math.min(14, 9 + level); }                 // circles to hit
+  function spotScale(level) { return Math.max(0.6, 1 - 0.08 * level); }         // how big the circles are
+  function frameScale(level) { return [1, 1.12, 1.22, 1.3][Math.min(3, level)]; }   // the paintings get bigger
 
   /* ---------- fixed sizes (drawn 800 x 600, shown at any size) ---------- */
   var W = 800, H = 600;
@@ -98,7 +121,7 @@
 
   var GAP = 520;                                    // museum: distance between two paintings
   var FIRST = 430;                                  // museum: where the first painting hangs
-  var WORLD = FIRST + GAP * (PAINTINGS.length - 1) + 430;
+  var WORLD = 0;                                    // how long the hall is (set for every hall)
   var NEAR = 120;                                   // how close Dough Vinci must stand to choose
   var SPEED = 270;                                  // walking speed, pixels per second
 
@@ -112,13 +135,31 @@
   var vinciBack = picture("../images/run/dough-vinci-turn-3.svg");
   var vinciHalf = picture("../images/run/dough-vinci-turn-2.svg");
   var vinciSide = picture("../images/spiel/dough-vinci-seite.webp");
-  var noir = picture("../images/choc-noir.webp");
-  PAINTINGS.forEach(function (p) { p.img = picture("../images/spiel/" + p.file); });
+  var noir = picture("../images/spiel/choc-noir-vorn.webp");
+  var noirSide = picture("../images/spiel/choc-noir-seite.webp");
+  /* The lettering for the signature: load it early so it is there when he signs. */
+  if (document.fonts && document.fonts.load) document.fonts.load("400 40px 'Londrina Solid'", "DOUGH ViNCi");
+
+  var level = 0;                      // how many masterpieces are finished = which hall he is in
+  var hall = [];                      // the paintings hanging in this hall
+  function loadHall(n) {
+    return HALLS[n % HALLS.length].map(function (i) {
+      var p = PAINTINGS[i];
+      if (!p.img) p.img = picture("../images/spiel/" + p.file);
+      return p;
+    });
+  }
+  function setHall() {
+    hall = loadHall(level);
+    loadHall(level + 1);              // fetch the next hall's pictures already
+    WORLD = FIRST + GAP * (hall.length - 1) + 430;
+  }
+  setHall();
   function ready(img) { return img.complete && img.naturalWidth > 0; }
 
   var CHARGE = 1400;                  // milliseconds of holding the space bar for full power
 
-  var phase = "start";                // start | walk | cut | paint | reveal
+  var phase = "start";                // start | walk | cut | paint | over
   var cut = null;                     // a little film scene: { name, t0, dur, next }
   var charging = null;                // when the space bar went down
   var lastPower = 0;                  // how hard the last throw was (a mark on the meter)
@@ -129,6 +170,7 @@
   var spots = [], splats = [], pot = [];
   var aim = { angle: -Math.PI / 2, power: 0.5 };
   var drag = null, blob = null;
+  var hallAt = 0;                     // when he entered this hall
   var startedAt = 0, endsAt = 0, misses = 0, lastShown = -1, lastTime = 0, caught = false;
 
   /* ---------- colours ---------- */
@@ -281,7 +323,21 @@
     c.translate(x, y - (step ? Math.abs(Math.sin(step)) * size * 0.07 : 0));
     c.rotate(step ? Math.sin(step) * 0.06 * dir : 0);
     c.scale(dir, 1);
-    c.drawImage(vinciSide, -w * 0.42, -size, w, size);
+    c.drawImage(vinciSide, -w * 0.5, -size, w, size);
+    c.restore();
+  }
+
+  /* Choc Noir from the side (his picture looks to the right), walking like Dough Vinci. */
+  function drawSideNoir(c, x, y, size, dir, step) {
+    if (!ready(noirSide)) return;
+    var w = size * noirSide.naturalWidth / noirSide.naturalHeight;
+    c.fillStyle = "rgba(20,8,10,0.3)";
+    c.beginPath(); c.ellipse(x, y, size * 0.3, size * 0.055, 0, 0, Math.PI * 2); c.fill();
+    c.save();
+    c.translate(x, y - (step ? Math.abs(Math.sin(step)) * size * 0.07 : 0));
+    c.rotate(step ? Math.sin(step) * 0.06 * dir : 0);
+    c.scale(dir, 1);
+    c.drawImage(noirSide, -w * 0.5, -size, w, size);
     c.restore();
   }
 
@@ -299,7 +355,7 @@
 
   function nearest() {
     var best = null, dist = Infinity;
-    PAINTINGS.forEach(function (p, i) {
+    hall.forEach(function (p, i) {
       var d = Math.abs(walker.x - (FIRST + i * GAP));
       if (d < dist) { dist = d; best = i; }
     });
@@ -334,23 +390,24 @@
     label(ctx, "AUSGANG", x, 127, 15, "#FFFFFF");
 
     // the paintings
-    for (i = 0; i < PAINTINGS.length; i++) {
-      var p = PAINTINGS[i];
+    var fs = frameScale(level), fw = 300 * fs, fh = 200 * fs, rope = Math.max(190, fw / 2 + 30);
+    for (i = 0; i < hall.length; i++) {
+      var p = hall[i];
       x = FIRST + i * GAP - cam;
       if (x < -260 || x > W + 260) continue;
       var lit = near === i;
-      drawSpot(ctx, x, 8, 330, 215, lit ? 1 : 0.45);
-      drawFrame(ctx, x - 150, 78, 300, 200, lit ? 15 : 12);
-      if (ready(p.img)) ctx.drawImage(p.img, x - 150, 78, 300, 200);
-      // the little sign under it
+      drawSpot(ctx, x, 4, 330, 215 * fs, lit ? 1 : 0.45);
+      drawFrame(ctx, x - fw / 2, 278 - fh, fw, fh, lit ? 15 : 12);          // later halls: bigger paintings
+      if (ready(p.img)) ctx.drawImage(p.img, x - fw / 2, 278 - fh, fw, fh);
+      // the little sign under it (long titles are written smaller)
       ctx.fillStyle = "#3A1D12"; roundRect(ctx, x - 112, 302, 224, 50, 8); ctx.fill();
       ctx.fillStyle = "#FFF6E1"; roundRect(ctx, x - 109, 305, 218, 44, 6); ctx.fill();
-      label(ctx, p.title, x, 319, 17, "#3A1D12", "400");
+      label(ctx, p.title, x, 319, Math.min(17, 330 / p.title.length), "#3A1D12", "400");
       label(ctx, p.artist, x, 339, 12.5, "#6A4435");
       // rope in front of it
       ctx.strokeStyle = "#B3202B"; ctx.lineWidth = 6; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(x - 190, 392); ctx.quadraticCurveTo(x, 432, x + 190, 392); ctx.stroke();
-      [x - 190, x + 190].forEach(function (px) {
+      ctx.beginPath(); ctx.moveTo(x - rope, 392); ctx.quadraticCurveTo(x, 432, x + rope, 392); ctx.stroke();
+      [x - rope, x + rope].forEach(function (px) {
         ctx.fillStyle = "#3A1D12"; ctx.fillRect(px - 6, 380, 12, 70);
         ctx.fillStyle = "#E3B341"; ctx.fillRect(px - 4, 382, 8, 66);
         ctx.beginPath(); ctx.arc(px, 378, 9, 0, Math.PI * 2); ctx.fill();
@@ -372,6 +429,14 @@
 
     // speech bubble when he stands in front of a painting
     if (phase === "walk" && near !== null) bubble(ctx, "Dieses Bild? Leertaste!", vx, 388 + Math.sin(now / 300) * 3, 19);
+    // a banner for a moment when he enters a new hall
+    if (phase === "walk" && now - hallAt < 3200) {
+      var fade = Math.min(1, (3200 - (now - hallAt)) / 500);
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = "rgba(20,8,10,0.82)"; roundRect(ctx, 170, 140, 460, 76, 18); ctx.fill();
+      label(ctx, "Saal " + (level + 1) + (level ? ": grössere Bilder!" : ""), 400, 180, 34, "#FBE79A", "400");
+      ctx.globalAlpha = 1;
+    }
     // arrows at the edges show that there is more
     if (phase === "walk") {
       var pulse = 0.55 + 0.35 * Math.sin(now / 260);
@@ -416,24 +481,65 @@
     }
   }
 
-  /* «Dough Vinci», sprayed in the corner. Only the part up to "signed" is there yet. */
+  /* «DOUGH ViNCi», sprayed in the corner in the style of the DARLINGS logo: fat graffiti
+     letters, every one in its own colours, black edge, pink spray cloud and drips.
+     Only the part up to "signed" is there yet. */
+  var SIGN = "DOUGH ViNCi";
+  var SIGN_COLOURS = [["#45D6DC", "#9B5DE5"], ["#35C4E0", "#4A7BE8"], ["#F58A7C", "#E5262B"], ["#FFE94A", "#F28A1E"],
+                      ["#B4E23C", "#1FA37A"], ["#9BDC3A", "#2FA6D9"], ["#F58BB4", "#3FA9E0"], ["#FFE14A", "#F7A21E"]];
   function drawSignature(c, x, y, w, h) {
-    var k = w / PIC.w, size = 46 * k, text = "Dough Vinci";
+    var k = w / PIC.w, size = 50 * k, i, pass;
     c.save();
-    c.translate(x + w * 0.60, y + h * 0.90);
-    c.rotate(-0.09);
-    c.font = "400 " + size + "px 'Bagel Fat One', sans-serif";
-    c.textAlign = "left"; c.textBaseline = "alphabetic";
-    var width = c.measureText(text).width;
-    c.beginPath(); c.rect(-10 * k, -size * 1.2, (width + 20 * k) * signed, size * 1.9); c.clip();
-    c.lineJoin = "round";
-    c.strokeStyle = "#3A1D12"; c.lineWidth = 9 * k; c.strokeText(text, 0, 0);
-    c.strokeStyle = "#FFFFFF"; c.lineWidth = 4 * k; c.strokeText(text, 0, 0);
-    c.fillStyle = "#EE5C8F"; c.fillText(text, 0, 0);
-    c.fillRect(width * 0.18, size * 0.12, 4 * k, size * 0.42);          // drips
-    c.fillRect(width * 0.71, size * 0.12, 4 * k, size * 0.3);
+    c.font = "400 " + size + "px 'Londrina Solid', 'Bagel Fat One', sans-serif";
+    c.textAlign = "left"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
+    var widths = [], width = 0;
+    for (i = 0; i < SIGN.length; i++) { widths.push(c.measureText(SIGN[i]).width + (SIGN[i] === " " ? -4 * k : 1.5 * k)); width += widths[i]; }
+    var left = x + w - width - 30 * k, base = y + h - 30 * k;
+    c.translate(left, base);
+    c.rotate(-0.06);
+    c.beginPath(); c.rect(-26 * k, -size * 1.5, (width + 52 * k) * signed, size * 2.6); c.clip();
+
+    // the pink spray cloud with splashes and drips
+    c.fillStyle = "#EE86E2";
+    for (i = 0; i < 16; i++) {
+      c.beginPath();
+      c.arc(rnd(i * 3.1) * (width + 30 * k) - 15 * k, -size * 0.36 + (rnd(i * 5.7) - 0.5) * size * 1.5, (2 + rnd(i) * 5) * k, 0, Math.PI * 2);
+      c.fill();
+    }
+    [0.07, 0.33, 0.58, 0.86].forEach(function (f, n) {
+      var len = size * (0.35 + 0.4 * rnd(n + 2));
+      c.fillRect(width * f, 0, 4 * k, len);
+      c.beginPath(); c.arc(width * f + 2 * k, len, 3.2 * k, 0, Math.PI * 2); c.fill();
+    });
+    for (pass = 0; pass < 4; pass++) {
+      var at = 0;
+      for (i = 0; i < SIGN.length; i++) {
+        var ch = SIGN[i], cw = widths[i];
+        if (ch !== " ") {
+          c.save();
+          c.translate(at + cw / 2, (rnd(i * 2.3) - 0.5) * 7 * k);           // every letter dances a little
+          c.rotate((rnd(i * 4.1) - 0.5) * 0.16);
+          c.textAlign = "center";
+          if (pass === 0) { c.strokeStyle = "#EE86E2"; c.lineWidth = 19 * k; c.strokeText(ch, 0, 0); }
+          else if (pass === 1) {                                           // black edge with a shadow to the lower left
+            c.strokeStyle = "#111111"; c.lineWidth = 9 * k;
+            c.strokeText(ch, -3 * k, 3.5 * k); c.strokeText(ch, 0, 0);
+          } else if (pass === 2) {
+            var pair = SIGN_COLOURS[i % SIGN_COLOURS.length];
+            var g = c.createLinearGradient(0, -size * 0.72, 0, 0);
+            g.addColorStop(0, pair[0]); g.addColorStop(0.45, pair[0]); g.addColorStop(1, pair[1]);
+            c.fillStyle = g; c.fillText(ch, 0, 0);
+          } else {                                                          // the white shine inside the letters
+            c.translate(-1 * k, -size * 0.36); c.scale(0.8, 0.8); c.translate(0, size * 0.36);
+            c.strokeStyle = "rgba(255,255,255,0.75)"; c.lineWidth = 1.7 * k; c.strokeText(ch, 0, 0);
+          }
+          c.restore();
+        }
+        at += cw;
+      }
+    }
     c.restore();
-    canAt = { x: x + w * 0.60 + width * signed, y: y + h * 0.90 - size * 0.4 };   // where the spray can is
+    canAt = { x: left + width * signed, y: base - size * 0.4 };   // where the spray can is
   }
 
   function landing() {
@@ -529,7 +635,8 @@
     if (phase === "paint") {
       var gone = Math.min(1, (now - startedAt) / (SECONDS * 1000));
       var nx = 850 - (850 - 478) * gone, hop = Math.abs(Math.sin(now / 130)) * 5;
-      drawNoir(ctx, nx, 592, 104, -1, hop);
+      hop = 0;
+      drawSideNoir(ctx, nx, 594, 112, -1, now / (150 - 60 * gone));
       var lx = Math.min(nx, W - 84);                  // the sign stays inside the picture
       ctx.fillStyle = "#3A1D12"; roundRect(ctx, lx - 76, 462 - hop, 152, 30, 14); ctx.fill();
       ctx.fillStyle = gone > 0.83 ? "#FDE3DF" : "#FFFFFF"; roundRect(ctx, lx - 73, 465 - hop, 146, 24, 11); ctx.fill();
@@ -684,21 +791,25 @@
     drawFloor(ctx, 440, 0);
 
     // Choc Noir looks left, looks right, listens, and then he is off
-    var running = part(p, 0.68, 1);
-    var x = 470 + ease(running) * 330;
-    var dir = p < 0.2 ? -1 : p < 0.4 ? 1 : p < 0.52 ? -1 : 1;
-    var hop = running > 0 ? Math.abs(Math.sin(now / 70)) * 16 : Math.abs(Math.sin(now / 380)) * 3;
+    var running = part(p, 0.74, 1);
+    var x = 440 + ease(running) * 380;
+    var listening = p >= 0.36 && p < 0.74;
+    var dir = p < 0.12 ? -1 : p < 0.24 ? 1 : p < 0.36 ? -1 : 1;
+    var hop = listening ? Math.abs(Math.sin(now / 380)) * 3 : 0;
 
     // his torch
-    var cone = ctx.createLinearGradient(x, 0, x + dir * 300, 0);
-    cone.addColorStop(0, "rgba(255,240,170,0.5)"); cone.addColorStop(1, "rgba(255,240,170,0)");
-    ctx.fillStyle = cone;
-    ctx.beginPath(); ctx.moveTo(x + dir * 40, 500); ctx.lineTo(x + dir * 330, 400); ctx.lineTo(x + dir * 330, 590); ctx.closePath(); ctx.fill();
+    if (!listening) {
+      var cone = ctx.createLinearGradient(x, 0, x + dir * 300, 0);
+      cone.addColorStop(0, "rgba(255,240,170,0.5)"); cone.addColorStop(1, "rgba(255,240,170,0)");
+      ctx.fillStyle = cone;
+      ctx.beginPath(); ctx.moveTo(x + dir * 40, 500); ctx.lineTo(x + dir * 330, 400); ctx.lineTo(x + dir * 330, 590); ctx.closePath(); ctx.fill();
+    }
 
-    drawNoir(ctx, x, 580, 170, dir, hop);
+    if (listening) drawNoir(ctx, x, 580, 170, 1, hop);                      // he stops and listens, facing us
+    else drawSideNoir(ctx, x, 582, 176, dir, running > 0 ? now / 55 : 0);
 
     // a noise from the paintings
-    if (p > 0.34 && p < 0.72) {
+    if (p > 0.36 && p < 0.78) {
       ctx.strokeStyle = "rgba(255,246,225,0.9)"; ctx.lineWidth = 4; ctx.lineCap = "round";
       for (i = 0; i < 3; i++) {
         var r = 22 + i * 20 + ((now / 14) % 20);
@@ -706,9 +817,9 @@
       }
       label(ctx, "PLATSCH!", 610, 250 + Math.sin(now / 90) * 3, 22, "#FBE79A", "400");
     }
-    if (p < 0.34) bubble(ctx, "Alles ruhig im Museum …", x, 372, 18);
-    else if (p < 0.68) bubble(ctx, "Hm? Was war das?", x, 372, 20);
-    else bubble(ctx, "Da ist jemand bei den Bildern!", x, 372 - hop, 19, "#FDE3DF");
+    if (p < 0.36) bubble(ctx, level ? "Wo steckt er nur?" : "Alles ruhig im Museum …", x, 372, 18);
+    else if (p < 0.74) bubble(ctx, level ? "Schon wieder dieses Platschen!" : "Hm? Was war das?", x, 372, 20);
+    else bubble(ctx, level ? "Diesmal krieg ich dich!" : "Da ist jemand bei den Bildern!", x, 372, 19, "#FDE3DF");
 
     ctx.fillStyle = "rgba(20,8,10,0.75)"; roundRect(ctx, 16, 14, 356, 40, 12); ctx.fill();
     label(ctx, "Währenddessen im Saal nebenan …", 194, 35, 17, "#FFF6E1");
@@ -770,17 +881,18 @@
 
   function drawCut(now) {
     var p = Math.max(0, Math.min(1, (now - cut.t0) / cut.dur));
-    var name = cut.name, index = PAINTINGS.indexOf(chosen);
+    var name = cut.name, index = hall.indexOf(chosen), ms = now - cut.t0;
 
     if (name === "turn") {                             // he turns to his painting
       drawMuseum(now, { lit: index, actors: function (cam) {
         var x = walker.x - cam;
         shadow(x, 578, 40);
-        if (p < 0.28) drawSideVinci(ctx, x, 580, 160, walker.dir, 0);
+        // he turns in under a second and then stands in front of his painting for three more
+        if (ms < 450) drawSideVinci(ctx, x, 580, 160, walker.dir, 0);
         // the turned pictures have some empty space around the figure: drawn this big they match the side view
-        else if (p < 0.5) drawBackVinci(x, 593, 150, vinciHalf);
-        else drawBackVinci(x, 593, 150, vinciBack);
-        if (p > 0.4) bubble(ctx, "Das hier wird ein Meisterwerk!", x, 384, 18);
+        else if (ms < 900) drawBackVinci(x, 594, 160, vinciHalf);
+        else drawBackVinci(x, 594, 160, vinciBack);
+        if (ms > 700) bubble(ctx, "Das hier wird ein Meisterwerk!", x, 384, 18);
       } });
     } else if (name === "noir") {
       drawNoirHall(now, p);
@@ -818,14 +930,15 @@
           var vx = 130 + run * 560;
           shadow(vx, 578, 40);
           drawSideVinci(ctx, vx, 580, 160, 1, now / 55);
-          if (run > 0.15) bubble(ctx, "Tschüss, Choc Noir!", vx, 388, 18);
+          if (run > 0.15) bubble(ctx, "Ab in den nächsten Saal!", vx, 388, 18);
         }
         var come = part(p, 0.22, 0.5);
         if (come > 0) {
           var nx = -80 + ease(come) * 470;
           var sad = p > 0.5 && p < 0.78, cheeky = p >= 0.78;
           var hop = come < 1 ? Math.abs(Math.sin(now / 70)) * 16 : cheeky ? Math.abs(Math.sin(now / 200)) * 12 : 0;
-          drawNoir(ctx, nx, 580, 170, 1, hop, sad ? 0.1 : 0);
+          if (come < 1) drawSideNoir(ctx, nx, 582, 176, 1, now / 55);
+          else drawNoir(ctx, nx, 580, 170, 1, hop, sad ? 0.1 : 0);
           if (sad) {
             ctx.fillStyle = "#8CC4F2"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2.5;       // a drop of sweat
             ctx.beginPath(); ctx.moveTo(nx + 62, 426); ctx.quadraticCurveTo(nx + 74, 446, nx + 62, 452); ctx.quadraticCurveTo(nx + 50, 446, nx + 62, 426); ctx.fill(); ctx.stroke();
@@ -905,10 +1018,13 @@
   function enterMuseum() {
     phase = "walk";
     chosen = null; cut = null; held = {}; blob = null; drag = null; charging = null; signed = 0;
+    level = firstHall; setHall();
+    walker = { x: 170, dir: 1, moving: false };
+    hallAt = performance.now();
     music.unlock(); music.stop();
     $("start").hidden = true;
-    $("ende").hidden = true;
     show("walk");
+    showLevel();
     say("Geh durchs Museum und such dir ein Bild aus.");
     canvas.focus({ preventScroll: true });
   }
@@ -916,19 +1032,37 @@
   /* Stop at a painting: he turns to it, Choc Noir hears something, then the painting starts. */
   function choose(index) {
     if (phase !== "walk" || index === null) return;
-    chosen = PAINTINGS[index];
+    chosen = hall[index];
     var k = PIC.w / 900;
-    spots = chosen.spots.map(function (s) {
+    spots = (level === 0 && chosen.spots ? chosen.spots : makeSpots(level)).map(function (s) {
       return { x: PIC.x + s.x * k, y: PIC.y + s.y * k, r: s.r * k, c: s.c, done: false };
     });
     splats = []; pot = []; misses = 0; lastShown = -1; caught = false; signed = 0; lastPower = 0;
     aim = { angle: -Math.PI / 2, power: 0 };
     showPot(); showScore();
     say("Dough Vinci hat sein Bild gefunden: «" + chosen.title + "».");
-    play("turn", 1300, function () {
-      say("In einem anderen Saal dreht Choc Noir seine Runde …");
-      play("noir", 4200, startPainting);
+    play("turn", 3900, function () {
+      say(level ? "Choc Noir sucht ihn überall …" : "In einem anderen Saal dreht Choc Noir seine Runde …");
+      play("noir", level ? 6000 : 9500, startPainting);
     });
+  }
+
+  /* Circles for a painting without fixed ones: spread over the picture, not touching each other,
+     in all the colours. Higher levels: more and smaller circles. */
+  function makeSpots(lv) {
+    var keys = Object.keys(POTS).concat(Object.keys(MIXES)), want = spotCount(lv), scale = spotScale(lv);
+    var list = [], tries = 0, i, ok, s;
+    keys.sort(function () { return Math.random() - 0.5; });
+    while (list.length < want && tries++ < 4000) {
+      s = { r: (40 + Math.random() * 26) * scale };
+      s.x = s.r + 14 + Math.random() * (900 - 2 * s.r - 28);
+      s.y = s.r + 14 + Math.random() * (600 - 2 * s.r - 28);
+      for (ok = true, i = 0; i < list.length; i++) {
+        if (Math.hypot(s.x - list[i].x, s.y - list[i].y) < s.r + list[i].r + 12) { ok = false; break; }
+      }
+      if (ok) { s.c = keys[list.length % keys.length]; list.push(s); }
+    }
+    return list;
   }
 
   function startPainting() {
@@ -952,10 +1086,29 @@
         say("Dough Vinci unterschreibt sein Meisterwerk.");
         play("sign", 2600, function () {
           say("Und jetzt nichts wie weg!");
-          play("escape", 6200, function () { reveal(false); });
+          play("escape", 6200, nextHall);
         });
       });
     });
+  }
+
+  /* Escaped: on to the next hall, where the paintings are bigger and the job is harder. */
+  function nextHall() {
+    level++;
+    setHall();
+    walker = { x: 170, dir: 1, moving: false };
+    phase = "walk";
+    chosen = null; cut = null; held = {}; blob = null; drag = null; charging = null; signed = 0;
+    hallAt = performance.now();
+    show("walk");
+    showLevel();
+    say("Saal " + (level + 1) + "! Hier hängen grössere Bilder mit mehr und kleineren Kreisen. Such dir eins aus.");
+    canvas.focus({ preventScroll: true });
+  }
+  function showLevel() {
+    $("stand").hidden = false;
+    $("saal").textContent = String(level + 1);
+    $("werke").textContent = String(level);
   }
 
   /* Time is up: Choc Noir has him. It ends with the bucket and the sponge. */
@@ -968,35 +1121,11 @@
       caught = true;
       show("over");
       var done = hits(), all = spots.length;
-      say("Erwischt! " + done + " von " + all + " Kreisen geschafft. Dough Vinci muss alles wieder wegputzen.");
+      say("Erwischt in Saal " + (level + 1) + "! " + done + " von " + all + " Kreisen geschafft. " +
+        (level === 0 ? "Noch kein Meisterwerk fertig." : level === 1 ? "1 Meisterwerk ist fertig geworden." : level + " Meisterwerke sind fertig geworden.") +
+        " Jetzt muss Dough Vinci putzen.");
       $("nochmal-2").focus({ preventScroll: true });
     });
-  }
-
-  function reveal(byNoir) {
-    phase = "reveal";
-    caught = byNoir;
-    cut = null; blob = null; drag = null; held = {}; charging = null;
-    show("none");
-    var done = hits(), all = spots.length;
-
-    var out = $("bild").getContext("2d");
-    out.setTransform(1, 0, 0, 1, 0, 0);
-    drawCanvasArt(out, 0, 0, PIC.w, PIC.h, true);
-
-    $("ende-noir").hidden = !byNoir;
-    $("ende-titel").textContent = byNoir ? "Erwischt! Choc Noir war schneller." : "Geschafft! Dough Vinci ist entwischt.";
-    $("ende-name").textContent = "«" + chosen.title + "», verbessert von Dough Vinci";
-    $("ende-text").textContent = !byNoir
-      ? "Ein echtes Meisterwerk, mit Unterschrift! Choc Noir wartet schon auf das nächste Mal."
-      : done >= all / 2
-        ? "Fast fertig! Dough Vinci putzt und murmelt: «Das war Kunst. Das musste so!»"
-        : "Sehr moderne Kunst. Dough Vinci putzt und sagt: «Genau so hatte ich es geplant.»";
-    $("ende-punkte").textContent = done + " von " + all + " Kreisen getroffen, " +
-      misses + " " + (misses === 1 ? "Klecks" : "Kleckse") + " daneben.";
-    $("ende").hidden = false;
-    $("ende-titel").focus({ preventScroll: true });
-    say("Das Bild ist enthüllt.");
   }
 
   function tick() {
@@ -1016,7 +1145,7 @@
       var near = nearest();
       var button = $("waehlen");
       button.disabled = near === null;
-      button.textContent = near === null ? "Stell dich vor ein Bild" : "«" + PAINTINGS[near].title + "» übermalen";
+      button.textContent = near === null ? "Stell dich vor ein Bild" : "«" + hall[near].title + "» übermalen";
     }
 
     if (phase === "paint") {
@@ -1073,7 +1202,7 @@
     if (phase === "walk") {
       // a tap on the painting he stands at picks it; otherwise hold left or right to walk
       var near = nearest(), cam = Math.max(0, Math.min(WORLD - W, walker.x - W / 2));
-      if (near !== null && Math.abs(p.x - (FIRST + near * GAP - cam)) < 165 && p.y > 60 && p.y < 360) { choose(near); return; }
+      if (near !== null && Math.abs(p.x - (FIRST + near * GAP - cam)) < 150 * frameScale(level) + 15 && p.y > 10 && p.y < 360) { choose(near); return; }
       held.left = p.x < walker.x - cam;
       held.right = !held.left;
     } else if (phase === "paint" && charging === null) {
@@ -1155,7 +1284,7 @@
     if (bucket) { addToPot(bucket.getAttribute("data-farbe")); canvas.focus({ preventScroll: true }); return; }
     if (t.closest("#topf-leeren")) { pot = []; showPot(); say("Der Topf ist leer."); canvas.focus({ preventScroll: true }); return; }
     if (t.closest("#waehlen")) { choose(nearest()); return; }
-    if (t.closest("#los") || t.closest("#nochmal") || t.closest("#nochmal-2")) enterMuseum();
+    if (t.closest("#los") || t.closest("#nochmal-2")) enterMuseum();
   });
 
   show("none");

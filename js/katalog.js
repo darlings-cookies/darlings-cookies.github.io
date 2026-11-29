@@ -146,6 +146,7 @@ window.DARLINGS_CATALOGUE = [
     image: "images/choc-noir.webp",
     imageAlt: "Choc Noir: ein dunkler Schokoladen-Cookie mit Maske, Handschuhen und roten Turnschuhen.",
     description: "Maske auf, rote Turnschuhe geschnürt: Choc Noir ist der Superheld der Cookies. Sein Auftrag: verschwundene Kunstwerke finden und zurückbringen. Er gibt nie auf und übersieht keinen Krümel. Dough Vinci ist er schon dicht auf den Fersen.",
+    game: { url: "spiele/choc-noir.html", label: "Spiel: Auf frischer Tat" },
     draft: true,
     variety: "Triple Chocolate Chip",
     flavor: "Triple Chocolate Chip Cookie",

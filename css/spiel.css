@@ -2,7 +2,11 @@
    DARLINGS – mini games (used by the pages in /spiele)
    ===================================================================== */
 
+/* The graffiti lettering for signatures (Londrina Solid Black, SIL Open Font License 1.1). */
+@font-face { font-family: "Londrina Solid"; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/londrina-solid-black.woff2) format("woff2"); }
+
 .spiel { background: #2A1420; }
+.spiel__hud[hidden] { display: none; }
 .spiel__title { color: var(--paper); }
 .spiel .top__inner { justify-content: space-between; }
 .spiel__back { min-height: 42px; font-size: 1rem; }
@@ -122,3 +126,10 @@ kbd {
 }
 .spiel__swatch.is-voll { background-image: none; }
 
+
+/* Choc Noir's game: how far Dough Vinci's masterpiece is (that is the clock) */
+.spiel__werk { padding: 8px 12px 10px; background: var(--white); border: 3px solid var(--choc); border-radius: 14px; font-weight: 700; line-height: 1.3; }
+.spiel__werk strong { white-space: nowrap; font-family: var(--font-display); font-weight: 400; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.spiel__bar { height: 18px; margin-top: 6px; background: var(--paper); border: 3px solid var(--choc); border-radius: 999px; overflow: hidden; }
+.spiel__bar span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #35C4E0, #9BDC3A, #FFE14A, #F28A1E, #E5262B); background-size: 250px 100%; }
+.spiel__werk.is-knapp { background: var(--alert-fill); border-color: var(--alert); color: var(--alert); }

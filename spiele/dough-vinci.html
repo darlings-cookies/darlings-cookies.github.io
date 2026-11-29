@@ -44,32 +44,18 @@
           <p><strong>Tastatur:</strong> <kbd>←</kbd> <kbd>→</kbd> <strong>gedrückt halten</strong> zum Zielen. Dann die <kbd>Leertaste</kbd> <strong>gedrückt halten</strong>: Die Kraft lädt sich auf und der Pfeil wächst. <strong>Loslassen</strong>, und Dough Vinci wirft.</p>
           <p><strong>Maus oder Finger:</strong> auf das Bild drücken, gedrückt halten, nach hinten ziehen wie bei einer Schleuder, loslassen. Weit ziehen heisst fest werfen.</p>
         </div>
-        <p>Du hast <strong>60 Sekunden</strong>, dann ist Choc Noir da. Schaffst du alle Kreise vorher, unterschreibt Dough Vinci sein Bild und entwischt! Die Musik wird lauter, je näher Choc Noir kommt.</p>
+        <p>Du hast <strong>60 Sekunden</strong>, dann ist Choc Noir da. Schaffst du alle Kreise vorher, unterschreibt Dough Vinci sein Bild und entwischt in den <strong>nächsten Saal</strong>. Dort hängen grössere Bilder und es wird schwieriger. Wie viele Meisterwerke schaffst du? Die Musik wird lauter, je näher Choc Noir kommt.</p>
         <button class="btn btn--big" id="los" type="button">Ab ins Museum!</button>
-      </div>
-    </div>
-
-    <!-- Enthüllung -->
-    <div class="spiel__layer" id="ende" hidden>
-      <div class="spiel__panel spiel__panel--wide">
-        <h2 id="ende-titel" tabindex="-1">Tadaa!</h2>
-        <div class="spiel__show">
-          <div class="spiel__frame"><canvas id="bild" width="660" height="440" aria-label="Das übermalte Bild"></canvas></div>
-          <img class="spiel__noir" id="ende-noir" src="../images/choc-noir.webp" alt="Choc Noir hat Dough Vinci erwischt." hidden>
-        </div>
-        <p class="spiel__name" id="ende-name"></p>
-        <p id="ende-text"></p>
-        <p class="spiel__score" id="ende-punkte"></p>
-        <div class="spiel__actions">
-          <button class="btn" id="nochmal" type="button">Nochmal ins Museum</button>
-          <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den Cookies</a>
-        </div>
       </div>
     </div>
   </div>
 
   <div class="spiel__side">
     <p class="spiel__say" id="meldung" role="status">Hilf Dough Vinci im Museum!</p>
+    <div class="spiel__hud" id="stand" hidden>
+      <p class="spiel__chip">Saal <strong id="saal">1</strong></p>
+      <p class="spiel__chip">Meisterwerke <strong id="werke">0</strong></p>
+    </div>
 
     <!-- im Museum unterwegs -->
     <div class="spiel__group" id="gehen" hidden>

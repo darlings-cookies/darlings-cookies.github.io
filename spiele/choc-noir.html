@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choc Noir – Auf frischer Tat – DARLINGS Cookies</title>
+<meta name="description" content="Hilf Choc Noir, Dough Vinci auf frischer Tat zu erwischen: Fussspuren merken, Unterschiede finden, den Türcode knacken und dich anschleichen, bevor das Meisterwerk fertig ist.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/spiel.css">
+</head>
+<body class="spiel">
+
+<header class="top">
+  <div class="top__inner">
+    <a class="top__logo" href="../index.html" aria-label="DARLINGS, zurück zur Startseite">
+      <img src="../images/logo.webp" alt="DARLINGS" width="900" height="355">
+    </a>
+    <a class="btn btn--plain spiel__back" href="../index.html#cookies">Zurück zu den Cookies</a>
+  </div>
+</header>
+
+<main class="spiel__main">
+  <h1 class="spiel__title">Choc Noir – Auf frischer Tat</h1>
+
+  <div class="spiel__board">
+  <div class="spiel__stage">
+    <canvas id="wand" width="1600" height="1200" tabindex="0"
+            aria-label="Das Museum bei Nacht. Choc Noir löst in fünf Sälen je ein Rätsel: Farben mit den Tasten 1 bis 4 nachtippen, Unterschiede anklicken, einen Code mit den Zahlentasten eingeben, ein Bild mit 1 bis 4 wählen und zum Schluss mit gehaltener Leertaste anschleichen."></canvas>
+
+    <!-- Start -->
+    <div class="spiel__layer" id="start">
+      <div class="spiel__panel spiel__panel--start">
+        <h2>Auf frischer Tat</h2>
+        <p>Dieselbe Nacht im Museum, aber diesmal bist du <strong>Choc Noir</strong>. Irgendwo übermalt <strong>Dough Vinci</strong> gerade ein berühmtes Bild. Erwischst du ihn, bevor sein Meisterwerk fertig ist?</p>
+        <div class="spiel__how">
+          <h3>Saal 1: Bunte Fussspuren</h3>
+          <p>Merk dir die Reihenfolge der Farben. Dann tippst du sie nach: auf die Farbtöpfe klicken oder <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> drücken.</p>
+          <h3>Saal 2: Was ist anders?</h3>
+          <p>Vergleiche das Original mit dem Bild nach Dough Vincis Besuch. Klicke oder tippe auf jede Stelle, die anders ist.</p>
+          <h3>Saal 3: Der Türcode</h3>
+          <p>Drei Zettel verraten die drei Zahlen. Code eingeben mit den Zahlentasten <kbd>0</kbd> bis <kbd>9</kbd> oder mit einem Klick auf die Tasten.</p>
+          <h3>Saal 4: Wohin geht er?</h3>
+          <p>Drei Hinweise, vier Bilder. Klicke auf das richtige Bild oder drücke <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>.</p>
+          <h3>Saal 5: Anschleichen</h3>
+          <p>Die <kbd>Leertaste</kbd> <strong>gedrückt halten</strong> (oder auf das Bild drücken und halten): Choc Noir schleicht. <strong>Loslassen</strong>, sobald Dough Vinci sich umdreht!</p>
+        </div>
+        <p>Neben dem Spielfeld siehst du, wie weit das Meisterwerk schon ist. Bei <strong>100 %</strong> ist Dough Vinci fertig und weg. Jeder Fehler kostet ein paar Sekunden. Vor jedem Saal steht nochmal, wie es geht, und die Zeit wartet so lange.</p>
+        <button class="btn btn--big" id="los" type="button">Auf Spurensuche!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="spiel__side">
+    <p class="spiel__say" id="meldung" role="status">Hilf Choc Noir im Museum!</p>
+
+    <!-- während der Spurensuche -->
+    <div class="spiel__group" id="spur" hidden>
+      <div class="spiel__hud">
+        <p class="spiel__chip">Saal <strong id="saal">1 / 5</strong></p>
+      </div>
+      <div class="spiel__werk" id="werk">
+        <p>Meisterwerk fertig: <strong id="fertig">0 %</strong></p>
+        <div class="spiel__bar" role="presentation"><span id="balken"></span></div>
+      </div>
+      <p class="spiel__tip" id="tipp"></p>
+    </div>
+
+    <!-- am Schluss -->
+    <div class="spiel__group" id="schluss" hidden>
+      <button class="btn" id="nochmal" type="button">Nochmal spielen</button>
+      <a class="btn btn--plain" href="dough-vinci.html">Jetzt als Dough Vinci spielen</a>
+      <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den Cookies</a>
+    </div>
+  </div>
+  </div>
+</main>
+
+<script src="../js/spiel-choc-noir.js"></script>
+</body>
+</html>
