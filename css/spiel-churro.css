@@ -1,0 +1,98 @@
+/* =====================================================================
+   DARLINGS – mini game «The Charming Churro – Bühne frei!»
+   (comes on top of spiel.css)
+   ===================================================================== */
+
+.churro { --frei: 215px; }
+.churro__board { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+/* the stage is as big as the screen allows: 4:3 on wide screens, upright on a phone */
+.churro__stage, .churro__leiste, .churro__pads { width: min(100%, calc((100vh - var(--frei)) * var(--churro-ratio, 1.3333))); min-width: min(100%, 280px); }
+.churro #wand { cursor: default; }
+
+.churro__leiste { display: flex; justify-content: space-between; gap: 10px; }
+.churro__leiste .btn { min-height: 44px; padding: 4px 18px; font-size: 1rem; }
+#rampe.is-bereit { background: #FFE14A; animation: rampe 0.5s ease-in-out infinite alternate; }
+@keyframes rampe { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* the four big touch fields sit exactly under the four lanes */
+.churro__pads { display: none; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.is-hochkant .churro__pads { display: grid; padding: 0 2%; }
+@media (pointer: coarse) {
+  .churro__pads { display: grid; }
+  body:not(.is-hochkant) .churro__pads { padding-left: 52%; padding-right: 2.5%; }
+}
+.is-hochkant.churro { --frei: 300px; }
+@media (pointer: coarse) { body:not(.is-hochkant).churro { --frei: 290px; } }
+.is-live .spiel__title { display: none; }
+.is-live.churro { --frei: 175px; }
+.is-live.is-hochkant.churro { --frei: 250px; }
+.pad {
+  min-height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: var(--farbe); color: var(--choc); border: 4px solid var(--choc); border-radius: 16px;
+  box-shadow: 0 5px 0 var(--choc); font-family: var(--font-display); font-size: 1.2rem; cursor: pointer;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.pad.is-an, .pad:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--choc); filter: brightness(1.2); }
+.pad b { font-weight: 400; padding: 0 8px; background: rgba(255, 255, 255, 0.85); border-radius: 8px; line-height: 1.3; }
+.pad i { display: block; width: 20px; height: 20px; background: var(--white); border: 3px solid var(--choc); }
+.pad__kreis { border-radius: 50%; }
+.pad__raute { transform: rotate(45deg) scale(0.85); }
+.pad__dreieck { width: 0 !important; height: 0 !important; background: none !important; border: 12px solid transparent !important; border-bottom: 20px solid var(--white) !important; border-top: 0 !important; }
+
+/* the screens */
+.churro__panel { width: min(100%, 720px); gap: 10px; }
+.churro__panel--schmal { width: min(100%, 520px); align-items: center; text-align: center; }
+.churro__panel--start { width: min(100%, 860px); flex-direction: row; align-items: center; gap: 18px; }
+.churro__star { width: clamp(120px, 26vw, 250px); height: auto; flex: none; filter: drop-shadow(5px 6px 0 rgba(58, 29, 18, 0.25)); }
+.churro__startText { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.churro__ober { font-family: var(--font-display); font-size: clamp(1rem, 2.6vw, 1.35rem); color: #C8392D; letter-spacing: 0.04em; line-height: 1; }
+.churro__panel--start h2 { font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1; }
+.churro__kurz { padding: 8px 12px; background: var(--butter); border-radius: 12px; font-size: 0.92rem; line-height: 1.7; }
+.churro__knoepfe { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.churro__panel--start .churro__knoepfe { justify-content: flex-start; }
+.churro__knoepfe .btn { align-self: auto; }
+.churro__klein { font-size: 0.88rem; color: var(--choc-soft); }
+.churro__zwischen { font-family: var(--font-display); font-weight: 400; font-size: 1.2rem; }
+@media (max-width: 640px) {
+  .churro__panel--start { flex-direction: column; text-align: center; }
+  .churro__panel--start .churro__knoepfe { justify-content: center; }
+  .churro__star { width: 110px; }
+}
+
+.churro__stufen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.churro__stufen .btn { flex-direction: column; min-height: 58px; padding: 6px 6px; font-size: 0.98rem; line-height: 1.15; }
+.churro__stufen small { display: block; font-family: var(--font-body); font-weight: 700; font-size: 0.72rem; color: var(--choc-soft); }
+.churro__stufen .btn.is-an { background: var(--mustard); }
+@media (max-width: 520px) { .churro__stufen { grid-template-columns: 1fr; } }
+
+.churro__songs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 600px) { .churro__songs { grid-template-columns: 1fr; } }
+.songkarte {
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; text-align: left;
+  padding: 10px 14px; background: var(--white); color: var(--choc); border: 3px solid var(--choc); border-radius: 16px;
+  box-shadow: 0 4px 0 var(--choc); cursor: pointer; font-family: var(--font-body);
+}
+.songkarte.is-an { background: var(--butter); outline: 4px solid var(--mustard); outline-offset: 2px; }
+.songkarte.is-zu { opacity: 0.6; cursor: not-allowed; background: var(--paper); }
+.songkarte__nr { grid-row: 1 / span 3; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #C8392D; color: var(--white); border: 3px solid var(--choc); font-family: var(--font-display); font-size: 1.4rem; }
+.songkarte__titel { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.15; }
+.songkarte__stil { font-size: 0.82rem; font-weight: 700; color: var(--choc-soft); line-height: 1.3; }
+.songkarte__best { font-size: 0.85rem; font-weight: 700; color: #B36B00; }
+
+.churro__tasten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.churro__tasten .btn { min-height: 44px; font-size: 0.98rem; padding: 4px 8px; }
+.churro__latenz { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.churro__latenz strong { min-width: 5.5em; text-align: center; font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; }
+.churro__latenz .btn { min-height: 44px; padding: 4px 16px; }
+.churro__liste { display: flex; flex-direction: column; gap: 6px; padding: 0; list-style: none; font-weight: 700; font-size: 0.95rem; line-height: 1.4; text-align: left; }
+.churro__liste li { padding: 6px 12px; background: var(--white); border: 3px solid var(--choc); border-radius: 12px; }
+.churro__liste li.is-da { background: var(--butter); }
+.churro__liste:empty { display: none; }
+
+.churro__sterne { font-size: 2.4rem; line-height: 1; color: #F2B632; text-shadow: 2px 2px 0 var(--choc), -1px -1px 0 var(--choc), 1px -1px 0 var(--choc), -1px 1px 0 var(--choc); letter-spacing: 4px; }
+.churro__sterne:empty { display: none; }
+.churro__werte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.churro__werte p { padding: 6px 4px; background: var(--white); border: 3px solid var(--choc); border-radius: 14px; font-weight: 700; font-size: 0.85rem; }
+.churro__werte strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.churro__rekord { padding: 4px 14px; background: #FFE14A; border: 3px solid var(--choc); border-radius: 999px; font-family: var(--font-display); }
+.churro__rekord[hidden] { display: none; }

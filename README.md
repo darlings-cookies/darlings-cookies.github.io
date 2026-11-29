@@ -66,10 +66,15 @@ hall 3, for trying things out.
 
 Choc Noir's game «Auf frischer Tat» (`spiele/choc-noir.html`,
 `js/spiel-choc-noir.js`) is the same night from his side: five halls with one
-puzzle each (remember footprints, spot the changes, door code, which painting,
-sneaking up) while Dough Vinci's masterpiece fills up as the clock. Time,
-penalty and clues are at the top of the file; `?zeit=60` and `?saal=4` work
-here too.
+puzzle each (numbered footprints to remember, a maze walked by torchlight, a
+door code, a logic puzzle about six paintings, sneaking up) while Dough
+Vinci's masterpiece fills up as the clock. Time, penalty, rounds and paintings
+are at the top of the file; `?zeit=60` and `?saal=4` work here too.
+
+Charming Churro's game «Bühne frei!» (`spiele/charming-churro.html`,
+`js/spiel-charming-churro.js`, `css/spiel-churro.css`) is a rhythm game with
+four lanes (keys D F J K). The songs are made by the browser itself from the
+compositions in the script; the notes to hit come from the same data.
 
 ## Test mode and going live
 

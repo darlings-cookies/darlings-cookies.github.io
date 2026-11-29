@@ -181,6 +181,7 @@ window.DARLINGS_CATALOGUE = [
     image: "images/charming-churro.webp",
     imageAlt: "Charming Churro: ein Cookie im Zimtzucker-Mantel mit roter Schleife und Stöckelschuhen, der eine Kusshand wirft und eine Zimtstange im Arm hält.",
     description: "Sie betritt keinen Raum, sie hat einen Auftritt. Schleife gerichtet, Zimtstange im Arm, Kusshand in die Runde: «Bitte, bitte, nicht alle auf einmal.» Wo sie war, glitzert es noch tagelang. Das ist kein Staub. Das ist Zimtzucker.",
+    game: { url: "spiele/charming-churro.html", label: "Spiel: Bühne frei!" },
     draft: true,
     variety: "Cinnamon Toast Crunch",
     flavor: "Cinnamon Toast Crunch Cookie",
