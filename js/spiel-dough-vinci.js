@@ -111,6 +111,7 @@
   function picture(src) { var p = new Image(); p.src = src; return p; }
   var vinciBack = picture("../images/run/dough-vinci-turn-3.svg");
   var vinciHalf = picture("../images/run/dough-vinci-turn-2.svg");
+  var vinciSide = picture("../images/spiel/dough-vinci-seite.webp");
   var noir = picture("../images/choc-noir.webp");
   PAINTINGS.forEach(function (p) { p.img = picture("../images/spiel/" + p.file); });
   function ready(img) { return img.complete && img.naturalWidth > 0; }
@@ -270,83 +271,17 @@
     c.fillStyle = "#3A1D12"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, x, y + 1);
   }
 
-  /* Dough Vinci seen from the side, drawn here so that his legs can walk.
+  /* Dough Vinci from the side (the painted picture looks to the right).
      x, y = where his feet stand, size = his height, dir = 1 looks right, -1 left,
-     step = walking position (any number, it swings), carry = "brush" or "bucket". */
-  function drawSideVinci(c, x, y, size, dir, step, carry) {
-    var k = size / 150, sw = Math.sin(step), LINE = "#3A1D12";
+     step = walking position: any number makes him bob and sway, 0 stands still. */
+  function drawSideVinci(c, x, y, size, dir, step) {
+    if (!ready(vinciSide)) return;
+    var w = size * vinciSide.naturalWidth / vinciSide.naturalHeight;
     c.save();
-    c.translate(x, y - Math.abs(Math.cos(step)) * 3 * k * (step ? 1 : 0));
-    c.scale(dir * k, k);
-    c.lineJoin = "round"; c.lineCap = "round";
-
-    function limb(x1, y1, x2, y2, colour, width) {
-      c.strokeStyle = LINE; c.lineWidth = width + 5; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-      c.strokeStyle = colour; c.lineWidth = width; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-    }
-    function shoe(fx, fy) {
-      c.fillStyle = LINE; roundRect(c, fx - 11, fy - 15, 30, 17, 7); c.fill();
-      c.fillStyle = "#D6402F"; roundRect(c, fx - 8.5, fy - 12.5, 25, 9, 4); c.fill();
-      c.fillStyle = "#F4EBDD"; roundRect(c, fx - 8.5, fy - 5, 25, 4.5, 2); c.fill();
-    }
-    function leg(s) {                                   // s = this leg's swing, -1 to 1
-      var fx = s * 17, fy = -Math.max(0, s) * 9;
-      limb(0, -44, fx, fy - 10, "#C98B4D", 7);
-      shoe(fx, fy);
-    }
-    function arm(s, holding) {
-      var hx = 2 + s * 15, hy = -52 + Math.abs(s) * 3;
-      limb(-1, -76, hx, hy, "#5F86A0", 10);
-      if (holding === "brush") {
-        limb(hx - 4, hy + 3, hx + 22, hy - 10, "#9A6A3A", 3);
-        c.fillStyle = LINE; c.beginPath(); c.ellipse(hx + 28, hy - 13, 10, 6.5, -0.45, 0, Math.PI * 2); c.fill();
-        c.fillStyle = "#EE5C8F"; c.beginPath(); c.ellipse(hx + 28, hy - 13, 7.5, 4, -0.45, 0, Math.PI * 2); c.fill();
-      }
-      if (holding === "bucket") {
-        c.strokeStyle = LINE; c.lineWidth = 3; c.beginPath(); c.arc(hx, hy + 12, 11, Math.PI, 0); c.stroke();
-        c.fillStyle = LINE; c.beginPath(); c.moveTo(hx - 15, hy + 10); c.lineTo(hx + 15, hy + 10); c.lineTo(hx + 11, hy + 36); c.lineTo(hx - 11, hy + 36); c.closePath(); c.fill();
-        c.fillStyle = "#9FB6C4"; c.beginPath(); c.moveTo(hx - 12, hy + 13); c.lineTo(hx + 12, hy + 13); c.lineTo(hx + 9, hy + 33); c.lineTo(hx - 9, hy + 33); c.closePath(); c.fill();
-        c.fillStyle = "#F7C52B"; roundRect(c, hx - 7, hy + 3, 14, 9, 3); c.fill(); c.strokeStyle = LINE; c.lineWidth = 2; c.stroke();
-      }
-      c.fillStyle = "#C98B4D"; c.strokeStyle = LINE; c.lineWidth = 2.5;
-      c.beginPath(); c.arc(hx, hy, 6.5, 0, Math.PI * 2); c.fill(); c.stroke();
-    }
-
-    arm(-sw, null);                                      // the arm on the far side
-    leg(-sw);
-    leg(sw);
-    // jacket
-    c.fillStyle = LINE; roundRect(c, -22, -84, 42, 46, 12); c.fill();
-    c.fillStyle = "#5F86A0"; roundRect(c, -19, -81, 36, 40, 10); c.fill();
-    c.fillStyle = "#EE5C8F"; c.beginPath(); c.arc(-6, -58, 3, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#7BC143"; c.beginPath(); c.arc(6, -52, 2.6, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#F7C52B"; c.beginPath(); c.arc(4, -66, 2.4, 0, Math.PI * 2); c.fill();
-    // head: a cookie
-    c.fillStyle = LINE; c.beginPath(); c.arc(2, -100, 28, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#C98B4D"; c.beginPath(); c.arc(2, -100, 25, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#7A4A22";
-    [[-8, -88, 3], [8, -80, 2.6], [-14, -98, 2.4], [20, -86, 2.2]].forEach(function (d) { c.beginPath(); c.arc(d[0], d[1], d[2], 0, Math.PI * 2); c.fill(); });
-    // hair under the cap: pink at the back, green at the front
-    c.fillStyle = LINE; roundRect(c, -27, -116, 58, 22, 6); c.fill();
-    c.fillStyle = "#F27FAE"; roundRect(c, -24.5, -113.5, 24, 16, 4); c.fill();
-    c.fillStyle = "#7BC143"; roundRect(c, 1, -113.5, 27.5, 14, 4); c.fill();
-    // eye, brow, nose, smirk
-    c.fillStyle = "#FFFFFF"; c.strokeStyle = LINE; c.lineWidth = 2;
-    c.beginPath(); c.ellipse(14, -94, 6, 5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = LINE; c.beginPath(); c.arc(16, -94, 2.6, 0, Math.PI * 2); c.fill();
-    c.lineWidth = 3; c.beginPath(); c.moveTo(7, -101); c.lineTo(21, -98); c.stroke();
-    c.fillStyle = "#C98B4D"; c.lineWidth = 2.5; c.beginPath(); c.arc(27, -92, 4, -1.4, 1.5); c.fill(); c.stroke();
-    c.beginPath(); c.arc(15, -84, 6, 0.25, 1.9); c.stroke();
-    // woolly cap with paint on it
-    c.fillStyle = LINE; c.beginPath(); c.moveTo(-28, -112); c.quadraticCurveTo(-26, -152, 2, -152); c.quadraticCurveTo(31, -152, 32, -112); c.closePath(); c.fill();
-    c.fillStyle = "#8A8040"; c.beginPath(); c.moveTo(-25, -113); c.quadraticCurveTo(-23, -149, 2, -149); c.quadraticCurveTo(28, -149, 29, -113); c.closePath(); c.fill();
-    c.fillStyle = LINE; roundRect(c, -31, -124, 66, 16, 7); c.fill();
-    c.fillStyle = "#77702F"; roundRect(c, -28.5, -121.5, 61, 11, 5); c.fill();
-    c.fillStyle = "#F7C52B"; c.beginPath(); c.arc(-8, -138, 3.2, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#EE5C8F"; c.beginPath(); c.arc(9, -134, 3.6, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "#3FA6A0"; c.beginPath(); c.arc(-14, -130, 2.4, 0, Math.PI * 2); c.fill();
-
-    arm(sw, carry === undefined ? "brush" : carry);      // the arm on our side
+    c.translate(x, y - (step ? Math.abs(Math.sin(step)) * size * 0.07 : 0));
+    c.rotate(step ? Math.sin(step) * 0.06 * dir : 0);
+    c.scale(dir, 1);
+    c.drawImage(vinciSide, -w * 0.42, -size, w, size);
     c.restore();
   }
 
@@ -433,7 +368,7 @@
     var vx = walker.x - cam;
     ctx.fillStyle = "rgba(58,29,18,0.28)";
     ctx.beginPath(); ctx.ellipse(vx, 578, 40, 8, 0, 0, Math.PI * 2); ctx.fill();
-    drawSideVinci(ctx, vx, 578, 150, walker.dir, walker.moving ? now / 85 : 0);
+    drawSideVinci(ctx, vx, 580, 160, walker.dir, walker.moving ? now / 95 : 0);
 
     // speech bubble when he stands in front of a painting
     if (phase === "walk" && near !== null) bubble(ctx, "Dieses Bild? Leertaste!", vx, 388 + Math.sin(now / 300) * 3, 19);
@@ -628,6 +563,77 @@
     }
   }
 
+  /* ---------- music ----------
+     Made by the browser itself, no sound files: a sneaking bass line with a ticking
+     clock. It starts quietly and gets louder and faster the closer Choc Noir comes;
+     near the end nervous high notes join in. */
+  var music = (function () {
+    var ac = null, master = null, on = true, playing = false, next = 0, step = 0, level = 0;
+    var BASS = [110, 0, 110, 0, 130.81, 0, 123.47, 0, 110, 0, 110, 0, 164.81, 0, 155.56, 0];   // A A C B | A A E D#
+
+    function note(freq, at, length, type, loud) {
+      var osc = ac.createOscillator(), gain = ac.createGain();
+      osc.type = type; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(loud, at + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      osc.connect(gain); gain.connect(master);
+      osc.start(at); osc.stop(at + length + 0.05);
+    }
+    function showButton() {
+      var b = $("ton");
+      if (!b) return;
+      b.textContent = on ? "Ton: an" : "Ton: aus";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    return {
+      /* Browsers only allow sound after a click or key press: call this from one. */
+      unlock: function () {
+        try {
+          if (!ac) {
+            var Ctor = window.AudioContext || window.webkitAudioContext;
+            if (!Ctor) return;
+            ac = new Ctor();
+            master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+          }
+          if (ac.state === "suspended") ac.resume();
+        } catch (err) { ac = null; }
+        showButton();
+      },
+      start: function () { if (ac) { playing = true; step = 0; next = ac.currentTime + 0.1; } },
+      stop: function () {
+        playing = false;
+        if (ac) master.gain.setTargetAtTime(0, ac.currentTime, 0.08);
+      },
+      /* Call every frame while painting. near = 0 (Choc Noir far away) to 1 (he is here). */
+      tick: function (near) {
+        if (!ac || !playing) return;
+        level = on ? 0.05 + 0.3 * Math.pow(near, 1.4) : 0;
+        master.gain.setTargetAtTime(level, ac.currentTime, 0.2);
+        var beat = 60 / (96 + 60 * near) / 2;            // faster and faster
+        while (next < ac.currentTime + 0.15) {
+          var f = BASS[step % 16];
+          if (f) note(f, next, beat * 1.6, "triangle", 0.9);
+          if (step % 2 === 1) note(1800, next, 0.03, "square", 0.12);                    // tick
+          if (near > 0.45 && step % 4 === 2) note(f ? f * 4 : 440, next, beat * 0.9, "sine", 0.25);
+          if (near > 0.75) note(step % 2 ? 659.25 : 698.46, next, beat * 0.95, "sawtooth", 0.1);   // nervous E and F
+          next += beat; step++;
+        }
+      },
+      /* A short tune for the ending: happy (true) or caught (false). */
+      sting: function (happy) {
+        if (!ac || !on) return;
+        var t = ac.currentTime + 0.12;
+        master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(0.28, t, 0.02);
+        (happy ? [523.25, 659.25, 783.99, 1046.5] : [392, 311.13, 261.63, 196]).forEach(function (f, i) {
+          note(f, t + i * (happy ? 0.13 : 0.2), happy ? 0.35 : 0.5, happy ? "triangle" : "sawtooth", happy ? 0.8 : 0.4);
+        });
+        master.gain.setTargetAtTime(0, t + 1.6, 0.2);
+      },
+      toggle: function () { on = !on; showButton(); if (!on && ac) master.gain.setTargetAtTime(0, ac.currentTime, 0.05); }
+    };
+  })();
+
   /* ---------- the little film scenes ---------- */
 
   var BIG = { x: 25, y: 46, w: 750, h: 500 };          // the painting, zoomed in
@@ -715,6 +721,60 @@
     label(ctx, "Währenddessen im Saal nebenan …", 194, 35, 17, "#FFF6E1");
   }
 
+  /* The unhappy ending. p runs from 0 to 1 while Choc Noir jumps and «ERWISCHT!» flashes;
+     after that (p = 2) the picture stays: Choc Noir points at a bucket of water and a sponge. */
+  function drawCaught(now, p) {
+    var still = p > 1;
+    var shake = !still && p > 0.3 && p < 0.5 ? Math.sin(now / 18) * 5 : 0;
+    ctx.save(); ctx.translate(shake, 0);
+    drawStudio(now, { actors: function () {
+      var jump = still ? 1 : part(p, 0, 0.3), settle = still ? 1 : part(p, 0.75, 1);
+      // Dough Vinci turns round, caught
+      if (settle > 0) { shadow(318, 592, 36); drawSideVinci(ctx, 318, 594, 128, 1, 0); }
+      else drawBackVinci(HAND.x - 82 * part(p, 0.3, 0.75), 598, 112, vinciBack);
+
+      // the bucket of water with the sponge
+      if (settle > 0) {
+        var bx = 408, by = 592;
+        shadow(bx, by, 30);
+        ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.moveTo(bx - 30, by - 52); ctx.lineTo(bx + 30, by - 52); ctx.lineTo(bx + 23, by + 2); ctx.lineTo(bx - 23, by + 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#9FB6C4"; ctx.beginPath(); ctx.moveTo(bx - 26, by - 49); ctx.lineTo(bx + 26, by - 49); ctx.lineTo(bx + 20, by - 1); ctx.lineTo(bx - 20, by - 1); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.ellipse(bx, by - 51, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#8CC4F2"; ctx.beginPath(); ctx.ellipse(bx, by - 51, 26, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(bx, by - 50, 30, Math.PI, 0); ctx.stroke();
+        ctx.fillStyle = "#3A1D12"; roundRect(ctx, bx - 22, by - 70 , 38, 22, 7); ctx.fill();       // the sponge on the rim
+        ctx.fillStyle = "#F7C52B"; roundRect(ctx, bx - 19, by - 67, 32, 16, 5); ctx.fill();
+        ctx.fillStyle = "#D9A22B"; [[-12, -62], [-2, -58], [6, -63]].forEach(function (d) { ctx.beginPath(); ctx.arc(bx + d[0], by + d[1], 2, 0, Math.PI * 2); ctx.fill(); });
+      }
+
+      // Choc Noir: he jumps in, then stands there and points at the bucket
+      var nx = 478 + 22 * settle, wag = still ? Math.sin(now / 260) * 0.04 : 0;
+      drawNoir(ctx, nx - ease(jump) * 40 * (1 - settle), 592 - Math.sin(jump * Math.PI) * 70, 104 + ease(jump) * 26, settle > 0 ? 1 : -1, 0, wag);
+      if (still) {
+        // an arrow from his raised hand down to the bucket
+        var bob = Math.sin(now / 200) * 4;
+        ctx.save(); ctx.translate(432 + bob * 0.4, 500 + bob); ctx.rotate(2.1);
+        ctx.beginPath(); ctx.moveTo(-18, -6); ctx.lineTo(4, -6); ctx.lineTo(4, -14); ctx.lineTo(22, 0); ctx.lineTo(4, 14); ctx.lineTo(4, 6); ctx.lineTo(-18, 6); ctx.closePath();
+        ctx.lineJoin = "round"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = "#FFFFFF"; ctx.fill();
+        ctx.restore();
+        bubble(ctx, "Da: Eimer und Schwamm. Putzen!", 530, 440, 18, "#FDE3DF");
+      }
+
+      if (!still && p > 0.3 && p < 0.92) {
+        var grow = Math.min(1, (p - 0.3) * 6) * (p > 0.8 ? 1 - (p - 0.8) / 0.12 : 1);
+        ctx.save(); ctx.translate(400, 250); ctx.rotate(-0.08); ctx.scale(Math.max(0.01, grow), Math.max(0.01, grow));
+        ctx.fillStyle = "#F2B632"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 6; ctx.beginPath();
+        for (var q = 0; q < 28; q++) { var rr = q % 2 ? 150 : 215, aa = q / 28 * Math.PI * 2; ctx.lineTo(Math.cos(aa) * rr * 1.35, Math.sin(aa) * rr * 0.62); }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.font = "400 " + (78 + Math.sin(now / 100) * 2) + "px 'Bagel Fat One', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.lineJoin = "round"; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 10; ctx.strokeText("ERWISCHT!", 0, 4);
+        ctx.fillStyle = "#A8231B"; ctx.fillText("ERWISCHT!", 0, 4);
+        ctx.restore();
+      }
+    } });
+    ctx.restore();
+  }
+
   function drawCut(now) {
     var p = Math.max(0, Math.min(1, (now - cut.t0) / cut.dur));
     var name = cut.name, index = PAINTINGS.indexOf(chosen);
@@ -723,7 +783,7 @@
       drawMuseum(now, { lit: index, actors: function (cam) {
         var x = walker.x - cam;
         shadow(x, 578, 40);
-        if (p < 0.28) drawSideVinci(ctx, x, 578, 150, walker.dir, 0);
+        if (p < 0.28) drawSideVinci(ctx, x, 580, 160, walker.dir, 0);
         else if (p < 0.5) drawBackVinci(x, 580, 112, vinciHalf);
         else drawBackVinci(x, 580, 122, vinciBack);
         if (p > 0.4) bubble(ctx, "Das hier wird ein Meisterwerk!", x, 384, 18);
@@ -763,7 +823,7 @@
         if (run < 1) {
           var vx = 130 + run * 560;
           shadow(vx, 578, 40);
-          drawSideVinci(ctx, vx, 578, 150, 1, now / 45);
+          drawSideVinci(ctx, vx, 580, 160, 1, now / 55);
           if (run > 0.15) bubble(ctx, "Tschüss, Choc Noir!", vx, 388, 18);
         }
         var come = part(p, 0.22, 0.5);
@@ -781,34 +841,7 @@
         }
       } });
     } else if (name === "caught") {                    // Choc Noir jumps on him
-      var shake = p > 0.3 && p < 0.5 ? Math.sin(now / 18) * 5 : 0;
-      ctx.save(); ctx.translate(shake, 0);
-      drawStudio(now, { actors: function () {
-        var jump = part(p, 0, 0.3);
-        drawBackVinci(HAND.x, 598, 112, vinciBack);
-        drawNoir(ctx, 478 - ease(jump) * 40, 592 - Math.sin(jump * Math.PI) * 70, 104 + ease(jump) * 26, -1, 0);
-        if (p > 0.3) {
-          ctx.save(); ctx.translate(400, 250); ctx.rotate(-0.08);
-          var s2 = 78 * Math.min(1, (p - 0.3) * 6) + Math.sin(now / 100) * 2;
-          ctx.fillStyle = "#F2B632"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 6; ctx.beginPath();
-          for (var q = 0; q < 28; q++) { var rr = (q % 2 ? 150 : 215) * Math.min(1, (p - 0.3) * 6), aa = q / 28 * Math.PI * 2; ctx.lineTo(Math.cos(aa) * rr * 1.35, Math.sin(aa) * rr * 0.62); }
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.font = "400 " + s2 + "px 'Bagel Fat One', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.lineJoin = "round"; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 10; ctx.strokeText("ERWISCHT!", 0, 4);
-          ctx.fillStyle = "#A8231B"; ctx.fillText("ERWISCHT!", 0, 4);
-          ctx.restore();
-        }
-      } });
-      ctx.restore();
-    } else if (name === "march") {                     // off he goes, with bucket and sponge
-      drawMuseum(now, { cam: WORLD - W, lit: null, actors: function () {
-        var go = ease(part(p, 0, 0.9)), vx = 300 + go * 250, walking = p < 0.9;
-        shadow(vx, 578, 40);
-        drawNoir(ctx, vx - 150, 580, 165, 1, walking ? Math.abs(Math.sin(now / 150)) * 8 : 0);
-        drawSideVinci(ctx, vx, 578, 150, 1, walking ? now / 150 : 0, "bucket");
-        if (p < 0.5) bubble(ctx, "Erwischt! Jetzt wird geputzt!", vx - 150, 372, 18, "#FDE3DF");
-        else bubble(ctx, "Aber es war doch fast fertig …", vx + 20, 388, 18);
-      } });
+      drawCaught(now, p);
     }
 
     // a small hint that the scene can be skipped
@@ -824,6 +857,7 @@
   function show(what) {                               // which controls are visible beside the picture
     $("gehen").hidden = what !== "walk";
     $("malen").hidden = what !== "paint";
+    $("schluss").hidden = what !== "over";
   }
 
   /* Play a film scene, then carry on with next(). */
@@ -877,6 +911,7 @@
   function enterMuseum() {
     phase = "walk";
     chosen = null; cut = null; held = {}; blob = null; drag = null; charging = null; signed = 0;
+    music.unlock(); music.stop();
     $("start").hidden = true;
     $("ende").hidden = true;
     show("walk");
@@ -909,12 +944,14 @@
     say("Los! Misch eine Farbe, ziel und halte die Leertaste für die Kraft.");
     startedAt = performance.now();
     endsAt = startedAt + SECONDS * 1000;
+    music.start();
     canvas.focus({ preventScroll: true });
   }
 
   /* All circles hit in time: look closer, «Fertig!», he signs, he escapes. */
   function win() {
     if (phase !== "paint") return;
+    music.stop(); music.sting(true);
     say("Geschafft, bevor Choc Noir da ist!");
     play("zoom", 1400, function () {
       play("fertig", 1600, function () {
@@ -927,13 +964,18 @@
     });
   }
 
-  /* Time is up: Choc Noir has him. */
+  /* Time is up: Choc Noir has him. It ends with the bucket and the sponge. */
   function lose() {
     if (phase !== "paint") return;
     say("Oh nein, Choc Noir ist da!");
-    play("caught", 2000, function () {
-      say("Dough Vinci muss alles wieder sauber machen.");
-      play("march", 5200, function () { reveal(true); });
+    music.stop(); music.sting(false);
+    play("caught", 2600, function () {
+      phase = "over";
+      caught = true;
+      show("over");
+      var done = hits(), all = spots.length;
+      say("Erwischt! " + done + " von " + all + " Kreisen geschafft. Dough Vinci muss alles wieder wegputzen.");
+      $("nochmal-2").focus({ preventScroll: true });
     });
   }
 
@@ -992,6 +1034,7 @@
         $("zeit").textContent = String(left);
         $("zeit").parentNode.classList.toggle("is-knapp", left <= 10);
       }
+      music.tick(Math.min(1, (now - startedAt) / (SECONDS * 1000)));
       if (now >= endsAt) lose();
     }
 
@@ -1000,6 +1043,7 @@
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (phase === "cut" && cut) drawCut(now);
+    else if (phase === "over") drawCaught(now, 2);
     else if (phase === "start" || phase === "walk") drawMuseum(now);
     else drawStudio(now);
     window.requestAnimationFrame(tick);
@@ -1086,6 +1130,7 @@
     }
   });
   window.addEventListener("blur", function () { held = {}; charging = null; });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) music.stop(); });
 
   // the two walking buttons: walk for as long as they are held
   Array.prototype.forEach.call(document.querySelectorAll("[data-gehen]"), function (button) {
@@ -1106,7 +1151,8 @@
     if (bucket) { addToPot(bucket.getAttribute("data-farbe")); bucket.blur(); return; }
     if (t.closest("#topf-leeren")) { pot = []; showPot(); say("Der Topf ist leer."); t.closest("#topf-leeren").blur(); return; }
     if (t.closest("#waehlen")) { choose(nearest()); return; }
-    if (t.closest("#los") || t.closest("#nochmal")) enterMuseum();
+    if (t.closest("#ton")) { music.toggle(); return; }
+    if (t.closest("#los") || t.closest("#nochmal") || t.closest("#nochmal-2")) enterMuseum();
   });
 
   show("none");

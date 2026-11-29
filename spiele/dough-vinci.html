@@ -44,7 +44,7 @@
           <p><strong>Tastatur:</strong> <kbd>←</kbd> <kbd>→</kbd> <strong>gedrückt halten</strong> zum Zielen. Dann die <kbd>Leertaste</kbd> <strong>gedrückt halten</strong>: Die Kraft lädt sich auf und der Pfeil wächst. <strong>Loslassen</strong>, und Dough Vinci wirft.</p>
           <p><strong>Maus oder Finger:</strong> auf das Bild drücken, gedrückt halten, nach hinten ziehen wie bei einer Schleuder, loslassen. Weit ziehen heisst fest werfen.</p>
         </div>
-        <p>Du hast <strong>60 Sekunden</strong>, dann ist Choc Noir da. Schaffst du alle Kreise vorher, unterschreibt Dough Vinci sein Bild und entwischt!</p>
+        <p>Du hast <strong>60 Sekunden</strong>, dann ist Choc Noir da. Schaffst du alle Kreise vorher, unterschreibt Dough Vinci sein Bild und entwischt! Die Musik wird lauter, je näher Choc Noir kommt.</p>
         <button class="btn btn--big" id="los" type="button">Ab ins Museum!</button>
       </div>
     </div>
@@ -70,6 +70,8 @@
 
   <div class="spiel__side">
     <p class="spiel__say" id="meldung" role="status">Hilf Dough Vinci im Museum!</p>
+
+    <button class="btn btn--plain spiel__ton" id="ton" type="button" aria-pressed="true">Ton: an</button>
 
     <!-- im Museum unterwegs -->
     <div class="spiel__group" id="gehen" hidden>
@@ -99,6 +101,12 @@
         <button class="linkbtn" id="topf-leeren" type="button">Topf leeren</button>
       </div>
       <p class="spiel__tip"><kbd>←</kbd> <kbd>→</kbd> zielen. <kbd>Leertaste</kbd> <strong>halten</strong> lädt die Kraft, <strong>loslassen</strong> wirft. Mit Maus oder Finger: drücken, nach hinten ziehen, loslassen.</p>
+    </div>
+
+    <!-- erwischt -->
+    <div class="spiel__group" id="schluss" hidden>
+      <button class="btn" id="nochmal-2" type="button">Nochmal ins Museum</button>
+      <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den Cookies</a>
     </div>
   </div>
   </div>
