@@ -303,7 +303,7 @@
             ac = new Ctor();
             master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
           }
-          if (ac.state === "suspended") ac.resume();
+          if (ac.state !== "running" && ac.resume) ac.resume();
         } catch (err) { ac = null; }
       },
       start: function () { if (ac && !playing) { playing = true; step = 0; next = ac.currentTime + 0.1; } },
@@ -311,7 +311,7 @@
       tick: function (near) {
         if (!ac || !playing) return;
         near = near > 0 ? Math.min(1, near) : 0;
-        master.gain.setTargetAtTime(0.05 + 0.3 * Math.pow(near, 1.4), ac.currentTime, 0.2);
+        master.gain.setTargetAtTime(0.14 + 0.36 * Math.pow(near, 1.4), ac.currentTime, 0.2);
         var beat = 60 / (96 + 60 * near) / 2;
         if (next < ac.currentTime - 1) next = ac.currentTime + 0.05;
         while (next < ac.currentTime + 0.15) {
@@ -340,6 +340,11 @@
       }
     };
   })();
+  /* Wake the sound with the very first click, tap or key press on the page. */
+  ["pointerdown", "touchend", "keydown"].forEach(function (name) {
+    document.addEventListener(name, function () { music.unlock(); }, true);
+  });
+
   function sound(kind) { try { music.sound(kind); } catch (err) {} }
 
   /* ---------- running the game ---------- */

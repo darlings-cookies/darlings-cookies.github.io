@@ -290,9 +290,18 @@
         for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
         newBus();
       }
-      if (ac.state === "suspended") ac.resume();
-    } catch (err) { ac = null; }
+      if (ac.state !== "running" && ac.resume) ac.resume();
+      if (!primed) {                              // a silent sound: some browsers only wake up once something has played
+        primed = true;
+        var src = ac.createBufferSource(); src.buffer = ac.createBuffer(1, 1, ac.sampleRate); src.connect(ac.destination); src.start(0);
+      }
+    } catch (err) { if (!ac || !out) ac = null; }
   }
+  var primed = false;
+  /* Wake the sound with the very first click, tap or key press on the page, long before a song starts. */
+  ["pointerdown", "touchend", "keydown", "click"].forEach(function (name) {
+    document.addEventListener(name, function () { if (phase !== "pause") unlockAudio(); }, true);
+  });
   /* All music goes through one volume knob. A new one silences whatever was still queued. */
   function newBus() {
     if (!ac) return;
@@ -412,7 +421,7 @@
       starting = true;
       var go = function () { if (starting) { starting = false; beginSong(s, d); } };
       try { ac.resume().then(go, go); } catch (err) {}
-      window.setTimeout(go, 450);
+      window.setTimeout(go, 2000);
     } else beginSong(s, d);
   }
   function beginSong(s, d) {
@@ -510,6 +519,15 @@
     run.spotUntil = songNow() + SPOT_SECONDS;
     blip("spot");
     syncButtons();
+  }
+
+  /* The sound woke up late, after the song had started on the computer's own clock: let the band
+     join in now, exactly where the song is. */
+  function adoptAudio() {
+    if (useAudio || !ac || ac.state !== "running" || phase !== "play" || !run) return;
+    var pos = clock() - t0;
+    useAudio = true;
+    t0 = ac.currentTime - pos;
   }
 
   function step(t) {
@@ -964,6 +982,7 @@
 
   function tick() {
     window.requestAnimationFrame(tick);         // first of all, so nothing below can ever stop the game
+    try { adoptAudio(); } catch (err) {}
     var now = performance.now();
     var t = run ? (phase === "pause" ? run.shownT : songNow()) : now / 1000;
     if (run) run.shownT = t;

@@ -697,7 +697,7 @@
             ac = new Ctor();
             master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
           }
-          if (ac.state === "suspended") ac.resume();
+          if (ac.state !== "running" && ac.resume) ac.resume();
         } catch (err) { ac = null; }
       },
       start: function () { if (ac) { playing = true; step = 0; next = ac.currentTime + 0.1; } },
@@ -709,7 +709,7 @@
       tick: function (near) {
         if (!ac || !playing) return;
         near = near > 0 ? Math.min(1, near) : 0;         // never below 0: the sound code refuses odd numbers
-        level = 0.05 + 0.3 * Math.pow(near, 1.4);
+        level = 0.14 + 0.36 * Math.pow(near, 1.4);
         master.gain.setTargetAtTime(level, ac.currentTime, 0.2);
         var beat = 60 / (96 + 60 * near) / 2;            // faster and faster
         while (next < ac.currentTime + 0.15) {
@@ -733,6 +733,11 @@
       }
     };
   })();
+
+  /* Wake the sound with the very first click, tap or key press on the page. */
+  ["pointerdown", "touchend", "keydown"].forEach(function (name) {
+    document.addEventListener(name, function () { music.unlock(); }, true);
+  });
 
   /* ---------- the little film scenes ---------- */
 
