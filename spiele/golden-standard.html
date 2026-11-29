@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Standard – Alles im Griff! – DARLINGS Cookies</title>
+<meta name="description" content="Gold Standard eröffnet das DARLINGS Café: kochen, servieren, abräumen und abwaschen, alles gleichzeitig. Behältst du den Überblick?">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/spiel.css">
+<link rel="stylesheet" href="../css/spiel-golden.css">
+</head>
+<body class="spiel golden">
+
+<header class="top">
+  <div class="top__inner">
+    <a class="top__logo" href="../index.html" aria-label="DARLINGS, zurück zur Startseite">
+      <img src="../images/logo.webp" alt="DARLINGS" width="900" height="355">
+    </a>
+    <a class="btn btn--plain spiel__back" href="../index.html#cookies">Zurück zu den Cookies</a>
+  </div>
+</header>
+
+<main class="spiel__main">
+  <h1 class="spiel__title">Gold Standard – Alles im Griff!</h1>
+
+  <div class="golden__board">
+    <div class="spiel__stage golden__stage">
+      <canvas id="wand" width="1600" height="1200" tabindex="0"
+              aria-label="Das DARLINGS Café von oben. Gold Standard läuft mit den Pfeiltasten oder W, A, S, D. Mit E oder der Leertaste nimmt er etwas, stellt es ab oder serviert. Mit F schneidet er, startet Kaffeemaschine und Geschirrspüler und wischt auf."></canvas>
+    </div>
+
+    <p class="spiel__say golden__say" id="meldung" role="status">Willkommen im DARLINGS Café!</p>
+
+    <div class="golden__leiste">
+      <button class="btn btn--plain" id="pause-knopf" type="button">Pause</button>
+      <button class="btn btn--plain" id="rezepte-knopf" type="button">Rezepte <kbd>R</kbd></button>
+      <button class="btn btn--plain" id="ton-knopf" type="button" aria-pressed="true">Ton: an</button>
+      <button class="btn" id="fokus-knopf" type="button" disabled>★ Gold-Fokus <kbd>Q</kbd></button>
+    </div>
+
+    <!-- Bedienung mit dem Finger -->
+    <div class="golden__touch" aria-label="Steuerung für den Finger">
+      <div class="golden__kreuz">
+        <button class="pfeil pfeil--up" type="button" data-lauf="up" aria-label="Nach oben gehen">▲</button>
+        <button class="pfeil pfeil--left" type="button" data-lauf="left" aria-label="Nach links gehen">◀</button>
+        <button class="pfeil pfeil--right" type="button" data-lauf="right" aria-label="Nach rechts gehen">▶</button>
+        <button class="pfeil pfeil--down" type="button" data-lauf="down" aria-label="Nach unten gehen">▼</button>
+      </div>
+      <div class="golden__tasten">
+        <button class="taste taste--e" type="button" id="knopf-e"><b>E</b><span>nehmen / geben</span></button>
+        <button class="taste taste--f" type="button" id="knopf-f"><b>F</b><span>machen</span></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Start -->
+<div class="spiel__layer" id="start">
+  <div class="spiel__panel golden__panel golden__panel--start">
+    <img class="golden__star" src="../images/golden-standard.webp" alt="Gold Standard: ein lächelnder Chocolate-Chip-Cookie mit einer blauen Rosette, auf der eine 1 steht.">
+    <div class="golden__startText">
+      <p class="golden__ober">GOLD STANDARD</p>
+      <h2>ALLES IM GRIFF!</h2>
+      <p>«Ein perfekter Cookie braucht natürlich auch ein perfektes Café! Hilf Gold Standard beim Kochen, Servieren, Aufräumen und Organisieren. Klingt einfach? Warte nur, bis die anderen DARLINGS auftauchen!»</p>
+      <p class="golden__kurz">Laufen: <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> oder <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Nehmen, abstellen, servieren: <kbd>E</kbd> oder <kbd>Leertaste</kbd>. Schneiden, starten, wischen: <kbd>F</kbd>. Am Handy: auf eine Station tippen oder die Knöpfe unten benutzen.</p>
+      <div class="golden__knoepfe">
+        <button class="btn btn--big" type="button" id="spielen">Spielen</button>
+        <button class="btn" type="button" data-zeige="level">Schicht auswählen</button>
+        <button class="btn btn--plain" type="button" data-zeige="hilfe">Anleitung</button>
+        <button class="btn btn--plain" type="button" data-zeige="schleifen">Schleifensammlung</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Schichten -->
+<div class="spiel__layer" id="level" hidden>
+  <div class="spiel__panel golden__panel">
+    <h2>Welche Schicht?</h2>
+    <div class="golden__levels" id="level-liste"></div>
+    <p class="golden__klein">Eine Schicht mit mindestens 2 Sternen öffnet die nächste. Gespeichert wird nur in diesem Browser auf diesem Gerät.</p>
+    <div class="spiel__actions">
+      <button class="btn btn--plain" type="button" data-zeige="start">Zurück</button>
+    </div>
+  </div>
+</div>
+
+<!-- Anleitung -->
+<div class="spiel__layer" id="hilfe" hidden>
+  <div class="spiel__panel golden__panel">
+    <h2>So läuft das Café</h2>
+    <div class="spiel__how">
+      <h3>Laufen</h3>
+      <p><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> oder <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <strong>gedrückt halten</strong>. Mit dem Finger: auf eine Station oder den Boden tippen, oder das Steuerkreuz benutzen.</p>
+      <h3>Nehmen, abstellen, servieren: <kbd>E</kbd> oder <kbd>Leertaste</kbd></h3>
+      <p>Stell dich an eine Station. Sie leuchtet gelb, und darüber steht, was die Taste dort macht. Gold Standard trägt immer nur <strong>eine Sache</strong>.</p>
+      <h3>Etwas tun: <kbd>F</kbd></h3>
+      <p>Schneiden am Brett, Kaffeemaschine starten, Geschirrspüler starten, Pfützen aufwischen.</p>
+      <h3>Bestellungen</h3>
+      <p>Oben hängen die Zettel: Tischnummer, Gast, was er möchte und wie viel Geduld er noch hat. Ist alles serviert, isst der Gast und lässt schmutziges Geschirr zurück. Erst wenn der Tisch abgeräumt ist, kann jemand Neues kommen.</p>
+      <h3>Geschirr</h3>
+      <p>Teller und Tassen sind knapp! Schmutziges Geschirr in den Geschirrspüler (<kbd>E</kbd>), starten (<kbd>F</kbd>), später ausräumen (<kbd>E</kbd>) und ins Regal stellen (<kbd>E</kbd>). Er läuft weiter, während du etwas anderes machst.</p>
+      <h3>Rezepte und Gold-Fokus</h3>
+      <p><kbd>R</kbd> zeigt das Rezeptbuch. Ist der Stern voll, macht <kbd>Q</kbd> Gold Standard ein paar Sekunden lang schneller, und die Gäste bleiben geduldiger. <kbd>Esc</kbd> oder <kbd>P</kbd> macht Pause.</p>
+    </div>
+    <div class="spiel__actions">
+      <button class="btn btn--plain" type="button" data-zeige="start">Zurück</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rezeptbuch -->
+<div class="spiel__layer" id="rezepte" hidden>
+  <div class="spiel__panel golden__panel">
+    <h2>Rezeptbuch</h2>
+    <div class="golden__rezepte" id="rezept-liste"></div>
+    <div class="spiel__actions">
+      <button class="btn" type="button" id="rezepte-zu">Zurück ins Café</button>
+    </div>
+  </div>
+</div>
+
+<!-- Schleifen -->
+<div class="spiel__layer" id="schleifen" hidden>
+  <div class="spiel__panel golden__panel">
+    <h2>Schleifensammlung</h2>
+    <ul class="golden__schleifen" id="schleifen-liste"></ul>
+    <h3 class="golden__zwischen">Bestenleistungen</h3>
+    <ul class="golden__bestwerte" id="best-liste"></ul>
+    <div class="spiel__actions">
+      <button class="btn btn--plain" type="button" data-zeige="start">Zurück</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause -->
+<div class="spiel__layer" id="pause" hidden>
+  <div class="spiel__panel golden__panel golden__panel--schmal">
+    <h2>Pause</h2>
+    <p>Alle Uhren stehen still. Der Kaffee wartet.</p>
+    <div class="golden__knoepfe">
+      <button class="btn btn--big" type="button" id="weiter">Weiterspielen</button>
+      <button class="btn btn--plain" type="button" id="feierabend">Feierabend machen</button>
+      <button class="btn btn--plain" type="button" id="neu">Schicht neu starten</button>
+      <button class="btn btn--plain" type="button" id="aufhoeren">Schicht auswählen</button>
+    </div>
+    <p class="golden__klein"><kbd>Esc</kbd> oder <kbd>P</kbd> geht auch.</p>
+  </div>
+</div>
+
+<!-- Ergebnis -->
+<div class="spiel__layer" id="ergebnis" hidden>
+  <div class="spiel__panel golden__panel golden__panel--schmal">
+    <h2 id="erg-titel" tabindex="-1">Feierabend!</h2>
+    <p id="erg-unter"></p>
+    <p class="golden__sterne" id="erg-sterne" aria-hidden="true"></p>
+    <div class="golden__zahlen" id="erg-zahlen"></div>
+    <p class="golden__rekord" id="erg-rekord" hidden>Neue Bestleistung!</p>
+    <ul class="golden__schleifen golden__schleifen--neu" id="erg-schleifen"></ul>
+    <div class="golden__knoepfe">
+      <button class="btn" type="button" id="erg-nochmal">Nochmals spielen</button>
+      <button class="btn" type="button" id="erg-weiter">Nächste Schicht</button>
+      <button class="btn btn--plain" type="button" id="erg-level">Schicht auswählen</button>
+      <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den DARLINGS</a>
+    </div>
+  </div>
+</div>
+
+<script src="../js/spiel-golden-standard.js"></script>
+</body>
+</html>

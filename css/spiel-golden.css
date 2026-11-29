@@ -1,0 +1,103 @@
+/* =====================================================================
+   DARLINGS – mini game «Gold Standard – Alles im Griff!»
+   (comes on top of spiel.css)
+   ===================================================================== */
+
+.golden { --frei: 300px; }
+.golden__board { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+/* the café is 4:3 and as big as the screen allows */
+.golden__stage, .golden__leiste, .golden__say, .golden__touch { width: min(100%, calc((100vh - var(--frei)) * 1.3333)); min-width: min(100%, 300px); }
+.golden #wand { cursor: pointer; }
+.golden__say { flex: none; min-height: 2.6em; margin: 0; font-size: 0.98rem; }
+.is-live .spiel__title { display: none; }
+.is-live.golden { --frei: 228px; }
+
+.golden__leiste { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.golden__leiste .btn { min-height: 42px; padding: 4px 14px; font-size: 0.95rem; }
+.golden__leiste kbd { font-size: 0.75em; margin-left: 4px; }
+#fokus-knopf.is-bereit { background: #FFE14A; animation: goldfokus 0.5s ease-in-out infinite alternate; }
+#fokus-knopf.is-an { background: #FFF1A8; }
+@keyframes goldfokus { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* finger controls: a cross on the left, two big buttons on the right */
+.golden__touch { display: none; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 2px 10px; }
+@media (pointer: coarse), (max-width: 700px) {
+  .golden__touch { display: flex; }
+  .golden { --frei: 470px; }
+  .is-live.golden { --frei: 420px; }
+  .golden__leiste kbd { display: none; }
+}
+.golden__kreuz { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 46px); gap: 3px; flex: none; }
+.pfeil, .taste {
+  background: var(--white); color: var(--choc); border: 4px solid var(--choc); border-radius: 14px;
+  box-shadow: 0 4px 0 var(--choc); font-family: var(--font-display); font-size: 1.2rem; cursor: pointer;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.pfeil.is-an, .pfeil:active, .taste:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--choc); background: var(--butter); }
+.pfeil--up { grid-column: 2; grid-row: 1; } .pfeil--left { grid-column: 1; grid-row: 2; }
+.pfeil--right { grid-column: 3; grid-row: 2; } .pfeil--down { grid-column: 2; grid-row: 3; }
+.golden__tasten { display: flex; gap: 8px; min-width: 0; }
+.taste { flex: 1 1 86px; min-width: 0; max-width: 110px; min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 8px; }
+.taste b { font-weight: 400; font-size: 1.7rem; line-height: 1; }
+.taste span { font-family: var(--font-body); font-weight: 700; font-size: 0.74rem; line-height: 1.15; }
+.taste--e { background: var(--mustard); }
+.taste--f { background: #8FD0C8; }
+
+/* the panels */
+.golden__panel { width: min(100%, 740px); gap: 10px; }
+.golden__panel--schmal { width: min(100%, 540px); align-items: center; text-align: center; }
+.golden__panel--start { width: min(100%, 880px); flex-direction: row; align-items: center; gap: 18px; }
+.golden__star { width: clamp(120px, 24vw, 230px); height: auto; flex: none; filter: drop-shadow(5px 6px 0 rgba(58, 29, 18, 0.25)); }
+.golden__startText { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.golden__ober { font-family: var(--font-display); font-size: clamp(1rem, 2.6vw, 1.35rem); color: #2B4E9B; letter-spacing: 0.04em; line-height: 1; }
+.golden__panel--start h2 { font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1; }
+.golden__kurz { padding: 8px 12px; background: var(--butter); border-radius: 12px; font-size: 0.9rem; line-height: 1.7; }
+.golden__knoepfe { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.golden__panel--start .golden__knoepfe { justify-content: flex-start; }
+.golden__knoepfe .btn { align-self: auto; }
+.golden__klein { font-size: 0.86rem; color: var(--choc-soft); }
+.golden__zwischen { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; margin-top: 6px; }
+@media (max-width: 640px) {
+  .golden__panel--start { flex-direction: column; text-align: center; }
+  .golden__panel--start .golden__knoepfe { justify-content: center; }
+  .golden__star { width: 110px; }
+}
+
+.golden__levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.golden__level {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 12px; text-align: left;
+  background: var(--white); color: var(--choc); border: 3px solid var(--choc); border-radius: 16px;
+  box-shadow: 0 4px 0 var(--choc); cursor: pointer; font-family: var(--font-body);
+}
+.golden__level:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--choc); }
+.golden__level b { font-family: var(--font-display); font-weight: 400; font-size: 1.08rem; line-height: 1.15; }
+.golden__level small { font-size: 0.82rem; line-height: 1.35; color: var(--choc-soft); }
+.golden__level i { font-style: normal; color: #D9A22B; letter-spacing: 1px; }
+.golden__level[disabled] { background: #EDE3CF; opacity: 0.7; cursor: not-allowed; box-shadow: none; }
+.golden__level--frei { background: #DFF3EF; }
+
+.golden__rezepte { display: flex; flex-direction: column; gap: 8px; }
+.golden__rezept { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 12px; background: var(--white); border: 3px solid var(--choc); border-radius: 14px; }
+.golden__rezept canvas { width: min(100%, 330px); height: auto; flex: none; }
+.golden__rezept p { flex: 1 1 220px; font-size: 0.9rem; line-height: 1.45; }
+.golden__rezept b { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; }
+
+.golden__schleifen, .golden__bestwerte { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; }
+.golden__schleifen li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--white); border: 3px solid var(--choc); border-radius: 14px; font-size: 0.86rem; line-height: 1.35; text-align: left; }
+.golden__schleifen li b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1rem; }
+.golden__schleifen li::before { content: "1"; flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #2B4E9B; color: #F7D26A; border: 3px solid var(--choc); font-family: var(--font-display); font-size: 1.1rem; }
+.golden__schleifen li.is-zu { opacity: 0.55; }
+.golden__schleifen li.is-zu::before { content: "?"; background: #B9B0A2; color: var(--white); }
+.golden__schleifen--neu:empty { display: none; }
+.golden__schleifen--neu { width: 100%; }
+.golden__bestwerte li { padding: 6px 10px; background: var(--butter); border-radius: 10px; font-size: 0.9rem; }
+
+.golden__sterne { font-size: 2.3rem; line-height: 1; letter-spacing: 4px; color: #D9A22B; -webkit-text-stroke: 1.5px var(--choc); }
+.golden__zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.golden__zahlen div { padding: 6px 4px; background: var(--white); border: 3px solid var(--choc); border-radius: 12px; font-size: 0.8rem; line-height: 1.25; }
+.golden__zahlen b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; }
+.golden__rekord { padding: 2px 14px; background: #FFE14A; border: 3px solid var(--choc); border-radius: 999px; font-family: var(--font-display); }
+.golden__rekord[hidden] { display: none; }
+
+/* hidden means hidden, also for buttons */
+.golden [hidden] { display: none !important; }

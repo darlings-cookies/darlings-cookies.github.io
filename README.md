@@ -76,6 +76,12 @@ Charming Churro's game «Bühne frei!» (`spiele/charming-churro.html`,
 four lanes (keys D F J K). The songs are made by the browser itself from the
 compositions in the script; the notes to hit come from the same data.
 
+The Golden Standard's game «Alles im Griff!» (`spiele/golden-standard.html`,
+`js/spiel-golden-standard.js`, `css/spiel-golden.css`) is a café simulation:
+he walks between stations, cooks, serves and washes up while several timers
+run at once. His animation strips are in `images/spiel/gs/` (one row of equal
+frames per file).
+
 ## Test mode and going live
 
 `testMode: true` in `js/katalog.js` means:
