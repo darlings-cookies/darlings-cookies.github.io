@@ -53,6 +53,14 @@ figures in the header picture and the silhouette card pictures are made by
 `tools/lock-characters.py` (the list `LOCKED` at its top). To unlock one, take
 it out of that list, run the script, and set `locked: false`.
 
+## Mini games
+
+A character can have a mini game: `game: { url, label }` in `js/katalog.js`
+puts a button under its description. The games live in `spiele/`, with
+`css/spiel.css` and one script per game in `js/`. Dough Vinci's game
+(`js/spiel-dough-vinci.js`) keeps its time limit, colours and pictures at the
+top of the file.
+
 ## Test mode and going live
 
 `testMode: true` in `js/katalog.js` means:

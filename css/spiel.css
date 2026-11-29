@@ -1,0 +1,98 @@
+/* =====================================================================
+   DARLINGS – mini games (used by the pages in /spiele)
+   ===================================================================== */
+
+.spiel { background: var(--butter); }
+.spiel .top__inner { justify-content: space-between; }
+.spiel__back { min-height: 42px; font-size: 1rem; }
+
+.spiel__main {
+  max-width: 1240px; margin: 0 auto; padding: 10px var(--gutter) 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.spiel__title { font-size: clamp(1.4rem, 3.6vw, 2rem); line-height: 1.1; text-align: center; }
+
+/* the wall is 4:3 and never taller than the screen allows; the colours sit below it,
+   or beside it on wide screens */
+.spiel__board {
+  --breite: min(100%, calc((100vh - 345px) * 4 / 3));
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.spiel__stage, .spiel__side { width: var(--breite); min-width: min(100%, 300px); }
+.spiel__side { display: flex; flex-direction: column; gap: 10px; }
+@media (min-width: 900px) {
+  .spiel__board {
+    --breite: min(calc(100% - 290px), calc((100vh - 165px) * 4 / 3));
+    flex-direction: row; align-items: flex-start; justify-content: center; gap: 22px;
+  }
+  .spiel__side { width: 260px; min-width: 260px; }
+  .spiel__side .spiel__buckets { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+}
+
+.spiel__hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.spiel__chip {
+  padding: 2px 14px; background: var(--white); border: 3px solid var(--choc); border-radius: 999px;
+  font-weight: 700; white-space: nowrap;
+}
+.spiel__chip strong { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.spiel__chip.is-knapp { background: var(--alert-fill); border-color: var(--alert); color: var(--alert); }
+.spiel__say {
+  flex: 1 1 100%; min-height: 3.4em; padding: 6px 12px;
+  background: var(--paper); border: 3px solid var(--choc); border-radius: 14px; font-weight: 700; line-height: 1.4;
+}
+
+.spiel__stage {
+  position: relative;
+  border: var(--line) solid var(--choc); border-radius: 22px; overflow: hidden;
+  box-shadow: var(--drop); background: var(--white);
+}
+#wand { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+#wand:focus-visible { outline: 4px solid var(--mustard); outline-offset: -4px; }
+
+/* start and reveal cover the whole screen, so they also fit on a phone */
+.spiel__layer {
+  position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+  padding: 12px; background: rgba(58, 29, 18, 0.6); overflow-y: auto;
+}
+.spiel__layer[hidden] { display: none; }
+.spiel__panel {
+  width: min(100%, 480px); max-height: 100%; overflow-y: auto; box-shadow: var(--drop);
+  display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 18px;
+  background: var(--paper); border: var(--line) solid var(--choc); border-radius: 22px;
+}
+.spiel__panel--wide { width: min(100%, 560px); align-items: center; text-align: center; }
+.spiel__panel h2 { font-size: clamp(1.4rem, 3.4vw, 1.9rem); }
+.spiel__rules { display: flex; flex-direction: column; gap: 6px; padding-left: 1.3em; list-style: decimal; font-size: 0.98rem; }
+.spiel__panel .btn { align-self: center; }
+
+/* the finished picture in a golden frame */
+.spiel__frame {
+  width: min(100%, 440px, calc((100vh - 330px) * 1.86)); padding: 8px; background: var(--mustard);
+  border: var(--line) solid var(--choc); border-radius: 10px; box-shadow: 0 5px 0 var(--choc);
+  animation: enthuellen 0.7s ease-out;
+}
+.spiel__frame canvas { display: block; width: 100%; height: auto; border: 3px solid var(--choc); background: var(--white); }
+@keyframes enthuellen { from { transform: scale(0.3) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.spiel__name { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.2; }
+.spiel__score { font-weight: 700; }
+.spiel__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+.spiel__palette { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; }
+.spiel__buckets { display: flex; flex-wrap: wrap; gap: 8px; }
+.eimer {
+  min-width: 74px; min-height: 52px; padding: 6px 12px;
+  background: var(--farbe); color: var(--choc);
+  border: 3px solid var(--choc); border-radius: 12px 12px 20px 20px;
+  box-shadow: 0 4px 0 var(--choc); font-weight: 700; cursor: pointer;
+}
+.eimer[data-farbe="B"], .eimer[data-farbe="R"] { color: var(--white); }
+.eimer:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--choc); }
+.eimer.is-drin { outline: 4px solid var(--choc); outline-offset: 3px; }
+.spiel__pot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.spiel__pot p { line-height: 1.3; }
+.spiel__swatch {
+  width: 46px; height: 46px; flex: none; border-radius: 50%;
+  border: 3px solid var(--choc); background: var(--paper);
+  background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(58, 29, 18, 0.12) 6px 8px);
+}
+.spiel__swatch.is-voll { background-image: none; }

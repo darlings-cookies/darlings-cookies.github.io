@@ -68,6 +68,8 @@ window.DARLINGS_SHOP = {
                 to unlock it (see tools/lock-characters.py for the
                 silhouette in the header picture).
    lockedImage  the black silhouette picture used while locked
+   game         the character's mini game: { url, label }. Shown as a button
+                under the description. Leave out for no game.
    draft        true = text still waiting for approval (a small
                 «Textentwurf» tag is shown in test mode only)
    variety      the cookie variety in a few words (used in the cart and the order)
@@ -126,6 +128,7 @@ window.DARLINGS_CATALOGUE = [
     image: "images/dough-vinci.webp",
     imageAlt: "Dough Vinci: ein Cookie mit farbverschmierter Mütze, Jeansjacke, Pinsel und Farbpalette.",
     description: "Für ihn ist klar: Er ist der beste Künstler aller Zeiten. Hängen zwanzig Bilder an der Wand und nur eines ist von ihm, ruft er mit grosser Geste: «Neunzehn Bilder hängen am falschen Ort!» Bescheiden ist er nur im Schlaf.",
+    game: { url: "spiele/dough-vinci.html", label: "Spiel: Meisterwerk malen" },
     draft: false,
     variety: "Oreo",
     flavor: "Bunter Oreo-Cookie",

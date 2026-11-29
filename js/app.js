@@ -285,7 +285,9 @@
         ]),
         el("div", { class: "card__body" }, [
           TEST && cookie.draft ? el("p", { class: "tag tag--draft", text: "Textentwurf" }) : null,
-          el("p", { class: "card__text", text: cookie.description || "" })
+          el("p", { class: "card__text", text: cookie.description || "" }),
+          cookie.game && cookie.game.url
+            ? el("a", { class: "btn btn--plain card__game", href: cookie.game.url }, [cookie.game.label || "Spiel starten"]) : null
         ].concat(details)),
         buy
       ]));

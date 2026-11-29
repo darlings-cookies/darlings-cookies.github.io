@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dough Vincis Meisterwerk – DARLINGS Cookies</title>
+<meta name="description" content="Hilf Dough Vinci bei seinem Meisterwerk: Farben mischen, zielen und Farbkleckse an die Wand werfen. Du hast 60 Sekunden.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/spiel.css">
+</head>
+<body class="spiel">
+
+<header class="top">
+  <div class="top__inner">
+    <a class="top__logo" href="../index.html" aria-label="DARLINGS, zurück zur Startseite">
+      <img src="../images/logo.webp" alt="DARLINGS" width="900" height="355">
+    </a>
+    <a class="btn btn--plain spiel__back" href="../index.html#cookies">Zurück zu den Cookies</a>
+  </div>
+</header>
+
+<main class="spiel__main">
+  <h1 class="spiel__title">Dough Vincis Meisterwerk</h1>
+
+  <div class="spiel__board">
+  <div class="spiel__stage">
+    <canvas id="wand" width="1600" height="1200" tabindex="0"
+            aria-label="Die Wand. Ziehe wie bei einer Schleuder und lass los, um einen Farbklecks zu werfen. Mit der Tastatur: Pfeiltasten zum Zielen, Leertaste zum Werfen."></canvas>
+
+    <!-- Start -->
+    <div class="spiel__layer" id="start">
+      <div class="spiel__panel">
+        <h2>So geht's</h2>
+        <ol class="spiel__rules">
+          <li><strong>Mischen:</strong> Tippe auf die Farbtöpfe. Zwei Farben zusammen ergeben eine neue Farbe.</li>
+          <li><strong>Zielen:</strong> Ziehe auf der Wand nach hinten wie bei einer Schleuder. Weit ziehen heisst fest werfen.</li>
+          <li><strong>Treffen:</strong> Jeder Kreis will genau seine Farbe. Der kleine Punkt im Kreis zeigt sie dir.</li>
+        </ol>
+        <p>Du hast <strong>60 Sekunden</strong>. Dann wird das Bild enthüllt, fertig oder nicht!</p>
+        <button class="btn btn--big" id="los" type="button">Los geht's!</button>
+      </div>
+    </div>
+
+    <!-- Enthüllung -->
+    <div class="spiel__layer" id="ende" hidden>
+      <div class="spiel__panel spiel__panel--wide">
+        <h2 id="ende-titel" tabindex="-1">Tadaa!</h2>
+        <div class="spiel__frame"><canvas id="bild" width="800" height="430" aria-label="Das fertige Bild"></canvas></div>
+        <p class="spiel__name" id="ende-name"></p>
+        <p id="ende-text"></p>
+        <p class="spiel__score" id="ende-punkte"></p>
+        <div class="spiel__actions">
+          <button class="btn" id="nochmal" type="button">Nochmal malen</button>
+          <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den Cookies</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spiel__side">
+  <div class="spiel__hud">
+    <p class="spiel__chip">Zeit <strong id="zeit">60</strong></p>
+    <p class="spiel__chip">Treffer <strong id="treffer">0 / 0</strong></p>
+    <p class="spiel__say" id="meldung" role="status">Misch eine Farbe und wirf!</p>
+  </div>
+  <div class="spiel__palette" id="palette">
+    <div class="spiel__buckets" role="group" aria-label="Farbtöpfe">
+      <button class="eimer" type="button" data-farbe="R" style="--farbe:#E53B2E">Rot</button>
+      <button class="eimer" type="button" data-farbe="Y" style="--farbe:#F7C52B">Gelb</button>
+      <button class="eimer" type="button" data-farbe="B" style="--farbe:#2F6FDE">Blau</button>
+      <button class="eimer" type="button" data-farbe="W" style="--farbe:#FFFFFF">Weiss</button>
+    </div>
+    <div class="spiel__pot">
+      <span class="spiel__swatch" id="topf-farbe" aria-hidden="true"></span>
+      <p>Dein Farbtopf: <strong id="topf-name">leer</strong></p>
+      <button class="linkbtn" id="topf-leeren" type="button">Topf leeren</button>
+    </div>
+  </div>
+  </div>
+  </div>
+</main>
+
+<script src="../js/spiel-dough-vinci.js"></script>
+</body>
+</html>
