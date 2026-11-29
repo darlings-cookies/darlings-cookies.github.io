@@ -784,8 +784,9 @@
         var x = walker.x - cam;
         shadow(x, 578, 40);
         if (p < 0.28) drawSideVinci(ctx, x, 580, 160, walker.dir, 0);
-        else if (p < 0.5) drawBackVinci(x, 580, 112, vinciHalf);
-        else drawBackVinci(x, 580, 122, vinciBack);
+        // the turned pictures have some empty space around the figure: drawn this big they match the side view
+        else if (p < 0.5) drawBackVinci(x, 593, 150, vinciHalf);
+        else drawBackVinci(x, 593, 150, vinciBack);
         if (p > 0.4) bubble(ctx, "Das hier wird ein Meisterwerk!", x, 384, 18);
       } });
     } else if (name === "noir") {
@@ -1105,12 +1106,18 @@
     var name = KEYS[event.key] || KEYS[String(event.key).toLowerCase()];
     if (name) { held[name] = true; event.preventDefault(); return; }
     var onButton = event.target.closest && event.target.closest("button, a");
-    if ((isSpace(event) || event.key === "Enter") && !onButton) {
+    // While painting the space bar always loads the power, even if a button was clicked last.
+    // (Enter still presses a focused button.)
+    var use = isSpace(event) ? (phase === "paint" || !onButton) : (event.key === "Enter" && !onButton);
+    if (use) {
       event.preventDefault();
       if (event.repeat) return;
       if (phase === "cut") endCut(true);
       else if (phase === "walk") choose(nearest());
-      else if (charging === null && !blob && !drag) {           // start loading up the power
+      else if (charging === null) {                             // start loading up the power
+        if (blob && performance.now() - blob.t0 < FLIGHT + 200) return;   // the last paint is still in the air
+        blob = null;
+        drag = null;
         if (!colourOf(potKey())) { say("Dein Topf ist leer. Tippe zuerst auf eine Farbe!"); return; }
         charging = performance.now();
         aim.power = 0;
@@ -1123,6 +1130,7 @@
   document.addEventListener("keyup", function (event) {
     var name = KEYS[event.key] || KEYS[String(event.key).toLowerCase()];
     if (name) held[name] = false;
+    if (isSpace(event) && phase === "paint") event.preventDefault();          // so a focused button is not pressed
     if ((isSpace(event) || event.key === "Enter") && charging !== null) {    // let go: throw
       aim.power = Math.min(1, (performance.now() - charging) / CHARGE);
       charging = null;
@@ -1148,10 +1156,10 @@
   document.addEventListener("click", function (event) {
     var t = event.target;
     var bucket = t.closest(".eimer");
-    if (bucket) { addToPot(bucket.getAttribute("data-farbe")); bucket.blur(); return; }
-    if (t.closest("#topf-leeren")) { pot = []; showPot(); say("Der Topf ist leer."); t.closest("#topf-leeren").blur(); return; }
+    if (bucket) { addToPot(bucket.getAttribute("data-farbe")); canvas.focus({ preventScroll: true }); return; }
+    if (t.closest("#topf-leeren")) { pot = []; showPot(); say("Der Topf ist leer."); canvas.focus({ preventScroll: true }); return; }
     if (t.closest("#waehlen")) { choose(nearest()); return; }
-    if (t.closest("#ton")) { music.toggle(); return; }
+    if (t.closest("#ton")) { music.toggle(); if (phase === "paint") canvas.focus({ preventScroll: true }); return; }
     if (t.closest("#los") || t.closest("#nochmal") || t.closest("#nochmal-2")) enterMuseum();
   });
 
