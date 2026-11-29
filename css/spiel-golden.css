@@ -101,3 +101,6 @@
 
 /* hidden means hidden, also for buttons */
 .golden [hidden] { display: none !important; }
+
+.golden__erg-bild { width: clamp(90px, 20vw, 150px); height: auto; margin-bottom: -6px; }
+@media (max-height: 760px) { .golden__erg-bild { display: none; } }

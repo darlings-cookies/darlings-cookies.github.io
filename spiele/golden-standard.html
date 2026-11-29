@@ -28,7 +28,7 @@
   <div class="golden__board">
     <div class="spiel__stage golden__stage">
       <canvas id="wand" width="1600" height="1200" tabindex="0"
-              aria-label="Das DARLINGS Café von oben. Gold Standard läuft mit den Pfeiltasten oder W, A, S, D. Mit E oder der Leertaste nimmt er etwas, stellt es ab oder serviert. Mit F schneidet er, startet Kaffeemaschine und Geschirrspüler und wischt auf."></canvas>
+              aria-label="Das DARLINGS Café von oben. Gold Standard läuft mit den Pfeiltasten oder W, A, S, D. Mit E oder der Leertaste nimmt er etwas, stellt es ab oder serviert. Mit F schneidet er, kocht Kaffee, startet den Geschirrspüler und wischt auf."></canvas>
     </div>
 
     <p class="spiel__say golden__say" id="meldung" role="status">Willkommen im DARLINGS Café!</p>
@@ -64,7 +64,7 @@
       <p class="golden__ober">GOLD STANDARD</p>
       <h2>ALLES IM GRIFF!</h2>
       <p>«Ein perfekter Cookie braucht natürlich auch ein perfektes Café! Hilf Gold Standard beim Kochen, Servieren, Aufräumen und Organisieren. Klingt einfach? Warte nur, bis die anderen DARLINGS auftauchen!»</p>
-      <p class="golden__kurz">Laufen: <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> oder <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Nehmen, abstellen, servieren: <kbd>E</kbd> oder <kbd>Leertaste</kbd>. Schneiden, starten, wischen: <kbd>F</kbd>. Am Handy: auf eine Station tippen oder die Knöpfe unten benutzen.</p>
+      <p class="golden__kurz">Laufen: <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> oder <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Nehmen, abstellen, servieren: <kbd>E</kbd> oder <kbd>Leertaste</kbd>. Schneiden, Kaffee kochen, Geschirrspüler starten, wischen: <kbd>F</kbd>. Am Handy: auf eine Station tippen oder die Knöpfe unten benutzen.</p>
       <div class="golden__knoepfe">
         <button class="btn btn--big" type="button" id="spielen">Spielen</button>
         <button class="btn" type="button" data-zeige="level">Schicht auswählen</button>
@@ -97,11 +97,11 @@
       <h3>Nehmen, abstellen, servieren: <kbd>E</kbd> oder <kbd>Leertaste</kbd></h3>
       <p>Stell dich an eine Station. Sie leuchtet gelb, und darüber steht, was die Taste dort macht. Gold Standard trägt immer nur <strong>eine Sache</strong>.</p>
       <h3>Etwas tun: <kbd>F</kbd></h3>
-      <p>Schneiden am Brett, Kaffeemaschine starten, Geschirrspüler starten, Pfützen aufwischen.</p>
+      <p>Schneiden am Brett, Kaffee kochen an der Kaffeemaschine, Geschirrspüler starten, Pfützen aufwischen.</p>
       <h3>Bestellungen</h3>
       <p>Oben hängen die Zettel: Tischnummer, Gast, was er möchte und wie viel Geduld er noch hat. Ist alles serviert, isst der Gast und lässt schmutziges Geschirr zurück. Erst wenn der Tisch abgeräumt ist, kann jemand Neues kommen.</p>
       <h3>Geschirr</h3>
-      <p>Teller und Tassen sind knapp! Schmutziges Geschirr in den Geschirrspüler (<kbd>E</kbd>), starten (<kbd>F</kbd>), später ausräumen (<kbd>E</kbd>) und ins Regal stellen (<kbd>E</kbd>). Er läuft weiter, während du etwas anderes machst.</p>
+      <p>Teller und Tassen sind knapp! Die Zahl am Tellerregal und an der Getränkestation zeigt, wie viele noch sauber sind. Schmutziges Geschirr in den Geschirrspüler (<kbd>E</kbd>), starten (<kbd>F</kbd>), später ausräumen (<kbd>E</kbd>) und ins Tellerregal stellen (<kbd>E</kbd>). Er läuft weiter, während du etwas anderes machst.</p>
       <h3>Rezepte und Gold-Fokus</h3>
       <p><kbd>R</kbd> zeigt das Rezeptbuch. Ist der Stern voll, macht <kbd>Q</kbd> Gold Standard ein paar Sekunden lang schneller, und die Gäste bleiben geduldiger. <kbd>Esc</kbd> oder <kbd>P</kbd> macht Pause.</p>
     </div>
@@ -153,6 +153,7 @@
 <!-- Ergebnis -->
 <div class="spiel__layer" id="ergebnis" hidden>
   <div class="spiel__panel golden__panel golden__panel--schmal">
+    <img class="golden__erg-bild" src="../images/spiel/gs/tragen.webp" alt="" width="439" height="360" loading="lazy">
     <h2 id="erg-titel" tabindex="-1">Feierabend!</h2>
     <p id="erg-unter"></p>
     <p class="golden__sterne" id="erg-sterne" aria-hidden="true"></p>

@@ -26,51 +26,54 @@
   var WISH_TIME = Number(query("zeit")) || 0;
 
   /* ---------- recipes: what has to be on the plate ----------
-     Ingredient keys: brot, kaese, tomate (chopped), salat (chopped), pasta (cooked), cookie. */
+     Keys on a plate: kuchen, broetchen, kaese, tomate (cut), salat (cut), zwiebel (cut), suppe (from the pot).
+     drink = it comes in a cup from the drinks station instead of on a plate. */
   var RECIPES = {
-    cookie:   { name: "Cookie",   needs: ["cookie"], how: "Teller nehmen, zum Cookie-Glas gehen: fertig." },
-    espresso: { name: "Espresso", needs: [],         how: "Tasse nehmen, unter die Kaffeemaschine stellen, mit F starten, warten, Espresso nehmen." },
-    sandwich: { name: "Sandwich", needs: ["brot", "tomate", "kaese"], how: "Tomate aufs Brett und mit F schneiden. Dann mit dem Teller Brot, Tomate und Käse holen." },
-    salat:    { name: "Salat",    needs: ["salat", "tomate"],         how: "Salat und Tomate nacheinander schneiden (F) und auf den Teller legen." },
-    pasta:    { name: "Pasta",    needs: ["pasta", "tomate"],         how: "Pasta in den Topf: Sie kocht von allein, aber nicht vergessen, sonst brennt sie an! Tomate schneiden. Beides auf den Teller." }
+    kuchen: { name: "Kuchen", needs: ["kuchen"], how: "Teller nehmen und zur Kuchentheke gehen: fertig." },
+    kaffee: { name: "Kaffee", needs: [], drink: true, how: "An der Kaffeemaschine F drücken. Der Kaffee läuft von allein durch. Dann mit E nehmen." },
+    saft:   { name: "Saft",   needs: [], drink: true, how: "Am Saftspender E drücken: sofort fertig." },
+    burger: { name: "Burger", needs: ["broetchen", "tomate", "kaese"], how: "Tomate aufs Brett und mit F schneiden. Dann mit dem Teller Brötchen, Tomate und Käse holen." },
+    salat:  { name: "Salat",  needs: ["salat", "tomate"],              how: "Salat und Tomate nacheinander schneiden (F) und auf den Teller legen." },
+    suppe:  { name: "Tomatensuppe", needs: ["suppe", "zwiebel"],       how: "Eine ganze Tomate in den Topf: Die Suppe kocht von allein, aber nicht vergessen, sonst brennt sie an! Zwiebel schneiden. Beides auf den Teller." }
   };
   var INGS = {
-    brot:   { name: "Brot",   chop: false },
-    kaese:  { name: "Käse",   chop: false },
-    tomate: { name: "Tomate", chop: true },
-    salat:  { name: "Salat",  chop: true },
-    pasta:  { name: "Pasta",  chop: false, cook: true }
+    broetchen: { name: "Brötchen", chop: false },
+    kaese:     { name: "Käse",     chop: false },
+    tomate:    { name: "Tomate",   chop: true },
+    salat:     { name: "Salat",    chop: true },
+    zwiebel:   { name: "Zwiebel",  chop: true }
   };
 
   /* ---------- the shifts ----------
      time = seconds, tables = how many, menu = what guests may order, gap = seconds between guests,
      maxItems = most things in one order, patience = seconds a guest waits, plates/cups = clean ones,
-     wash = seconds the dishwasher runs, burn = seconds until ready pasta burns,
+     wash = seconds the dishwasher runs, burn = seconds until ready soup burns,
      events: 0 none, 1 friendly little things, 2 also spills, footprints and changed orders. */
+  var ALL = ["kuchen", "kaffee", "saft", "burger", "salat", "suppe"];
   var LEVELS = [
-    { key: "1", name: "Ein perfekter Morgen", text: "2 Tische, Cookies und Espresso. Mit Tipps.", time: 150, tables: 2, menu: ["cookie", "espresso"],
+    { key: "1", name: "Ein perfekter Morgen", text: "2 Tische, Kuchen und Kaffee. Mit Tipps.", time: 150, tables: 2, menu: ["kuchen", "kaffee"],
       gap: [9, 13], maxItems: 2, patience: 85, plates: 6, cups: 6, wash: 10, burn: 14, events: 0, hints: true },
-    { key: "2", name: "Frühstück für alle", text: "3 Tische. Neu: Sandwich, also schneiden!", time: 180, tables: 3, menu: ["cookie", "espresso", "sandwich"],
+    { key: "2", name: "Frühstück für alle", text: "3 Tische. Neu: Saft und Burger, also schneiden!", time: 180, tables: 3, menu: ["kuchen", "kaffee", "saft", "burger"],
       gap: [9, 13], maxItems: 2, patience: 80, plates: 5, cups: 4, wash: 12, burn: 14, events: 1 },
-    { key: "3", name: "Zeit fürs Mittagessen", text: "4 Tische. Neu: Salat und Pasta. Das Geschirr wird knapp.", time: 200, tables: 4, menu: ["cookie", "espresso", "sandwich", "salat", "pasta"],
+    { key: "3", name: "Zeit fürs Mittagessen", text: "4 Tische. Neu: Salat und Tomatensuppe. Das Geschirr wird knapp.", time: 200, tables: 4, menu: ALL,
       gap: [9, 13], maxItems: 2, patience: 80, plates: 4, cups: 3, wash: 15, burn: 12, events: 1 },
-    { key: "4", name: "Alles auf einmal", text: "Grosse Bestellungen, Pfützen und Farbspuren.", time: 220, tables: 4, menu: ["cookie", "espresso", "sandwich", "salat", "pasta"],
+    { key: "4", name: "Alles auf einmal", text: "Grosse Bestellungen, Pfützen und Farbspuren.", time: 220, tables: 4, menu: ALL,
       gap: [7, 11], maxItems: 3, patience: 78, plates: 4, cups: 3, wash: 15, burn: 11, events: 2 },
-    { key: "5", name: "Das DARLINGS-Fest", text: "Volles Haus! Nur für echte Profis.", time: 240, tables: 4, menu: ["cookie", "espresso", "sandwich", "salat", "pasta"],
+    { key: "5", name: "Das DARLINGS-Fest", text: "Volles Haus! Nur für echte Profis.", time: 240, tables: 4, menu: ALL,
       gap: [5, 9], maxItems: 3, patience: 70, plates: 4, cups: 3, wash: 15, burn: 10, events: 2 },
-    { key: "endlos", name: "Endlos-Café", text: "Immer mehr Gäste. Wie lange hältst du den guten Ruf?", time: 0, tables: 4, menu: ["cookie", "espresso", "sandwich", "salat", "pasta"],
+    { key: "endlos", name: "Endlos-Café", text: "Immer mehr Gäste. Wie lange hältst du den guten Ruf?", time: 0, tables: 4, menu: ALL,
       gap: [9, 13], maxItems: 3, patience: 78, plates: 4, cups: 3, wash: 15, burn: 11, events: 2, endless: true },
-    { key: "frei", name: "Entspannter Modus", text: "Ohne Uhr und ohne Ungeduld: in Ruhe ausprobieren.", time: 0, tables: 4, menu: ["cookie", "espresso", "sandwich", "salat", "pasta"],
+    { key: "frei", name: "Entspannter Modus", text: "Ohne Uhr und ohne Ungeduld: in Ruhe ausprobieren.", time: 0, tables: 4, menu: ALL,
       gap: [6, 9], maxItems: 2, patience: 0, plates: 5, cups: 4, wash: 10, burn: 40, events: 1, relaxed: true }
   ];
   var COOK_TIME = 9, BREW_TIME = 5, CHOP_TIME = 1.5, MOP_TIME = 1.8, EAT_TIME = 7, FOCUS_TIME = 8, WASH_ROOM = 4;
 
   /* The guests (only characters that are already introduced on the website). */
   var CAST = [
-    { id: "biscoff-break", name: "Biscoff Break", likes: ["espresso", "cookie"], hello: "Kaffee und Guetzli, bitte!" },
-    { id: "charming-churro", name: "Charming Churro", likes: ["cookie", "salat"], hello: "Bitte schön angerichtet!" },
+    { id: "biscoff-break", name: "Biscoff Break", likes: ["kaffee", "kuchen"], hello: "Kaffee und Kuchen, bitte!" },
+    { id: "charming-churro", name: "Charming Churro", likes: ["kuchen", "salat", "saft"], hello: "Bitte schön angerichtet!" },
     { id: "the-sweetheart", name: "Sweetheart", likes: [], hello: "Nur keine Eile!" },
-    { id: "dough-vinci", name: "Dough Vinci", likes: ["sandwich", "pasta"], hello: "Ein Sandwich ist auch eine Leinwand!" },
+    { id: "dough-vinci", name: "Dough Vinci", likes: ["burger", "suppe"], hello: "Ein Burger ist auch eine Leinwand!" },
     { id: "choc-noir", name: "Choc Noir", likes: [], hello: "Ich behalte das im Auge." }
   ];
 
@@ -100,10 +103,10 @@
 
   var front = picture("../images/golden-standard.webp");
   var back = picture("../images/run/golden-standard-turn-3.svg");
-  var STRIPS = { jubel: 8, schneiden: 12, spuelen: 12, wischen: 12, stress: 15, kochen: 16 };
+  var STRIPS = { jubel: 8, schneiden: 12, spuelen: 12, wischen: 12, stress: 15, kochen: 16, "gehen-seite": 4, "gehen-vorn": 4, "gehen-hinten": 4 };
   var strips = {};
   Object.keys(STRIPS).forEach(function (n) { strips[n] = picture("../images/spiel/gs/" + n + ".webp"); });
-  CAST.forEach(function (c) { c.img = picture("../images/" + c.id + ".webp"); });
+  CAST.forEach(function (c) { c.img = picture("../images/" + c.id + ".webp"); c.seat = picture("../images/spiel/gs/gast-" + c.id + ".webp"); });   // seat = four cells, sitting on a chair
 
   /* What is saved in this browser: stars and best scores per shift, ribbons, how much was served. */
   var save = { best: {}, stars: {}, ribbons: {}, meals: 0, mute: false };
@@ -216,24 +219,41 @@
     pastaM: function () { ICONS.plate(); oval(0, -2, 10, 6, "#F2D27A", 1.8); oval(0, -4, 5, 3, "#E53B2E", 1.3); },
     cookieM: function () { ICONS.plate(); ctx.save(); ctx.translate(0, -2); ctx.scale(0.8, 0.8); ICONS.cookie(); ctx.restore(); }
   };
-  var MEAL_ICON = { cookie: "cookieM", espresso: "espresso", sandwich: "sandwich", salat: "salatM", pasta: "pastaM" };
+  ICONS.zwiebel = function () { oval(0, 2, 10, 9, "#C98AC0"); ctx.strokeStyle = "#8A4B86"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(0, -7); ctx.quadraticCurveTo(-6, 2, 0, 11); ctx.moveTo(0, -7); ctx.quadraticCurveTo(6, 2, 0, 11); ctx.stroke(); ctx.strokeStyle = CHOC; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(1, -12); ctx.stroke(); };
+  ICONS.zwiebelX = function () { [[-5, 2], [5, 0]].forEach(function (p) { oval(p[0], p[1], 7, 5, "#E7C3E2", 1.6); oval(p[0], p[1], 3.5, 2.4, "#FFFFFF", 1.2); }); };
+  /* The painted pictures (images/spiel/gs/dinge). They are only fetched when a shift first needs them;
+     until one has arrived, the simple drawing above with the same job is shown instead. */
+  var PAINTED = { kuchenM: "kuchen", kuchen: "kuchen", kaffee: "kaffee", saft: "saft", burger: "burger", salatM: "salat", suppeM: "suppe", suppe: "suppe",
+    broetchen: "broetchen", kaese: "kaesescheibe", salat: "salatblatt", tomateX: "tomate", zwiebelX: "zwiebel", dirtyPlate: "teller-schmutzig", stack: "teller-sauber" };
+  var SIMPLE = { kuchenM: "cookieM", kuchen: "cookie", kaffee: "espresso", saft: "cup", burger: "sandwich", suppeM: "pastaM", suppe: "pastaX", broetchen: "brot", stack: "plate" };
+  var dinge = {};
+  function ding(name) { if (!dinge[name]) dinge[name] = picture("../images/spiel/gs/dinge/" + name + ".webp"); return dinge[name]; }
+  var MEAL_ICON = { kuchen: "kuchenM", kaffee: "kaffee", saft: "saft", burger: "burger", salat: "salatM", suppe: "suppeM" };
   function drawIcon(name, x, y, size) {
-    if (!ICONS[name]) return;
+    var img = PAINTED[name] ? ding(PAINTED[name]) : null;
+    if (ready(img)) {
+      var k = size * 1.18 / Math.max(img.naturalWidth, img.naturalHeight);
+      ctx.drawImage(img, x - img.naturalWidth * k / 2, y - img.naturalHeight * k / 2, img.naturalWidth * k, img.naturalHeight * k);
+      return;
+    }
+    var fn = ICONS[name] || ICONS[SIMPLE[name]];
+    if (!fn) return;
     ctx.save(); ctx.translate(x, y); ctx.scale(size / 32, size / 32); ctx.lineJoin = "round";
-    ICONS[name]();
+    fn();
     ctx.restore();
   }
-  function ingIcon(key) { return key === "tomate" ? "tomateX" : key === "salat" ? "salatX" : key === "pasta" ? "pastaX" : key; }
+  /* How an ingredient looks once it lies on a plate. */
+  function ingIcon(key) { return INGS[key] && INGS[key].chop ? key + "X" : key; }
   /* The picture for anything that can be carried or parked. */
   function drawItem(it, x, y, size) {
     var i;
     if (!it) return;
     if (it.t === "ing") drawIcon(it.chopped ? it.id + "X" : it.id, x, y, size);
-    else if (it.t === "cup") drawIcon(it.full ? "espresso" : "cup", x, y, size);
+    else if (it.t === "cup") drawIcon(it.drink, x, y, size);
     else if (it.t === "burnt") drawIcon("burnt", x, y, size);
     else if (it.t === "dirty") {
-      for (i = 0; i < it.p; i++) drawIcon("dirtyPlate", x - 3, y + 4 - i * 5, size * 0.9);
-      for (i = 0; i < it.c; i++) drawIcon("dirtyCup", x + 8 + (it.p ? 4 : -8), y - i * 7 - (it.p ? 6 : 0), size * 0.7);
+      if (it.p) drawIcon("dirtyPlate", x - (it.c ? 4 : 0), y + 1, size * (0.8 + 0.07 * it.p));
+      for (i = 0; i < it.c; i++) drawIcon("dirtyCup", x + (it.p ? 12 : -6 + i * 8), y - i * 6 - (it.p ? 8 : 0), size * 0.6);
     } else if (it.t === "clean") {
       for (i = 0; i < it.p; i++) drawIcon("plate", x - 3, y + 4 - i * 5, size * 0.9);
       for (i = 0; i < it.c; i++) drawIcon("cup", x + 8 + (it.p ? 4 : -8), y - i * 7 - (it.p ? 6 : 0), size * 0.7);
@@ -242,7 +262,7 @@
       if (it.meal) drawIcon(MEAL_ICON[it.meal], x, y, size);
       else {
         drawIcon("plate", x, y, size);
-        for (i = 0; i < it.items.length; i++) drawIcon(ingIcon(it.items[i]), x - 6 + i * 7, y - 3 - i * 2, size * 0.5);
+        for (i = 0; i < it.items.length; i++) drawIcon(ingIcon(it.items[i]), x - 6 + i * 7, y - 3 - i * 2, size * 0.55);
       }
     }
   }
@@ -274,28 +294,40 @@
   var keys = {}, nearSt = null, nextGuest = 0, cheerUntil = 0, hint = null, warnAt = -99, wave = 1;
 
   function addSt(o) { ST.push(o); S[o.id] = o; return o; }
+  var stock = { cups: 0 };          // clean cups and glasses at the drinks station
+  var FLOOR = 166;                  // where the back wall with the stations ends
   function buildWorld() {
     var i, cx;
     ST = []; S = {}; tables = []; custs = []; spills = []; floats = [];
-    var ings = ["brot", "kaese", "tomate", "salat", "pasta"].filter(function (k) {
-      return cfg.menu.some(function (id) { return RECIPES[id].needs.indexOf(k) !== -1; });
+    function need(k) { return cfg.menu.some(function (id) { return RECIPES[id].needs.indexOf(k) !== -1; }); }
+    var soup = cfg.menu.indexOf("suppe") !== -1;
+    var top = function (o) { o.y = 96; o.h = 70; return addSt(o); };
+    top({ id: "washer", kind: "washer", name: "Geschirrspüler", tag: "Spüle", x: 4, w: 96, state: "idle", p: 0, c: 0, cp: 0, cc: 0, t: 0 });
+    top({ id: "plates", kind: "plates", name: "Tellerregal", tag: "Teller", x: 104, w: 58, n: cfg.plates });
+    // the four tubs of the ingredient counter, in the order they are painted
+    ["salat", "tomate", "zwiebel", "kaese"].forEach(function (k, n) {
+      var used = need(k) || (k === "tomate" && soup);
+      if (need("salat") || need("tomate") || need("zwiebel") || need("kaese") || soup)
+        top({ id: "crate-" + k, kind: "crate", ing: k, name: INGS[k].name, tag: INGS[k].name, x: 166 + n * 46, w: 46, off: !used, tub: n });
     });
-    ings.forEach(function (k, n) { addSt({ id: "crate-" + k, kind: "crate", ing: k, name: INGS[k].name, x: 8 + n * 56, y: 92, w: 54, h: 54 }); });
-    if (ings.indexOf("tomate") !== -1 || ings.indexOf("salat") !== -1) addSt({ id: "board", kind: "board", name: "Schneidebrett", x: 298, y: 92, w: 76, h: 54, item: null });
-    if (ings.indexOf("pasta") !== -1) addSt({ id: "stove", kind: "stove", name: "Herd", x: 382, y: 92, w: 76, h: 54, pot: "empty", t: 0 });
-    addSt({ id: "coffee", kind: "coffee", name: "Kaffeemaschine", x: 466, y: 92, w: 76, h: 54, state: "empty", t: 0 });
-    addSt({ id: "jar", kind: "jar", name: "Cookie-Glas", x: 550, y: 92, w: 60, h: 54 });
-    addSt({ id: "plates", kind: "plates", name: "Tellerregal", x: 618, y: 92, w: 84, h: 54, n: cfg.plates });
-    addSt({ id: "cups", kind: "cups", name: "Tassenregal", x: 706, y: 92, w: 86, h: 54, n: cfg.cups });
-    addSt({ id: "washer", kind: "washer", name: "Geschirrspüler", x: 6, y: 214, w: 58, h: 86, state: "idle", p: 0, c: 0, cp: 0, cc: 0, t: 0 });
-    addSt({ id: "bin", kind: "bin", name: "Abfalleimer", x: 8, y: 318, w: 50, h: 50 });
+    if (need("broetchen")) top({ id: "crate-broetchen", kind: "crate", ing: "broetchen", name: "Brötchen", tag: "Brot", x: 354, w: 48 });
+    if (need("tomate") || need("salat") || need("zwiebel")) top({ id: "board", kind: "board", name: "Schneidebrett", tag: "Schneiden", x: 406, w: 90, item: null });
+    if (soup) top({ id: "stove", kind: "stove", name: "Herd", tag: "Herd", x: 500, w: 86, pot: "empty", t: 0 });
+    top({ id: "coffee", kind: "coffee", name: "Kaffeemaschine", tag: "Kaffee", x: 592, w: 48, state: "empty", t: 0 });
+    if (cfg.menu.indexOf("saft") !== -1) top({ id: "juice", kind: "juice", name: "Saftspender", tag: "Saft", x: 640, w: 48 });
+    top({ id: "cake", kind: "cake", name: "Kuchentheke", tag: "Kuchen", x: 694, w: 102 });
+    addSt({ id: "bin", kind: "bin", name: "Abfalleimer", x: 8, y: 300, w: 50, h: 52 });
     for (i = 0; i < 3; i++) addSt({ id: "slot" + i, kind: "slot", name: "Anrichte", x: 230 + i * 114, y: 250, w: 112, h: 56, item: null });
     var xs = cfg.tables === 2 ? [290, 510] : cfg.tables === 3 ? [200, 400, 600] : [150, 330, 510, 690];
     for (i = 0; i < xs.length; i++) {
       cx = xs[i];
       tables.push(addSt({ id: "t" + i, kind: "table", name: "Tisch " + (i + 1), n: i + 1, cx: cx, x: cx - 44, y: 404, w: 88, h: 96, cust: null, p: 0, c: 0 }));
     }
+    stock.cups = cfg.cups;
     grid = null;
+    // fetch the painted pictures this shift needs
+    ["station-spuele", "station-getraenke", "station-pass", "teller-sauber", "teller-schmutzig", "station-zutaten", "station-schneiden", "station-herd"].forEach(ding);
+    cfg.menu.forEach(function (id) { ding(PAINTED[MEAL_ICON[id]]); RECIPES[id].needs.forEach(function (k) { if (PAINTED[ingIcon(k)]) ding(PAINTED[ingIcon(k)]); if (PAINTED[k]) ding(PAINTED[k]); }); });
   }
 
   /* ---------- walking: walls, counters and tables are in the way ---------- */
@@ -305,8 +337,8 @@
     return Math.hypot(dx, dy);
   }
   function free(x, y) {
-    if (x < 16 || x > W - 16 || y < 164 || y > H - 12) return false;
-    for (var i = 0; i < ST.length; i++) if (ST[i].y > 150 && rectDist(x, y, ST[i]) < R) return false;
+    if (x < 16 || x > W - 16 || y < FLOOR + 14 || y > H - 12) return false;
+    for (var i = 0; i < ST.length; i++) if (ST[i].y > FLOOR && rectDist(x, y, ST[i]) < R) return false;
     return true;
   }
   function makeGrid() {
@@ -317,8 +349,8 @@
   function stands(st) {
     var cx = st.x + st.w / 2, cy = st.y + st.h / 2;
     if (st.kind === "spill") return [{ x: cx, y: cy }];
-    if (st.y < 150) return [{ x: cx, y: 172 }];
-    if (st.kind === "washer" || st.kind === "bin") return [{ x: st.x + st.w + 20, y: cy }];
+    if (st.y < FLOOR) return [{ x: cx, y: FLOOR + 22 }];
+    if (st.kind === "bin") return [{ x: st.x + st.w + 20, y: cy }];
     if (st.kind === "slot") return [{ x: cx, y: st.y + st.h + 20 }, { x: cx, y: st.y - 20 }];
     return [{ x: cx, y: st.y + st.h + 20 }, { x: st.x - 20, y: cy + 22 }, { x: st.x + st.w + 20, y: cy + 22 }];
   }
@@ -384,13 +416,12 @@
   /* The ingredient as it goes on a plate, or null if it still has to be chopped or cooked. */
   function readyKey(it) {
     if (!it || it.t !== "ing") return null;
-    if (INGS[it.id].cook) return null;
     return INGS[it.id].chop && !it.chopped ? null : it.id;
   }
   function itemName(it) {
     if (!it) return "";
     if (it.t === "ing") return INGS[it.id].name;
-    if (it.t === "cup") return it.full ? "Espresso" : "Tasse";
+    if (it.t === "cup") return RECIPES[it.drink].name;
     if (it.t === "plate") return it.meal ? RECIPES[it.meal].name : "Teller";
     if (it.t === "dirty") return "Schmutziges Geschirr";
     if (it.t === "clean") return "Sauberes Geschirr";
@@ -409,15 +440,20 @@
 
   /* ---------- what E and F do at a station ----------
      Returns { e: { text, run }, f: { text, run }, hint }: whatever is possible right now. */
+  function restock(c) { S.plates.n += c.p; stock.cups += c.c; carry = null; sfx("tick"); }
   function options(st) {
     var c = carry, o = { e: null, f: null, hint: null }, key = readyKey(c), tb, i;
     function E(text, run) { o.e = { text: text, run: run }; }
     function F(text, run) { o.f = { text: text, run: run }; }
+    if (c && c.t === "clean" && (st.kind === "plates" || st.kind === "coffee" || st.kind === "juice")) {
+      E("Sauberes Geschirr einräumen", function () { restock(c); });
+      return o;
+    }
     if (st.kind === "crate") {
-      if (!c) E(st.name + " nehmen", function () { carry = { t: "ing", id: st.ing, chopped: false }; sfx("tick"); });
-      else if (c.t === "plate" && !INGS[st.ing].chop && !INGS[st.ing].cook && fits(c, st.ing)) E(st.name + " auf den Teller legen", function () { addTo(c, st.ing); });
+      if (st.off) o.hint = st.name + " brauchst du in dieser Schicht nicht.";
+      else if (!c) E(st.name + " nehmen", function () { carry = { t: "ing", id: st.ing, chopped: false }; sfx("tick"); });
+      else if (c.t === "plate" && !INGS[st.ing].chop && fits(c, st.ing)) E(st.name + " auf den Teller legen", function () { addTo(c, st.ing); });
       else if (c.t === "plate" && INGS[st.ing].chop) o.hint = st.name + " muss zuerst aufs Schneidebrett. Stell den Teller auf der Anrichte ab.";
-      else if (c.t === "plate" && INGS[st.ing].cook) o.hint = "Pasta kommt zuerst in den Topf. Stell den Teller auf der Anrichte ab.";
     } else if (st.kind === "board") {
       if (c && c.t === "ing" && INGS[c.id].chop && !c.chopped && !st.item) E(INGS[c.id].name + " aufs Brett legen", function () { st.item = c; carry = null; sfx("tick"); });
       else if (!c && st.item) E(INGS[st.item.id].name + " nehmen", function () { carry = st.item; st.item = null; });
@@ -427,35 +463,36 @@
         busyFor("chop", CHOP_TIME, function () { if (st.item) st.item.chopped = true; sfx("tick"); });
       });
     } else if (st.kind === "stove") {
-      if (st.pot === "empty" && c && c.t === "ing" && c.id === "pasta") E("Pasta in den Topf geben", function () {
+      if (st.pot === "empty" && c && c.t === "ing" && c.id === "tomate" && !c.chopped) E("Tomate in den Topf geben", function () {
         carry = null; st.pot = "cooking"; st.t = T;
         busyFor("stir", 0.7, function () {});
       });
-      else if (st.pot === "ready" && c && c.t === "plate" && fits(c, "pasta")) E("Pasta auf den Teller geben", function () { addTo(c, "pasta"); st.pot = "empty"; });
-      else if (st.pot === "ready") o.hint = "Die Pasta ist fertig! Hol sie mit einem Teller ab.";
+      else if (st.pot === "empty" && c && c.t === "ing" && c.id === "tomate") o.hint = "In die Suppe kommt eine ganze Tomate, keine geschnittene.";
+      else if (st.pot === "empty") o.hint = "Für die Suppe kommt eine ganze Tomate in den Topf.";
+      else if (st.pot === "ready" && c && c.t === "plate" && fits(c, "suppe")) E("Suppe in den Teller schöpfen", function () { addTo(c, "suppe"); st.pot = "empty"; });
+      else if (st.pot === "ready") o.hint = "Die Suppe ist fertig! Hol sie mit einem Teller ab.";
       else if (st.pot === "burnt" && !c) E("Angebranntes herausnehmen", function () { carry = { t: "burnt" }; st.pot = "empty"; });
       else if (st.pot === "burnt") o.hint = "Angebrannt! Mit leeren Händen herausnehmen und in den Abfalleimer.";
-      else if (st.pot === "cooking") o.hint = "Die Pasta kocht. Du kannst solange etwas anderes machen.";
+      else if (st.pot === "cooking") o.hint = "Die Suppe kocht. Du kannst solange etwas anderes machen.";
     } else if (st.kind === "coffee") {
-      if (st.state === "empty" && c && c.t === "cup" && !c.full) E("Tasse unterstellen", function () { carry = null; st.state = "cup"; sfx("tick"); });
-      else if (st.state === "ready" && !c) E("Espresso nehmen", function () { carry = { t: "cup", full: true }; st.state = "empty"; });
-      else if (st.state === "empty" && !c) o.hint = "Für einen Espresso brauchst du zuerst eine Tasse vom Tassenregal.";
+      if (st.state === "ready" && !c) E("Kaffee nehmen", function () { carry = { t: "cup", drink: "kaffee" }; st.state = "empty"; sfx("tick"); });
+      else if (st.state === "ready") o.hint = "Der Kaffee ist fertig. Zum Nehmen brauchst du freie Hände.";
       else if (st.state === "brewing") o.hint = "Der Kaffee läuft. Du kannst solange etwas anderes machen.";
-      if (st.state === "cup") F("Kaffeemaschine starten", function () { st.state = "brewing"; st.t = T; sfx("tick"); });
-    } else if (st.kind === "jar") {
-      if (c && fits(c, "cookie")) E("Cookie auf den Teller legen", function () { addTo(c, "cookie"); });
-      else if (!c) o.hint = "Für einen Cookie brauchst du zuerst einen Teller vom Tellerregal.";
-    } else if (st.kind === "plates" || st.kind === "cups") {
-      if (c && c.t === "clean") E("Sauberes Geschirr einräumen", function () { S.plates.n += c.p; S.cups.n += c.c; carry = null; sfx("tick"); });
-      else if (st.kind === "plates") {
-        if (!c && st.n > 0) E("Teller nehmen", function () { st.n--; carry = { t: "plate", items: [], meal: null }; sfx("tick"); });
-        else if (!c) o.hint = "Keine sauberen Teller mehr! Ab zum Geschirrspüler.";
-        else if (c.t === "plate" && !c.items.length) E("Teller zurückstellen", function () { st.n++; carry = null; });
-      } else {
-        if (!c && st.n > 0) E("Tasse nehmen", function () { st.n--; carry = { t: "cup", full: false }; sfx("tick"); });
-        else if (!c) o.hint = "Keine sauberen Tassen mehr! Ab zum Geschirrspüler.";
-        else if (c.t === "cup" && !c.full) E("Tasse zurückstellen", function () { st.n++; carry = null; });
+      if (st.state === "empty") {
+        if (stock.cups > 0) F("Kaffee kochen", function () { stock.cups--; st.state = "brewing"; st.t = T; sfx("tick"); });
+        else o.hint = "Keine sauberen Tassen mehr! Ab zum Geschirrspüler.";
       }
+    } else if (st.kind === "juice") {
+      if (!c && stock.cups > 0) E("Saft einschenken", function () { stock.cups--; carry = { t: "cup", drink: "saft" }; sfx("tick"); });
+      else if (!c) o.hint = "Keine sauberen Gläser mehr! Ab zum Geschirrspüler.";
+      else o.hint = "Zum Einschenken brauchst du freie Hände.";
+    } else if (st.kind === "cake") {
+      if (c && fits(c, "kuchen")) E("Kuchen auf den Teller legen", function () { addTo(c, "kuchen"); });
+      else if (!c) o.hint = "Für ein Stück Kuchen brauchst du zuerst einen Teller vom Tellerregal.";
+    } else if (st.kind === "plates") {
+      if (!c && st.n > 0) E("Teller nehmen", function () { st.n--; carry = { t: "plate", items: [], meal: null }; sfx("tick"); });
+      else if (!c) o.hint = "Keine sauberen Teller mehr! Ab zum Geschirrspüler.";
+      else if (c.t === "plate" && !c.items.length) E("Teller zurückstellen", function () { st.n++; carry = null; });
     } else if (st.kind === "slot") {
       if (c && st.item && st.item.t === "plate" && key && fits(st.item, key)) E(itemName(c) + " auf den Teller legen", function () { addTo(st.item, key); carry = null; });
       else if (c && c.t === "plate" && st.item && readyKey(st.item) && fits(c, readyKey(st.item))) E(itemName(st.item) + " auf den Teller legen", function () { addTo(c, readyKey(st.item)); st.item = null; });
@@ -478,10 +515,10 @@
     } else if (st.kind === "bin") {
       if (c && (c.t === "ing" || c.t === "burnt")) E(itemName(c) + " wegwerfen", function () { if (c.t === "ing") stat.waste++; carry = null; });
       else if (c && c.t === "plate" && c.items.length) E("Essen wegwerfen", function () { stat.waste++; carry = { t: "dirty", p: 1, c: 0 }; });
-      else if (c && c.t === "cup" && c.full) E("Espresso wegschütten", function () { stat.waste++; carry = { t: "dirty", p: 0, c: 1 }; });
+      else if (c && c.t === "cup") E(itemName(c) + " wegschütten", function () { stat.waste++; carry = { t: "dirty", p: 0, c: 1 }; });
     } else if (st.kind === "table") {
       tb = st.cust;
-      var id = c && c.t === "plate" && c.meal ? c.meal : c && c.t === "cup" && c.full ? "espresso" : null;
+      var id = c && c.t === "plate" && c.meal ? c.meal : c && c.t === "cup" ? c.drink : null;
       if (id && tb && tb.state === "wait") E(RECIPES[id].name + " servieren", function () { serve(st, id); });
       else if (id && tb && tb.state === "think") o.hint = tb.who.name + " überlegt noch.";
       else if (st.p + st.c > 0 && (!c || (c.t === "dirty" && c.p + c.c < 4))) E("Tisch abräumen", function () {
@@ -519,7 +556,7 @@
     }
     item.done = true; carry = null;
     stat.items++; save.meals++;
-    if (id === "espresso") g.cups++; else g.plates++;
+    if (RECIPES[id].drink) g.cups++; else g.plates++;
     points(25, table.cx, table.y - 10);
     if (g.order.every(function (it) { return it.done; })) {
       var part = cfg.relaxed ? 1 : clamp(g.patience / g.patienceMax, 0, 1);
@@ -566,8 +603,8 @@
     for (i = 0; i < n; i++) {
       var liked = who.likes.filter(function (k) { return pool.indexOf(k) !== -1; });
       id = liked.length && Math.random() < 0.7 ? liked[rand(liked.length)] : pool[rand(pool.length)];
-      if (cfg.hints && stat.arrived === 0) id = "cookie";
-      if (cfg.hints && stat.arrived === 1) id = "espresso";
+      if (cfg.hints && stat.arrived === 0) id = "kuchen";
+      if (cfg.hints && stat.arrived === 1) id = "kaffee";
       pool.splice(pool.indexOf(id), 1);
       order.push({ id: id, done: false });
     }
@@ -647,23 +684,23 @@
   function updateStations() {
     var st = S.stove, co = S.coffee, wa = S.washer;
     if (st) {
-      if (st.pot === "cooking" && T - st.t >= COOK_TIME) { st.pot = "ready"; st.t = T; sfx("topf"); say("Die Pasta ist fertig! Hol sie mit einem Teller, bevor sie anbrennt."); }
+      if (st.pot === "cooking" && T - st.t >= COOK_TIME) { st.pot = "ready"; st.t = T; sfx("topf"); say("Die Suppe ist fertig! Hol sie mit einem Teller, bevor sie anbrennt."); }
       else if (st.pot === "ready" && T - st.t >= cfg.burn) {
         st.pot = "burnt"; stat.burnt++; stat.combo = 0;
-        points(-10, st.x + st.w / 2, 170); rep(-0.15);
-        sfx("rauch"); say("Oh nein, die Pasta ist angebrannt! Herausnehmen, in den Abfalleimer und nochmal von vorn.");
+        points(-10, st.x + st.w / 2, 190); rep(-0.15);
+        sfx("rauch"); say("Oh nein, die Suppe ist angebrannt! Herausnehmen, in den Abfalleimer und nochmal von vorn.");
       }
     }
     if (co.state === "brewing" && T - co.t >= BREW_TIME) { co.state = "ready"; sfx("kaffee"); }
     if (wa.state === "running" && T - wa.t >= cfg.wash) {
       wa.state = "done"; wa.cp = wa.p; wa.cc = wa.c;
-      stat.washed += wa.p + wa.c; points(10 * (wa.p + wa.c), wa.x + 60, wa.y);
+      stat.washed += wa.p + wa.c; points(10 * (wa.p + wa.c), wa.x + 60, 190);
       wa.p = wa.c = 0;
       sfx("spueler"); say("Der Geschirrspüler ist fertig. Ausräumen und ins Regal stellen!");
     }
     if (co.state === "brewing" && wa.state === "running" && st && st.pot === "cooking") stat.multi = true;
     // a warning before the clean dishes run out
-    if ((S.plates.n === 0 || S.cups.n === 0) && T - warnAt > 12 && wa.state !== "running") {
+    if ((S.plates.n === 0 || stock.cups === 0) && T - warnAt > 12 && wa.state !== "running") {
       warnAt = T;
       say(S.plates.n === 0 ? "Achtung: keine sauberen Teller mehr! Tische abräumen und den Geschirrspüler starten." : "Achtung: keine sauberen Tassen mehr! Tische abräumen und den Geschirrspüler starten.");
     }
@@ -690,16 +727,18 @@
     }
     return null;
   }
+  function isCut(m) { return !!INGS[m] && INGS[m].chop; }
   function sourceNow(m) {
-    if (m === "cookie") return S.jar;
-    if (m === "brot" || m === "kaese") return S["crate-" + m];
-    if (m === "pasta") return S.stove && S.stove.pot === "ready" ? S.stove : null;
+    if (m === "kuchen") return S.cake;
+    if (m === "broetchen" || m === "kaese") return S["crate-" + m];
+    if (m === "suppe") return S.stove && S.stove.pot === "ready" ? S.stove : null;
     if (S.board && S.board.item && S.board.item.chopped && S.board.item.id === m) return S.board;
     return slots().filter(function (s) { return s.item && s.item.t === "ing" && s.item.chopped && s.item.id === m; })[0] || null;
   }
+  var forPot = false;               // the helper fetched this tomato for the soup pot
   function produce(m) {
-    if (m === "tomate" || m === "salat") return S.board && !S.board.item ? act(S["crate-" + m], "e") : null;
-    if (m === "pasta") return S.stove && S.stove.pot === "empty" ? act(S["crate-pasta"], "e") : null;
+    if (isCut(m)) return S.board && !S.board.item ? act(S["crate-" + m], "e") : null;
+    if (m === "suppe" && S.stove && S.stove.pot === "empty") { forPot = true; return act(S["crate-tomate"], "e"); }
     return null;
   }
   function dishJob(urgent) {
@@ -708,7 +747,7 @@
     for (i = 0; i < tables.length; i++) if (tables[i].p + tables[i].c > 0) return act(tables[i], "e");
     var s = slots().filter(function (x) { return x.item && x.item.t === "dirty"; })[0];
     if (s && wa.state === "idle" && wa.p + wa.c < WASH_ROOM) return act(s, "e");
-    if (wa.state === "idle" && wa.p + wa.c > 0 && (urgent || wa.p + wa.c >= 3 || S.plates.n <= 1 || S.cups.n <= 1)) return act(wa, "f");
+    if (wa.state === "idle" && wa.p + wa.c > 0 && (urgent || wa.p + wa.c >= 3 || S.plates.n <= 1 || stock.cups <= 1)) return act(wa, "f");
     return null;
   }
   function plan() {
@@ -723,12 +762,9 @@
       }
       if (c.t === "clean") return act(S.plates, "e");
       if (c.t === "burnt") return act(S.bin, "e");
-      if (c.t === "cup") {
-        if (c.full) { st = tableFor("espresso"); return st ? act(st, "e") : park(); }
-        return co.state === "empty" ? act(co, "e") : act(S.cups, "e");
-      }
+      if (c.t === "cup") { st = tableFor(c.drink); return st ? act(st, "e") : park(); }
       if (c.t === "ing") {
-        if (c.id === "pasta") return pot && pot.pot === "empty" ? act(pot, "e") : act(S.bin, "e");
+        if (c.id === "tomate" && !c.chopped && forPot && pot && pot.pot === "empty") return act(pot, "e");
         if (INGS[c.id].chop && !c.chopped) return bd && !bd.item ? act(bd, "e") : park();
         st = sl.filter(function (s) { return s.item && s.item.t === "plate" && fits(s.item, c.id); })[0];
         return st ? act(st, "e") : park();
@@ -743,18 +779,18 @@
       }
       return null;
     }
+    forPot = false;
     if (pot && pot.pot === "burnt") return act(pot, "e");
     if (spills.length) return act(spills[0], "f");
     if (bd && bd.item && !bd.item.chopped) return act(bd, "f");
-    if (co.state === "cup") return act(co, "f");
-    if (co.state === "ready" && need.indexOf("espresso") !== -1) return act(co, "e");
+    if (co.state === "ready" && need.indexOf("kaffee") !== -1) return act(co, "e");
     for (i = 0; i < sl.length; i++) {              // finished things parked on the counter
       it = sl[i].item;
       if (it && it.t === "plate" && it.meal && need.indexOf(it.meal) !== -1) return act(sl[i], "e");
-      if (it && it.t === "cup" && it.full && need.indexOf("espresso") !== -1) return act(sl[i], "e");
+      if (it && it.t === "cup" && need.indexOf(it.drink) !== -1) return act(sl[i], "e");
     }
-    if (co.state !== "empty") drop(need, "espresso");
-    if ((S.plates.n === 0 || S.cups.n === 0) && (job = dishJob(true))) return job;
+    if (co.state !== "empty") drop(need, "kaffee");
+    if ((S.plates.n === 0 || stock.cups === 0) && (job = dishJob(true))) return job;
     for (i = 0; i < sl.length; i++) {              // plates that are half done
       it = sl[i].item;
       if (!it || it.t !== "plate" || it.meal) continue;
@@ -765,8 +801,9 @@
       for (var k = 0; k < miss.length; k++) { job = produce(miss[k]); if (job) return job; }
     }
     for (i = 0; i < need.length; i++) {            // start something new
-      if (need[i] === "espresso") { if (co.state === "empty" && S.cups.n > 0) return act(S.cups, "e"); continue; }
-      if (need[i] === "pasta" && pot && pot.pot === "empty") return act(S["crate-pasta"], "e");
+      if (need[i] === "kaffee") { if (co.state === "empty" && stock.cups > 0) return act(co, "f"); continue; }
+      if (need[i] === "saft") { if (S.juice && stock.cups > 0) return act(S.juice, "e"); continue; }
+      if (need[i] === "suppe" && pot && pot.pot === "empty") return produce("suppe");
       if (S.plates.n > 0 && sl.some(function (s) { return !s.item; })) return act(S.plates, "e");
     }
     if (bd && bd.item && bd.item.chopped) return act(bd, "e");       // nobody wants it any more: clear the board
@@ -898,13 +935,13 @@
       var r = RECIPES[id], row = document.createElement("div"), cv = document.createElement("canvas"), p = document.createElement("p"), x = 30;
       row.className = "golden__rezept"; cv.width = 660; cv.height = 96;
       ctx = cv.getContext("2d"); ctx.scale(2, 2);
-      var parts = id === "espresso" ? ["cup"] : ["plate"].concat(r.needs.map(function (k) { return INGS[k] && (INGS[k].chop || INGS[k].cook) ? k : k; }));
+      var parts = r.drink ? [] : ["plate"].concat(r.needs);
       parts.forEach(function (k, n) {
         if (n) label("+", x - 23, 24, 18, CHOC, true);
         drawIcon(k, x, 26, 30); x += 46;
         if (INGS[k] && INGS[k].chop) { label("✂", x - 46, 44, 11, "#C8392D"); }
       });
-      label("=", x - 20, 24, 20, CHOC, true);
+      if (parts.length) label("=", x - 20, 24, 20, CHOC, true); else x = 18;
       drawIcon(MEAL_ICON[id], x + 12, 26, 36);
       p.innerHTML = "<b>" + r.name + "</b><br>" + r.how;
       row.appendChild(cv); row.appendChild(p); box0.appendChild(row);
@@ -927,14 +964,14 @@
     if (vx || vy) {
       d = Math.hypot(vx, vy); P.path = null; P.then = null;
       move(vx / d * speed, vy / d * speed);
-      P.moving = true; if (vx) P.dir = vx; P.up = vy < 0 && !vx;
+      P.moving = true; if (vx) P.dir = vx; P.up = vy < 0 && !vx; P.down = vy > 0 && !vx;
     } else if (P.path && P.path.length) {
       var g = P.path[0], dx = g.x - P.x, dy = g.y - P.y;
       d = Math.hypot(dx, dy);
       if (d <= speed) {
         P.x = g.x; P.y = g.y; P.path.shift();
         if (!P.path.length) { P.path = null; var th = P.then; P.then = null; if (th) th(); }
-      } else { P.x += dx / d * speed; P.y += dy / d * speed; if (Math.abs(dx) > 2) P.dir = dx > 0 ? 1 : -1; P.up = dy < 0 && Math.abs(dy) > Math.abs(dx) * 1.5; }
+      } else { P.x += dx / d * speed; P.y += dy / d * speed; if (Math.abs(dx) > 2) P.dir = dx > 0 ? 1 : -1; P.up = dy < 0 && Math.abs(dy) > Math.abs(dx) * 1.5; P.down = dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.5; }
       P.moving = true;
     } else P.moving = false;
   }
@@ -963,20 +1000,24 @@
   }
 
   /* ---------- drawing ---------- */
-  function drawStrip(name, part, x, y, h) {
+  /* One cell of a picture strip. f = which cell; flip mirrors it (the side walk is painted to the right). */
+  function drawCell(name, f, x, y, h, flip) {
     var img = strips[name], n = STRIPS[name];
     if (!ready(img)) return false;
-    var cw = img.naturalWidth / n, f = clamp(Math.floor(part * n), 0, n - 1), w = h * cw / img.naturalHeight;
-    ctx.drawImage(img, f * cw, 0, cw, img.naturalHeight, x - w / 2, y - h, w, h);
+    var cw = img.naturalWidth / n, w = h * cw / img.naturalHeight;
+    f = clamp(Math.floor(f), 0, n - 1);
+    if (flip) { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(img, f * cw, 0, cw, img.naturalHeight, -w / 2, y - h, w, h); ctx.restore(); }
+    else ctx.drawImage(img, f * cw, 0, cw, img.naturalHeight, x - w / 2, y - h, w, h);
     return true;
   }
+  function drawStrip(name, part, x, y, h) { return drawCell(name, part * STRIPS[name], x, y, h, false); }
   function shadow(x, y, r) { ctx.fillStyle = "rgba(58,29,18,0.22)"; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.3, 0, 0, Math.PI * 2); ctx.fill(); }
   function stressed() {
     var waiting = custs.filter(function (g) { return g.state === "wait"; });
     return waiting.length >= 3 || waiting.some(function (g) { return !cfg.relaxed && g.patience / g.patienceMax < 0.25; }) || (S.stove && S.stove.pot === "burnt");
   }
   function drawPlayer(now) {
-    var x = P.x, y = P.y + 6, h = 78, drawn = false, w;
+    var x = P.x, y = P.y + 6, h = 84, drawn = false, w;
     shadow(x, y, 22);
     if (focusOn()) {
       var glow = ctx.createRadialGradient(x, y - 36, 8, x, y - 36, 62);
@@ -989,24 +1030,30 @@
       else if (lock.kind === "mop") drawn = drawStrip("wischen", p, x, y + 4, 96);
       else if (lock.kind === "stir") drawn = drawStrip("kochen", 0.3 + p * 0.3, x + 10, y + 4, 100);
       else if (lock.kind === "wash") drawn = drawStrip("spuelen", 0.2 + p * 0.5, x - 12, y + 4, 100);
-    } else if (!P.moving && T < cheerUntil && phase !== "pause") drawn = drawStrip("jubel", (now / 900) % 1, x, y, 88);
-    else if (!P.moving && !carry && stressed()) drawn = drawStrip("stress", ((now / 2600) % 1) * 0.66, x, y, 86);
-    if (!drawn) {
-      var img = P.moving && P.up && ready(back) ? back : front;
-      if (ready(img)) {
-        w = h * img.naturalWidth / img.naturalHeight;
+    } else if (P.moving) {
+      var step = (now / 120) % 4;
+      if (P.up) drawn = drawCell("gehen-hinten", step, x, y, h, false);
+      else if (P.down) drawn = drawCell("gehen-vorn", step, x, y, h, false);
+      else drawn = drawCell("gehen-seite", step, x, y, h, P.dir < 0);
+    }
+    else if (T < cheerUntil && phase !== "pause") drawn = drawStrip("jubel", (now / 900) % 1, x, y, 90);
+    else if (!carry && stressed()) drawn = drawStrip("stress", ((now / 2600) % 1) * 0.66, x, y, 88);
+    else drawn = drawCell("gehen-vorn", 1, x, y, h, false);
+    if (!drawn) {                                // the pictures are still on their way: his shop picture
+      if (ready(front)) {
+        w = h * front.naturalWidth / front.naturalHeight;
         ctx.save();
         ctx.translate(x, y - (P.moving ? Math.abs(Math.sin(now / 80)) * 6 : 0));
         ctx.rotate(P.moving ? Math.sin(now / 80) * 0.07 : 0);
-        ctx.drawImage(img, -w / 2, -h, w, h);
+        ctx.drawImage(front, -w / 2, -h, w, h);
         ctx.restore();
       } else { ctx.fillStyle = "#DFA043"; ctx.beginPath(); ctx.arc(x, y - 36, 28, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = CHOC; ctx.stroke(); }
     }
     if (carry) {
-      var cy = y - h - 18 + Math.sin(now / 260) * 2;
-      ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.beginPath(); ctx.arc(x, cy, 21, 0, Math.PI * 2); ctx.fill();
+      var cy = y - h - 20 + Math.sin(now / 260) * 2;
+      ctx.fillStyle = "rgba(255,255,255,0.94)"; ctx.beginPath(); ctx.arc(x, cy, 23, 0, Math.PI * 2); ctx.fill();
       ctx.lineWidth = 2.5; ctx.strokeStyle = CHOC; ctx.stroke();
-      drawItem(carry, x, cy, 30);
+      drawItem(carry, x, cy, 32);
     }
   }
 
@@ -1015,89 +1062,111 @@
     // the floor: warm checkerboard tiles
     for (y = 0; y < 12; y++) for (x = 0; x < 20; x++) {
       ctx.fillStyle = (x + y) % 2 ? "#F3DDB4" : "#E9C993";
-      ctx.fillRect(x * 40, 148 + y * 40, 40, 40);
+      ctx.fillRect(x * 40, FLOOR - 6 + y * 40, 40, 40);
     }
-    // the back wall with the long counter
-    ctx.fillStyle = "#FFF3D6"; ctx.fillRect(0, 76, W, 18);
-    ctx.fillStyle = "#D99A4E"; ctx.fillRect(0, 90, W, 46);
-    ctx.fillStyle = "#B47A36"; ctx.fillRect(0, 136, W, 14);
-    ctx.fillStyle = CHOC; ctx.fillRect(0, 74, W, 3); ctx.fillRect(0, 134, W, 2.5); ctx.fillRect(0, 148, W, 3);
+    // the back wall: cream with a wooden rail, the stations stand in front of it
+    ctx.fillStyle = "#FFF3D6"; ctx.fillRect(0, 74, W, FLOOR - 74);
+    ctx.fillStyle = "#F4DFB3"; for (x = 0; x < W; x += 50) ctx.fillRect(x, 74, 2, FLOOR - 74);
+    ctx.fillStyle = "#C98B4D"; ctx.fillRect(0, 100, W, 7);
+    ctx.fillStyle = "#B47A36"; ctx.fillRect(0, FLOOR - 9, W, 9);
+    ctx.fillStyle = CHOC; ctx.fillRect(0, 74, W, 3); ctx.fillRect(0, FLOOR - 1, W, 3);
   }
-  function tag(text, st) { label(text, st.x + st.w / 2, 142, 9.5, "#FFF3D6"); }
+  /* A painted station, standing on the floor line and as wide as its place. */
+  function stationPic(name, x, w) {
+    var img = ding(name);
+    if (!ready(img)) return false;
+    var h = w * img.naturalHeight / img.naturalWidth;
+    ctx.drawImage(img, x, FLOOR - h, w, h);
+    return true;
+  }
+  function tag(text, cx) {
+    ctx.font = "700 10px Andika, Verdana, sans-serif";
+    var w = ctx.measureText(text).width + 10;
+    box(cx - w / 2, FLOOR + 2, w, 14, 7, "rgba(58,29,18,0.82)", 0);
+    label(text, cx, FLOOR + 9.5, 10, "#FFF3D6");
+  }
+  function badge(x, y, n, text) {
+    ctx.fillStyle = n === 0 ? "#E5392B" : n === 1 ? "#F2B632" : "#3FA64B";
+    ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = CHOC; ctx.stroke();
+    label(text || String(n), x, y + 1, 13, "#FFFFFF", true);
+  }
   function drawTop(now) {
+    var zut = false, drinks = false;
     ST.forEach(function (st) {
-      if (st.y > 150) return;
-      var cx = st.x + st.w / 2, part;
-      if (st.kind === "crate") {
-        box(st.x + 3, 96, st.w - 6, 36, 5, "#C98B4D");
-        ctx.fillStyle = "rgba(58,29,18,0.25)"; ctx.fillRect(st.x + 6, 108, st.w - 12, 2); ctx.fillRect(st.x + 6, 120, st.w - 12, 2);
-        drawIcon(st.ing, cx, 112, 30); tag(st.name, st);
+      if (st.y > FLOOR) return;
+      var cx = st.x + st.w / 2, part, i;
+      if (st.kind === "washer") {
+        if (!stationPic("station-spuele", st.x, st.w)) { box(st.x + 4, 104, st.w - 8, 60, 7, "#6FB9B0"); }
+        for (i = 0; i < st.p + st.c; i++) drawIcon(i < st.p ? "dirtyPlate" : "dirtyCup", st.x + 16 + i * 20, 92, 18);
+        if (st.state === "running") {
+          ctx.fillStyle = "rgba(255,255,255,0.9)";
+          for (i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(st.x + 56 + rnd(i) * 30 + Math.sin(now / 150 + i) * 3, 118 + ((now / 700 + rnd(i + 5)) % 1) * 30, 3.2, 0, Math.PI * 2); ctx.fill(); }
+          ring(st.x + st.w - 14, 92, 10, (T - st.t) / cfg.wash, "#F2B632");
+        } else if (st.state === "done") {
+          for (i = 0; i < st.cp + st.cc; i++) drawIcon(i < st.cp ? "plate" : "cup", st.x + 16 + i * 20, 92, 18);
+          ctx.fillStyle = "#3FA64B"; star(st.x + st.w - 14, 92, 11 + Math.sin(now / 130) * 1.5);
+        }
+      } else if (st.kind === "plates") {
+        box(st.x + 3, 132, st.w - 6, 30, 4, "#C98B4D");
+        ctx.fillStyle = "#B47A36"; ctx.fillRect(st.x + 5, 146, st.w - 10, 14);
+        if (st.n > 0) drawIcon("stack", cx, 124 + (4 - Math.min(4, st.n)) * 3, 30 + Math.min(4, st.n) * 3);
+        badge(st.x + st.w - 12, 100, st.n);
+      } else if (st.kind === "crate" && st.tub !== undefined) {
+        if (!zut) {
+          zut = true;
+          if (!stationPic("station-zutaten", 166, 184)) box(168, 112, 180, 52, 6, "#C98B4D");
+        }
+        if (st.off) { ctx.fillStyle = "rgba(58,29,18,0.55)"; ctx.fillRect(st.x + 3, 82, st.w - 5, 24); }
+        else if (!ready(ding("station-zutaten"))) drawIcon(st.ing, cx, 128, 26);
+      } else if (st.kind === "crate") {
+        box(st.x + 3, 126, st.w - 6, 38, 6, "#C98B4D");
+        ctx.fillStyle = "rgba(58,29,18,0.25)"; ctx.fillRect(st.x + 6, 142, st.w - 12, 2); ctx.fillRect(st.x + 6, 152, st.w - 12, 2);
+        drawIcon(st.ing, cx - 6, 122, 26); drawIcon(st.ing, cx + 7, 126, 26);
       } else if (st.kind === "board") {
-        box(st.x + 8, 98, st.w - 16, 32, 6, "#F1CF95");
-        ctx.fillStyle = "#C9CED3"; ctx.beginPath(); ctx.moveTo(st.x + st.w - 20, 101); ctx.lineTo(st.x + st.w - 12, 101); ctx.lineTo(st.x + st.w - 12, 119); ctx.closePath(); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = CHOC; ctx.stroke();
-        ctx.fillStyle = CHOC; ctx.fillRect(st.x + st.w - 15, 119, 5, 9);
-        if (st.item) drawItem(st.item, cx - 6, 114, 28);
-        tag("Schneidebrett", st);
+        if (!stationPic("station-schneiden", st.x, st.w)) box(st.x + 6, 112, st.w - 12, 52, 6, "#F1CF95");
+        if (st.item) {
+          ctx.fillStyle = "rgba(255,255,255,0.94)"; ctx.beginPath(); ctx.arc(cx, 96, 17, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = st.item.chopped ? "#3FA64B" : CHOC; ctx.stroke();
+          drawItem(st.item, cx, 96, 25);
+        }
       } else if (st.kind === "stove") {
-        box(st.x + 4, 96, st.w - 8, 36, 5, "#5E6B73");
-        oval(cx, 114, 24, 13, st.pot === "burnt" ? "#2A2422" : "#AEB8BE");
-        oval(cx, 113, 18, 9, st.pot === "empty" ? "#7D8A91" : st.pot === "burnt" ? "#151210" : st.pot === "ready" ? "#F2D27A" : "#9FD3EE", 1.6);
+        if (!stationPic("station-herd", st.x, st.w)) box(st.x + 4, 108, st.w - 8, 56, 5, "#5E6B73");
         if (st.pot === "cooking") {
           part = (T - st.t) / COOK_TIME;
-          ctx.fillStyle = "rgba(255,255,255,0.8)";
-          for (var b = 0; b < 3; b++) { var by = ((now / 500 + b * 0.33) % 1); ctx.globalAlpha = 1 - by; ctx.beginPath(); ctx.arc(cx - 8 + b * 8 + Math.sin(now / 200 + b) * 2, 108 - by * 22, 3 + by * 3, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          for (var b = 0; b < 3; b++) { var by = ((now / 500 + b * 0.33) % 1); ctx.globalAlpha = 1 - by; ctx.beginPath(); ctx.arc(st.x + 18 + b * 7 + Math.sin(now / 200 + b) * 2, 100 - by * 20, 3 + by * 3, 0, Math.PI * 2); ctx.fill(); }
           ctx.globalAlpha = 1;
-          ring(st.x + st.w - 12, 100, 9, part, "#F2B632");
+          ring(st.x + st.w - 14, 92, 10, part, "#F2B632");
         } else if (st.pot === "ready") {
           part = 1 - (T - st.t) / cfg.burn;
-          ring(st.x + st.w - 12, 100, 9 + Math.sin(now / 120) * 1.5, part, part < 0.35 ? "#E5392B" : "#3FA64B");
+          ctx.fillStyle = "rgba(255,255,255,0.94)"; ctx.beginPath(); ctx.arc(st.x + 24, 92, 17, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = CHOC; ctx.stroke();
+          drawIcon("suppe", st.x + 24, 92, 24);
+          ring(st.x + st.w - 14, 92, 10 + Math.sin(now / 120) * 1.5, part, part < 0.35 ? "#E5392B" : "#3FA64B");
         } else if (st.pot === "burnt") {
-          ctx.fillStyle = "rgba(60,55,52,0.75)";
-          for (var q = 0; q < 4; q++) { var qy = ((now / 900 + q * 0.25) % 1); ctx.globalAlpha = 0.8 * (1 - qy); ctx.beginPath(); ctx.arc(cx - 10 + q * 7 + Math.sin(now / 300 + q * 2) * 4, 106 - qy * 30, 5 + qy * 7, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = "rgba(50,45,42,0.8)";
+          for (var q = 0; q < 5; q++) { var qy = ((now / 900 + q * 0.2) % 1); ctx.globalAlpha = 0.85 * (1 - qy); ctx.beginPath(); ctx.arc(st.x + 14 + q * 8 + Math.sin(now / 300 + q * 2) * 4, 106 - qy * 34, 6 + qy * 8, 0, Math.PI * 2); ctx.fill(); }
           ctx.globalAlpha = 1;
+          drawIcon("burnt", st.x + st.w - 16, 94, 22);
         }
-        tag("Herd", st);
-      } else if (st.kind === "coffee") {
-        box(st.x + 10, 80, st.w - 20, 50, 7, "#6FB9B0");
-        box(st.x + 18, 86, st.w - 36, 12, 3, "#3E7F78", 1.6);
-        ctx.fillStyle = CHOC; ctx.fillRect(cx - 3, 98, 6, 8);
-        box(st.x + 16, 122, st.w - 32, 8, 2, "#3E7F78", 1.6);
-        if (st.state !== "empty") drawIcon(st.state === "ready" ? "espresso" : "cup", cx, 116, 20);
-        if (st.state === "brewing") { ctx.fillStyle = "#5A3219"; ctx.fillRect(cx - 1.2, 104, 2.4, 6); ring(st.x + st.w - 10, 88, 9, (T - st.t) / BREW_TIME, "#F2B632"); }
-        if (st.state === "ready") { ctx.fillStyle = "#3FA64B"; star(st.x + st.w - 10, 88, 9 + Math.sin(now / 130) * 1.5); }
-        tag("Kaffeemaschine", st);
-      } else if (st.kind === "jar") {
-        box(cx - 17, 92, 34, 38, 9, "rgba(210,236,240,0.85)");
-        box(cx - 12, 86, 24, 8, 3, "#C8392D", 1.8);
-        drawIcon("cookie", cx - 5, 120, 15); drawIcon("cookie", cx + 6, 116, 15); drawIcon("cookie", cx, 107, 15);
-        tag("Cookies", st);
-      } else if (st.kind === "plates" || st.kind === "cups") {
-        box(st.x + 6, 96, st.w - 12, 36, 5, "#F6E6C2");
-        for (var k = 0; k < Math.min(st.n, 4); k++) {
-          if (st.kind === "plates") drawIcon("plate", cx - 12, 122 - k * 5, 30);
-          else drawIcon("cup", st.x + 18 + k * 12, 116, 17);
+      } else if (st.kind === "coffee" || st.kind === "juice") {
+        if (!drinks) {
+          drinks = true;
+          if (!stationPic("station-getraenke", 592, 96)) box(596, 108, 88, 56, 7, "#6FB9B0");
+          badge(680, 84, stock.cups);
         }
-        ctx.fillStyle = st.n === 0 ? "#E5392B" : st.n === 1 ? "#F2B632" : "#3FA64B";
-        ctx.beginPath(); ctx.arc(st.x + st.w - 16, 102, 11, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = CHOC; ctx.stroke();
-        label(String(st.n), st.x + st.w - 16, 103, 13, "#FFFFFF", true);
-        tag(st.kind === "plates" ? "Teller" : "Tassen", st);
+        if (st.kind === "coffee" && st.state === "brewing") ring(st.x + 14, 88, 10, (T - st.t) / BREW_TIME, "#F2B632");
+        if (st.kind === "coffee" && st.state === "ready") {
+          ctx.fillStyle = "rgba(255,255,255,0.94)"; ctx.beginPath(); ctx.arc(st.x + 18, 90, 16 + Math.sin(now / 130) * 1.2, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#3FA64B"; ctx.stroke();
+          drawIcon("kaffee", st.x + 18, 90, 23);
+        }
+      } else if (st.kind === "cake") {
+        if (!stationPic("station-pass", st.x, st.w)) box(st.x + 4, 120, st.w - 8, 44, 6, "#D99A4E");
+        drawIcon("kuchen", cx - 20, 128, 24); drawIcon("kuchen", cx + 14, 128, 24);
       }
+      tag(st.tag || st.name, cx);
     });
   }
-  function drawSide(now) {
-    var wa = S.washer, bin = S.bin, i;
-    box(wa.x, wa.y, wa.w, wa.h, 7, "#6FB9B0");
-    box(wa.x + 6, wa.y + 20, wa.w - 12, wa.h - 28, 5, wa.state === "running" ? "#BDE7F5" : "#3E7F78", 1.8);
-    label("Spüler", wa.x + wa.w / 2, wa.y + 11, 10, "#FFFFFF");
-    for (i = 0; i < wa.p + wa.c; i++) drawIcon(i < wa.p ? "dirtyPlate" : "dirtyCup", wa.x + 18 + (i % 2) * 22, wa.y + 38 + Math.floor(i / 2) * 24, 18);
-    if (wa.state === "running") {
-      ctx.fillStyle = "rgba(255,255,255,0.9)";
-      for (i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(wa.x + 14 + rnd(i) * 30 + Math.sin(now / 150 + i) * 3, wa.y + 30 + ((now / 700 + rnd(i + 5)) % 1) * 44, 3.5, 0, Math.PI * 2); ctx.fill(); }
-      ring(wa.x + wa.w + 4, wa.y + 6, 10, (T - wa.t) / cfg.wash, "#F2B632");
-    } else if (wa.state === "done") {
-      for (i = 0; i < wa.cp + wa.cc; i++) drawIcon(i < wa.cp ? "plate" : "cup", wa.x + 18 + (i % 2) * 22, wa.y + 38 + Math.floor(i / 2) * 24, 18);
-      ctx.fillStyle = "#3FA64B"; star(wa.x + wa.w + 4, wa.y + 6, 11 + Math.sin(now / 130) * 1.5);
-    }
+  function drawSide() {
+    var bin = S.bin;
     box(bin.x + 6, bin.y + 8, bin.w - 12, bin.h - 10, 6, "#8E979C");
     box(bin.x + 2, bin.y + 2, bin.w - 4, 10, 4, "#5E6B73");
     label("Abfall", bin.x + bin.w / 2, bin.y + 32, 9.5, "#FFFFFF");
@@ -1116,24 +1185,30 @@
   function drawTable(t, now) {
     var g = t.cust, cx = t.cx, i, n;
     if (g) {
-      var pop = clamp((T - g.born) * 4, 0, 1), img = g.who.img, h = 66 * pop;
+      var pop = clamp((T - g.born) * 4, 0, 1), img = g.who.seat, h = 84 * pop;
       if (ready(img) && h > 2) {
-        var w = h * img.naturalWidth / img.naturalHeight, sway = g.state === "eat" ? Math.sin(now / 160) * 0.05 : 0;
-        ctx.save(); ctx.translate(cx, 466); ctx.rotate(sway); ctx.drawImage(img, -w / 2, -h, w, h); ctx.restore();
+        // four cells: front, three-quarter, side, three-quarter. Mostly front, a glance now and then.
+        var look = [0, 0, 0, 1, 0, 0, 0, 3, 0, 1, 2, 1][Math.floor(now / 1100 + g.born * 3) % 12];
+        var f = g.state === "eat" ? (Math.floor(now / 500) % 2 ? 1 : 0) : g.state === "think" ? 3 : look;
+        var cw = img.naturalWidth / 4, w = h * cw / img.naturalHeight;
+        ctx.drawImage(img, f * cw, 0, cw, img.naturalHeight, cx - w / 2, 486 - h, w, h);
+      } else if (ready(g.who.img) && h > 2) {
+        var w2 = h * 0.8 * g.who.img.naturalWidth / g.who.img.naturalHeight;
+        ctx.drawImage(g.who.img, cx - w2 / 2, 470 - h * 0.8, w2, h * 0.8);
       }
     }
-    shadow(cx, 502, 40);
-    ctx.fillStyle = CHOC; ctx.fillRect(cx - 5, 480, 10, 22);
-    box(cx - 42, 454, 84, 30, 13, "#F6E6C2");
-    ctx.fillStyle = "#2B4E9B"; ctx.beginPath(); ctx.arc(cx - 30, 492, 10, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = CHOC; ctx.stroke();
-    label(String(t.n), cx - 30, 493, 12, "#FFFFFF", true);
+    shadow(cx, 504, 40);
+    ctx.fillStyle = CHOC; ctx.fillRect(cx - 5, 484, 10, 20);
+    box(cx - 42, 460, 84, 28, 13, "#F6E6C2");
+    ctx.fillStyle = "#2B4E9B"; ctx.beginPath(); ctx.arc(cx - 30, 496, 10, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = CHOC; ctx.stroke();
+    label(String(t.n), cx - 30, 497, 12, "#FFFFFF", true);
     if (g) {                                              // what has been served so far
       n = 0;
-      g.order.forEach(function (it) { if (it.done) { drawIcon(MEAL_ICON[it.id], cx - 22 + n * 22, 466, 22); n++; } });
+      g.order.forEach(function (it) { if (it.done) { drawIcon(MEAL_ICON[it.id], cx - 22 + n * 22, 468, 24); n++; } });
     }
-    for (i = 0; i < t.p; i++) drawIcon("dirtyPlate", cx - 18 + i * 8, 468 - i * 3, 24);
-    for (i = 0; i < t.c; i++) drawIcon("dirtyCup", cx + 18 + i * 9, 464, 18);
-    if (t.p + t.c > 0 && Math.floor(now / 400) % 2) { ctx.fillStyle = "#F2B632"; star(cx + 34, 448, 7); }
+    if (t.p > 0) drawIcon("dirtyPlate", cx - 12, 466, 22 + t.p * 3);
+    for (i = 0; i < t.c; i++) drawIcon("dirtyCup", cx + 18 + i * 9, 466, 18);
+    if (t.p + t.c > 0 && Math.floor(now / 400) % 2) { ctx.fillStyle = "#F2B632"; star(cx + 34, 452, 7); }
   }
   function drawBubbles(now) {
     custs.forEach(function (g) {
@@ -1226,8 +1301,8 @@
     if (st && phase === "play" && !lock) {
       ctx.lineWidth = 4; ctx.strokeStyle = "#FFE14A"; ctx.lineJoin = "round";
       if (st.kind === "slot") ctx.strokeRect(st.x + 22, 249, st.w - 44, 42);
-      else if (st.kind === "table") ctx.strokeRect(st.cx - 46, 450, 92, 40);
-      else if (st.y < 150) ctx.strokeRect(st.x + 1, 80, st.w - 2, 68);
+      else if (st.kind === "table") ctx.strokeRect(st.cx - 46, 456, 92, 36);
+      else if (st.y < FLOOR) ctx.strokeRect(st.x + 1, 80, st.w - 2, FLOOR - 78);
       else ctx.strokeRect(st.x - 2, st.y - 2, st.w + 4, st.h + 4);
       o = options(st);
       if (o.e) lines.push("E – " + o.e.text);
@@ -1238,13 +1313,13 @@
         w += 22;
         var px = clamp(P.x, w / 2 + 4, W - w / 2 - 4);
         y = P.y - 122 - (carry ? 30 : 0) - lines.length * 20;
-        if (y < 152) y = P.y + 16;
+        if (y < FLOOR + 4) y = P.y + 16;
         box(px - w / 2, y, w, lines.length * 20 + 8, 10, "#3A1D12", 0);
         for (i = 0; i < lines.length; i++) label(lines[i], px, y + 14 + i * 20, 13, i === 0 && o.e ? "#FFE14A" : "#9FE3DA");
       }
     }
     if (cfg.hints && hint && phase === "play") {                 // the tips of the first shift
-      var hs = hint.st, hx = hs.x + hs.w / 2, hy = (hs.kind === "table" ? 330 : hs.y < 150 ? 60 : hs.y - 26) + Math.sin(now / 160) * 5;
+      var hs = hint.st, hx = hs.x + hs.w / 2, hy = (hs.kind === "table" ? 330 : hs.y < FLOOR ? 58 : hs.y - 26) + Math.sin(now / 160) * 5;
       ctx.fillStyle = "#FFE14A"; ctx.beginPath(); ctx.moveTo(hx - 13, hy); ctx.lineTo(hx + 13, hy); ctx.lineTo(hx, hy + 18); ctx.closePath(); ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = CHOC; ctx.lineJoin = "round"; ctx.stroke();
       ctx.font = "700 14px Andika, Verdana, sans-serif";
@@ -1266,7 +1341,7 @@
     var things = [], i;
     drawRoom();
     drawTop(now);
-    drawSide(now);
+    drawSide();
     drawSpills();
     things.push({ y: 306, run: drawIsland });
     tables.forEach(function (t) { things.push({ y: 500, run: function () { drawTable(t, now); } }); });
@@ -1324,13 +1399,13 @@
     var r = canvas.getBoundingClientRect(), x = (event.clientX - r.left) / r.width * W, y = (event.clientY - r.top) / r.height * H, i, st = null, d, bd = 14;
     for (i = 0; i < spills.length; i++) if (rectDist(x, y, spills[i]) < 12) st = spills[i];
     if (!st) for (i = 0; i < ST.length; i++) {
-      var rect = ST[i].y < 150 ? { x: ST[i].x, y: 78, w: ST[i].w, h: 74 } : ST[i];
+      var rect = ST[i].y < FLOOR ? { x: ST[i].x, y: 78, w: ST[i].w, h: FLOOR - 72 } : ST[i];
       d = rectDist(x, y, rect); if (d < bd) { bd = d; st = ST[i]; }
     }
     if (st) {
       var go = function () { var o = options(st); press(o.e ? "e" : o.f ? "f" : "e", st); };
       if (rectDist(P.x, P.y, st) <= 30) go(); else walkTo(st, go);
-    } else if (y > 150) { var path = findPath([{ x: x, y: y }]); if (path) { P.path = path; P.then = null; } }
+    } else if (y > FLOOR) { var path = findPath([{ x: x, y: y }]); if (path) { P.path = path; P.then = null; } }
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-lauf]"), function (b) {
     var dir = b.getAttribute("data-lauf");
