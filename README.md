@@ -59,7 +59,8 @@ A character can have a mini game: `game: { url, label }` in `js/katalog.js`
 puts a button under its description. The games live in `spiele/`, with
 `css/spiel.css` and one script per game in `js/`. Dough Vinci's game
 (`js/spiel-dough-vinci.js`) keeps its time limit, colours and paintings (with
-the circles to hit) at the top of the file.
+the circles to hit) at the top of the file. Adding `?zeit=20` to the game's address
+plays a round with 20 seconds, for trying things out.
 
 ## Test mode and going live
 

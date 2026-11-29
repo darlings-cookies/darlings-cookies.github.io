@@ -27,7 +27,7 @@
   <div class="spiel__board">
   <div class="spiel__stage">
     <canvas id="wand" width="1600" height="1200" tabindex="0"
-            aria-label="Das Museum. Zuerst gehst du mit den Pfeiltasten links und rechts zu einem Bild und wählst es mit der Leertaste. Dann zielst du mit den Pfeiltasten und wirfst mit der Leertaste Farbe."></canvas>
+            aria-label="Das Museum. Zuerst gehst du mit den Pfeiltasten links und rechts zu einem Bild und wählst es mit der Leertaste. Dann zielst du mit den Pfeiltasten, hältst die Leertaste für die Kraft und lässt sie los, um Farbe zu werfen."></canvas>
 
     <!-- Start -->
     <div class="spiel__layer" id="start">
@@ -41,10 +41,10 @@
           <h3>2. Farbe mischen</h3>
           <p>Auf die Farbtöpfe tippen oder <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> drücken. Zwei Farben zusammen ergeben eine neue. Der Punkt im Kreis zeigt, welche Farbe der Kreis will.</p>
           <h3>3. Zielen und werfen</h3>
-          <p><strong>Maus oder Finger:</strong> auf das Bild drücken, <strong>gedrückt halten</strong>, nach hinten ziehen wie bei einer Schleuder, loslassen. Je weiter du ziehst, desto grösser wird der Pfeil und desto fester wirfst du.</p>
-          <p><strong>Tastatur:</strong> <kbd>←</kbd> <kbd>→</kbd> gedrückt halten zum Zielen, <kbd>↑</kbd> <kbd>↓</kbd> gedrückt halten für mehr oder weniger Kraft, <kbd>Leertaste</kbd> wirft.</p>
+          <p><strong>Tastatur:</strong> <kbd>←</kbd> <kbd>→</kbd> <strong>gedrückt halten</strong> zum Zielen. Dann die <kbd>Leertaste</kbd> <strong>gedrückt halten</strong>: Die Kraft lädt sich auf und der Pfeil wächst. <strong>Loslassen</strong>, und Dough Vinci wirft.</p>
+          <p><strong>Maus oder Finger:</strong> auf das Bild drücken, gedrückt halten, nach hinten ziehen wie bei einer Schleuder, loslassen. Weit ziehen heisst fest werfen.</p>
         </div>
-        <p>Du hast <strong>60 Sekunden</strong>, dann ist Choc Noir da. Das Bild wird enthüllt, fertig oder nicht!</p>
+        <p>Du hast <strong>60 Sekunden</strong>, dann ist Choc Noir da. Schaffst du alle Kreise vorher, unterschreibt Dough Vinci sein Bild und entwischt!</p>
         <button class="btn btn--big" id="los" type="button">Ab ins Museum!</button>
       </div>
     </div>
@@ -98,7 +98,7 @@
         <p>Dein Farbtopf: <strong id="topf-name">leer</strong></p>
         <button class="linkbtn" id="topf-leeren" type="button">Topf leeren</button>
       </div>
-      <p class="spiel__tip"><strong>Drücken, halten, nach hinten ziehen, loslassen.</strong> Oder <kbd>←</kbd> <kbd>→</kbd> zielen, <kbd>↑</kbd> <kbd>↓</kbd> Kraft, <kbd>Leertaste</kbd> werfen.</p>
+      <p class="spiel__tip"><kbd>←</kbd> <kbd>→</kbd> zielen. <kbd>Leertaste</kbd> <strong>halten</strong> lädt die Kraft, <strong>loslassen</strong> wirft. Mit Maus oder Finger: drücken, nach hinten ziehen, loslassen.</p>
     </div>
   </div>
   </div>
