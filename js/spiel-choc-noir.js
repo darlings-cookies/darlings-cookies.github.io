@@ -5,11 +5,11 @@
    is somewhere in the building, painting over a famous picture. Choc Noir
    follows him through five halls, each with its own little puzzle:
 
-     1. Spuren merken    remember the order of the coloured footprints
-     2. Was ist anders?  find what Dough Vinci changed on a painting
+     1. Bunte Fussspuren numbered prints flash up one by one; remember the colours in order
+     2. Der Irrgarten    see the maze once, then find the way out by torchlight
      3. Der Türcode      three notes give the three numbers of a door code
-     4. Wohin geht er?   three clues say which painting he is at
-     5. Anschleichen     hold the space bar to sneak, let go when he turns
+     4. Wohin geht er?   combine the clues: which of six paintings is he at?
+     5. Anschleichen     hold the space bar to sneak, let go when he spins round
 
    All the while Dough Vinci's masterpiece gets closer to being finished
    (that is the clock). Every mistake costs a few seconds. Catch him
@@ -20,7 +20,7 @@
 (function () {
   "use strict";
 
-  var SECONDS = 210;                 // how long Dough Vinci needs for his masterpiece
+  var SECONDS = 300;                 // how long Dough Vinci needs for his masterpiece
   var PENALTY = 6;                   // seconds lost with every mistake
   /* For trying things out: choc-noir.html?zeit=60 plays with 60 seconds (20 to 900),
      and choc-noir.html?saal=4 starts in hall 4 (1 to 5). */
@@ -36,38 +36,49 @@
     { name: "Blau", hex: "#2F6FDE" },
     { name: "Grün", hex: "#3FA64B" }
   ];
-  var ROUNDS = [3, 4, 5];            // hall 1: how many footprints to remember in each round
-  var CHANGES = 5;                   // hall 2: how many things Dough Vinci changed
+  /* Hall 1, round by round: n = how many footprints, mixed = they show up in a jumbled
+     order and have to be sorted by their numbers in the head. */
+  var ROUNDS = [
+    { n: 3, mixed: false }, { n: 4, mixed: false },
+    { n: 3, mixed: true }, { n: 4, mixed: true }, { n: 5, mixed: true }
+  ];
+  var PRINT_TIME = 950;              // hall 1: milliseconds each footprint is visible
+  var PEEK_TIME = 3000;              // hall 2: how long the plan is shown when asked for again
 
-  /* The paintings, and for hall 4 three clues that together fit only this one. */
+  /* The paintings. Six of them hang in hall 4 every game. face = a face can clearly be seen
+     (used for clues), gogh = painted by Vincent van Gogh. */
   var PAINTINGS = [
-    { title: "Mona Lisa", file: "mona-lisa.webp",
-      clues: ["Auf dem Bild ist ein Mensch zu sehen.", "Der Himmel ist nicht orange.", "Jemand lächelt ganz leicht."] },
-    { title: "Sternennacht", file: "sternennacht.webp",
-      clues: ["Auf dem Bild ist kein Gesicht zu sehen.", "Es ist Nacht.", "Am Himmel leuchten Sterne."] },
-    { title: "Der Schrei", file: "der-schrei.webp",
-      clues: ["Auf dem Bild ist ein Mensch zu sehen.", "Hier lächelt niemand.", "Der Himmel leuchtet orange."] },
-    { title: "Die grosse Welle", file: "die-welle.webp",
-      clues: ["Auf dem Bild ist kein Gesicht zu sehen.", "Es ist Tag.", "Man sieht sehr viel Wasser."] }
+    { title: "Mona Lisa", artist: "Leonardo da Vinci", file: "mona-lisa.webp", face: true },
+    { title: "Sternennacht", artist: "Vincent van Gogh", file: "sternennacht.webp", face: false, gogh: true },
+    { title: "Der Schrei", artist: "Edvard Munch", file: "der-schrei.webp", face: true },
+    { title: "Die grosse Welle", artist: "Katsushika Hokusai", file: "die-welle.webp", face: false },
+    { title: "Mädchen mit dem Perlenohrring", artist: "Jan Vermeer", file: "perle.webp", face: true },
+    { title: "Sonnenblumen", artist: "Vincent van Gogh", file: "sonnenblumen.webp", face: false, gogh: true },
+    { title: "American Gothic", artist: "Grant Wood", file: "gothic.webp", face: true },
+    { title: "Das Schlafzimmer", artist: "Vincent van Gogh", file: "zimmer.webp", face: false, gogh: true },
+    { title: "Der Turmbau zu Babel", artist: "Pieter Bruegel", file: "babel.webp", face: false },
+    { title: "Die Nachtwache", artist: "Rembrandt", file: "nachtwache.webp", face: true },
+    { title: "Der Wanderer über dem Nebelmeer", artist: "Caspar David Friedrich", file: "wanderer.webp", face: false },
+    { title: "Seerosen", artist: "Claude Monet", file: "seerosen.webp", face: false }
   ];
 
   /* What is shown before each hall: the title and how it is played. */
   var ROOMS = [
     { name: "prints", title: "Saal 1: Bunte Fussspuren",
-      lines: ["Dough Vinci hat Farbe an den Schuhen!", "Merk dir die Reihenfolge der Farben.", "Dann tippst du sie nach: auf die Farbtöpfe", "klicken oder die Tasten 1, 2, 3, 4 drücken."],
-      tip: "Reihenfolge merken, dann nachtippen: auf die Farbtöpfe klicken oder <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> drücken." },
-    { name: "diff", title: "Saal 2: Was ist anders?",
-      lines: ["Links hängt das Original.", "Rechts: das Bild nach Dough Vincis Besuch.", "Klicke oder tippe rechts auf alle " + CHANGES + " Stellen,", "die er verändert hat."],
-      tip: "Vergleiche die zwei Bilder. Klicke oder tippe auf jede Stelle, die anders ist." },
+      lines: ["Die Abdrücke blitzen einzeln auf, überall am Boden.", "Jeder hat eine Zahl: Das ist die Reihenfolge!", "Später kommen die Zahlen durcheinander.", "Danach tippst du die Farben in der Reihenfolge", "1, 2, 3 …: Farbtöpfe anklicken oder Tasten 1 bis 4."],
+      tip: "Farben merken und nach den Zahlen ordnen. Dann tippen: auf die Farbtöpfe klicken oder <kbd>1</kbd> Rot, <kbd>2</kbd> Gelb, <kbd>3</kbd> Blau, <kbd>4</kbd> Grün." },
+    { name: "maze", title: "Saal 2: Der Irrgarten",
+      lines: ["Zuerst siehst du den ganzen Weg, vom Ausgang", "oben bis zu Choc Noir unten. Merk ihn dir gut!", "Dann geht das Licht aus und nur die Taschenlampe", "leuchtet. Laufen: Pfeiltasten ← ↑ → ↓ halten", "(oder in die Richtung tippen und halten)."],
+      tip: "Laufen mit den Pfeiltasten <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> (oder dorthin tippen und halten). <kbd>M</kbd> zeigt den Plan nochmal, kostet aber " + PENALTY + " Sekunden." },
     { name: "code", title: "Saal 3: Der Türcode",
       lines: ["Die Tür ist verschlossen!", "Drei Zettel verraten dir die drei Zahlen.", "Tippe den Code mit den Zahlentasten", "oder klicke auf die Tasten an der Wand."],
       tip: "Drei Zettel, drei Zahlen. Code eingeben: Zahlentasten <kbd>0</kbd> bis <kbd>9</kbd> oder auf die Tasten klicken. <kbd>⌫</kbd> löscht." },
     { name: "guess", title: "Saal 4: Wohin geht er?",
-      lines: ["Vier Bilder, aber nur bei einem ist er.", "Lies die drei Hinweise genau.", "Klicke auf das richtige Bild", "oder drücke die Taste 1, 2, 3 oder 4."],
-      tip: "Welches Bild passt zu allen drei Hinweisen? Klicke darauf oder drücke <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>." },
+      lines: ["Sechs Bilder, aber nur bei einem ist er.", "Kein Hinweis reicht allein: Du musst sie", "alle zusammen betrachten und kombinieren.", "Klicke auf das richtige Bild", "oder drücke eine Taste von 1 bis 6."],
+      tip: "Kombiniere alle Hinweise: Nur ein Bild passt zu allen. Klicke darauf oder drücke <kbd>1</kbd> bis <kbd>6</kbd>. Raten kostet Zeit!" },
     { name: "sneak", title: "Saal 5: Anschleichen!",
-      lines: ["Da ist er! Jetzt ganz leise …", "Leertaste GEDRÜCKT HALTEN: Choc Noir schleicht.", "LOSLASSEN, sobald Dough Vinci sich umdreht!", "Sieht er dich, musst du ein Stück zurück."],
-      tip: "<kbd>Leertaste</kbd> <strong>gedrückt halten</strong> zum Schleichen (oder auf das Bild drücken und halten). <strong>Loslassen</strong>, wenn er sich umdreht!" }
+      lines: ["Leertaste GEDRÜCKT HALTEN: Choc Noir schleicht.", "Dough Vinci zappelt beim Malen herum.", "Das ist noch harmlos, aber Achtung: Danach", "dreht er sich manchmal blitzschnell um!", "Dann sofort LOSLASSEN."],
+      tip: "<kbd>Leertaste</kbd> <strong>gedrückt halten</strong> zum Schleichen (oder auf das Bild drücken und halten). Zappelt er, wird es gefährlich: Dreht er sich um, sofort <strong>loslassen</strong>!" }
   ];
 
   /* ---------- fixed sizes (drawn 800 x 600, shown at any size) ---------- */
@@ -78,13 +89,13 @@
   var SCALE = canvas.width / W;
 
   function picture(src) { var p = new Image(); p.src = src; return p; }
-  function ready(img) { return img.complete && img.naturalWidth > 0; }
+  function ready(img) { return !!img && img.complete && img.naturalWidth > 0; }
   var noirFront = picture("../images/spiel/choc-noir-vorn.webp");
   var noirSide = picture("../images/spiel/choc-noir-seite.webp");
   var vinciSide = picture("../images/spiel/dough-vinci-seite.webp");
   var vinciBack = picture("../images/run/dough-vinci-turn-3.svg");
   var vinciHalf = picture("../images/run/dough-vinci-turn-2.svg");
-  PAINTINGS.forEach(function (p) { p.img = picture("../images/spiel/" + p.file); });
+  var lineup = [0, 1, 2, 3, 4, 5];   // the six paintings of this game (places in PAINTINGS)
 
   /* ---------- state ---------- */
   var phase = "start";               // start | card | play | cut | won | lost
@@ -370,7 +381,12 @@
   function begin() {
     music.unlock(); music.stop();
     $("start").hidden = true;
-    used = 0; mistakes = 0; lastShown = -1; room = firstRoom; target = rand(PAINTINGS.length);
+    used = 0; mistakes = 0; lastShown = -1; room = firstRoom;
+    var all = [];
+    PAINTINGS.forEach(function (p, i) { all.push(i); });
+    lineup = shuffle(all).slice(0, 6);
+    lineup.forEach(function (i) { if (!PAINTINGS[i].img) PAINTINGS[i].img = picture("../images/spiel/" + PAINTINGS[i].file); });
+    target = lineup[rand(lineup.length)];
     showSide("play");
     showHud();
     canvas.focus({ preventScroll: true });
@@ -394,14 +410,14 @@
     if (phase !== "card" || performance.now() - st.cardAt < 400) return;
     phase = "play";
     st.t0 = performance.now();
-    if (st.name === "sneak") st.until = st.t0 + 2200;      // he paints calmly for the first moments
+    if (st.name === "sneak") { st.since = st.t0; st.until = st.t0 + 2000; }      // he paints calmly for the first moments
     music.start();
     var name = ROOMS[room].name;
-    say(name === "prints" ? "Schau genau hin: Welche Farben in welcher Reihenfolge?" :
-        name === "diff" ? "Was hat Dough Vinci verändert? Finde " + CHANGES + " Stellen im rechten Bild." :
+    say(name === "prints" ? "Schau genau hin: Welche Farbe hat welche Zahl?" :
+        name === "maze" ? "Merk dir den Weg! Gleich geht das Licht aus." :
         name === "code" ? "Lies die drei Zettel und gib den Code ein." :
-        name === "guess" ? "Welches Bild passt zu allen drei Hinweisen?" :
-        "Leertaste halten zum Schleichen. Loslassen, wenn er sich umdreht!");
+        name === "guess" ? "Welches der sechs Bilder passt zu allen Hinweisen?" :
+        "Leertaste halten zum Schleichen. Zappelt er, pass auf: Gleich dreht er sich vielleicht um!");
   }
   function roomDone(text) {
     sound("good");
@@ -418,23 +434,12 @@
   function setupRoom(name) {
     var i;
     st = { name: name };
-    holding = false;
+    holding = false; moveKeys = {}; pointDir = null;
     if (name === "prints") {
       st.round = 0;
       newSequence();
-    } else if (name === "diff") {
-      st.pic = rand(PAINTINGS.length);
-      st.items = [];
-      var kinds = shuffle(["splat", "star", "heart", "smiley", "splat", "star", "heart"]);
-      var colours = shuffle(["#E53B2E", "#F7C52B", "#2F6FDE", "#3FA64B", "#F59AB5", "#F28A1E", "#8A4BC9"]);
-      var tries = 0;
-      while (st.items.length < CHANGES && tries++ < 2000) {
-        var it = { x: 0.1 + Math.random() * 0.8, y: 0.12 + Math.random() * 0.76, kind: kinds[st.items.length], hex: colours[st.items.length], found: false, seed: Math.random() * 50 };
-        var ok = true;
-        for (i = 0; i < st.items.length; i++) if (Math.hypot((it.x - st.items[i].x) * 1.5, it.y - st.items[i].y) < 0.26) ok = false;
-        if (ok) st.items.push(it);
-      }
-      st.miss = null;
+    } else if (name === "maze") {
+      buildMaze();
     } else if (name === "code") {
       // 1st number: count the footprints of one colour
       var colour = rand(PRINTS.length), a = 2 + rand(5);
@@ -466,86 +471,114 @@
       st.locked = [false, false, false];
       st.wrongAt = 0;
     } else if (name === "guess") {
-      st.order = shuffle([0, 1, 2, 3]);
-      st.crossed = [false, false, false, false];
-      st.clues = shuffle(PAINTINGS[target].clues.slice());
+      st.order = shuffle(lineup.slice());
+      st.crossed = [false, false, false, false, false, false];
+      st.clues = makeClues(st.order, st.order.indexOf(target));
     } else if (name === "sneak") {
       st.x = 70; st.moving = false;
-      st.look = "paint";             // paint | warn | look
+      st.look = "paint";             // paint | fidget | snap | look
       st.until = performance.now() + 2600;
-      st.backAt = 0;
+      st.backAt = 0; st.move = 0; st.lookAt = 0;
     }
   }
 
-  /* ----- hall 1: footprints ----- */
+  /* ----- hall 1: footprints -----
+     The prints flash up one at a time, all over the floor. Each carries a number: the order
+     in which its colour has to be typed afterwards. In the "mixed" rounds they flash up in a
+     jumbled order, so the colours have to be sorted in the head. */
 
   function newSequence() {
-    var n = ROUNDS[st.round], i;
-    st.seq = [];
-    for (i = 0; i < n; i++) st.seq.push(rand(PRINTS.length));
+    var r = ROUNDS[st.round], i, j, p, ok, tries;
+    st.seq = [];                               // in the order they have to be typed
+    for (i = 0; i < r.n; i++) {
+      tries = 0;
+      do {
+        p = { c: rand(PRINTS.length), x: 200 + Math.random() * 550, y: 368 + Math.random() * 100, left: Math.random() < 0.5 };
+        for (ok = true, j = 0; j < st.seq.length; j++) if (Math.hypot(p.x - st.seq[j].x, p.y - st.seq[j].y) < 90) ok = false;
+      } while (!ok && tries++ < 300);
+      st.seq.push(p);
+    }
+    st.show = [];                              // the order in which they flash up
+    for (i = 0; i < r.n; i++) st.show.push(i);
+    if (r.mixed) {
+      do { shuffle(st.show); ok = false; for (i = 0; i < r.n; i++) if (st.show[i] !== i) ok = true; } while (!ok);
+    }
     st.typed = 0;
     st.showAt = performance.now();
   }
-  function printsShowing(now) {              // how many prints are visible, or -1 when it is the player's turn
-    var t = now - Math.max(st.showAt, st.t0 || 0) - 600;
-    if (t > st.seq.length * 700 + 900) return -1;
-    return Math.max(0, Math.min(st.seq.length, Math.floor(t / 700) + 1));
+  /* Which print is flashing right now (its place in st.show), -2 = not yet, -1 = the player's turn. */
+  function printsShowing(now) {
+    var t = now - Math.max(st.showAt, st.t0 || 0) - 800;
+    if (t < 0) return -2;
+    var k = Math.floor(t / PRINT_TIME);
+    return k >= st.seq.length ? -1 : k;
   }
   function typePrint(n) {
     var now = performance.now();
     if (phase !== "play" || st.name !== "prints" || st.doneAt || st.pauseUntil > now) return;
     if (printsShowing(now) !== -1) { say("Erst gut zuschauen. Gleich bist du dran."); return; }
-    if (st.seq[st.typed] === n) {
+    if (st.seq[st.typed].c === n) {
       st.typed++;
       if (st.typed === st.seq.length) {
         if (st.round + 1 < ROUNDS.length) {
           sound("good");
           st.round++;
-          st.pauseUntil = now + 1100;
-          say("Richtig! Die Spur geht weiter, jetzt mit " + ROUNDS[st.round] + " Abdrücken.");
-          window.setTimeout(function () { if (st.name === "prints" && phase === "play") newSequence(); }, 1000);
+          st.pauseUntil = now + 1300;
+          var next = ROUNDS[st.round];
+          say("Richtig! Runde " + (st.round + 1) + ": " + next.n + " Abdrücke" + (next.mixed ? ", und die Zahlen kommen durcheinander!" : "."));
+          window.setTimeout(function () { if (st.name === "prints" && phase === "play") newSequence(); }, 1200);
         } else roomDone("Stark! Die Spur führt in den nächsten Saal.");
-      } else say("Richtig! Weiter: Abdruck " + (st.typed + 1) + " von " + st.seq.length + ".");
+      } else say("Richtig! Jetzt Abdruck " + (st.typed + 1) + " von " + st.seq.length + ".");
     } else {
-      mistake("Falsche Farbe! Schau dir die Spur nochmal an.");
+      mistake("Falsche Farbe für Abdruck " + (st.typed + 1) + "! Schau nochmal genau hin.");
       st.typed = 0;
-      st.showAt = now + 500;
+      st.showAt = now + 600;
     }
   }
   var POTS_Y = 548;
   function potX(i) { return 190 + i * 140; }
 
+  function numberedPrint(p, number, alpha, size) {
+    ctx.globalAlpha = alpha;
+    drawPrint(p.x, p.y, size, PRINTS[p.c].hex, p.left);
+    ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.arc(p.x + 26, p.y - 26, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(p.x + 26, p.y - 26, 14, 0, Math.PI * 2); ctx.fill();
+    label(String(number), p.x + 26, p.y - 25, 19, "#3A1D12", true);
+    ctx.globalAlpha = 1;
+  }
+
   function drawPrints(now) {
-    var i, n = st.seq.length, showing = phase === "play" ? printsShowing(now) : 0;
+    var i, r = ROUNDS[st.round], showing = phase === "play" ? printsShowing(now) : -2;
+    var deco = PAINTINGS[lineup[0] === target ? lineup[1] : lineup[0]];
     drawWall(330, true);
-    // a painting with fresh paint on it, and the way on
-    drawFrame(90, 70, 240, 160, 10);
-    if (ready(PAINTINGS[(target + 1) % 4].img)) ctx.drawImage(PAINTINGS[(target + 1) % 4].img, 90, 70, 240, 160);
-    drawSplat(ctx, 250, 130, 26, "#F59AB5", 3); drawSplat(ctx, 150, 180, 18, "#3FA64B", 8);
-    ctx.fillStyle = "#3A1D12"; roundRect(ctx, 628, 60, 132, 272, 66); ctx.fill();
-    ctx.fillStyle = "#140A12"; roundRect(ctx, 638, 70, 112, 262, 56); ctx.fill();
+    drawFrame(40, 70, 240, 160, 10);
+    if (ready(deco.img)) ctx.drawImage(deco.img, 40, 70, 240, 160);
+    drawSplat(ctx, 200, 130, 26, "#F59AB5", 3); drawSplat(ctx, 100, 180, 18, "#3FA64B", 8);
+    ctx.fillStyle = "#3A1D12"; roundRect(ctx, 648, 60, 132, 272, 66); ctx.fill();
+    ctx.fillStyle = "#140A12"; roundRect(ctx, 658, 70, 112, 262, 56); ctx.fill();
     drawFloor(330);
 
-    label("Runde " + (st.round + 1) + " von " + ROUNDS.length, 480, 150, 22, "#FBE79A", true);
-    label(showing === -1 ? "Du bist dran!" : "Gut zuschauen …", 480, 184, 19, "#FFF6E1");
+    label("Runde " + (st.round + 1) + " von " + ROUNDS.length, 468, 118, 24, "#FBE79A", true);
+    label(showing === -1 ? "Du bist dran: Farbe von Abdruck " + Math.min(st.typed + 1, st.seq.length) + "?" : "Gut zuschauen …", 468, 156, 18, "#FFF6E1");
+    label(r.mixed ? "Achtung, durcheinander! Die Zahl" : "Die Zahl zeigt die Reihenfolge.", 468, 196, 15, r.mixed ? "#FFB7A8" : "#CFE6EA");
+    if (r.mixed) label("auf dem Abdruck zeigt die Reihenfolge.", 468, 216, 15, "#FFB7A8");
 
-    for (i = 0; i < n; i++) {
-      var x = n === 1 ? 400 : 150 + i * (540 / (n - 1)), y = 428 + (i % 2 ? 22 : -8);
-      var visible = showing === -1 ? i < st.typed : i < showing;
-      if (visible) {
-        var fresh = showing !== -1 && i === showing - 1 ? 1 + 0.12 * Math.sin(now / 70) : 1;
-        drawPrint(x, y, 30 * fresh, PRINTS[st.seq[i]].hex, i % 2 === 0);
-      } else drawPrint(x, y, 30, "", i % 2 === 0, true);
+    if (showing >= 0) {                          // one print at a time, fading in and out
+      var local = ((now - Math.max(st.showAt, st.t0 || 0) - 800) % PRINT_TIME) / PRINT_TIME;
+      var which = st.show[showing];
+      numberedPrint(st.seq[which], which + 1, Math.max(0, Math.min(1, local * 7, (1 - local) * 7)), 32);
+    } else if (showing === -1) {
+      for (i = 0; i < st.typed; i++) numberedPrint(st.seq[i], i + 1, 1, 30);
     }
-    // Choc Noir follows the prints the player got right
-    var at = showing === -1 && st.typed > 0 ? 150 + (st.typed - 1) * (540 / Math.max(1, n - 1)) - 20 : 62;
+    // Choc Noir walks to the prints the player got right
+    var at = showing === -1 && st.typed > 0 ? st.seq[st.typed - 1].x - 60 : 92;
     st.nx = st.nx === undefined ? at : st.nx + (at - st.nx) * 0.12;
     drawSide(noirSide, st.nx, 392, 150, 1, Math.abs(at - st.nx) > 3 ? now / 60 : 0);
 
     // the four paint pots to answer with
     for (i = 0; i < PRINTS.length; i++) {
-      var px = potX(i), on = showing === -1;
-      ctx.globalAlpha = on ? 1 : 0.45;
+      var px = potX(i);
+      ctx.globalAlpha = showing === -1 ? 1 : 0.45;
       ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.arc(px, POTS_Y + 3, 41, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = PRINTS[i].hex; ctx.beginPath(); ctx.arc(px, POTS_Y, 37, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 4; ctx.stroke();
@@ -555,83 +588,155 @@
     }
   }
 
-  /* ----- hall 2: spot the difference ----- */
+  /* ----- hall 2: the maze -----
+     A maze of partition walls, taller than the screen. First the camera shows it all, from the
+     exit at the top down to Choc Noir at the bottom. Then the light goes out and only his torch
+     is left: the way has to come from memory. */
 
-  var DIFF = { y: 150, w: 364, h: 243, left: 24, right: 412 };
+  var MAZE = { cols: 9, rows: 13, cell: 84, x0: 22, y0: 128 };
+  MAZE.worldH = MAZE.y0 + MAZE.rows * MAZE.cell + 24;
+  var STEP_TIME = 135;               // milliseconds for one step
+  var moveKeys = {}, pointDir = null;
+  var DIRS = { up: [0, -1, "n", "s"], down: [0, 1, "s", "n"], left: [-1, 0, "w", "e"], right: [1, 0, "e", "w"] };
 
-  function drawItem(it, x, y, w, h) {
-    var cx = x + it.x * w, cy = y + it.y * h, r = 17, i;
+  function buildMaze() {
+    var C = MAZE.cols, R = MAZE.rows, i, cells = [], seen = [], stack, cur, opts, k, d, nx, ny;
+    for (i = 0; i < C * R; i++) { cells.push({ n: true, e: true, s: true, w: true }); seen.push(false); }
+    st.sx = rand(C); st.ex = rand(C);
+    stack = [[st.sx, R - 1]]; seen[(R - 1) * C + st.sx] = true;
+    while (stack.length) {
+      cur = stack[stack.length - 1];
+      opts = [];
+      for (k in DIRS) {
+        d = DIRS[k]; nx = cur[0] + d[0]; ny = cur[1] + d[1];
+        if (nx >= 0 && nx < C && ny >= 0 && ny < R && !seen[ny * C + nx]) opts.push(d);
+      }
+      if (!opts.length) { stack.pop(); continue; }
+      d = opts[rand(opts.length)]; nx = cur[0] + d[0]; ny = cur[1] + d[1];
+      cells[cur[1] * C + cur[0]][d[2]] = false; cells[ny * C + nx][d[3]] = false;
+      seen[ny * C + nx] = true; stack.push([nx, ny]);
+    }
+    cells[st.ex].n = false;                    // the way out
+    st.cells = cells;
+    st.cx = st.sx; st.cy = R - 1; st.fx = st.cx; st.fy = st.cy; st.moveAt = 0; st.face = 1;
+    st.marks = [];                             // paint blobs on the floor: handy landmarks
+    var colours = ["#E53B2E", "#F7C52B", "#2F6FDE", "#3FA64B", "#F59AB5", "#F28A1E", "#8A4BC9"];
+    for (i = 0; i < 12; i++) st.marks.push({ x: rand(C), y: rand(R), hex: colours[i % colours.length], seed: i * 7.3 });
+    st.mode = "pan";                           // pan | dark | peek
+  }
+  function mazeXY(cx, cy) { return { x: MAZE.x0 + (cx + 0.5) * MAZE.cell, y: MAZE.y0 + (cy + 0.5) * MAZE.cell }; }
+  function noirInMaze(now) {
+    var k = Math.min(1, (now - st.moveAt) / STEP_TIME);
+    return mazeXY(st.fx + (st.cx - st.fx) * k, st.fy + (st.cy - st.fy) * k);
+  }
+  function mazeCam(now) {
+    var max = MAZE.worldH - H;
+    if (st.mode === "pan") {
+      var t = now - st.t0;
+      return max * ease(part(t, 1500, 8000));
+    }
+    return Math.max(0, Math.min(max, noirInMaze(now).y - 330));
+  }
+
+  function stepMaze(now) {
+    if (st.doneAt) return;
+    if (st.mode === "pan") { if (now - st.t0 > 8900) { st.mode = "dark"; st.darkAt = now; say("Licht aus! Jetzt aus dem Kopf: Finde den Weg zum Ausgang ganz oben."); } return; }
+    if (st.mode === "peek") { if (now - st.peekAt > PEEK_TIME) { st.mode = "dark"; st.darkAt = now; } return; }
+    if (now - st.moveAt < STEP_TIME) return;
+    var name = moveKeys.up ? "up" : moveKeys.down ? "down" : moveKeys.left ? "left" : moveKeys.right ? "right" : pointDir;
+    if (!name) return;
+    var d = DIRS[name], cell = st.cells[st.cy * MAZE.cols + st.cx];
+    if (d[0]) st.face = d[0];
+    if (cell[d[2]]) { st.bumpAt = now; st.bumpDir = d; return; }
+    if (st.cy === 0 && name === "up") { roomDone("Geschafft! Du hast den Weg durch den Irrgarten gefunden."); return; }
+    st.fx = st.cx; st.fy = st.cy; st.cx += d[0]; st.cy += d[1]; st.moveAt = now;
+  }
+  function peekMaze() {
+    if (!playing("maze") || st.mode !== "dark" || st.doneAt) return;
+    st.mode = "peek"; st.peekAt = performance.now();
+    used += PENALTY * 1000;
+    say("Der Plan, ganz kurz! Das kostet " + PENALTY + " Sekunden.");
+  }
+  var PEEK_BTN = { x: 560, y: 12, w: 228, h: 36 };
+
+  function drawMaze(now) {
+    var C = MAZE.cols, R = MAZE.rows, S = MAZE.cell, x0 = MAZE.x0, y0 = MAZE.y0, i, x, y;
+    var peek = st.mode === "peek", scale = peek ? H / MAZE.worldH : 1, cam = peek || phase !== "play" ? 0 : mazeCam(now);
+    ctx.fillStyle = "#1B0E14"; ctx.fillRect(0, 0, W, H);
     ctx.save();
-    ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2.5; ctx.fillStyle = it.hex; ctx.lineJoin = "round";
-    if (it.kind === "splat") drawSplat(ctx, cx, cy, r * 0.95, it.hex, it.seed);
-    else if (it.kind === "star") {
+    if (peek) { ctx.translate((W - W * scale) / 2, 0); ctx.scale(scale, scale); }
+    ctx.translate(0, -cam);
+
+    // the floor
+    var g = ctx.createLinearGradient(0, 0, 0, MAZE.worldH);
+    g.addColorStop(0, "#B98450"); g.addColorStop(1, "#C99257");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, MAZE.worldH);
+    ctx.strokeStyle = "rgba(58,29,18,0.16)"; ctx.lineWidth = 2;
+    for (y = 20; y < MAZE.worldH; y += 42) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    for (i = 0; i < st.marks.length; i++) {
+      var m = mazeXY(st.marks[i].x, st.marks[i].y);
+      drawSplat(ctx, m.x + (rnd(i) - 0.5) * 30, m.y + (rnd(i + 3) - 0.5) * 30, 13, st.marks[i].hex, st.marks[i].seed);
+    }
+    // start and exit
+    var s = mazeXY(st.sx, R - 1), e = mazeXY(st.ex, 0);
+    ctx.fillStyle = "rgba(255,246,225,0.5)"; roundRect(ctx, s.x - 30, s.y - 30, 60, 60, 10); ctx.fill();
+    label("START", s.x, s.y + 22, 11, "#3A1D12");
+    ctx.fillStyle = "#3A1D12"; roundRect(ctx, e.x - 42, y0 - 92, 84, 96, 8); ctx.fill();
+    ctx.fillStyle = "#140A12"; roundRect(ctx, e.x - 34, y0 - 84, 68, 88, 5); ctx.fill();
+    ctx.fillStyle = "#2E8B4F"; roundRect(ctx, e.x - 46, y0 - 104, 92, 24, 6); ctx.fill();
+    label("AUSGANG", e.x, y0 - 91, 14, "#FFFFFF");
+    ctx.fillStyle = "#5BE08A";
+    ctx.beginPath(); ctx.moveTo(e.x, y0 - 62); ctx.lineTo(e.x + 16, y0 - 38); ctx.lineTo(e.x + 6, y0 - 38); ctx.lineTo(e.x + 6, y0 - 16); ctx.lineTo(e.x - 6, y0 - 16); ctx.lineTo(e.x - 6, y0 - 38); ctx.lineTo(e.x - 16, y0 - 38); ctx.closePath(); ctx.fill();
+
+    // the walls
+    function walls() {
       ctx.beginPath();
-      for (i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.5 : r * 1.15; ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (it.kind === "heart") {
-      ctx.beginPath(); ctx.moveTo(cx, cy + r);
-      ctx.bezierCurveTo(cx - r * 1.7, cy - r * 0.1, cx - r * 0.8, cy - r * 1.3, cx, cy - r * 0.45);
-      ctx.bezierCurveTo(cx + r * 0.8, cy - r * 1.3, cx + r * 1.7, cy - r * 0.1, cx, cy + r);
-      ctx.fill(); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#3A1D12";
-      ctx.beginPath(); ctx.arc(cx - r * 0.35, cy - r * 0.2, 2.6, 0, Math.PI * 2); ctx.arc(cx + r * 0.35, cy - r * 0.2, 2.6, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(cx, cy + r * 0.1, r * 0.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      for (y = 0; y < R; y++) for (x = 0; x < C; x++) {
+        var cell = st.cells[y * C + x], px = x0 + x * S, py = y0 + y * S;
+        if (cell.n) { ctx.moveTo(px, py); ctx.lineTo(px + S, py); }
+        if (cell.w) { ctx.moveTo(px, py); ctx.lineTo(px, py + S); }
+        if (x === C - 1 && cell.e) { ctx.moveTo(px + S, py); ctx.lineTo(px + S, py + S); }
+        if (y === R - 1 && cell.s) { ctx.moveTo(px, py + S); ctx.lineTo(px + S, py + S); }
+      }
+      ctx.stroke();
+    }
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 16; walls();
+    ctx.strokeStyle = "#8A3340"; ctx.lineWidth = 9; walls();
+    ctx.strokeStyle = "#E3B341"; ctx.lineWidth = 2.5; walls();
+
+    // Choc Noir
+    var n = phase === "play" || st.doneAt ? noirInMaze(now) : s;
+    var bump = st.bumpAt && now - st.bumpAt < 120 ? Math.sin((now - st.bumpAt) / 120 * Math.PI) * 7 : 0;
+    var bx = bump && st.bumpDir ? st.bumpDir[0] * bump : 0, by = bump && st.bumpDir ? st.bumpDir[1] * bump : 0;
+    var walking = now - st.moveAt < STEP_TIME + 60;
+    if (ready(noirFront)) {
+      var hgt = 70, wid = hgt * noirFront.naturalWidth / noirFront.naturalHeight;
+      ctx.fillStyle = "rgba(20,8,10,0.3)"; ctx.beginPath(); ctx.ellipse(n.x + bx, n.y + 30 + by, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(n.x + bx, n.y + 32 + by - (walking ? Math.abs(Math.sin(now / 55)) * 5 : 0)); ctx.scale(st.face, 1);
+      ctx.drawImage(noirFront, -wid / 2, -hgt, wid, hgt); ctx.restore();
     }
     ctx.restore();
-  }
 
-  function drawDiff(now) {
-    var i, p = PAINTINGS[st.pic], found = 0;
-    drawWall(470, false);
-    drawFloor(470);
-    [DIFF.left, DIFF.right].forEach(function (x, side) {
-      drawFrame(x, DIFF.y, DIFF.w, DIFF.h, 10);
-      if (ready(p.img)) ctx.drawImage(p.img, x, DIFF.y, DIFF.w, DIFF.h);
-      ctx.fillStyle = "#3A1D12"; roundRect(ctx, x + DIFF.w / 2 - 150, 92, 300, 36, 9); ctx.fill();
-      ctx.fillStyle = side ? "#FBE6AE" : "#FFF6E1"; roundRect(ctx, x + DIFF.w / 2 - 147, 95, 294, 30, 7); ctx.fill();
-      label(side ? "Nach Dough Vincis Besuch" : "Das Original", x + DIFF.w / 2, 111, 16, "#3A1D12", true);
-    });
-    ctx.save(); ctx.beginPath(); ctx.rect(DIFF.right, DIFF.y, DIFF.w, DIFF.h); ctx.clip();
-    for (i = 0; i < st.items.length; i++) drawItem(st.items[i], DIFF.right, DIFF.y, DIFF.w, DIFF.h);
-    ctx.restore();
-    for (i = 0; i < st.items.length; i++) {
-      if (!st.items[i].found) continue;
-      found++;
-      [DIFF.left, DIFF.right].forEach(function (x) {
-        ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x + st.items[i].x * DIFF.w, DIFF.y + st.items[i].y * DIFF.h, 30, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = "#2E9E4F"; ctx.lineWidth = 4; ctx.stroke();
-      });
-    }
-    if (st.miss && now - st.miss.t < 600) {
-      ctx.strokeStyle = "#C8392D"; ctx.lineWidth = 7; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(st.miss.x - 14, st.miss.y - 14); ctx.lineTo(st.miss.x + 14, st.miss.y + 14);
-      ctx.moveTo(st.miss.x + 14, st.miss.y - 14); ctx.lineTo(st.miss.x - 14, st.miss.y + 14); ctx.stroke();
-    }
-    label("«" + p.title + "»", 400, 44, 26, "#FBE79A", true);
-    drawStanding(noirFront, 400, 596, 128, Math.abs(Math.sin(now / 400)) * 3);
-    ctx.fillStyle = "#3A1D12"; roundRect(ctx, 520, 500, 240, 56, 14); ctx.fill();
-    ctx.fillStyle = "#FFF6E1"; roundRect(ctx, 523, 503, 234, 50, 11); ctx.fill();
-    label("Gefunden: " + found + " von " + st.items.length, 640, 529, 20, "#3A1D12", true);
-  }
-
-  function clickDiff(p) {
-    var side = p.x >= DIFF.right ? DIFF.right : DIFF.left, i, best = null, dist = 1e9;
-    if (p.y < DIFF.y || p.y > DIFF.y + DIFF.h || p.x < side || p.x > side + DIFF.w || st.doneAt) return;
-    for (i = 0; i < st.items.length; i++) {
-      var d = Math.hypot(side + st.items[i].x * DIFF.w - p.x, DIFF.y + st.items[i].y * DIFF.h - p.y);
-      if (d < dist) { dist = d; best = st.items[i]; }
-    }
-    if (best && dist <= 34) {
-      if (best.found) return;
-      best.found = true;
-      var left = st.items.filter(function (it) { return !it.found; }).length;
-      if (left === 0) roomDone("Alles gefunden! Das war Dough Vinci, ganz klar. Weiter!");
-      else { sound("good"); say("Gefunden! Noch " + left + (left === 1 ? " Stelle." : " Stellen.")); }
-    } else {
-      st.miss = { x: p.x, y: p.y, t: performance.now() };
-      mistake("Da ist nichts anders.");
+    // darkness with the light of his torch
+    if (phase === "play" && st.mode === "dark" && !st.doneAt) {
+      var a = Math.min(1, (now - st.darkAt) / 700), nyS = n.y - cam;
+      var dark = ctx.createRadialGradient(n.x, nyS, 62, n.x, nyS, 138);
+      dark.addColorStop(0, "rgba(10,5,12,0)"); dark.addColorStop(1, "rgba(10,5,12," + (0.985 * a) + ")");
+      ctx.fillStyle = dark; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#3A1D12"; roundRect(ctx, PEEK_BTN.x, PEEK_BTN.y, PEEK_BTN.w, PEEK_BTN.h, 12); ctx.fill();
+      ctx.fillStyle = "#FBE6AE"; roundRect(ctx, PEEK_BTN.x + 3, PEEK_BTN.y + 3, PEEK_BTN.w - 6, PEEK_BTN.h - 6, 9); ctx.fill();
+      label("Plan ansehen (Taste M): −" + PENALTY + " s", PEEK_BTN.x + PEEK_BTN.w / 2, PEEK_BTN.y + PEEK_BTN.h / 2 + 1, 13.5, "#3A1D12");
+      label("← ↑ → ↓  Der Ausgang ist ganz oben.", 180, 30, 14, "#FFF6E1");
+    } else if (phase === "play" && st.mode === "pan") {
+      ctx.fillStyle = "rgba(20,8,10,0.8)"; roundRect(ctx, 150, 538, 500, 44, 14); ctx.fill();
+      label("Merk dir den Weg vom Ausgang bis zu Choc Noir!", 400, 561, 19, "#FBE79A", true);
+      var left = Math.max(0, Math.ceil((8900 - (now - st.t0)) / 1000));
+      ctx.fillStyle = "rgba(20,8,10,0.8)"; ctx.beginPath(); ctx.arc(760, 560, 28, 0, Math.PI * 2); ctx.fill();
+      label(String(left), 760, 561, 26, "#FBE79A", true);
+    } else if (peek) {
+      ctx.fillStyle = "rgba(20,8,10,0.8)"; roundRect(ctx, 8, 250, 150, 44, 12); ctx.fill();
+      label("Schnell merken!", 83, 272, 16, "#FBE79A", true);
     }
   }
 
@@ -706,46 +811,104 @@
     for (var i = 2; i >= 0; i--) if (st.digits[i] !== null && !st.locked[i]) { st.digits[i] = null; return; }
   }
 
-  /* ----- hall 4: which painting? ----- */
+  /* ----- hall 4: which painting? -----
+     Six paintings in a row and up to four clues. The clues are made fresh every game so that
+     no single clue gives the answer away, but all of them together fit exactly one painting. */
 
-  var GUESS = { y: 196, w: 172, h: 115 };
-  function guessX(i) { return 20 + i * 196; }
+  var GUESS = { y: 214, w: 118, h: 79 };
+  function guessX(i) { return 9 + i * 131; }
+
+  /* order = the six paintings from left to right, t = where the right one hangs. */
+  function makeClues(order, t) {
+    var n = order.length, pool = [], i, target0 = PAINTINGS[order[t]];
+    function add(text, test) { pool.push({ text: text, test: test }); }
+    if (t === 0 || t === n - 1) add("Das Bild hängt ganz aussen in der Reihe.", function (k) { return k === 0 || k === n - 1; });
+    else add("Das Bild hängt nicht ganz aussen in der Reihe.", function (k) { return k > 0 && k < n - 1; });
+    add(target0.face ? "Auf dem Bild ist mindestens ein Gesicht zu sehen." : "Auf dem Bild ist kein Gesicht zu sehen.",
+      function (k) { return !!PAINTINGS[order[k]].face === !!target0.face; });
+    if (order.some(function (p) { return PAINTINGS[p].gogh; })) {
+      add(target0.gogh ? "Vincent van Gogh hat es gemalt." : "Es ist nicht von Vincent van Gogh.",
+        function (k) { return !!PAINTINGS[order[k]].gogh === !!target0.gogh; });
+    }
+    for (i = 0; i < n; i++) {
+      if (i === t) continue;
+      (function (x) {
+        var name = "«" + PAINTINGS[order[x]].title + "»", gap = Math.abs(t - x) - 1;
+        if (gap === 0) add("Es hängt direkt neben " + name + ".", function (k) { return Math.abs(k - x) === 1; });
+        else add("Es hängt nicht direkt neben " + name + ".", function (k) { return Math.abs(k - x) !== 1; });
+        if (t < x) add("Es hängt irgendwo links von " + name + ".", function (k) { return k < x; });
+        else add("Es hängt irgendwo rechts von " + name + ".", function (k) { return k > x; });
+        if (gap >= 1) add("Zwischen ihm und " + name + (gap === 1 ? " hängt genau 1 Bild." : " hängen genau " + gap + " Bilder."), function (k) { return Math.abs(k - x) - 1 === gap; });
+      })(i);
+    }
+    function fits(clue) { var c = 0; for (var k = 0; k < n; k++) if (clue.test(k)) c++; return c; }
+    var best = null, attempt, left, chosen, k;
+    for (attempt = 0; attempt < 400; attempt++) {
+      shuffle(pool);
+      left = []; for (k = 0; k < n; k++) left.push(k);
+      chosen = [];
+      for (i = 0; i < pool.length && left.length > 1 && chosen.length < 4; i++) {
+        if (fits(pool[i]) < 3) continue;                       // a clue must never be (nearly) the answer on its own
+        var after = left.filter(pool[i].test);
+        if (after.length < left.length) { left = after; chosen.push(pool[i]); }
+      }
+      if (left.length === 1 && chosen.length >= (attempt < 300 ? 4 : 3)) { best = chosen; break; }
+      if (left.length === 1 && !best) best = chosen;
+    }
+    if (!best) best = [{ text: "Er ist bei «" + target0.title + "».", test: function () { return true; } }];
+    return best.map(function (c) { return c.text; });
+  }
+
+  /* Centred text on up to two lines. */
+  function twoLines(text, x, y, maxWidth, size, colour, display) {
+    ctx.font = (display ? "400 " : "700 ") + size + "px " + (display ? "'Bagel Fat One', sans-serif" : "Andika, Verdana, sans-serif");
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = colour;
+    if (ctx.measureText(text).width <= maxWidth) { ctx.fillText(text, x, y + size * 0.55); return; }
+    var words = text.split(" "), a = "", i = 0;
+    while (i < words.length && ctx.measureText(a + (a ? " " : "") + words[i]).width <= maxWidth) { a += (a ? " " : "") + words[i]; i++; }
+    ctx.fillText(a, x, y); ctx.fillText(words.slice(i).join(" "), x, y + size * 1.15);
+  }
 
   function drawGuess(now) {
-    var i;
+    var i, count = st.clues.length, nw = count === 4 ? 190 : 248, gap = count === 4 ? 8 : 14;
     drawWall(470, false);
-    for (i = 0; i < 3; i++) drawNote(14 + i * 262, 18, 248, 112, "Hinweis " + (i + 1), st.clues[i], [-0.015, 0.012, -0.01][i]);
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < count; i++) drawNote((W - count * nw - (count - 1) * gap) / 2 + i * (nw + gap), 16, nw, 150, "Hinweis " + (i + 1), st.clues[i], [-0.012, 0.01, -0.008, 0.012][i]);
+    for (i = 0; i < st.order.length; i++) {
       var p = PAINTINGS[st.order[i]], x = guessX(i);
-      drawFrame(x, GUESS.y, GUESS.w, GUESS.h, 8);
+      drawFrame(x, GUESS.y, GUESS.w, GUESS.h, 6);
       if (ready(p.img)) ctx.drawImage(p.img, x, GUESS.y, GUESS.w, GUESS.h);
-      ctx.fillStyle = "#3A1D12"; roundRect(ctx, x - 4, GUESS.y + GUESS.h + 22, GUESS.w + 8, 44, 8); ctx.fill();
-      ctx.fillStyle = "#FFF6E1"; roundRect(ctx, x - 1, GUESS.y + GUESS.h + 25, GUESS.w + 2, 38, 6); ctx.fill();
-      ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.arc(x + 18, GUESS.y + GUESS.h + 44, 13, 0, Math.PI * 2); ctx.fill();
-      label(String(i + 1), x + 18, GUESS.y + GUESS.h + 45, 16, "#FFFFFF", true);
-      label(p.title, x + 34, GUESS.y + GUESS.h + 45, Math.min(15, 190 / p.title.length), "#3A1D12", true, "left");
+      ctx.fillStyle = "#3A1D12"; roundRect(ctx, x - 6, GUESS.y + GUESS.h + 16, GUESS.w + 12, 76, 8); ctx.fill();
+      ctx.fillStyle = "#FFF6E1"; roundRect(ctx, x - 3, GUESS.y + GUESS.h + 19, GUESS.w + 6, 70, 6); ctx.fill();
+      twoLines(p.title, x + GUESS.w / 2, GUESS.y + GUESS.h + 32, GUESS.w, 12.5, "#3A1D12", true);
+      twoLines(p.artist, x + GUESS.w / 2, GUESS.y + GUESS.h + 63, GUESS.w, 10.5, "#6A4435");
+      ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.arc(x + 4, GUESS.y + 2, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#F2B632"; ctx.beginPath(); ctx.arc(x + 4, GUESS.y + 2, 12, 0, Math.PI * 2); ctx.fill();
+      label(String(i + 1), x + 4, GUESS.y + 3, 15, "#3A1D12", true);
       if (st.crossed[i]) {
-        ctx.fillStyle = "rgba(20,8,10,0.55)"; ctx.fillRect(x, GUESS.y, GUESS.w, GUESS.h);
-        ctx.strokeStyle = "#C8392D"; ctx.lineWidth = 9; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(x + 30, GUESS.y + 20); ctx.lineTo(x + GUESS.w - 30, GUESS.y + GUESS.h - 20);
-        ctx.moveTo(x + GUESS.w - 30, GUESS.y + 20); ctx.lineTo(x + 30, GUESS.y + GUESS.h - 20); ctx.stroke();
+        ctx.fillStyle = "rgba(20,8,10,0.6)"; ctx.fillRect(x, GUESS.y, GUESS.w, GUESS.h);
+        ctx.strokeStyle = "#C8392D"; ctx.lineWidth = 8; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x + 24, GUESS.y + 16); ctx.lineTo(x + GUESS.w - 24, GUESS.y + GUESS.h - 16);
+        ctx.moveTo(x + GUESS.w - 24, GUESS.y + 16); ctx.lineTo(x + 24, GUESS.y + GUESS.h - 16); ctx.stroke();
       }
       if (st.doneAt && st.order[i] === target) {
-        ctx.strokeStyle = "#5BE08A"; ctx.lineWidth = 8; ctx.strokeRect(x - 10, GUESS.y - 10, GUESS.w + 20, GUESS.h + 20);
+        ctx.strokeStyle = "#5BE08A"; ctx.lineWidth = 7; ctx.strokeRect(x - 9, GUESS.y - 9, GUESS.w + 18, GUESS.h + 18);
       }
     }
     drawFloor(470);
-    drawStanding(noirFront, 400, 596, 136, Math.abs(Math.sin(now / 400)) * 3);
-    bubble(st.doneAt ? "Hab ich's doch gewusst!" : "Hmm … wo steckt er?", 400, 428, 18);
+    drawStanding(noirFront, 400, 598, 118, Math.abs(Math.sin(now / 400)) * 3);
+    bubble(st.doneAt ? "Hab ich's doch gewusst!" : "Hmm … gut kombinieren!", 590, 520, 17);
   }
 
   function pickPainting(i) {
-    if (phase !== "play" || st.name !== "guess" || st.doneAt || st.crossed[i]) return;
+    if (phase !== "play" || st.name !== "guess" || st.doneAt || i >= st.order.length || st.crossed[i]) return;
     if (st.order[i] === target) roomDone("Genau! Er ist bei «" + PAINTINGS[target].title + "». Nichts wie hin!");
-    else { st.crossed[i] = true; mistake("Nein, bei «" + PAINTINGS[st.order[i]].title + "» ist niemand."); }
+    else { st.crossed[i] = true; mistake("Nein, bei «" + PAINTINGS[st.order[i]].title + "» ist niemand. Lies die Hinweise nochmal."); }
   }
 
-  /* ----- hall 5: sneaking up ----- */
+  /* ----- hall 5: sneaking up -----
+     Dough Vinci paints, and every now and then he fidgets: a step to the side, a stretch, a dip
+     into the paint pot. That alone is harmless. But after fidgeting he sometimes spins round in
+     a flash, and whoever is moving then gets seen. */
 
   var GOAL = 560, VINCI_X = 668;
 
@@ -754,7 +917,7 @@
     // light on his masterpiece
     var g = ctx.createLinearGradient(0, 0, 0, 330);
     g.addColorStop(0, "rgba(255,236,170,0.4)"); g.addColorStop(1, "rgba(255,236,170,0)");
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(634, 0); ctx.lineTo(666, 0); ctx.lineTo(860, 330); ctx.lineTo(440, 330); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(618, 0); ctx.lineTo(650, 0); ctx.lineTo(844, 330); ctx.lineTo(424, 330); ctx.closePath(); ctx.fill();
     drawFrame(494, 76, 280, 187, 12);
     drawMasterpiece(494, 76, 280, 187, amount);
     // a window with the night outside
@@ -782,17 +945,21 @@
     ctx.fillStyle = "rgba(255,246,225,0.25)"; roundRect(ctx, 150, 21, 300, 20, 8); ctx.fill();
     ctx.fillStyle = "#FBE79A"; roundRect(ctx, 150, 21, Math.max(10, 300 * (st.x - 70) / (GOAL - 70)), 20, 8); ctx.fill();
 
-    // Dough Vinci: painting, getting suspicious, looking round
-    if (st.look === "paint") {
-      drawStanding(vinciBack, VINCI_X, 594, 172, 0, Math.sin(now / 160) * 0.03);
-    } else if (st.look === "warn") {
-      drawStanding(vinciHalf, VINCI_X, 594, 172, 0, 0);
-      bubble("Hm?", VINCI_X, 372, 22, "#FBE6AE");
+    // Dough Vinci: painting, fidgeting about, spinning round
+    var t = (now - st.since) / 1000, dx = 0, hop = 0, tilt = Math.sin(now / 160) * 0.03;
+    if (st.look === "fidget") {
+      if (st.move === 0) dx = Math.sin(t * 9) * 16;                        // steps from side to side
+      else if (st.move === 1) hop = Math.abs(Math.sin(t * 7)) * 16;        // stretches up to the top of the picture
+      else { tilt = 0.22 * Math.sin(Math.min(1, t * 2.2) * Math.PI); dx = 10 * Math.sin(Math.min(1, t * 2.2) * Math.PI); }   // dips his brush into a pot
+    }
+    if (st.look === "paint" || st.look === "fidget") {
+      drawStanding(vinciBack, VINCI_X + dx, 594, 172, hop, tilt);
+    } else if (st.look === "snap") {
+      drawStanding(vinciHalf, VINCI_X, 594, 172, 6, 0);
     } else {
       drawSide(vinciSide, VINCI_X, 582, 162, -1, 0);
       bubble(st.backAt && now - st.backAt < 1200 ? "Ha! Wer schleicht denn da?" : "War da was?", VINCI_X, 372, 20, "#FDE3DF");
-      // his gaze
-      ctx.fillStyle = "rgba(255,240,170,0.16)";
+      ctx.fillStyle = "rgba(255,240,170,0.16)";       // his gaze
       ctx.beginPath(); ctx.moveTo(VINCI_X - 40, 470); ctx.lineTo(0, 400); ctx.lineTo(0, 600); ctx.closePath(); ctx.fill();
     }
 
@@ -806,12 +973,22 @@
     }
   }
 
+  function sneakState(now, name, ms) { st.look = name; st.since = now; st.until = now + ms; }
+
   function stepSneak(now, dt) {
     if (st.doneAt) return;
+    if (st.since === undefined) st.since = now;
     if (now >= st.until) {
-      if (st.look === "paint") { st.look = "warn"; st.until = now + 620; }
-      else if (st.look === "warn") { st.look = "look"; st.until = now + 1100 + Math.random() * 900; }
-      else { st.look = "paint"; st.until = now + 1500 + Math.random() * 2000; st.backAt = 0; }
+      if (st.look === "paint") { st.move = rand(3); sneakState(now, "fidget", 550 + Math.random() * 850); }
+      else if (st.look === "fidget") {
+        // after fidgeting he either just paints on, fidgets again, or spins round
+        var dice = Math.random();
+        if (dice < 0.5) sneakState(now, "snap", 190);
+        else if (dice < 0.7) { st.move = rand(3); sneakState(now, "fidget", 450 + Math.random() * 700); }
+        else sneakState(now, "paint", 700 + Math.random() * 1500);
+      }
+      else if (st.look === "snap") sneakState(now, "look", 900 + Math.random() * 800);
+      else { st.backAt = 0; sneakState(now, "paint", 900 + Math.random() * 1700); }
     }
     st.moving = holding && !(st.backAt && now - st.backAt < 900);
     if (st.moving) {
@@ -960,7 +1137,7 @@
   function drawRoom(now) {
     var name = st.name;
     if (name === "prints") drawPrints(now);
-    else if (name === "diff") drawDiff(now);
+    else if (name === "maze") drawMaze(now);
     else if (name === "code") drawCode(now);
     else if (name === "guess") drawGuess(now);
     else if (name === "sneak") drawSneak(now);
@@ -989,8 +1166,9 @@
     lastTime = now;
 
     if (phase === "play") {
-      if (!st.doneAt) used += dt * 1000;
+      if (!st.doneAt && !(st.name === "maze" && st.mode !== "dark")) used += dt * 1000;   // the clock waits while the plan is shown
       if (st.name === "sneak") stepSneak(now, dt);
+      if (st.name === "maze") stepMaze(now);
       try { music.tick(progress()); } catch (err) {}
       showHud();
       if (phase === "play" && st.doneAt && st.name !== "sneak" && now - st.doneAt > 1500) nextRoom();
@@ -1035,8 +1213,10 @@
     if (phase === "card") { startRoom(); return; }
     if (playing("prints")) {
       for (i = 0; i < PRINTS.length; i++) if (Math.hypot(p.x - potX(i), p.y - POTS_Y) <= 46) { typePrint(i); return; }
-    } else if (playing("diff")) clickDiff(p);
-    else if (playing("code")) {
+    } else if (playing("maze")) {
+      if (st.mode === "dark" && p.x >= PEEK_BTN.x && p.y >= PEEK_BTN.y && p.y <= PEEK_BTN.y + PEEK_BTN.h) { peekMaze(); return; }
+      aimMaze(p);
+    } else if (playing("code")) {
       for (i = 0; i < KEYS.length; i++) {
         var b = keyBox(i);
         if (KEYS[i] && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) {
@@ -1045,10 +1225,17 @@
         }
       }
     } else if (playing("guess")) {
-      for (i = 0; i < 4; i++) if (p.x >= guessX(i) - 8 && p.x <= guessX(i) + GUESS.w + 8 && p.y >= GUESS.y - 8 && p.y <= GUESS.y + GUESS.h + 70) { pickPainting(i); return; }
+      for (i = 0; i < 6; i++) if (p.x >= guessX(i) - 6 && p.x <= guessX(i) + GUESS.w + 6 && p.y >= GUESS.y - 8 && p.y <= GUESS.y + GUESS.h + 94) { pickPainting(i); return; }
     } else if (playing("sneak")) holding = true;
   });
-  function letGo() { holding = false; }
+  /* Maze with a finger or the mouse: press and hold in the direction he should walk. */
+  function aimMaze(p) {
+    var n = noirInMaze(performance.now()), dx = p.x - n.x, dy = p.y - (n.y - mazeCam(performance.now()));
+    if (Math.hypot(dx, dy) < 24) { pointDir = null; return; }
+    pointDir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+  }
+  canvas.addEventListener("pointermove", function (event) { if (pointDir && playing("maze")) aimMaze(point(event)); });
+  function letGo() { holding = false; pointDir = null; }
   canvas.addEventListener("pointerup", letGo);
   canvas.addEventListener("pointercancel", letGo);
 
@@ -1065,22 +1252,28 @@
       else if (playing("sneak")) holding = true;
       return;
     }
+    var arrow = ARROWS[event.key] || ARROWS[String(event.key).toLowerCase()];
+    if (arrow && playing("maze")) { event.preventDefault(); moveKeys[arrow] = true; return; }
     if (event.repeat) return;
+    if ((event.key === "m" || event.key === "M") && playing("maze")) { peekMaze(); return; }
     if (event.key === "Backspace" && playing("code")) { event.preventDefault(); eraseDigit(); return; }
     if (/^[0-9]$/.test(event.key)) {
       var d = Number(event.key);
       if (playing("code")) typeDigit(d);
       else if (playing("prints") && d >= 1 && d <= 4) typePrint(d - 1);
-      else if (playing("guess") && d >= 1 && d <= 4) pickPainting(d - 1);
+      else if (playing("guess") && d >= 1 && d <= 6) pickPainting(d - 1);
     }
   });
+  var ARROWS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right" };
   document.addEventListener("keyup", function (event) {
+    var arrow = ARROWS[event.key] || ARROWS[String(event.key).toLowerCase()];
+    if (arrow) moveKeys[arrow] = false;
     if (isSpace(event) || event.key === "Enter") {
       if (phase === "play" || phase === "card" || phase === "cut") event.preventDefault();
       holding = false;
     }
   });
-  window.addEventListener("blur", letGo);
+  window.addEventListener("blur", function () { letGo(); moveKeys = {}; });
   document.addEventListener("visibilitychange", function () { if (document.hidden) { music.stop(); holding = false; } });
 
   document.addEventListener("click", function (event) {
