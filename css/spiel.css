@@ -122,4 +122,3 @@ kbd {
 }
 .spiel__swatch.is-voll { background-image: none; }
 
-.spiel__ton { align-self: flex-start; min-height: 40px; padding: 4px 16px; font-size: 0.95rem; box-shadow: 0 3px 0 var(--choc); }

@@ -568,7 +568,7 @@
      clock. It starts quietly and gets louder and faster the closer Choc Noir comes;
      near the end nervous high notes join in. */
   var music = (function () {
-    var ac = null, master = null, on = true, playing = false, next = 0, step = 0, level = 0;
+    var ac = null, master = null, playing = false, next = 0, step = 0, level = 0;
     var BASS = [110, 0, 110, 0, 130.81, 0, 123.47, 0, 110, 0, 110, 0, 164.81, 0, 155.56, 0];   // A A C B | A A E D#
 
     function note(freq, at, length, type, loud) {
@@ -579,12 +579,6 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
       osc.connect(gain); gain.connect(master);
       osc.start(at); osc.stop(at + length + 0.05);
-    }
-    function showButton() {
-      var b = $("ton");
-      if (!b) return;
-      b.textContent = on ? "Ton: an" : "Ton: aus";
-      b.setAttribute("aria-pressed", on ? "true" : "false");
     }
     return {
       /* Browsers only allow sound after a click or key press: call this from one. */
@@ -598,7 +592,6 @@
           }
           if (ac.state === "suspended") ac.resume();
         } catch (err) { ac = null; }
-        showButton();
       },
       start: function () { if (ac) { playing = true; step = 0; next = ac.currentTime + 0.1; } },
       stop: function () {
@@ -608,7 +601,8 @@
       /* Call every frame while painting. near = 0 (Choc Noir far away) to 1 (he is here). */
       tick: function (near) {
         if (!ac || !playing) return;
-        level = on ? 0.05 + 0.3 * Math.pow(near, 1.4) : 0;
+        near = near > 0 ? Math.min(1, near) : 0;         // never below 0: the sound code refuses odd numbers
+        level = 0.05 + 0.3 * Math.pow(near, 1.4);
         master.gain.setTargetAtTime(level, ac.currentTime, 0.2);
         var beat = 60 / (96 + 60 * near) / 2;            // faster and faster
         while (next < ac.currentTime + 0.15) {
@@ -622,15 +616,14 @@
       },
       /* A short tune for the ending: happy (true) or caught (false). */
       sting: function (happy) {
-        if (!ac || !on) return;
+        if (!ac) return;
         var t = ac.currentTime + 0.12;
         master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(0.28, t, 0.02);
         (happy ? [523.25, 659.25, 783.99, 1046.5] : [392, 311.13, 261.63, 196]).forEach(function (f, i) {
           note(f, t + i * (happy ? 0.13 : 0.2), happy ? 0.35 : 0.5, happy ? "triangle" : "sawtooth", happy ? 0.8 : 0.4);
         });
         master.gain.setTargetAtTime(0, t + 1.6, 0.2);
-      },
-      toggle: function () { on = !on; showButton(); if (!on && ac) master.gain.setTargetAtTime(0, ac.currentTime, 0.05); }
+      }
     };
   })();
 
@@ -1006,7 +999,10 @@
     say("Das Bild ist enthüllt.");
   }
 
-  function tick(now) {
+  function tick() {
+    window.requestAnimationFrame(tick);       // first of all, so that nothing below can ever stop the game
+    // The game's own clock everywhere: the browser's frame time can lag a little behind it.
+    var now = performance.now();
     var dt = Math.min(0.05, (now - lastTime) / 1000 || 0);
     lastTime = now;
 
@@ -1035,7 +1031,8 @@
         $("zeit").textContent = String(left);
         $("zeit").parentNode.classList.toggle("is-knapp", left <= 10);
       }
-      music.tick(Math.min(1, (now - startedAt) / (SECONDS * 1000)));
+      // the music must never be able to stop the game
+      try { music.tick((now - startedAt) / (SECONDS * 1000)); } catch (err) {}
       if (now >= endsAt) lose();
     }
 
@@ -1047,7 +1044,6 @@
     else if (phase === "over") drawCaught(now, 2);
     else if (phase === "start" || phase === "walk") drawMuseum(now);
     else drawStudio(now);
-    window.requestAnimationFrame(tick);
   }
 
   /* ---------- controls ---------- */
@@ -1159,7 +1155,6 @@
     if (bucket) { addToPot(bucket.getAttribute("data-farbe")); canvas.focus({ preventScroll: true }); return; }
     if (t.closest("#topf-leeren")) { pot = []; showPot(); say("Der Topf ist leer."); canvas.focus({ preventScroll: true }); return; }
     if (t.closest("#waehlen")) { choose(nearest()); return; }
-    if (t.closest("#ton")) { music.toggle(); if (phase === "paint") canvas.focus({ preventScroll: true }); return; }
     if (t.closest("#los") || t.closest("#nochmal") || t.closest("#nochmal-2")) enterMuseum();
   });
 
