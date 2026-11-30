@@ -82,6 +82,12 @@ he walks between stations, cooks, serves and washes up while several timers
 run at once. His animation strips are in `images/spiel/gs/` (one row of equal
 frames per file).
 
+Sweetheart's game «Ein Herz voller Mut» (`spiele/the-sweetheart.html`,
+`js/spiel-the-sweetheart.js`, `css/spiel-sweetheart.css`) is a small story
+adventure: he walks through the town, talks to the others and makes choices
+that they remember. There are no points and no clock. His poses and the
+others' portraits are in `images/spiel/sh/`.
+
 ## Test mode and going live
 
 `testMode: true` in `js/katalog.js` means:

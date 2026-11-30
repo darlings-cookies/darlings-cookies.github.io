@@ -1,0 +1,109 @@
+/* =====================================================================
+   DARLINGS – «Sweetheart – Ein Herz voller Mut» (loaded after spiel.css)
+   ===================================================================== */
+
+.spiel--sh { background: #3A2430; }
+.sh__stage { background: #C9CC9C; }
+.spiel__side[hidden], .spiel--sh .btn[hidden] { display: none; }
+
+/* the dialogue box: over the lower part of the picture on wide screens,
+   under the picture on a phone so it never hides the scene */
+.sh__dialog {
+  position: absolute; left: 2%; right: 2%; bottom: 2.5%; z-index: 5;
+  display: flex; align-items: flex-end; gap: 10px;
+  padding: 10px 14px 10px 10px;
+  background: var(--paper); border: var(--line) solid var(--choc); border-radius: 18px;
+  box-shadow: 0 5px 0 var(--choc);
+}
+.sh__dialog[hidden] { display: none; }
+.sh__dialog.ist-erzaehler { background: #FFF1CC; }
+.sh__kopf { width: clamp(64px, 13vw, 108px); height: auto; flex: none; align-self: flex-end; }
+.sh__kopf[hidden] { display: none; }
+.sh__rede { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sh__wer { font-family: var(--font-display); font-size: 1.1rem; line-height: 1.1; color: var(--alert, #C8392D); }
+.sh__wer[hidden] { display: none; }
+.sh__text { font-size: clamp(0.95rem, 1.9vw, 1.12rem); font-weight: 700; line-height: 1.4; }
+.ist-erzaehler .sh__text { font-style: italic; font-weight: 400; }
+.sh__wahl { display: flex; flex-direction: column; gap: 6px; }
+.sh__option {
+  display: block; width: 100%; padding: 7px 12px; text-align: left; cursor: pointer;
+  font: inherit; font-weight: 700; font-size: clamp(0.88rem, 1.7vw, 1rem); line-height: 1.3; color: var(--choc);
+  background: var(--white); border: 3px solid var(--choc); border-radius: 12px;
+}
+.sh__option.ist-gewaehlt, .sh__option:hover { background: var(--butter); box-shadow: 0 3px 0 var(--choc); }
+.sh__zahl {
+  display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: 2px;
+  background: var(--choc); color: var(--white); border-radius: 50%; font-size: 0.82em;
+}
+.sh__weiter {
+  align-self: flex-end; padding: 2px 8px; cursor: pointer;
+  font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--choc); background: none; border: 0;
+}
+.sh__weiter[hidden] { display: none; }
+@media (max-width: 700px) {
+  .sh__dialog { position: static; margin: 0; border-width: 3px 0 0; border-radius: 0; box-shadow: none; }
+}
+
+/* start */
+.sh__start { flex-direction: row; align-items: center; gap: 16px; }
+.sh__startbild { width: clamp(110px, 22vw, 230px); height: auto; flex: none; }
+.sh__starttext { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sh__ober { font-family: var(--font-display); color: #C5604F; letter-spacing: 0.04em; line-height: 1.1; }
+@media (max-width: 640px) { .sh__start { flex-direction: column; } .sh__startbild { width: 110px; } }
+
+/* a piece of the heart */
+#stueck-herz { width: min(100%, 220px); height: auto; }
+.sh__satz { font-weight: 700; }
+.sh__entdeckt { width: 100%; padding: 10px 14px; text-align: left; background: var(--white); border: 3px solid var(--choc); border-radius: 16px; line-height: 1.5; }
+.sh__entdeckt h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; margin-bottom: 2px; }
+
+/* the book */
+.sh__buch { width: min(100%, 720px); }
+#buch-liste { display: flex; flex-direction: column; gap: 8px; }
+.sh__eintrag { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--white); border: 3px solid var(--choc); border-radius: 16px; }
+.sh__eintrag canvas { width: 64px; height: 64px; flex: none; }
+.sh__eintrag h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; line-height: 1.2; }
+.sh__eintrag p { font-size: 0.95rem; line-height: 1.4; }
+.sh__leer { opacity: 0.6; font-style: italic; }
+
+/* the compliment */
+.sh__komp { width: min(100%, 760px); }
+.sh__komp h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; margin-top: 4px; }
+.sh__teile { display: flex; flex-wrap: wrap; gap: 6px; }
+.sh__teil {
+  padding: 6px 12px; cursor: pointer; font: inherit; font-weight: 700; font-size: 0.95rem; line-height: 1.3; color: var(--choc);
+  background: var(--white); border: 3px solid var(--choc); border-radius: 999px;
+}
+.sh__teil.ist-gewaehlt { background: #F5B7C4; box-shadow: 0 3px 0 var(--choc); }
+.sh__satzbild {
+  padding: 10px 14px; text-align: center; font-family: var(--font-display); font-size: clamp(1.05rem, 2.4vw, 1.35rem); line-height: 1.35;
+  background: #FDE9EE; border: 3px dashed #C5604F; border-radius: 16px;
+}
+.sh__endbild { width: 120px; height: auto; }
+
+/* beside the game */
+.sh__herzkasten { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--paper); border: 3px solid var(--choc); border-radius: 14px; }
+#herz { width: 92px; height: auto; flex: none; }
+.sh__stuecke { list-style: none; display: flex; flex-direction: column; gap: 1px; font-weight: 700; font-size: 0.92rem; line-height: 1.35; }
+.sh__stuecke li { opacity: 0.45; }
+.sh__stuecke li::before { content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 6px; border-radius: 50%; border: 2px solid var(--choc); background: transparent; vertical-align: -0.05em; }
+.sh__stuecke li.ist-da { opacity: 1; }
+.sh__stuecke li.ist-da::before { background: var(--farbe); }
+.sh__tasche { padding: 6px 12px; background: var(--white); border: 3px solid var(--choc); border-radius: 14px; line-height: 1.35; }
+.sh__knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.sh__knoepfe .btn { min-height: 42px; padding: 4px 14px; font-size: 0.98rem; }
+
+/* arrows and the E button: only where there is no keyboard */
+.sh__steuer { display: none; align-items: center; justify-content: space-between; gap: 12px; }
+@media (hover: none), (pointer: coarse), (max-width: 700px) { .sh__steuer { display: flex; } }
+.sh__kreuz { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 44px); gap: 2px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sh__kreuz .btn { min-height: 0; padding: 0; }
+.sh__kreuz [data-gehen="up"] { grid-area: 1 / 2; }
+.sh__kreuz [data-gehen="left"] { grid-area: 2 / 1; }
+.sh__kreuz [data-gehen="right"] { grid-area: 2 / 3; }
+.sh__kreuz [data-gehen="down"] { grid-area: 3 / 2; }
+.sh__tun { min-width: 120px; min-height: 84px; line-height: 1.1; font-size: 1.5rem; }
+.sh__tun small { font-family: var(--font-body); font-size: 0.8rem; font-weight: 700; }
+
+/* only shown by the ?auto test run */
+#auto-bericht { position: fixed; left: 0; top: 0; z-index: 99; max-width: 100%; max-height: 60%; overflow: auto; margin: 0; padding: 6px 10px; background: #fff; color: #000; font: 11px/1.35 monospace; white-space: pre-wrap; }

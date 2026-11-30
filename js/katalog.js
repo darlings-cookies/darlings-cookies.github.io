@@ -165,6 +165,7 @@ window.DARLINGS_CATALOGUE = [
     image: "images/the-sweetheart.webp",
     imageAlt: "Sweetheart: ein goldener Cookie mit grossen, glänzenden Augen, Karamell und Salzflocken, der ein Herz fest an sich drückt.",
     description: "Sein Herz drückt er fest an sich und verschenkt es trotzdem jeden Tag. Fällt jemandem das Znüni auf den Boden, teilt er seines und flüstert: «Nimm ruhig die grössere Hälfte.» Innen weich wie Karamell. Und obendrauf eine Prise Salz, damit es nicht zu kitschig wird.",
+    game: { url: "spiele/the-sweetheart.html", label: "Spiel: Ein Herz voller Mut" },
     draft: true,
     variety: "Salted Caramel",
     flavor: "Salted Caramel Cookie",
