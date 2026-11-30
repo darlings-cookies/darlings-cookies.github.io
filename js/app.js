@@ -15,6 +15,8 @@
     return c && c.id && c.name;
   });
   var TEST = SHOP.testMode !== false;
+  /* While this text is set, the sale has not started: the cart works, ordering is off. */
+  var SALE_NOTICE = typeof SHOP.saleNotice === "string" && SHOP.saleNotice ? SHOP.saleNotice : "";
   var CURRENCY = SHOP.currency || "CHF";
   var MAX = Number.isInteger(SHOP.maxPerCookie) && SHOP.maxPerCookie > 0 ? SHOP.maxPerCookie : 99;
   var DELIVERY_FEE = typeof SHOP.deliveryFee === "number" && SHOP.deliveryFee > 0 ? Math.round(SHOP.deliveryFee * 100) : 0;
@@ -576,7 +578,9 @@
     foot.appendChild(el("p", { class: "totals__note",
       text: "Abholung gratis. Lieferung innerhalb von Lufingen" + (DELIVERY_FEE ? " + " + money(DELIVERY_FEE) + "." : " gratis.") }));
     foot.appendChild(el("div", { class: "drawer__actions" }, [
-      el("button", { class: "btn btn--big", type: "button", id: "bestellung-erstellen" }, ["Bestellung erstellen"]),
+      SALE_NOTICE
+        ? el("p", { class: "drawer__closed", id: "verkauf-geschlossen", text: SALE_NOTICE })
+        : el("button", { class: "btn btn--big", type: "button", id: "bestellung-erstellen" }, ["Bestellung erstellen"]),
       el("button", { class: "linkbtn", type: "button", id: "warenkorb-leeren" }, ["Warenkorb leeren"])
     ]));
   }
@@ -750,7 +754,7 @@
   }
 
   function sendOrder() {
-    if (sending || !cartCount()) return;
+    if (sending || !cartCount() || SALE_NOTICE) return;
     setStatus("", "");
     var who = readOrderForm();
     if (!who) return;
@@ -806,7 +810,7 @@
   }
 
   function openOrder() {
-    if (!cartCount()) return;
+    if (!cartCount() || SALE_NOTICE) return;
     var area = $("bestellung-text");
     $("b-abholung-preis").textContent = " (gratis)";
     var now = new Date();                           // no wish dates in the past

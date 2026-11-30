@@ -434,6 +434,10 @@ dialog::backdrop { background: rgba(58, 29, 18, 0.62); }
 .drawer__body { flex: 1; overflow-y: auto; padding: 16px 18px; }
 .drawer__foot { padding: 14px 18px 18px; background: var(--white); border-top: var(--line) solid var(--choc); }
 .drawer__foot:empty { display: none; }
+.drawer__closed {
+  margin: 0; padding: 12px 14px; text-align: center; font-weight: 700;
+  background: var(--butter); border: 3px dashed var(--choc); border-radius: 16px;
+}
 .drawer__actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 12px; }
 .drawer__actions .linkbtn { align-self: center; }
 
