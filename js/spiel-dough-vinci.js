@@ -5,7 +5,7 @@
    famous paintings, stops at one and turns to it. In another hall Choc
    Noir hears him and sets off. Then the painting gets "improved": mix a
    colour, aim, hold the space bar to load up power, let go to throw.
-   Every circle wants exactly its own colour. After 60 seconds Choc Noir
+   Every circle wants exactly its own colour. After 90 seconds Choc Noir
    is there. Finished in time: Dough Vinci signs the picture and escapes.
    Too slow: Choc Noir catches him and he has to clean.
 
@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  var SECONDS = 60;
+  var SECONDS = 90;
   /* For trying things out: dough-vinci.html?zeit=20 plays with 20 seconds (5 to 300). */
   var wish = Number((/[?&]zeit=(\d+)/.exec(window.location.search) || [])[1]);
   if (wish >= 5 && wish <= 300) SECONDS = wish;
