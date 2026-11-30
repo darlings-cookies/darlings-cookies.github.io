@@ -123,9 +123,9 @@ because a static site cannot send e-mail itself. The very first order makes
 FormSubmit send an activation e-mail to `order.email`; click the link in it
 once. Orders only arrive after that.
 
-Discount: with `freeEvery: 5` in `js/katalog.js` every 5th cookie of an order
-is free (pay 4, get 5). The cart, the order summary and the order e-mail show
-it. Set it to `null` to switch it off.
+Discount: switched off (`freeEvery: null` in `js/katalog.js`). With a number,
+e.g. `freeEvery: 5`, every 5th cookie of an order is free (pay 4, get 5) and
+the cart, the order summary and the order e-mail show it.
 
 The cart is saved in the visitor's own browser and survives a page reload.
 It is emptied after an order has been sent.
