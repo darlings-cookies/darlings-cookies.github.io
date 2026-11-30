@@ -34,6 +34,8 @@
   <strong>Testmodus.</strong> Bestellungen kommen als Testbestellung an.
 </p>
 
+<p class="salebar" id="verkaufshinweis" hidden></p>
+
 <main id="start" tabindex="-1">
 
   <section class="hero" aria-labelledby="hero-titel">
@@ -67,6 +69,7 @@
   <section class="howto" id="bestellen" tabindex="-1" aria-labelledby="bestellen-titel">
     <div class="wrap">
       <h2 id="bestellen-titel">So bestellst du</h2>
+      <p class="notice notice--sale" id="verkaufshinweis-bestellen" hidden></p>
       <ol class="steps">
         <li>
           <h3>Cookies aussuchen</h3>
@@ -120,6 +123,7 @@
     </div>
     <form class="modal__body" id="bestellung-formular" novalidate>
       <p class="modal__test" id="bestellung-testhinweis" hidden><strong>Testmodus.</strong> Das ist eine Probebestellung. Sie wird als Testbestellung verschickt.</p>
+      <p class="modal__test" id="bestellung-verkaufshinweis" hidden></p>
       <p id="bestellung-anleitung">Prüfe deine Bestellung und sag uns, wie du deine Cookies bekommen möchtest.</p>
       <label class="sr-only" for="bestellung-text">Deine Bestellung</label>
       <textarea id="bestellung-text" readonly spellcheck="false"></textarea>

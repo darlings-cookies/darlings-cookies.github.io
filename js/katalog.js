@@ -17,6 +17,11 @@ window.DARLINGS_SHOP = {
   // false = live. Only cookies with a confirmed price can be ordered.
   testMode: false,
 
+  // Notice shown in a banner at the top of the homepage, above
+  // «So bestellst du» and in the order pop-up. Set to null to remove it
+  // once the sale starts.
+  saleNotice: "Der Cookie-Verkauf hat noch nicht begonnen. Wir bereiten gerade alles vor. Bald geht es los!",
+
   // Sample price in CHF, used ONLY in test mode for cookies whose own
   // "price" is still null. It is labelled «Beispielpreis» everywhere.
   samplePrice: 3.5,
