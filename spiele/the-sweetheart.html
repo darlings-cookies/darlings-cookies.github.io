@@ -2,13 +2,14 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sweetheart – Ein Herz voller Mut – DARLINGS Cookies</title>
-<meta name="description" content="Ein kleines Abenteuer mit Sweetheart: Spaziere durch die Stadt, höre den anderen DARLINGS zu, triff Entscheidungen und finde die richtigen Worte für ein ehrliches Kompliment.">
+<meta name="description" content="Ein Abenteuer in zehn Kapiteln: Die DARLINGS bereiten ihr grosses Fest vor, und Sweetheart steckt mittendrin. Höre zu, schau genau hin und entscheide selbst. Deine Entscheidungen verändern die Geschichte.">
 <link rel="icon" type="image/png" href="../images/favicon.png">
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/styles.css">
 <link rel="stylesheet" href="../css/spiel.css">
+<link rel="stylesheet" href="../css/spiel-tasten.css">
 <link rel="stylesheet" href="../css/spiel-sweetheart.css">
 </head>
 <body class="spiel spiel--sh">
@@ -26,9 +27,11 @@
   <h1 class="spiel__title">Sweetheart – Ein Herz voller Mut</h1>
 
   <div class="spiel__board">
-  <div class="spiel__stage sh__stage">
+  <div class="spiel__stage sh__stage" id="buehne">
     <canvas id="wand" width="1600" height="1200" tabindex="0"
-            aria-label="Die Stadt der DARLINGS. Mit den Pfeiltasten oder W, A, S, D läuft Sweetheart. Mit E oder der Leertaste spricht er jemanden an oder sieht sich etwas an. Antworten wählst du mit den Pfeiltasten und der Leertaste oder mit den Zahlentasten."></canvas>
+            aria-label="Die Stadt der DARLINGS. Mit den Pfeiltasten läuft Sweetheart. Mit der Leertaste spricht er jemanden an, sieht sich etwas an oder geht durch eine Tür. Antworten wählst du mit den Pfeiltasten und bestätigst mit der Leertaste."></canvas>
+
+    <button class="sh__hud" id="hud" type="button" hidden aria-label="Herz, Tasche und Inspirationsbuch öffnen">♥ Herz &amp; Buch</button>
 
     <!-- das Gespräch -->
     <div class="sh__dialog" id="dialog" hidden>
@@ -37,7 +40,7 @@
         <p class="sh__wer" id="wer"></p>
         <p class="sh__text" id="text"></p>
         <div class="sh__wahl" id="wahl"></div>
-        <button class="sh__weiter" id="weiter" type="button">weiter ▸ <kbd>Leertaste</kbd></button>
+        <button class="sh__weiter" id="weiter" type="button" tabindex="-1">weiter ▸ <kbd>Leertaste</kbd></button>
       </div>
     </div>
 
@@ -48,15 +51,15 @@
         <div class="sh__starttext">
           <p class="sh__ober">SWEETHEART</p>
           <h2>Ein Herz voller Mut</h2>
-          <p>Sweetheart möchte Charming Churro etwas Schönes sagen. Aber immer, wenn er vor ihr steht, sind die Wörter weg. Also macht er sich auf den Weg durch die Stadt: Was macht die anderen DARLINGS besonders? Und wie sagt man es so, dass es stimmt?</p>
+          <p>Die DARLINGS bereiten ihr grosses Fest vor. Sweetheart möchte Charming Churro dort endlich etwas Schönes sagen. Aber bis dahin geht einiges schief: Freunde streiten, ein Gerücht macht die Runde, und alle brauchen ihn gleichzeitig. Was tust du?</p>
           <div class="spiel__how">
             <h3>So spielst du</h3>
-            <p><strong>Laufen:</strong> <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> oder <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> gedrückt halten. Mit dem Finger: dorthin tippen, wo er hingehen soll.</p>
-            <p><strong>Reden und ansehen:</strong> <kbd>E</kbd> oder <kbd>Leertaste</kbd>, wenn du neben jemandem stehst. Oder die Figur antippen.</p>
-            <p><strong>Antworten:</strong> mit <kbd>↑</kbd> <kbd>↓</kbd> wählen und <kbd>Leertaste</kbd> drücken, oder gleich die Zahl <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> … Oder antippen.</p>
-            <p><strong>Inspirationsbuch:</strong> <kbd>J</kbd>. <strong>Menü:</strong> <kbd>Esc</kbd>.</p>
+            <p><strong>Laufen:</strong> <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> (oder dorthin tippen).</p>
+            <p><strong>Reden, ansehen, hineingehen, auswählen:</strong> <kbd>Leertaste</kbd> (oder antippen). Antworten wählst du mit <kbd>↑</kbd> <kbd>↓</kbd>.</p>
+            <p>Ein gelbes <strong>!</strong> zeigt, wo etwas Neues wartet. Steht niemand in der Nähe, öffnet die <kbd>Leertaste</kbd> Sweethearts Herz, Tasche und Inspirationsbuch.</p>
           </div>
-          <p>Es gibt keine Punkte und keine Uhr. Nimm dir Zeit, schau genau hin und frag nach. Oft gibt es mehr als einen guten Weg.</p>
+          <p>Zehn Kapitel, keine Punkte, keine Uhr. Es gibt kein Richtig und kein Falsch: Deine Freunde merken sich, was du tust. Wer zuerst hinschaut und nachfragt, findet oft mehr Wege. Das Spiel speichert von selbst.</p>
+          <p class="sh__alt" id="alt-hinweis" hidden>Die Geschichte ist seit deinem letzten Besuch viel grösser geworden. Darum beginnt sie noch einmal von vorn, mit vielen neuen Kapiteln.</p>
           <div class="spiel__actions">
             <button class="btn btn--big" id="weiter-spiel" type="button" hidden>Weiterspielen</button>
             <button class="btn btn--big" id="neu-spiel" type="button">Neu beginnen</button>
@@ -65,16 +68,29 @@
       </div>
     </div>
 
-    <!-- ein Herzstück -->
+    <!-- ein neues Kapitel -->
+    <div class="spiel__layer sh__kapitel" id="kapitel" hidden>
+      <div class="spiel__panel spiel__panel--wide">
+        <p class="sh__ober" id="kapitel-nr"></p>
+        <h2 id="kapitel-titel"></h2>
+        <p class="sh__thema" id="kapitel-thema"></p>
+        <p id="kapitel-text"></p>
+        <button class="btn btn--big" id="kapitel-weiter" type="button">Weiter</button>
+      </div>
+    </div>
+
+    <!-- eine neue Erfahrung fürs Herz -->
     <div class="spiel__layer" id="stueck" hidden>
       <div class="spiel__panel spiel__panel--wide">
-        <p class="sh__ober">Ein neues Stück für Sweethearts Herz</p>
-        <canvas id="stueck-herz" width="320" height="260" aria-hidden="true"></canvas>
+        <p class="sh__ober">Eine neue Erfahrung für Sweethearts Herz</p>
+        <canvas id="stueck-herz" class="sh__klein" width="320" height="260" aria-hidden="true"></canvas>
         <h2 id="stueck-name"></h2>
         <p class="sh__satz" id="stueck-satz"></p>
         <div class="sh__entdeckt">
-          <h3>Was Sweetheart entdeckt hat</h3>
+          <h3>Was Sweetheart erlebt hat</h3>
           <p id="stueck-text"></p>
+          <h3>Was er jetzt kann</h3>
+          <p id="stueck-kann"></p>
         </div>
         <p class="spiel__score" id="stueck-zahl"></p>
         <button class="btn btn--big" id="stueck-weiter" type="button">Weiter</button>
@@ -88,15 +104,15 @@
         <p>Was ich über meine Freunde gelernt habe</p>
         <div id="buch-liste"></div>
         <p class="spiel__score" id="buch-zahl"></p>
-        <button class="btn" id="buch-zu" type="button">Buch schliessen <kbd>J</kbd></button>
+        <button class="btn" id="buch-zu" type="button">Buch schliessen</button>
       </div>
     </div>
 
     <!-- das Kompliment -->
     <div class="spiel__layer" id="kompliment" hidden>
       <div class="spiel__panel spiel__panel--start sh__komp">
-        <h2>Endlich die richtigen Worte</h2>
-        <p>Baue deinen Satz aus drei Teilen. In der Mitte steht nur, was Sweetheart wirklich entdeckt hat.</p>
+        <h2>Endlich die eigenen Worte</h2>
+        <p>Baue deinen Satz aus drei Teilen. In der Mitte steht nur, was Sweetheart wirklich an ihr entdeckt hat.</p>
         <h3>Wie möchtest du beginnen?</h3>
         <div class="sh__teile" id="komp-a"></div>
         <h3>Was ist dir an ihr aufgefallen?</h3>
@@ -105,7 +121,7 @@
         <div class="sh__teile" id="komp-s"></div>
         <p class="sh__satzbild" id="komp-satz"></p>
         <div class="spiel__actions">
-          <button class="btn btn--big" id="komp-sagen" type="button">Charming Churro das Kompliment sagen</button>
+          <button class="btn btn--big" id="komp-sagen" type="button">Charming Churro das sagen</button>
           <button class="btn btn--plain" id="komp-zurueck" type="button">Noch nicht</button>
         </div>
       </div>
@@ -116,26 +132,55 @@
       <div class="spiel__panel spiel__panel--wide">
         <img class="sh__endbild" src="../images/spiel/sh/mutig.webp" alt="" width="200" height="200" onerror="this.hidden=true">
         <h2>Ein Herz voller Mut</h2>
+        <p class="sh__ober" id="ende-fest"></p>
+        <p id="ende-festtext"></p>
         <p class="sh__satzbild" id="ende-satz"></p>
-        <p>Sweetheart hat nicht die perfekten Worte gesucht. Er hat hingeschaut, zugehört und sich getraut.</p>
         <div class="sh__entdeckt">
           <h3>Und jetzt du</h3>
-          <p>Wem sagst du heute ein ehrliches Kompliment? Schau genau hin: Was fällt dir an jemandem auf?</p>
+          <p>Wem sagst du heute etwas Ehrliches und Freundliches? Und wer hat DIR in letzter Zeit geholfen, ohne dass du darum gebeten hast?</p>
         </div>
+        <p>Wenn du nochmals spielst und anders entscheidest, wird es ein anderes Fest.</p>
         <div class="spiel__actions">
-          <button class="btn btn--big" id="ende-weiter" type="button">Weiter durch die Stadt spazieren</button>
+          <button class="btn btn--big" id="ende-weiter" type="button">Weiter übers Fest spazieren</button>
           <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den DARLINGS</a>
         </div>
       </div>
     </div>
 
-    <!-- Menü -->
+    <!-- ein anderes Spiel der DARLINGS, nur wenn man mag -->
+    <div class="spiel__layer" id="spieltipp" hidden>
+      <div class="spiel__panel spiel__panel--wide">
+        <p class="sh__ober">Nur wenn du magst</p>
+        <p id="spieltipp-text"></p>
+        <p class="sh__klein-text">Deine Geschichte ist gespeichert. Du kannst danach hier weiterspielen.</p>
+        <div class="spiel__actions">
+          <button class="btn btn--big" id="spieltipp-nein" type="button">Weiter in der Geschichte</button>
+          <a class="btn btn--plain" id="spieltipp-ja" href="#">Zum Spiel</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Herz, Tasche, Buch -->
     <div class="spiel__layer" id="menu" hidden>
-      <div class="spiel__panel">
-        <h2>Pause</h2>
-        <p>Dein Abenteuer wird von selbst gespeichert. Du kannst jederzeit später weiterspielen.</p>
-        <p><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> laufen · <kbd>E</kbd> oder <kbd>Leertaste</kbd> reden und ansehen · <kbd>J</kbd> Inspirationsbuch</p>
+      <div class="spiel__panel sh__menu">
+        <p class="sh__ober" id="menu-kap"></p>
+        <p class="sh__menuziel" id="menu-ziel"></p>
+        <div class="sh__herzkasten">
+          <canvas id="menu-herz" class="sh__klein" width="200" height="170" aria-hidden="true"></canvas>
+          <ul class="sh__stuecke" aria-label="Die acht Erfahrungen in Sweethearts Herz">
+            <li data-stueck="ehrlichkeit" style="--farbe:#86A47C">Ehrlichkeit</li>
+            <li data-stueck="mitgefuehl" style="--farbe:#D97B8A">Mitgefühl</li>
+            <li data-stueck="verstaendnis" style="--farbe:#C5604F">Verständnis</li>
+            <li data-stueck="fairness" style="--farbe:#DBA946">Fairness</li>
+            <li data-stueck="verantwortung" style="--farbe:#8C6BB1">Verantwortung</li>
+            <li data-stueck="grenzen" style="--farbe:#5E9E9A">Grenzen setzen</li>
+            <li data-stueck="mut" style="--farbe:#749CBE">Mut</li>
+            <li data-stueck="zusammenarbeit" style="--farbe:#E08A4A">Zusammenarbeit</li>
+          </ul>
+        </div>
+        <p class="sh__tasche">Tasche: <strong id="menu-tasche">leer</strong></p>
         <button class="btn btn--big" id="menu-zu" type="button">Weiterspielen</button>
+        <button class="btn" id="menu-buch" type="button">Inspirationsbuch</button>
         <button class="btn btn--plain" id="menu-neu" type="button">Neu beginnen</button>
         <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den Cookies</a>
       </div>
@@ -143,42 +188,39 @@
   </div>
 
   <div class="spiel__side" id="spielfeld" hidden>
+    <p class="spiel__chip sh__kapchip" id="kap"></p>
     <p class="spiel__say" id="ziel" role="status">Hilf Sweetheart, die richtigen Worte zu finden.</p>
 
     <div class="sh__herzkasten">
       <canvas id="herz" width="200" height="170" aria-hidden="true"></canvas>
-      <ul class="sh__stuecke" aria-label="Die fünf Stücke von Sweethearts Herz">
-        <li data-stueck="mitgefuehl" style="--farbe:#D97B8A">Mitgefühl</li>
-        <li data-stueck="fairness" style="--farbe:#DBA946">Fairness</li>
+      <ul class="sh__stuecke" aria-label="Die acht Erfahrungen in Sweethearts Herz">
         <li data-stueck="ehrlichkeit" style="--farbe:#86A47C">Ehrlichkeit</li>
-        <li data-stueck="mut" style="--farbe:#749CBE">Mut</li>
+        <li data-stueck="mitgefuehl" style="--farbe:#D97B8A">Mitgefühl</li>
         <li data-stueck="verstaendnis" style="--farbe:#C5604F">Verständnis</li>
+        <li data-stueck="fairness" style="--farbe:#DBA946">Fairness</li>
+        <li data-stueck="verantwortung" style="--farbe:#8C6BB1">Verantwortung</li>
+        <li data-stueck="grenzen" style="--farbe:#5E9E9A">Grenzen setzen</li>
+        <li data-stueck="mut" style="--farbe:#749CBE">Mut</li>
+        <li data-stueck="zusammenarbeit" style="--farbe:#E08A4A">Zusammenarbeit</li>
       </ul>
     </div>
     <p class="sh__tasche">Tasche: <strong id="tasche">leer</strong></p>
 
     <div class="sh__knoepfe">
-      <button class="btn" id="buch-knopf" type="button">Inspirationsbuch <kbd>J</kbd></button>
+      <button class="btn" id="buch-knopf" type="button">Inspirationsbuch</button>
       <button class="btn btn--plain" id="menu-knopf" type="button">Pause</button>
-      <button class="btn btn--plain" id="ton" type="button" aria-pressed="true">Ton: an</button>
     </div>
 
-    <div class="sh__steuer" aria-label="Steuerung für den Bildschirm">
-      <div class="sh__kreuz">
-        <button class="btn btn--plain" type="button" data-gehen="up" aria-label="nach oben">▲</button>
-        <button class="btn btn--plain" type="button" data-gehen="left" aria-label="nach links">◀</button>
-        <button class="btn btn--plain" type="button" data-gehen="right" aria-label="nach rechts">▶</button>
-        <button class="btn btn--plain" type="button" data-gehen="down" aria-label="nach unten">▼</button>
-      </div>
-      <button class="btn sh__tun" id="tun" type="button">E<br><small>reden / ansehen</small></button>
-    </div>
-
-    <p class="spiel__tip"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> laufen. <kbd>E</kbd> oder <kbd>Leertaste</kbd>: reden und ansehen. Ein gelbes <strong>!</strong> zeigt, wo es etwas Neues gibt.</p>
+    <p class="spiel__tip">Laufen: <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd><br>Reden, ansehen, hineingehen: <kbd>Leertaste</kbd><br>Ein gelbes <strong>!</strong> zeigt, wo es etwas Neues gibt.</p>
   </div>
   </div>
 </main>
 
+<script src="../js/spiel-tasten.js"></script>
 <script src="../js/spiel-the-sweetheart-geschichte.js"></script>
+<script src="../js/spiel-the-sweetheart-kapitel-a.js"></script>
+<script src="../js/spiel-the-sweetheart-kapitel-b.js"></script>
+<script src="../js/spiel-the-sweetheart-kapitel-c.js"></script>
 <script src="../js/spiel-the-sweetheart.js"></script>
 </body>
 </html>

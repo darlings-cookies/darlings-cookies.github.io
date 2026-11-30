@@ -73,7 +73,7 @@ are at the top of the file; `?zeit=60` and `?saal=4` work here too.
 
 Charming Churro's game «Bühne frei!» (`spiele/charming-churro.html`,
 `js/spiel-charming-churro.js`, `css/spiel-churro.css`) is a rhythm game with
-four lanes (keys D F J K). The songs are made by the browser itself from the
+four lanes (keys 1 2 3 4, Spotlight on the space bar). The songs are made by the browser itself from the
 compositions in the script; the notes to hit come from the same data.
 
 The Golden Standard's game «Alles im Griff!» (`spiele/golden-standard.html`,
@@ -83,10 +83,20 @@ run at once. His animation strips are in `images/spiel/gs/` (one row of equal
 frames per file).
 
 Sweetheart's game «Ein Herz voller Mut» (`spiele/the-sweetheart.html`,
-`js/spiel-the-sweetheart.js`, `css/spiel-sweetheart.css`) is a small story
-adventure: he walks through the town, talks to the others and makes choices
-that they remember. There are no points and no clock. His poses and the
-others' portraits are in `images/spiel/sh/`.
+`js/spiel-the-sweetheart.js`, `css/spiel-sweetheart.css`) is a story adventure
+in ten chapters about the DARLINGS festival: he walks through the painted
+town, talks to the others and makes choices that they remember and that come
+back in later chapters. There are no points and no clock, and the festival at
+the end looks different depending on what happened. The story text is in
+`js/spiel-the-sweetheart-geschichte.js` and `js/spiel-the-sweetheart-kapitel-a/b/c.js`.
+His poses, the others' portraits, the town map and the painted scenes are in
+`images/spiel/sh/`. `?kapitel=4` starts at a chapter, for trying things out.
+
+Controls are the same in every game: arrow keys and space bar only (plus the
+number keys 1–4 in Charming Churro's game and the task letters in Gold
+Standard's café). On phones and tablets the game fills the screen and glass
+buttons with the same names lie on top (`js/spiel-tasten.js`,
+`css/spiel-tasten.css`); `?tasten=1` shows them on a computer.
 
 ## Test mode and going live
 

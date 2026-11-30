@@ -20,8 +20,11 @@
   "use strict";
 
   var forced = /[?&]tasten=1/.test(location.search);
-  var touch = forced || ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) ||
-    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  /* A finger is the main pointer (phone, tablet). A laptop that merely has a
+     touch screen keeps the normal view with keyboard and mouse. */
+  var mq = window.matchMedia ? function (q) { return window.matchMedia(q).matches; } : function () { return false; };
+  var touch = forced || mq("(pointer: coarse)") ||
+    ((("ontouchstart" in window) || navigator.maxTouchPoints > 0) && !mq("(pointer: fine)"));
 
   var ARROWS = {
     up:    { key: "ArrowUp",    code: "ArrowUp",    keyCode: 38, label: "↑", name: "Pfeil nach oben" },
