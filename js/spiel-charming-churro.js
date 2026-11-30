@@ -2,7 +2,7 @@
    DARLINGS – mini game «The Charming Churro – Bühne frei!»
 
    A rhythm game. Notes run down a four-lane highway towards the hit
-   line; press the lane's key (D F J K, or the touch pads) exactly when
+   line; press the lane's number key (1 2 3 4, or tap the lane) exactly when
    a note arrives. Long notes are held, two notes at once are pressed
    together, star notes fill the Spotlight meter (space bar).
 
@@ -11,23 +11,29 @@
    with drums, bass, chords and melody, and the notes to hit are taken
    from that same melody. So the notes always fit the music.
 
+   Keys: 1 2 3 4 for the lanes, space bar for the Spotlight, arrows and
+   space bar in the menus. Nothing else. On a phone or tablet the stage
+   fills the screen and glass buttons with the same names lie on top
+   (js/spiel-tasten.js).
+
    Things you can safely change are at the top: lanes, difficulties,
    scoring and the songs.
 
    For trying things out, add to the address:
      ?song=2&stufe=1   start song 2 (0 to 3, or "probe") on difficulty 1 (0 to 2) straight away
-     ?auto=1           the game plays itself perfectly
+     ?auto=1           the game plays itself perfectly (?auto=2: but leaves the Spotlight to you)
      ?ab=40            start 40 seconds into the song
+     ?tasten=1         show the touch buttons on a computer
    ===================================================================== */
 (function () {
   "use strict";
 
-  /* The four lanes: colour, symbol (so colour is never the only hint) and standard key. */
+  /* The four lanes: colour, symbol (so colour is never the only hint) and its number key. */
   var LANES = [
-    { name: "Grün", hex: "#3FA64B", sym: "circle", key: "d" },
-    { name: "Rot", hex: "#E53B2E", sym: "diamond", key: "f" },
-    { name: "Gelb", hex: "#F7C52B", sym: "triangle", key: "j" },
-    { name: "Blau", hex: "#2F6FDE", sym: "square", key: "k" }
+    { name: "Grün", hex: "#3FA64B", sym: "circle", key: "1" },
+    { name: "Rot", hex: "#E53B2E", sym: "diamond", key: "2" },
+    { name: "Gelb", hex: "#F7C52B", sym: "triangle", key: "3" },
+    { name: "Blau", hex: "#2F6FDE", sym: "square", key: "4" }
   ];
 
   /* approach = seconds a note is on its way; win = timing windows in seconds for PERFEKT, SUPER, GUT. */
@@ -92,7 +98,7 @@
     form: ["T1", "T2", "T3", "T4"],
     sections: {
       T1: { chords: ["C", "F", "C", "G7"], mel: ["1 . . . 3 . . .", "4 . . . 6 . . .", "5 . . . 3 . . .", "2 . . . 5 . . ."],
-            say: "Drück die Taste, wenn die Note auf der Linie ankommt." },
+            say: "Drück die Zahl der Bahn, wenn die Note auf der Linie ankommt." },
       T2: { chords: ["C", "F", "C", "G7"], mel: ["5 - - - - - . .", "6 - - - - - . .", "3 - - - - - . .", "2 - - - - - . ."],
             say: "Lange Note: Taste GEDRÜCKT HALTEN, bis der Schweif vorbei ist." },
       T3: { chords: ["C", "Am", "F", "G7"], mel: ["1 . . . 5 . . .", "3 . . . 6 . . .", "4 . . . 8 . . .", "5 . . . 2 . . ."], mark: "c",
@@ -113,7 +119,7 @@
 
   function $(id) { return document.getElementById(id); }
   function query(name) { var m = new RegExp("[?&]" + name + "=([^&]+)").exec(window.location.search); return m ? m[1] : null; }
-  var AUTO = query("auto") === "1";
+  var AUTO = query("auto") === "1" || query("auto") === "2";   // 2: plays the notes, but leaves the Spotlight to you
   var START_AT = Math.max(0, Number(query("ab")) || 0);
 
   /* ---------- what is remembered in this browser ---------- */
@@ -123,13 +129,12 @@
     var raw = JSON.parse(window.localStorage.getItem(STORE) || "null");
     if (raw && typeof raw === "object") {
       save.best = raw.best || {}; save.done = raw.done || {}; save.ach = raw.ach || {};
-      if (raw.keys && raw.keys.length === 4) save.keys = raw.keys;
       if (isFinite(raw.latency)) save.latency = Math.max(-300, Math.min(300, Number(raw.latency)));
     }
   } catch (err) {}
   function store() { try { window.localStorage.setItem(STORE, JSON.stringify(save)); } catch (err) {} }
-  function keyOf(lane) { return (save.keys && save.keys[lane]) || LANES[lane].key; }
-  function keyLabel(k) { return { arrowleft: "←", arrowright: "→", arrowup: "↑", arrowdown: "↓" }[k] || k.toUpperCase(); }
+  function keyOf(lane) { return LANES[lane].key; }
+  function keyLabel(k) { return k.toUpperCase(); }
   function unlocked(i) { return i === 0 || !!save.done[SONGS[i - 1].id]; }
 
   /* ---------- music theory in a nutshell ---------- */
@@ -371,18 +376,81 @@
   /* ---------- the picture: sizes for a wide screen and for an upright phone ---------- */
   var canvas = $("wand"), ctx = canvas.getContext("2d");
   var G = null, SCALE = 2;
+  var TOUCH = window.DarlingsTasten && window.DarlingsTasten.touch ? window.DarlingsTasten : null;
+  var stage = canvas.parentNode;
+  function isFull() { return document.documentElement.classList.contains("tasten-vollbild"); }
+  /* The picture: 4:3 on a computer, upright on a narrow phone. In the full-screen touch view it is
+     as wide as the screen, and on a wide phone the highway moves left so two glass buttons fit beside it. */
   function layout() {
-    var upright = window.innerWidth < 700 && window.innerHeight > window.innerWidth;
-    if (G && G.upright === upright) return;
-    G = upright
-      ? { upright: true, W: 480, H: 640, cx: 240, top: 136, hit: 548, wTop: 60, wHit: 226, floor: 300,
-          churro: { x: 84, y: 296, h: 176 }, fans: [{ who: 0, x: 410, y: 300, h: 92 }] }
-      : { upright: false, W: 800, H: 600, cx: 596, top: 84, hit: 508, wTop: 58, wHit: 178, floor: 474,
-          churro: { x: 196, y: 466, h: 300 },
-          fans: [{ who: 3, x: 44, y: 612, h: 116 }, { who: 1, x: 118, y: 614, h: 122 }, { who: 0, x: 196, y: 612, h: 134 }, { who: 2, x: 276, y: 614, h: 122 }, { who: 4, x: 350, y: 612, h: 112 }] };
-    canvas.width = G.W * SCALE; canvas.height = G.H * SCALE;
-    document.documentElement.style.setProperty("--churro-ratio", String(G.W / G.H));
-    document.body.classList.toggle("is-hochkant", upright);
+    var vw = window.innerWidth, vh = Math.max(1, window.innerHeight), full = isFull();
+    var upright = vw < 700 && vh > vw, W = 800, cx = 596, hit = 508, mode = "";
+    if (full && upright) mode = "reihe";
+    else if (full) {
+      W = Math.max(800, Math.min(1320, Math.round(600 * vw / vh)));
+      var btn = Math.max(56, Math.min(84, vh * 0.17)), room = (2 * btn + 44) * 600 / vh;
+      if (W >= 800 + room) { mode = "geteilt"; cx = W - 204 - room; }
+      else { mode = "reihe"; cx = W - 204; hit = 478; }
+    }
+    var key = [upright, W, Math.round(cx), mode].join("|");
+    if (!G || G.key !== key) {
+      var shift = (cx - 596) / 2;
+      G = upright
+        ? { upright: true, W: 480, H: 640, cx: 240, top: 136, hit: 548, wTop: 60, wHit: 226, floor: 300,
+            churro: { x: 84, y: 296, h: 176 }, fans: [{ who: 0, x: 410, y: 300, h: 92 }] }
+        : { upright: false, W: W, H: 600, cx: cx, top: 84, hit: hit, wTop: 58, wHit: 178, floor: 474,
+            churro: { x: 196 + shift, y: 466, h: 300 },
+            fans: [{ who: 3, x: 44, y: 612, h: 116 }, { who: 1, x: 118, y: 614, h: 122 }, { who: 0, x: 196, y: 612, h: 134 }, { who: 2, x: 276, y: 614, h: 122 }, { who: 4, x: 350, y: 612, h: 112 }]
+              .map(function (f) { f.x += shift; return f; }) };
+      G.key = key; G.mode = mode;
+      canvas.width = G.W * SCALE; canvas.height = G.H * SCALE;
+      document.documentElement.style.setProperty("--churro-ratio", String(G.W / G.H));
+      document.body.classList.toggle("is-hochkant", upright);
+    }
+    if (full) {                                     // as big as the screen allows; upright keeps room for the buttons below
+      var room2 = upright ? Math.max(vh * 0.5, vh - 190) : vh, cw = Math.floor(Math.min(vw, room2 * G.W / G.H));
+      canvas.style.setProperty("width", cw + "px", "important");
+      canvas.style.setProperty("height", Math.floor(cw * G.H / G.W) + "px", "important");
+    }
+    placeKeys();
+  }
+  window.addEventListener("orientationchange", function () { window.setTimeout(layout, 400); });
+  /* Where the glass buttons lie: under the four lanes, or (wide phone) in two pairs left and right. */
+  function placeKeys() {
+    var root = document.documentElement, on = isFull() && root.classList.contains("tasten-an");
+    root.classList.toggle("churro-geteilt", on && G.mode === "geteilt");
+    root.classList.toggle("churro-reihe", on && G.mode === "reihe");
+    root.classList.toggle("churro-unten", on && G.upright);
+    if (!on || G.mode !== "reihe") return;
+    var box = canvas.getBoundingClientRect(), k = box.width / G.W, vh = window.innerHeight, lanes = laneCount();
+    var slope = (G.wHit - G.wTop) / (G.hit - G.top), top, bottom, h, y;
+    if (G.upright) {                                // under the picture
+      bottom = 12; h = Math.max(56, Math.min(200, vh - box.bottom - 82)); y = G.H;
+    } else {                                        // on the picture, below the hit line
+      top = box.top + (G.hit + 32) * k; bottom = Math.max(6, vh - box.bottom + 6); h = Math.max(44, vh - bottom - top); y = G.H - 30;
+    }
+    var hw = (G.wHit + slope * (y - G.hit)) * k, left = box.left + G.cx * k - hw;
+    root.style.setProperty("--reihe-l", Math.max(4, left) + "px");
+    root.style.setProperty("--reihe-w", Math.min(window.innerWidth - 8, hw * 2 * lanes / 4) + "px");
+    root.style.setProperty("--reihe-b", bottom + "px");
+    root.style.setProperty("--reihe-h", h + "px");
+    root.style.setProperty("--reihe-n", String(lanes));
+  }
+  function laneCount() { return diff === 0 && !song.probe ? 3 : 4; }
+  /* Touch: the stage fills the screen and the glass buttons 1 2 3 4 and «Leertaste» lie on top. */
+  function touchPlay(on) {
+    if (!TOUCH) return;
+    if (on) {
+      TOUCH.voll(stage, true);
+      TOUCH.zeige({ pfeile: false, leer: "★ Leertaste",
+        extra: LANES.slice(0, laneCount()).map(function (l) { return { key: l.key, label: l.key, farbe: l.hex, name: l.name + "e Bahn, Taste " + l.key }; }) });
+      document.documentElement.classList.toggle("churro-drei", laneCount() === 3);
+    } else TOUCH.aus();
+    layout();
+  }
+  function touchEnd() {
+    if (!TOUCH) return;
+    TOUCH.aus(); TOUCH.voll(stage, false);
+    layout();
   }
   layout();
   window.addEventListener("resize", layout);
@@ -448,6 +516,7 @@
     phase = "play";
     showLayer(null);
     document.body.classList.add("is-live");
+    touchPlay(true);
     syncButtons();
     canvas.focus({ preventScroll: true });
   }
@@ -542,7 +611,7 @@
         n = run.notes[i];
         if (n.state === 0) { down[n.lane] = true; press(n.lane, n.t); if (!n.end) down[n.lane] = false; }
       }
-      if (run.spot >= 1) spotlight();
+      if (run.spot >= 1 && query("auto") === "1") spotlight();
     }
     // long notes: points while they are held
     for (lane = 0; lane < 4; lane++) {
@@ -573,6 +642,7 @@
     run.ended = true;
     phase = "done";
     document.body.classList.remove("is-live");
+    touchPlay(false);
     setPose("pose", 600000);
     var c = run.counts, hit = c[0] + c[1] + c[2], acc = run.total ? Math.round(hit / run.total * 100) : 0;
     var st = stars(), score = Math.round(run.score), full = run.total > 0 && c[3] === 0, fresh = [], record = false;
@@ -604,7 +674,7 @@
     var next = SONGS.indexOf(song) + 1;
     $("erg-weiter").hidden = song.probe ? false : next >= SONGS.length;
     $("erg-weiter").textContent = song.probe ? "Zum ersten Song" : "Nächster Song";
-    window.setTimeout(function () { if (phase === "done") { showLayer("ergebnis"); $("erg-titel").focus({ preventScroll: true }); } }, 1500);
+    window.setTimeout(function () { if (phase === "done") showLayer("ergebnis"); }, 1500);
   }
 
   function pause() {
@@ -613,6 +683,7 @@
     pauseAt = performance.now() / 1000;
     run.holding.forEach(function (n, lane) { if (n) release(lane); });
     if (useAudio) { try { ac.suspend(); } catch (err) {} }
+    touchPlay(false);
     showLayer("pause");
   }
   function resume() {
@@ -621,6 +692,8 @@
     if (useAudio) { try { ac.resume(); } catch (err) {} }
     phase = "play";
     showLayer(null);
+    touchPlay(true);
+    syncButtons();
     canvas.focus({ preventScroll: true });
   }
   function quit() {
@@ -628,6 +701,7 @@
     newBus();
     phase = "menu"; run = null;
     document.body.classList.remove("is-live");
+    touchEnd();
   }
 
   /* ---------- drawing ---------- */
@@ -869,6 +943,7 @@
       ctx.strokeStyle = LANES[lane].hex; ctx.lineWidth = 3.5; ctx.stroke();
       ctx.fillStyle = on ? "#FFFFFF" : LANES[lane].hex; ctx.globalAlpha = on ? 1 : 0.55;
       ctx.save(); ctx.translate(x, hit); ctx.scale(1, 0.7); symbol(LANES[lane].sym, 0, 0, r * 0.3); ctx.restore(); ctx.fill(); ctx.globalAlpha = 1;
+      if (G.mode === "reihe" && !G.upright) continue;   // a glass button with the number lies here
       // the key that belongs to the lane
       var ky = hit + (bottom - hit) * 0.62, kx = xOf(lane, ky), ks = G.upright ? 30 : 26;
       ctx.fillStyle = "#3A1D12"; roundRect(kx - ks / 2 - 2, ky - ks / 2 - 1, ks + 4, ks + 6, 7); ctx.fill();
@@ -952,7 +1027,7 @@
       ctx.fillStyle = "rgba(255,246,225,0.25)"; roundRect(580, 55, 164, 6, 3); ctx.fill();
       ctx.fillStyle = "#F58BB4"; roundRect(580, 55, Math.max(6, 164 * done), 6, 3); ctx.fill();
       // the Spotlight meter stands beside the highway
-      var mh = 250, mx = 398, my = 150, amount = spot ? (run.spotUntil - t) / SPOT_SECONDS : run.spot;
+      var mh = 250, mx = G.cx - 198, my = 150, amount = spot ? (run.spotUntil - t) / SPOT_SECONDS : run.spot;
       ctx.fillStyle = "#3A1D12"; roundRect(mx - 3, my - 3, 20, mh + 6, 10); ctx.fill();
       ctx.fillStyle = "rgba(255,246,225,0.2)"; roundRect(mx, my, 14, mh, 7); ctx.fill();
       if (amount > 0.02) { ctx.fillStyle = ready2 && Math.floor(now / 250) % 2 ? "#FFFFFF" : "#FFE14A"; roundRect(mx, my + mh * (1 - Math.min(1, amount)), 14, Math.max(14, mh * Math.min(1, amount)), 7); ctx.fill(); }
@@ -972,7 +1047,7 @@
     // help lines of the practice round, and the count-in
     var b = Math.floor(t / (run.built.spb * 4)), info = run.built.bars[b];
     var line = t < run.built.spb * 4 ? (song.probe ? "Gleich geht's los. Tasten: " : "Bühne frei in " + Math.max(1, 4 - Math.floor(Math.max(0, t) / run.built.spb)) + " … Tasten: ") +
-      LANES.slice(0, diff === 0 && !song.probe ? 3 : 4).map(function (l, i) { return keyLabel(keyOf(i)); }).join(" ") : info && info.say ? info.say : "";
+      LANES.slice(0, laneCount()).map(function (l, i) { return keyLabel(keyOf(i)); }).join(" ") : info && info.say ? info.say : "";
     if (line && !ready2) {
       var lx = G.upright ? 240 : G.churro.x, ly = G.upright ? 104 : 112, lw = G.upright ? 430 : 330;
       ctx.fillStyle = "rgba(20,8,10,0.8)"; roundRect(lx - lw / 2, ly - 26, lw, 52, 14); ctx.fill();
@@ -1006,14 +1081,23 @@
   var LAYERS = ["start", "songs", "hilfe", "einstellungen", "rekorde", "ergebnis", "pause"];
   function showLayer(name) {
     LAYERS.forEach(function (id) { $(id).hidden = id !== name; });
+    if (name) {                                     // ready for the arrows and the space bar
+      var first = name === "ergebnis" ? $("erg-titel") : $(name).querySelector("[data-haupt]") || menuItems($(name))[0];   // result: no button yet, so a late key press starts nothing
+      if (first) { try { first.focus({ preventScroll: true }); } catch (err) {} }
+    }
     if (name === "songs") fillSongs();
     if (name === "rekorde") fillRecords();
     if (name === "einstellungen") fillSettings();
   }
   function syncButtons() {
     var ok = !!run && phase === "play" && run.spot >= 1 && songNow() >= run.spotUntil;
-    $("rampe").disabled = !ok;
-    $("rampe").classList.toggle("is-bereit", ok);
+    var glass = document.querySelector(".taste--leer");
+    if (glass) glass.classList.toggle("is-bereit", ok);
+  }
+  /* Menus: the arrows walk through the buttons of the open screen, the space bar presses one. */
+  function openLayer() { for (var i = 0; i < LAYERS.length; i++) if (!$(LAYERS[i]).hidden) return $(LAYERS[i]); return null; }
+  function menuItems(layer) {
+    return Array.prototype.filter.call(layer.querySelectorAll("button, a.btn"), function (b) { return !b.disabled && !b.hidden && b.getClientRects().length > 0; });
   }
   function seconds(s) { var d = Math.round(build(s).duration); return Math.floor(d / 60) + ":" + ("0" + (d % 60)).slice(-2); }
 
@@ -1078,17 +1162,8 @@
     });
   }
 
-  var waitingKey = -1;
   function fillSettings() {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-taste]"), function (b) {
-      var lane = Number(b.getAttribute("data-taste"));
-      b.textContent = waitingKey === lane ? "Taste drücken …" : LANES[lane].name + ": " + keyLabel(keyOf(lane));
-    });
     $("latenz-wert").textContent = (save.latency > 0 ? "+" : "") + save.latency + " ms";
-  }
-  function fillKeysEverywhere() {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-zeig-taste]"), function (el) { el.textContent = keyLabel(keyOf(Number(el.getAttribute("data-zeig-taste")))); });
-    Array.prototype.forEach.call(document.querySelectorAll(".pad"), function (el) { el.querySelector("b").textContent = keyLabel(keyOf(Number(el.getAttribute("data-bahn")))); });
   }
 
   document.addEventListener("click", function (event) {
@@ -1098,11 +1173,14 @@
     var go = t.getAttribute("data-zeige"), n;
     if (go) { if (phase !== "pause") { if (run && phase !== "play") quit(); showLayer(go); } blip(); return; }
     if (t.hasAttribute("data-stufe")) { diff = Number(t.getAttribute("data-stufe")); fillSongs(); blip(); return; }
-    if (t.hasAttribute("data-song")) { pickSong = Number(t.getAttribute("data-song")); fillSongs(); preview(SONGS[pickSong]); return; }
+    if (t.hasAttribute("data-song")) {
+      pickSong = Number(t.getAttribute("data-song")); fillSongs(); preview(SONGS[pickSong]);
+      var again = document.querySelector('[data-song="' + pickSong + '"]');
+      if (again) again.focus({ preventScroll: true });
+      return;
+    }
     if (t.id === "song-start") { window.clearTimeout(previewTimer); startSong(SONGS[pickSong], diff); return; }
     if (t.id === "probe" || t.id === "probe-2") { startSong(PROBE, 1); return; }
-    if (t.hasAttribute("data-taste")) { waitingKey = Number(t.getAttribute("data-taste")); fillSettings(); return; }
-    if (t.id === "tasten-zurueck") { save.keys = null; waitingKey = -1; store(); fillSettings(); fillKeysEverywhere(); return; }
     if (t.hasAttribute("data-latenz")) { save.latency = Math.max(-300, Math.min(300, save.latency + Number(t.getAttribute("data-latenz")))); store(); fillSettings(); return; }
     if (t.id === "pause-knopf") { if (phase === "play") pause(); else resume(); return; }
     if (t.id === "weiter") { resume(); return; }
@@ -1110,40 +1188,41 @@
     if (t.id === "aufhoeren") { quit(); showLayer("songs"); return; }
     if (t.id === "erg-weiter") { n = song.probe ? 0 : SONGS.indexOf(song) + 1; quit(); pickSong = Math.min(n, SONGS.length - 1); startSong(SONGS[pickSong], song.probe ? 0 : diff); return; }
     if (t.id === "erg-songs") { quit(); showLayer("songs"); return; }
-    if (t.id === "rampe") { spotlight(); canvas.focus({ preventScroll: true }); return; }
   });
 
-  /* keys */
+  /* keys: 1 2 3 4 for the lanes (top row or number pad), space bar, and the arrows in the menus */
   function laneOfKey(event) {
-    var k = String(event.key).toLowerCase();
-    for (var i = 0; i < 4; i++) if (keyOf(i) === k) return i;
-    return -1;
+    var k = String(event.key), m = /^(?:Digit|Numpad)([1-4])$/.exec(event.code || "");
+    var n = /^[1-4]$/.test(k) ? Number(k) : m ? Number(m[1]) : 0;
+    return n >= 1 && n <= laneCount() ? n - 1 : n ? -2 : -1;      // -2: a lane that is closed on this difficulty
   }
+  function isSpace(event) { return event.key === " " || event.code === "Space"; }
+  var ARROW = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
   document.addEventListener("keydown", function (event) {
-    var k = String(event.key).toLowerCase();
-    if (waitingKey >= 0) {                          // a new key for a lane
-      event.preventDefault();
-      if (k !== "escape" && k !== " " && k !== "enter" && k !== "tab" && k.length <= 10) {
-        var keys = [0, 1, 2, 3].map(keyOf), other = keys.indexOf(k);
-        if (other >= 0 && other !== waitingKey) keys[other] = keys[waitingKey];   // swap, so no key is used twice
-        keys[waitingKey] = k; save.keys = keys; store();
-      }
-      waitingKey = -1; fillSettings(); fillKeysEverywhere();
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (phase === "play") {
+      if (isSpace(event)) { event.preventDefault(); if (!event.repeat) spotlight(); return; }   // always, whatever was clicked last
+      var lane = laneOfKey(event);
+      if (lane !== -1) event.preventDefault();
+      if (lane >= 0 && !event.repeat && !down[lane]) { down[lane] = true; press(lane); }
       return;
     }
-    if (phase !== "play" && phase !== "pause") return;
-    if (k === "escape" || (k === "p" && laneOfKey(event) === -1)) { event.preventDefault(); if (!event.repeat) { if (phase === "play") pause(); else resume(); } return; }
-    if (phase !== "play") return;
-    if (k === " " || event.code === "Space") { event.preventDefault(); if (!event.repeat) spotlight(); return; }   // always, whatever was clicked last
-    var lane = laneOfKey(event);
-    if (lane >= 0) {
+    var layer = openLayer();
+    if (!layer) return;
+    var items = menuItems(layer), at = items.indexOf(document.activeElement), dir = ARROW[event.key];
+    if (dir) {
       event.preventDefault();
-      if (event.repeat || down[lane]) return;
-      down[lane] = true; press(lane);
+      if (!items.length) return;
+      var next = items[at < 0 ? (dir > 0 ? 0 : items.length - 1) : (at + dir + items.length) % items.length];
+      next.focus(); blip();
+    } else if (isSpace(event)) {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (at >= 0) items[at].click(); else if (items.length) items[0].focus();
     }
   });
   document.addEventListener("keyup", function (event) {
-    if (phase === "play" && (event.key === " " || event.code === "Space")) event.preventDefault();   // so a focused button is not pressed
+    if (isSpace(event)) event.preventDefault();     // so a focused button is not pressed a second time
     var lane = laneOfKey(event);
     if (lane >= 0 && down[lane]) { down[lane] = false; release(lane); }
   });
@@ -1151,17 +1230,6 @@
   window.addEventListener("blur", allUp);
   document.addEventListener("visibilitychange", function () { if (document.hidden) { allUp(); pause(); } });
 
-  /* touch pads: every finger counts on its own */
-  Array.prototype.forEach.call(document.querySelectorAll(".pad"), function (pad) {
-    var lane = Number(pad.getAttribute("data-bahn"));
-    function on(event) { event.preventDefault(); unlockAudio(); if (!down[lane]) { down[lane] = true; pad.classList.add("is-an"); press(lane); } }
-    function off() { pad.classList.remove("is-an"); if (down[lane]) { down[lane] = false; release(lane); } }
-    pad.addEventListener("pointerdown", on);
-    pad.addEventListener("pointerup", off);
-    pad.addEventListener("pointercancel", off);
-    pad.addEventListener("pointerleave", off);
-    pad.addEventListener("contextmenu", function (event) { event.preventDefault(); });
-  });
   /* tapping the lanes on the picture works too */
   var fingers = {};
   canvas.addEventListener("pointerdown", function (event) {
@@ -1183,7 +1251,6 @@
   canvas.addEventListener("pointerup", fingerUp);
   canvas.addEventListener("pointercancel", fingerUp);
 
-  fillKeysEverywhere();
   showLayer("start");
   window.requestAnimationFrame(tick);
 

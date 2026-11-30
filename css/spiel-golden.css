@@ -6,7 +6,7 @@
 .golden { --frei: 300px; }
 .golden__board { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 /* the café is 4:3 and as big as the screen allows */
-.golden__stage, .golden__leiste, .golden__say, .golden__touch { width: min(100%, calc((100vh - var(--frei)) * 1.3333)); min-width: min(100%, 300px); }
+.golden__stage, .golden__leiste, .golden__say { width: min(100%, calc((100vh - var(--frei)) * 1.3333)); min-width: min(100%, 300px); }
 .golden #wand { cursor: pointer; }
 .golden__say { flex: none; min-height: 2.6em; margin: 0; font-size: 0.98rem; }
 .is-live .spiel__title { display: none; }
@@ -19,35 +19,35 @@
 #fokus-knopf.is-an { background: #FFF1A8; }
 @keyframes goldfokus { from { transform: scale(1); } to { transform: scale(1.06); } }
 
-/* finger controls: a cross on the left, two big buttons on the right */
-.golden__touch { display: none; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 2px 10px; }
-@media (pointer: coarse), (max-width: 700px) {
-  .golden__touch { display: flex; }
-  .golden { --frei: 470px; }
-  .is-live.golden { --frei: 420px; }
-  .golden__leiste kbd { display: none; }
+/* phones and tablets: the café fills the screen, glass buttons lie on top (js/spiel-tasten.js) */
+.golden .tasten { --taste: clamp(46px, 9.5vmin, 62px); }
+.golden .tasten__extra { max-width: none; flex-wrap: nowrap; }
+/* the café floor is light: smoked glass, so the white letters stay readable */
+.golden .taste, .golden__pauseGlas { background: linear-gradient(160deg, rgba(58, 29, 18, 0.46), rgba(58, 29, 18, 0.30)) !important; }
+.golden .taste.is-down { background: linear-gradient(160deg, rgba(58, 29, 18, 0.70), rgba(58, 29, 18, 0.55)) !important; }
+.golden .golden__stage.tasten-voll { padding: 0 !important; }
+.golden .golden__stage.tasten-voll > canvas { display: block; }
+html.fokus-bereit .golden .tasten__extra .taste:nth-child(3) { border-color: #FFE14A; box-shadow: 0 0 0 3px rgba(255, 225, 74, 0.75), 0 6px 16px rgba(40, 18, 8, 0.3); }
+@media (pointer: coarse), (max-width: 700px) { .golden__leiste kbd { display: none; } }
+@media (orientation: portrait) { .golden .golden__stage.tasten-voll { align-items: flex-start; } }
+.golden__pauseGlas {
+  position: fixed; z-index: 951; left: max(10px, env(safe-area-inset-left)); top: 38vh;
+  width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer;
+  font: 700 15px/1 "Andika", Verdana, sans-serif; letter-spacing: 1px; color: #fff; text-shadow: 0 1px 3px rgba(40, 18, 8, 0.75);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.12));
+  -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.65); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 16px rgba(40, 18, 8, 0.3);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.golden__kreuz { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 46px); gap: 3px; flex: none; }
-.pfeil, .taste {
-  background: var(--white); color: var(--choc); border: 4px solid var(--choc); border-radius: 14px;
-  box-shadow: 0 4px 0 var(--choc); font-family: var(--font-display); font-size: 1.2rem; cursor: pointer;
-  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-}
-.pfeil.is-an, .pfeil:active, .taste:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--choc); background: var(--butter); }
-.pfeil--up { grid-column: 2; grid-row: 1; } .pfeil--left { grid-column: 1; grid-row: 2; }
-.pfeil--right { grid-column: 3; grid-row: 2; } .pfeil--down { grid-column: 2; grid-row: 3; }
-.golden__tasten { display: flex; gap: 8px; min-width: 0; }
-.taste { flex: 1 1 86px; min-width: 0; max-width: 110px; min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 8px; }
-.taste b { font-weight: 400; font-size: 1.7rem; line-height: 1; }
-.taste span { font-family: var(--font-body); font-weight: 700; font-size: 0.74rem; line-height: 1.15; }
-.taste--e { background: var(--mustard); }
-.taste--f { background: #8FD0C8; }
+
+/* menus with the arrow keys: the chosen button is clearly marked */
+.golden .spiel__layer .btn:focus, .golden .spiel__layer .golden__level:focus { outline: 4px solid #2B4E9B; outline-offset: 3px; }
 
 /* the panels */
 .golden__panel { width: min(100%, 740px); gap: 10px; }
 .golden__panel--schmal { width: min(100%, 540px); align-items: center; text-align: center; }
 .golden__panel--start { width: min(100%, 880px); flex-direction: row; align-items: center; gap: 18px; }
-.golden__star { width: clamp(120px, 24vw, 230px); height: auto; flex: none; filter: drop-shadow(5px 6px 0 rgba(58, 29, 18, 0.25)); }
+.golden__star { width: clamp(130px, 26vw, 250px); height: auto; flex: none; filter: drop-shadow(5px 6px 0 rgba(58, 29, 18, 0.25)); }
 .golden__startText { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .golden__ober { font-family: var(--font-display); font-size: clamp(1rem, 2.6vw, 1.35rem); color: #2B4E9B; letter-spacing: 0.04em; line-height: 1; }
 .golden__panel--start h2 { font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1; }
@@ -104,3 +104,14 @@
 
 .golden__erg-bild { width: clamp(90px, 20vw, 150px); height: auto; margin-bottom: -6px; }
 @media (max-height: 760px) { .golden__erg-bild { display: none; } }
+
+/* low screens (a phone held sideways): the start panel must fit without scrolling */
+@media (max-height: 480px) {
+  .golden__panel--start { gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+  .golden__panel--start .golden__star { width: clamp(90px, 30vh, 150px); }
+  .golden__panel--start h2 { font-size: 1.7rem; }
+  .golden__panel--start p { font-size: 0.82rem; line-height: 1.4; }
+  .golden__panel--start .golden__kurz { line-height: 1.6; padding: 5px 10px; }
+  .golden__panel--start .btn { min-height: 38px; padding: 4px 14px; font-size: 0.92rem; }
+  .golden__startText { gap: 5px; }
+}

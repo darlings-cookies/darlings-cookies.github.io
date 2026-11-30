@@ -170,6 +170,9 @@
   var spots = [], splats = [], pot = [];
   var aim = { angle: -Math.PI / 2, power: 0.5 };
   var drag = null, blob = null;
+  var POT_ORDER = ["R", "Y", "B", "W"];
+  var potSel = 0;                     // which paint pot is marked (arrow down moves on, arrow up takes it)
+  function potAt(i) { return { x: 29, y: 92 + i * 86, r: 25 }; }   // the pots stand in a column left of the painting
   var hallAt = 0;                     // when he entered this hall
   var startedAt = 0, endsAt = 0, misses = 0, lastShown = -1, lastTime = 0, caught = false;
 
@@ -177,7 +180,7 @@
 
   function potKey() { return pot.slice().sort().join(""); }
   function colourOf(key) { return POTS[key] || MIXES[key] || null; }
-  function say(text) { $("meldung").textContent = text; }
+  function say(text) { $("meldung").textContent = text; $("glas-text").textContent = text; }
 
   function showPot() {
     var colour = colourOf(potKey());
@@ -185,15 +188,37 @@
     swatch.style.backgroundColor = colour ? colour.hex : "";
     swatch.classList.toggle("is-voll", !!colour);
     $("topf-name").textContent = colour ? colour.name : "leer";
-    Array.prototype.forEach.call(document.querySelectorAll(".eimer"), function (b) {
-      var inside = pot.indexOf(b.getAttribute("data-farbe")) !== -1;
-      b.classList.toggle("is-drin", inside);
-      b.setAttribute("aria-pressed", inside ? "true" : "false");
-    });
+  }
+
+  /* The four paint pots, drawn beside the painting. The marked one has a bright ring. */
+  function drawPots(now) {
+    for (var i = 0; i < POT_ORDER.length; i++) {
+      var b = potAt(i), letter = POT_ORDER[i], inside = pot.indexOf(letter) !== -1, marked = i === potSel;
+      if (marked) {
+        ctx.strokeStyle = "#FFE14A"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 7 + Math.sin(now / 180) * 1.5, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.arc(b.x, b.y + 3, b.r + 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = POTS[letter].hex; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 3.5; ctx.stroke();
+      if (inside) {                                   // already in the mixing pot: a tick
+        ctx.strokeStyle = letter === "W" || letter === "Y" ? "#3A1D12" : "#FFFFFF"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(b.x - 10, b.y + 1); ctx.lineTo(b.x - 3, b.y + 9); ctx.lineTo(b.x + 11, b.y - 8); ctx.stroke();
+      }
+    }
+    label(ctx, "↓ wählen", 30, 414, 10.5, "#FFF6E1");
+    label(ctx, "↑ nehmen", 30, 431, 10.5, "#FFF6E1");
   }
 
   function addToPot(letter) {
-    if (phase !== "paint" || pot.indexOf(letter) !== -1) return;
+    if (phase !== "paint") return;
+    var at = pot.indexOf(letter);
+    if (at !== -1) {                                 // taken a second time: out it goes again
+      pot.splice(at, 1);
+      showPot();
+      say(pot.length ? POTS[letter].name + " ist wieder draussen. Im Topf: " + colourOf(potKey()).name + "." : "Der Topf ist wieder leer.");
+      return;
+    }
     if (pot.length >= 2) pot = [];                   // a full pot starts fresh
     pot.push(letter);
     showPot();
@@ -593,12 +618,14 @@
     }
 
     // power meter, with a little mark for the last throw
-    ctx.fillStyle = "#3A1D12"; roundRect(ctx, 22, 486, 44, 106, 10); ctx.fill();
-    ctx.fillStyle = "#FFF6E1"; roundRect(ctx, 26, 490, 36, 98, 7); ctx.fill();
-    if (p > 0) { ctx.fillStyle = "hsl(" + hue + ", 95%, 54%)"; roundRect(ctx, 29, 585 - 92 * p, 30, Math.max(6, 92 * p), 5); ctx.fill(); }
-    if (lastPower > 0) { ctx.fillStyle = "#3A1D12"; ctx.fillRect(20, 584 - 92 * lastPower, 48, 3); }
-    label(ctx, "KRAFT", 110, 520, 17, "#FFF6E1", "400");
-    label(ctx, Math.round(p * 100) + " %", 110, 548, 24, "#FFF6E1", "400");
+    // (in the full-screen view it moves to the right, out from under the glass arrow buttons)
+    var mx = full ? 212 : 0;
+    ctx.fillStyle = "#3A1D12"; roundRect(ctx, mx + 22, 486, 44, 106, 10); ctx.fill();
+    ctx.fillStyle = "#FFF6E1"; roundRect(ctx, mx + 26, 490, 36, 98, 7); ctx.fill();
+    if (p > 0) { ctx.fillStyle = "hsl(" + hue + ", 95%, 54%)"; roundRect(ctx, mx + 29, 585 - 92 * p, 30, Math.max(6, 92 * p), 5); ctx.fill(); }
+    if (lastPower > 0) { ctx.fillStyle = "#3A1D12"; ctx.fillRect(mx + 20, 584 - 92 * lastPower, 48, 3); }
+    label(ctx, "KRAFT", mx + 108, 520, 17, "#FFF6E1", "400");
+    label(ctx, Math.round(p * 100) + " %", mx + 108, 548, 24, "#FFF6E1", "400");
   }
 
   /* Dough Vinci from behind (or half turned), standing on y. */
@@ -648,7 +675,7 @@
     // Dough Vinci, seen from behind
     drawBackVinci(HAND.x, 598, 112, vinciBack);
 
-    if (phase === "paint") drawAim(now);
+    if (phase === "paint") { drawPots(now); drawAim(now); }
 
     // the paint in his hand
     var colour = colourOf(potKey());
@@ -970,6 +997,57 @@
     $("gehen").hidden = what !== "walk";
     $("malen").hidden = what !== "paint";
     $("schluss").hidden = what !== "over";
+    if (what === "over") setFull(false);              // so the buttons beside the picture can be reached
+    showFullButton();
+  }
+
+  /* ---------- touch screens: the picture fills the screen, glass buttons lie on top ---------- */
+
+  var T = window.DarlingsTasten || null;
+  var stage = document.querySelector(".spiel__stage");
+  var full = false;                                   // the stage fills the screen right now
+  var fullWanted = !!(T && T.touch);                  // switched off with the ✕, on again with the button
+  var standShown = "";
+
+  function showFullButton() {
+    $("vollbild-an").hidden = !(T && T.touch) || full || phase === "start" || phase === "over";
+  }
+  function setFull(on) {
+    full = !!on && !!T && T.touch;
+    if (!T) return;
+    T.voll(stage, full);
+    if (!full) T.aus();
+    fitFull();
+    showFullButton();
+  }
+  /* The picture as big as the screen allows, minus the glass strip when it lies above the picture. */
+  function fitFull() {
+    if (!full) return;
+    var strip = stage.querySelector(".spiel__glas");
+    var above = strip && window.getComputedStyle(strip).position !== "absolute" ? strip.offsetHeight : 0;
+    var width = Math.floor(Math.min(window.innerWidth, (window.innerHeight - above) * W / H));
+    canvas.style.setProperty("width", width + "px", "important");
+    canvas.style.setProperty("height", Math.floor(width * H / W) + "px", "important");
+  }
+  window.addEventListener("resize", fitFull);
+  window.addEventListener("orientationchange", function () { window.setTimeout(fitFull, 350); });
+  /* Which glass buttons the scene needs. */
+  function showKeys() {
+    if (!T || !full) return;
+    if (phase === "walk") T.zeige({ pfeile: "lr", leer: nearest() === null ? "Leertaste" : "Bild wählen" });
+    else if (phase === "paint") T.zeige({ pfeile: "alle", leer: "Kraft" });
+    else if (phase === "cut") T.zeige({ leer: "Weiter" });
+    else T.aus();
+  }
+  /* The numbers from beside the picture, as one line in the glass strip. */
+  function showStand() {
+    if (!full) return;
+    var html = "Saal <b>" + (level + 1) + "</b> · Meisterwerke <b>" + level + "</b>";
+    if (phase === "paint") {
+      var left = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000));
+      html += " · Zeit <b" + (left <= 10 ? ' class="is-knapp"' : "") + ">" + left + "</b> · Treffer <b>" + hits() + " / " + spots.length + "</b>";
+    }
+    if (html !== standShown) { standShown = html; $("glas-stand").innerHTML = html; }
   }
 
   /* Play a film scene, then carry on with next(). */
@@ -991,7 +1069,7 @@
   function throwBlob(now) {
     if (phase !== "paint" || blob) return;
     var colour = colourOf(potKey());
-    if (!colour) { say("Dein Topf ist leer. Tippe zuerst auf eine Farbe!"); return; }
+    if (!colour) { say("Dein Topf ist leer. Nimm zuerst eine Farbe: ↓ wählen, ↑ nehmen."); return; }
     if (aim.power < 0.06) { say("Zu schwach! Halte die Leertaste länger gedrückt."); return; }
     lastPower = aim.power;
     blob = { from: { x: HAND.x, y: HAND.y }, to: landing(), hex: colour.hex, key: potKey(), t0: now };
@@ -1028,6 +1106,7 @@
     hallAt = performance.now();
     music.unlock(); music.stop();
     $("start").hidden = true;
+    setFull(fullWanted);
     show("walk");
     showLevel();
     say("Geh durchs Museum und such dir ein Bild aus.");
@@ -1042,7 +1121,7 @@
     spots = (level === 0 && chosen.spots ? chosen.spots : makeSpots(level)).map(function (s) {
       return { x: PIC.x + s.x * k, y: PIC.y + s.y * k, r: s.r * k, c: s.c, done: false };
     });
-    splats = []; pot = []; misses = 0; lastShown = -1; caught = false; signed = 0; lastPower = 0;
+    splats = []; pot = []; potSel = 0; misses = 0; lastShown = -1; caught = false; signed = 0; lastPower = 0;
     aim = { angle: -Math.PI / 2, power: 0 };
     showPot(); showScore();
     say("Dough Vinci hat sein Bild gefunden: «" + chosen.title + "».");
@@ -1074,7 +1153,7 @@
     phase = "paint";
     show("paint");
     $("zeit").parentNode.classList.remove("is-knapp");
-    say("Los! Misch eine Farbe, ziel und halte die Leertaste für die Kraft.");
+    say("Los! Farbe nehmen (↓ wählen, ↑ nehmen), mit ← → zielen und die Leertaste halten für die Kraft.");
     startedAt = performance.now();
     endsAt = startedAt + SECONDS * 1000;
     music.start();
@@ -1147,10 +1226,6 @@
         walker.dir = go;
         walker.x = Math.max(70, Math.min(WORLD - 70, walker.x + go * SPEED * dt));
       }
-      var near = nearest();
-      var button = $("waehlen");
-      button.disabled = near === null;
-      button.textContent = near === null ? "Stell dich vor ein Bild" : "«" + hall[near].title + "» übermalen";
     }
 
     if (phase === "paint") {
@@ -1171,6 +1246,7 @@
     }
 
     if (phase === "cut" && cut && now - cut.t0 >= cut.dur) endCut(false);
+    showKeys(); showStand();
 
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -1211,6 +1287,10 @@
       held.left = p.x < walker.x - cam;
       held.right = !held.left;
     } else if (phase === "paint" && charging === null) {
+      for (var i = 0; i < POT_ORDER.length; i++) {
+        var b = potAt(i);
+        if (Math.hypot(p.x - b.x, p.y - b.y) <= b.r + 16) { potSel = i; addToPot(POT_ORDER[i]); return; }
+      }
       drag = p; aim.power = 0;
     }
   });
@@ -1228,40 +1308,42 @@
   canvas.addEventListener("pointerup", release);
   canvas.addEventListener("pointercancel", function () { drag = null; held.left = held.right = false; });
 
-  var KEYS = { ArrowLeft: "left", ArrowRight: "right", a: "left", d: "right" };
+  /* Keyboard: the arrow keys and the space bar, nothing else. */
+  var KEYS = { ArrowLeft: "left", ArrowRight: "right" };
   function isSpace(event) { return event.key === " " || event.key === "Spacebar" || event.code === "Space"; }
 
   document.addEventListener("keydown", function (event) {
     if (phase !== "walk" && phase !== "paint" && phase !== "cut") return;
-    var name = KEYS[event.key] || KEYS[String(event.key).toLowerCase()];
+    var name = KEYS[event.key];
     if (name) { held[name] = true; event.preventDefault(); return; }
-    var onButton = event.target.closest && event.target.closest("button, a");
-    // While painting the space bar always loads the power, even if a button was clicked last.
-    // (Enter still presses a focused button.)
-    var use = isSpace(event) ? (phase === "paint" || !onButton) : (event.key === "Enter" && !onButton);
-    if (use) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      if (event.repeat) return;
-      if (phase === "cut") endCut(true);
-      else if (phase === "walk") choose(nearest());
-      else if (charging === null) {                             // start loading up the power
-        if (blob && performance.now() - blob.t0 < FLIGHT + 200) return;   // the last paint is still in the air
-        blob = null;
-        drag = null;
-        if (!colourOf(potKey())) { say("Dein Topf ist leer. Tippe zuerst auf eine Farbe!"); return; }
-        charging = performance.now();
-        aim.power = 0;
-      }
+      if (event.repeat || phase !== "paint") return;
+      if (event.key === "ArrowDown") potSel = (potSel + 1) % POT_ORDER.length;      // mark the next pot
+      else addToPot(POT_ORDER[potSel]);                                             // take the marked one
       return;
     }
-    var letter = { "1": "R", "2": "Y", "3": "B", "4": "W" }[event.key];
-    if (letter) addToPot(letter);
+    // The space bar always belongs to the game, even if a button was clicked last.
+    if (!isSpace(event)) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (phase === "cut") endCut(true);
+    else if (phase === "walk") choose(nearest());
+    else if (charging === null) {                             // start loading up the power
+      if (blob && performance.now() - blob.t0 < FLIGHT + 200) return;   // the last paint is still in the air
+      blob = null;
+      drag = null;
+      if (!colourOf(potKey())) { say("Dein Topf ist leer. Nimm zuerst eine Farbe: ↓ wählen, ↑ nehmen."); return; }
+      charging = performance.now();
+      aim.power = 0;
+    }
   });
   document.addEventListener("keyup", function (event) {
-    var name = KEYS[event.key] || KEYS[String(event.key).toLowerCase()];
+    var name = KEYS[event.key];
     if (name) held[name] = false;
-    if (isSpace(event) && phase === "paint") event.preventDefault();          // so a focused button is not pressed
-    if ((isSpace(event) || event.key === "Enter") && charging !== null) {    // let go: throw
+    if (!isSpace(event)) return;
+    if (phase === "walk" || phase === "paint" || phase === "cut") event.preventDefault();   // so a focused button is not pressed
+    if (charging !== null) {                                   // let go: throw
       aim.power = Math.min(1, (performance.now() - charging) / CHARGE);
       charging = null;
       if (phase === "paint") throwBlob(performance.now());
@@ -1270,27 +1352,17 @@
   window.addEventListener("blur", function () { held = {}; charging = null; });
   document.addEventListener("visibilitychange", function () { if (document.hidden) music.stop(); });
 
-  // the two walking buttons: walk for as long as they are held
-  Array.prototype.forEach.call(document.querySelectorAll("[data-gehen]"), function (button) {
-    var side = button.getAttribute("data-gehen");
-    function on(event) { event.preventDefault(); if (phase === "walk") held[side] = true; }
-    function off() { held[side] = false; }
-    button.addEventListener("pointerdown", on);
-    button.addEventListener("pointerup", off);
-    button.addEventListener("pointerleave", off);
-    button.addEventListener("pointercancel", off);
-    button.addEventListener("keydown", function (event) { if (event.key === " " || event.key === "Enter") on(event); });
-    button.addEventListener("keyup", off);
-  });
-
   document.addEventListener("click", function (event) {
     var t = event.target;
-    var bucket = t.closest(".eimer");
-    if (bucket) { addToPot(bucket.getAttribute("data-farbe")); canvas.focus({ preventScroll: true }); return; }
-    if (t.closest("#topf-leeren")) { pot = []; showPot(); say("Der Topf ist leer."); canvas.focus({ preventScroll: true }); return; }
-    if (t.closest("#waehlen")) { choose(nearest()); return; }
+    if (t.closest("#vollbild-aus")) { fullWanted = false; setFull(false); return; }
+    if (t.closest("#vollbild-an")) { fullWanted = true; setFull(true); canvas.focus({ preventScroll: true }); return; }
     if (t.closest("#los") || t.closest("#nochmal-2")) enterMuseum();
   });
+
+  /* For automatic tests only: dough-vinci.html?probe=1 lets a test script look inside. */
+  if (/[?&]probe=1/.test(window.location.search)) {
+    window.__spiel = function () { return { phase: phase, spots: spots, aim: aim, pot: pot, potSel: potSel, level: level, walker: walker, near: nearest(), blob: blob, full: full }; };
+  }
 
   show("none");
   showPot();

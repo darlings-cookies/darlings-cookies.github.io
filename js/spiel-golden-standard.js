@@ -16,6 +16,8 @@
      ?auto=1       a built-in helper plays the shift by itself
      ?zeit=40      the shift lasts 40 seconds
      ?tempo=3      the game runs 3 times as fast (1 to 8)
+     ?tasten=1     show the glass touch buttons on a computer
+     ?probe=1      window.__gs() reports position and hands (for automatic checks)
    ===================================================================== */
 (function () {
   "use strict";
@@ -30,8 +32,8 @@
      drink = it comes in a cup from the drinks station instead of on a plate. */
   var RECIPES = {
     kuchen: { name: "Kuchen", needs: ["kuchen"], how: "Teller nehmen und zur Kuchentheke gehen: fertig." },
-    kaffee: { name: "Kaffee", needs: [], drink: true, how: "An der Kaffeemaschine F drücken. Der Kaffee läuft von allein durch. Dann mit E nehmen." },
-    saft:   { name: "Saft",   needs: [], drink: true, how: "Am Saftspender E drücken: sofort fertig." },
+    kaffee: { name: "Kaffee", needs: [], drink: true, how: "An der Kaffeemaschine F drücken. Der Kaffee läuft von allein durch. Dann mit der Leertaste nehmen." },
+    saft:   { name: "Saft",   needs: [], drink: true, how: "Am Saftspender die Leertaste drücken: sofort fertig." },
     burger: { name: "Burger", needs: ["broetchen", "tomate", "kaese"], how: "Tomate aufs Brett und mit F schneiden. Dann mit dem Teller Brötchen, Tomate und Käse holen." },
     salat:  { name: "Salat",  needs: ["salat", "tomate"],              how: "Salat und Tomate nacheinander schneiden (F) und auf den Teller legen." },
     suppe:  { name: "Tomatensuppe", needs: ["suppe", "zwiebel"],       how: "Eine ganze Tomate in den Topf: Die Suppe kocht von allein, aber nicht vergessen, sonst brennt sie an! Zwiebel schneiden. Beides auf den Teller." }
@@ -97,7 +99,8 @@
   function between(a, b) { return a + Math.random() * (b - a); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function rnd(seed) { var v = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
-  function say(text) { $("meldung").textContent = text; }
+  function say(text) { $("meldung").textContent = text; said = text; saidAt = performance.now(); }
+  var said = "", saidAt = 0;
   function picture(src) { var p = new Image(); p.src = src; return p; }
   function ready(img) { return !!img && img.complete && img.naturalWidth > 0; }
 
@@ -829,6 +832,57 @@
   function show(id) {
     ["start", "level", "hilfe", "rezepte", "schleifen", "pause", "ergebnis"].forEach(function (n) { $(n).hidden = n !== id; });
     document.body.classList.toggle("is-live", phase === "play" || phase === "pause");
+    syncTouch();
+    if (id) {                                    // so the arrow keys and the space bar work in every menu
+      var first = $(id).querySelector(".btn--big:not([hidden]):not([disabled])") || menuItems()[0];
+      if (first) { try { first.focus({ preventScroll: true }); } catch (err) {} }
+    }
+  }
+  /* Phones and tablets: while a shift runs, the café fills the screen and glass buttons lie on top. */
+  var TASTEN = window.DarlingsTasten || null, fullOn = false;
+  var GLAS = { pfeile: "alle", leer: "Leertaste", extra: [
+    { key: "f", label: "F", text: "machen", name: "F: schneiden, kochen, starten, wischen" },
+    { key: "r", label: "R", text: "Rezepte", name: "R: Rezeptbuch" },
+    { key: "q", label: "Q", text: "Fokus", name: "Q: Gold-Fokus" }] };
+  function syncTouch() {
+    if (!TASTEN || !TASTEN.touch) return;
+    var on = phase === "play";
+    if (on === fullOn) return;
+    fullOn = on;
+    TASTEN.voll(document.querySelector(".golden__stage"), on);
+    if (on) TASTEN.zeige(GLAS); else TASTEN.aus();
+    $("pause-glas").hidden = !on;
+    fitFull();
+  }
+  /* Full screen: as big as the screen allows, measured here because browsers disagree about "vh". */
+  function fitFull() {
+    if (!fullOn) { canvas.style.removeProperty("width"); canvas.style.removeProperty("height"); return; }
+    var w = Math.floor(Math.min(window.innerWidth, window.innerHeight * 4 / 3));
+    canvas.style.setProperty("width", w + "px", "important");
+    canvas.style.setProperty("height", Math.floor(w * 0.75) + "px", "important");
+  }
+  window.addEventListener("resize", fitFull);
+  window.addEventListener("orientationchange", function () { window.setTimeout(fitFull, 250); });
+  /* The buttons of the panel that is open, in reading order. */
+  function menuItems() {
+    var open = null;
+    ["rezepte", "start", "level", "hilfe", "schleifen", "pause", "ergebnis"].forEach(function (n) { if (!open && !$(n).hidden) open = $(n); });
+    if (!open) return [];
+    return Array.prototype.filter.call(open.querySelectorAll("button, a"), function (b) { return !b.disabled && !b.hidden && b.offsetParent !== null; });
+  }
+  function menuKey(event) {
+    var list = menuItems(), at, step = 0;
+    if (!list.length) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") step = 1;
+    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") step = -1;
+    at = list.indexOf(document.activeElement);
+    if (step) {
+      event.preventDefault();
+      list[at < 0 ? 0 : (at + step + list.length) % list.length].focus();
+    } else if (isSpace(event)) {
+      event.preventDefault();
+      if (!event.repeat) (at < 0 ? list[0] : list[at]).click();
+    }
   }
   function startShift(level) {
     cfg = level;
@@ -852,6 +906,8 @@
     $("ton-knopf").textContent = save.mute ? "Ton: aus" : "Ton: an";
     $("ton-knopf").setAttribute("aria-pressed", save.mute ? "false" : "true");
     $("pause-knopf").textContent = phase === "pause" ? "Weiter" : "Pause";
+    document.documentElement.classList.toggle("fokus-bereit", !b.disabled);
+    syncTouch();
   }
   function useFocus() {
     if (phase !== "play" || !stat || stat.focus < 1 || focusOn()) return;
@@ -991,7 +1047,7 @@
     if (cfg.endless) { var w = 1 + Math.floor(T / 60); if (w !== wave) { wave = w; say("Ansturm " + wave + "! Jetzt kommen die Gäste schneller."); sfx("gast"); } }
     if (cfg.hints) {
       var a = plan(), o = a ? options(a.st) : null;
-      hint = a && o && o[a.key] ? { st: a.st, text: a.st.name + ": Taste " + a.key.toUpperCase() + " – " + o[a.key].text } : null;
+      hint = a && o && o[a.key] ? { st: a.st, text: a.st.name + ": " + (a.key === "e" ? "Leertaste" : "Taste F") + " – " + o[a.key].text } : null;
     }
     for (var i = floats.length - 1; i >= 0; i--) if (T - floats[i].t0 > 1.4) floats.splice(i, 1);
     if (!lock && Math.floor(T * 3) !== Math.floor((T - dt) * 3)) syncButtons();
@@ -1305,7 +1361,7 @@
       else if (st.y < FLOOR) ctx.strokeRect(st.x + 1, 80, st.w - 2, FLOOR - 78);
       else ctx.strokeRect(st.x - 2, st.y - 2, st.w + 4, st.h + 4);
       o = options(st);
-      if (o.e) lines.push("E – " + o.e.text);
+      if (o.e) lines.push("Leertaste – " + o.e.text);
       if (o.f) lines.push("F – " + o.f.text);
       if (lines.length) {
         ctx.font = "700 13px Andika, Verdana, sans-serif";
@@ -1326,6 +1382,17 @@
       w = Math.min(W - 16, ctx.measureText("Tipp: " + hint.text).width + 28);
       box(400 - w / 2, 566, w, 28, 12, "#FFE14A", 2.5);
       label("Tipp: " + hint.text, 400, 580, 14, CHOC);
+    }
+    if (fullOn && said && now - saidAt < 4500 && phase === "play") {     // full screen: the message line is not visible, so show it here
+      ctx.font = "700 13px Andika, Verdana, sans-serif";
+      var words = said.split(" "), rows = [""], maxW = 400;
+      words.forEach(function (wd) { var t = rows[rows.length - 1]; if (t && ctx.measureText(t + " " + wd).width > maxW) rows.push(wd); else rows[rows.length - 1] = t ? t + " " + wd : wd; });
+      w = 0; rows.forEach(function (l) { w = Math.max(w, ctx.measureText(l).width); }); w += 24;
+      y = (cfg.hints && hint ? 556 : 590) - rows.length * 18 - 8;
+      ctx.globalAlpha = Math.min(1, (4500 - (now - saidAt)) / 500);
+      box(400 - w / 2, y, w, rows.length * 18 + 8, 10, "#FFF6E1", 2);
+      for (i = 0; i < rows.length; i++) label(rows[i], 400, y + 13 + i * 18, 13, CHOC);
+      ctx.globalAlpha = 1;
     }
     floats.forEach(function (f) {
       var p = (T - f.t0) / 1.4;
@@ -1369,25 +1436,24 @@
   }
 
   /* ---------- controls ---------- */
-  var MOVE = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right" };
+  var MOVE = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
   function isSpace(event) { return event.key === " " || event.key === "Spacebar" || event.code === "Space"; }
   document.addEventListener("keydown", function (event) {
-    var k = String(event.key).toLowerCase(), dir = MOVE[event.key] || MOVE[k];
-    if (recipesPaused) { if (k === "escape" || k === "r" || k === "p") { event.preventDefault(); closeRecipes(); } return; }
-    if (phase === "pause" && (k === "escape" || k === "p")) { event.preventDefault(); resume(); return; }
-    if (phase !== "play") return;
+    var k = String(event.key).toLowerCase(), dir = MOVE[event.key];
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (recipesPaused && k === "r") { event.preventDefault(); if (!event.repeat) closeRecipes(); return; }
+    if (phase !== "play") { menuKey(event); return; }             // menus: arrows choose, space bar presses
     if (dir) { event.preventDefault(); keys[dir] = true; return; }
-    if (isSpace(event) || k === "e") { event.preventDefault(); if (!event.repeat) press("e", nearSt); return; }
+    if (isSpace(event)) { event.preventDefault(); if (!event.repeat) press("e", nearSt); return; }
     if (event.repeat) return;
     if (k === "f") { event.preventDefault(); press("f", nearSt); }
     else if (k === "q") useFocus();
     else if (k === "r") openRecipes();
-    else if (k === "escape" || k === "p") { event.preventDefault(); pause(); }
   });
   document.addEventListener("keyup", function (event) {
-    var dir = MOVE[event.key] || MOVE[String(event.key).toLowerCase()];
+    var dir = MOVE[event.key];
     if (dir) keys[dir] = false;
-    if (isSpace(event) && phase === "play") event.preventDefault();       // so a focused button is not pressed
+    if (isSpace(event)) event.preventDefault();       // so a focused button is not pressed twice
   });
   window.addEventListener("blur", function () { keys = {}; });
   document.addEventListener("visibilitychange", function () { if (document.hidden && phase === "play" && !AUTO) pause(); });
@@ -1407,19 +1473,9 @@
       if (rectDist(P.x, P.y, st) <= 30) go(); else walkTo(st, go);
     } else if (y > FLOOR) { var path = findPath([{ x: x, y: y }]); if (path) { P.path = path; P.then = null; } }
   });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-lauf]"), function (b) {
-    var dir = b.getAttribute("data-lauf");
-    function on(event) { event.preventDefault(); if (phase === "play") { keys[dir] = true; b.classList.add("is-an"); } }
-    function off() { keys[dir] = false; b.classList.remove("is-an"); }
-    b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off);
-    b.addEventListener("contextmenu", function (event) { event.preventDefault(); });
-  });
-  $("knopf-e").addEventListener("pointerdown", function (event) { event.preventDefault(); press("e", nearSt); });
-  $("knopf-f").addEventListener("pointerdown", function (event) { event.preventDefault(); press("f", nearSt); });
-
   var recipesPaused = false;
-  function openRecipes() { if (phase !== "play") return; fillRecipes(); phase = "pause"; recipesPaused = true; keys = {}; $("rezepte").hidden = false; }
-  function closeRecipes() { $("rezepte").hidden = true; if (recipesPaused) { recipesPaused = false; phase = "play"; canvas.focus({ preventScroll: true }); } }
+  function openRecipes() { if (phase !== "play") return; fillRecipes(); phase = "pause"; recipesPaused = true; keys = {}; $("rezepte").hidden = false; syncTouch(); $("rezepte-zu").focus({ preventScroll: true }); }
+  function closeRecipes() { $("rezepte").hidden = true; if (recipesPaused) { recipesPaused = false; phase = "play"; syncTouch(); canvas.focus({ preventScroll: true }); } }
 
   function firstOpen() {
     for (var i = 0; i < 5; i++) if (!(save.stars[LEVELS[i].key] >= 2)) return LEVELS[i];
@@ -1437,6 +1493,7 @@
     }
     if (t.getAttribute("data-level")) { startShift(LEVELS[Number(t.getAttribute("data-level"))]); return; }
     if (t.id === "spielen") { startShift(firstOpen()); return; }
+    if (t.id === "pause-glas") { pause(); return; }
     if (t.id === "pause-knopf") { if (recipesPaused) closeRecipes(); else if (phase === "play") pause(); else resume(); return; }
     if (t.id === "weiter") { resume(); return; }
     if (t.id === "feierabend") { finish(); return; }
@@ -1455,7 +1512,12 @@
   });
 
   /* ---------- go ---------- */
+  if (query("probe") === "1") window.__gs = function () {       // for automatic checks only
+    return { x: P ? Math.round(P.x) : 0, y: P ? Math.round(P.y) : 0, carry: carry ? carry.t + (carry.drink ? ":" + carry.drink : "") : null, phase: phase,
+      score: stat ? stat.score : 0, items: stat ? stat.items : 0, plates: S.plates ? S.plates.n : -1, cups: stock ? stock.cups : -1, full: fullOn, coffee: S.coffee ? S.coffee.state : "" };
+  };
   syncButtons();
+  try { $("spielen").focus({ preventScroll: true }); } catch (err) {}      // arrows and space bar work straight away
   window.requestAnimationFrame(tick);
   var wantLevel = query("level");
   if (wantLevel) {

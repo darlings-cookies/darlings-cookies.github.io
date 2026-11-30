@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/styles.css">
 <link rel="stylesheet" href="../css/spiel.css">
+<link rel="stylesheet" href="../css/spiel-tasten.css">
 </head>
 <body class="spiel">
 
@@ -27,7 +28,14 @@
   <div class="spiel__board">
   <div class="spiel__stage">
     <canvas id="wand" width="1600" height="1200" tabindex="0"
-            aria-label="Das Museum bei Nacht. Choc Noir löst in fünf Sälen je ein Rätsel: Farben mit den Tasten 1 bis 4 nachtippen, mit den Pfeiltasten durch einen Irrgarten laufen, einen Code mit den Zahlentasten eingeben, ein Bild mit 1 bis 6 wählen und zum Schluss mit gehaltener Leertaste anschleichen."></canvas>
+            aria-label="Das Museum bei Nacht. Choc Noir löst in fünf Sälen je ein Rätsel. Alles geht mit den Pfeiltasten und der Leertaste: Farbtöpfe wählen, durch einen Irrgarten laufen, einen Türcode eingeben, ein Bild wählen und zum Schluss mit gehaltener Leertaste anschleichen."></canvas>
+
+    <!-- on touch screens the picture fills the screen; this strip shows what stands beside it otherwise -->
+    <div class="spiel__glas" aria-hidden="true">
+      <button class="spiel__zu" id="vollbild-aus" type="button" tabindex="-1">✕</button>
+      <p class="spiel__glas-stand" id="glas-stand"></p>
+      <p class="spiel__glas-text" id="glas-text"></p>
+    </div>
 
     <!-- Start -->
     <div class="spiel__layer" id="start">
@@ -35,18 +43,19 @@
         <h2>Auf frischer Tat</h2>
         <p>Dieselbe Nacht im Museum, aber diesmal bist du <strong>Choc Noir</strong>. Irgendwo übermalt <strong>Dough Vinci</strong> gerade ein berühmtes Bild. Erwischst du ihn, bevor sein Meisterwerk fertig ist?</p>
         <div class="spiel__how">
+          <p>Du brauchst nur die <strong>Pfeiltasten</strong> <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> und die <kbd>Leertaste</kbd>. Oder du tippst direkt an, was du meinst.</p>
           <h3>Saal 1: Bunte Fussspuren</h3>
-          <p>Die Abdrücke blitzen einzeln auf, jeder mit einer Zahl. Merk dir die Farben in der Reihenfolge der Zahlen, auch wenn sie durcheinander kommen. Dann tippen: Farbtöpfe anklicken oder <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>.</p>
+          <p>Die Abdrücke blitzen einzeln auf, jeder mit einer Zahl. Merk dir die Farben in der Reihenfolge der Zahlen. Dann den Farbtopf wählen und <kbd>Leertaste</kbd>.</p>
           <h3>Saal 2: Der Irrgarten</h3>
-          <p>Du siehst den Weg einmal, vom Ausgang bis zu Choc Noir. Dann geht das Licht aus. Laufen mit den Pfeiltasten <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> (oder in die Richtung tippen und halten).</p>
+          <p>Du siehst den Weg einmal, vom Ausgang bis zu Choc Noir. Dann geht das Licht aus, und du läufst mit den Pfeiltasten.</p>
           <h3>Saal 3: Der Türcode</h3>
-          <p>Drei Zettel verraten die drei Zahlen. Code eingeben mit den Zahlentasten <kbd>0</kbd> bis <kbd>9</kbd> oder mit einem Klick auf die Tasten.</p>
+          <p>Drei Zettel verraten die drei Zahlen. Auf dem Tastenfeld zur Zahl gehen und <kbd>Leertaste</kbd>.</p>
           <h3>Saal 4: Wohin geht er?</h3>
-          <p>Sechs Bilder und mehrere Hinweise, die nur zusammen die Lösung ergeben. Klicke auf das richtige Bild oder drücke <kbd>1</kbd> bis <kbd>6</kbd>.</p>
+          <p>Sechs Bilder und mehrere Hinweise, die nur zusammen die Lösung ergeben. Zum richtigen Bild gehen und <kbd>Leertaste</kbd>.</p>
           <h3>Saal 5: Anschleichen</h3>
-          <p>Die <kbd>Leertaste</kbd> <strong>gedrückt halten</strong> (oder auf das Bild drücken und halten): Choc Noir schleicht. Dough Vinci zappelt herum und dreht sich dann manchmal blitzschnell um: sofort <strong>loslassen</strong>!</p>
+          <p><kbd>Leertaste</kbd> <strong>gedrückt halten</strong>: Choc Noir schleicht. Dreht sich Dough Vinci blitzschnell um: sofort <strong>loslassen</strong>!</p>
         </div>
-        <p>Neben dem Spielfeld siehst du, wie weit das Meisterwerk schon ist. Bei <strong>100 %</strong> ist Dough Vinci fertig und weg. Jeder Fehler kostet ein paar Sekunden. Vor jedem Saal steht nochmal, wie es geht, und die Zeit wartet so lange.</p>
+        <p>Du siehst immer, wie weit das Meisterwerk schon ist. Bei <strong>100 %</strong> ist Dough Vinci fertig und weg. Jeder Fehler kostet ein paar Sekunden. Vor jedem Saal steht nochmal, wie es geht, und die Zeit wartet so lange.</p>
         <button class="btn btn--big" id="los" type="button">Auf Spurensuche!</button>
       </div>
     </div>
@@ -67,6 +76,8 @@
       <p class="spiel__tip" id="tipp"></p>
     </div>
 
+    <button class="btn btn--plain" id="vollbild-an" type="button" hidden>Vollbild mit Tasten</button>
+
     <!-- am Schluss -->
     <div class="spiel__group" id="schluss" hidden>
       <button class="btn" id="nochmal" type="button">Nochmal spielen</button>
@@ -77,6 +88,7 @@
   </div>
 </main>
 
+<script src="../js/spiel-tasten.js"></script>
 <script src="../js/spiel-choc-noir.js"></script>
 </body>
 </html>

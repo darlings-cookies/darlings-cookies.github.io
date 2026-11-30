@@ -6,38 +6,62 @@
 .churro { --frei: 215px; }
 .churro__board { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 /* the stage is as big as the screen allows: 4:3 on wide screens, upright on a phone */
-.churro__stage, .churro__leiste, .churro__pads { width: min(100%, calc((100vh - var(--frei)) * var(--churro-ratio, 1.3333))); min-width: min(100%, 280px); }
+.churro__stage, .churro__leiste { width: min(100%, calc((100vh - var(--frei)) * var(--churro-ratio, 1.3333))); min-width: min(100%, 280px); }
 .churro #wand { cursor: default; }
 
-.churro__leiste { display: flex; justify-content: space-between; gap: 10px; }
+.churro__leiste { display: flex; justify-content: flex-start; gap: 10px; }
 .churro__leiste .btn { min-height: 44px; padding: 4px 18px; font-size: 1rem; }
-#rampe.is-bereit { background: #FFE14A; animation: rampe 0.5s ease-in-out infinite alternate; }
-@keyframes rampe { from { transform: scale(1); } to { transform: scale(1.06); } }
-
-/* the four big touch fields sit exactly under the four lanes */
-.churro__pads { display: none; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.is-hochkant .churro__pads { display: grid; padding: 0 2%; }
-@media (pointer: coarse) {
-  .churro__pads { display: grid; }
-  body:not(.is-hochkant) .churro__pads { padding-left: 52%; padding-right: 2.5%; }
-}
-.is-hochkant.churro { --frei: 300px; }
-@media (pointer: coarse) { body:not(.is-hochkant).churro { --frei: 290px; } }
 .is-live .spiel__title { display: none; }
 .is-live.churro { --frei: 175px; }
-.is-live.is-hochkant.churro { --frei: 250px; }
-.pad {
-  min-height: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  background: var(--farbe); color: var(--choc); border: 4px solid var(--choc); border-radius: 16px;
-  box-shadow: 0 5px 0 var(--choc); font-family: var(--font-display); font-size: 1.2rem; cursor: pointer;
-  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+
+/* arrows and space bar in the menus: show clearly which button is chosen */
+.churro .spiel__layer { z-index: 940; }
+.churro .spiel__layer .btn:focus, .churro .songkarte:focus { outline: 5px solid #E5262B; outline-offset: 3px; }
+
+/* ---------- phone and tablet: the stage fills the screen, glass buttons on top ---------- */
+/* (the script sets the size of the picture; upright it sits at the top, the buttons below) */
+.churro.is-hochkant .tasten-voll { align-items: flex-start; }
+.churro .tasten-voll canvas { aspect-ratio: auto; max-height: none; }
+/* pause: a small glass button in the corner */
+.tasten-vollbild .churro__leiste {
+  position: fixed; z-index: 930; width: auto; min-width: 0;
+  top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right));
 }
-.pad.is-an, .pad:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--choc); filter: brightness(1.2); }
-.pad b { font-weight: 400; padding: 0 8px; background: rgba(255, 255, 255, 0.85); border-radius: 8px; line-height: 1.3; }
-.pad i { display: block; width: 20px; height: 20px; background: var(--white); border: 3px solid var(--choc); }
-.pad__kreis { border-radius: 50%; }
-.pad__raute { transform: rotate(45deg) scale(0.85); }
-.pad__dreieck { width: 0 !important; height: 0 !important; background: none !important; border: 12px solid transparent !important; border-bottom: 20px solid var(--white) !important; border-top: 0 !important; }
+.tasten-vollbild #pause-knopf {
+  width: 44px; min-width: 0; height: 44px; min-height: 44px; padding: 0; font-size: 0; border-radius: 50%; box-shadow: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.12));
+  -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+}
+.tasten-vollbild #pause-knopf::before {
+  content: ""; width: 14px; height: 16px; border: solid #fff; border-width: 0 5px; filter: drop-shadow(0 1px 2px rgba(40, 18, 8, 0.8));
+}
+.tasten-vollbild .is-hochkant .churro__leiste { top: auto; right: auto; left: 10px; bottom: calc(var(--reihe-b, 12px) + var(--reihe-h, 100px) + 12px); }
+
+.churro .tasten { --taste: clamp(56px, 17vh, 84px); }
+.churro .tasten__links { display: none; }
+.churro .taste--extra { font-family: var(--font-display); font-weight: 400; font-size: calc(var(--taste) * 0.5); }
+.churro .taste--extra::after { opacity: 0.42; }
+.churro .taste--leer.is-bereit { background: linear-gradient(160deg, rgba(255, 240, 120, 0.95), rgba(255, 215, 50, 0.8)); color: #3A1D12; text-shadow: none; animation: rampe 0.5s ease-in-out infinite alternate; }
+@keyframes rampe { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* wide phone: 1 and 2 under the left thumb, 3 and 4 under the right one */
+.churro-geteilt .taste--extra { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); width: var(--taste); padding: 0; }
+.churro-geteilt .taste--extra:nth-child(1) { left: max(14px, env(safe-area-inset-left)); }
+.churro-geteilt .taste--extra:nth-child(2) { left: calc(max(14px, env(safe-area-inset-left)) + var(--taste) + 8px); }
+.churro-geteilt .taste--extra:nth-child(3) { right: calc(max(14px, env(safe-area-inset-right)) + var(--taste) + 8px); }
+.churro-geteilt .taste--extra:nth-child(4) { right: max(14px, env(safe-area-inset-right)); }
+.churro-geteilt.churro-drei .taste--extra:nth-child(3) { right: max(14px, env(safe-area-inset-right)); width: calc(var(--taste) * 2 + 8px); }
+.churro-geteilt .taste--leer { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--taste) + 12px); height: calc(var(--taste) * 0.62); min-width: calc(var(--taste) * 2 + 8px); }
+
+/* tablet and upright phone: one glass button at the end of every lane */
+.churro-reihe .tasten__extra {
+  position: fixed; left: var(--reihe-l); bottom: var(--reihe-b); width: var(--reihe-w); height: var(--reihe-h); max-width: none;
+  display: grid; grid-template-columns: repeat(var(--reihe-n, 4), 1fr); gap: 6px;
+}
+.churro-reihe .taste--extra { min-width: 0; width: auto; height: 100%; padding: 0; font-size: min(calc(var(--reihe-h) * 0.5), 2.4rem); }
+.churro-reihe .taste--leer { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); }
+.churro-reihe.churro-unten .taste--leer { left: auto; right: 10px; height: 48px; bottom: calc(var(--reihe-b) + var(--reihe-h) + 10px); }
 
 /* the screens */
 .churro__panel { width: min(100%, 720px); gap: 10px; }
@@ -52,6 +76,7 @@
 .churro__panel--start .churro__knoepfe { justify-content: flex-start; }
 .churro__knoepfe .btn { align-self: auto; }
 .churro__klein { font-size: 0.88rem; color: var(--choc-soft); }
+.churro__tanz { width: auto; height: clamp(90px, 20vh, 170px); filter: drop-shadow(4px 5px 0 rgba(58, 29, 18, 0.25)); }
 .churro__zwischen { font-family: var(--font-display); font-weight: 400; font-size: 1.2rem; }
 @media (max-width: 640px) {
   .churro__panel--start { flex-direction: column; text-align: center; }
@@ -79,8 +104,6 @@
 .songkarte__stil { font-size: 0.82rem; font-weight: 700; color: var(--choc-soft); line-height: 1.3; }
 .songkarte__best { font-size: 0.85rem; font-weight: 700; color: #B36B00; }
 
-.churro__tasten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.churro__tasten .btn { min-height: 44px; font-size: 0.98rem; padding: 4px 8px; }
 .churro__latenz { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .churro__latenz strong { min-width: 5.5em; text-align: center; font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; }
 .churro__latenz .btn { min-height: 44px; padding: 4px 16px; }

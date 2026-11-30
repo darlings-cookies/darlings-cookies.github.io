@@ -1,0 +1,72 @@
+/* =====================================================================
+   DARLINGS – glass buttons for touch screens (see js/spiel-tasten.js)
+   ===================================================================== */
+
+.tasten {
+  position: fixed; inset: 0; z-index: 950; pointer-events: none;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  --taste: clamp(52px, 13vmin, 78px);
+}
+.tasten[hidden] { display: none; }
+.tasten__links, .tasten__rechts { display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.tasten__rechts { align-items: flex-end; }
+
+.taste {
+  pointer-events: auto; position: relative;
+  min-width: var(--taste); height: var(--taste); padding: 0 10px;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  font: 700 calc(var(--taste) * 0.42)/1 "Andika", Verdana, sans-serif; color: #fff;
+  text-shadow: 0 1px 3px rgba(40, 18, 8, 0.75);
+  /* lightly smoked glass, so the white signs stay readable on bright scenes */
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.14)), rgba(58, 29, 18, 0.34);
+  -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.65); border-radius: calc(var(--taste) * 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -8px 14px rgba(255, 255, 255, 0.10), 0 6px 16px rgba(40, 18, 8, 0.30);
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent; cursor: pointer;
+}
+.taste.is-down {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.60), rgba(255, 255, 255, 0.32)), rgba(58, 29, 18, 0.30);
+  transform: scale(0.94);
+}
+.taste small { margin-top: 3px; font-size: 0.34em; font-weight: 700; letter-spacing: 0.02em; }
+
+/* arrow keys: a cross, like on a keyboard */
+.tasten__pfeile { display: grid; gap: 8px; grid-template-columns: repeat(3, var(--taste)); grid-template-rows: repeat(2, var(--taste)); }
+.tasten__pfeile .taste { min-width: 0; width: var(--taste); padding: 0; }
+.taste--up { grid-column: 2; grid-row: 1; }
+.taste--left { grid-column: 1; grid-row: 2; }
+.taste--down { grid-column: 2; grid-row: 2; }
+.taste--right { grid-column: 3; grid-row: 2; }
+.tasten__pfeile--lr { grid-template-columns: repeat(2, var(--taste)); grid-template-rows: var(--taste); }
+.tasten__pfeile--lr .taste--left { grid-column: 1; grid-row: 1; }
+.tasten__pfeile--lr .taste--right { grid-column: 2; grid-row: 1; }
+.tasten__pfeile--ud { grid-template-columns: var(--taste); }
+.tasten__pfeile--ud .taste--up { grid-column: 1; grid-row: 1; }
+.tasten__pfeile--ud .taste--down { grid-column: 1; grid-row: 2; }
+
+/* space bar: a wide pill */
+.taste--leer { min-width: calc(var(--taste) * 2.3); border-radius: calc(var(--taste) * 0.5); font-size: calc(var(--taste) * 0.27); padding: 0 18px; }
+
+/* extra keys (numbers, letters) in a row above the space bar */
+.tasten__extra { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 62vw; pointer-events: none; }
+.taste--extra { border-color: var(--taste-farbe, rgba(255, 255, 255, 0.65)); }
+.taste--extra::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: var(--taste-farbe, transparent); opacity: 0.28;
+}
+
+/* the stage fills the screen (DarlingsTasten.voll) */
+html.tasten-vollbild, html.tasten-vollbild body { overflow: hidden; overscroll-behavior: none; }
+.tasten-voll {
+  position: fixed !important; inset: 0 !important; z-index: 900 !important;
+  width: 100vw !important; height: 100vh !important; height: 100dvh !important;
+  max-width: none !important; max-height: none !important; margin: 0 !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  background: #1b0f0a; display: flex; align-items: center; justify-content: center;
+}
+.tasten-voll > canvas, .tasten-voll canvas {
+  max-width: 100vw; max-height: 100vh; aspect-ratio: 4 / 3; flex: none;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}

@@ -31,7 +31,6 @@
     flex-direction: row; align-items: flex-start; justify-content: center; gap: 22px;
   }
   .spiel__side { width: 270px; min-width: 270px; }
-  .spiel__side .spiel__buckets { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
 }
 
 .spiel__hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
@@ -78,16 +77,10 @@ kbd {
 }
 .spiel__group { display: flex; flex-direction: column; gap: 10px; }
 .spiel__group[hidden] { display: none; }
-.spiel__walk { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.spiel__walk .btn { min-height: 56px; padding: 6px 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .spiel__tip { padding: 8px 12px; background: var(--butter); border-radius: 12px; font-size: 0.9rem; line-height: 1.6; }
 .spiel__show { display: flex; align-items: flex-end; justify-content: center; gap: 10px; width: 100%; }
 .spiel__noir { width: clamp(70px, 16vw, 120px); height: auto; flex: none; }
 .spiel__noir[hidden] { display: none; }
-.eimer span {
-  display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: 2px;
-  background: rgba(255,255,255,0.85); color: var(--choc); border-radius: 50%; font-size: 0.8rem;
-}
 .spiel__pot { padding: 8px 12px; background: var(--paper); border: 3px solid var(--choc); border-radius: 14px; }
 .spiel__panel h2 { font-size: clamp(1.4rem, 3.4vw, 1.9rem); }
 .spiel__rules { display: flex; flex-direction: column; gap: 6px; padding-left: 1.3em; list-style: decimal; font-size: 0.98rem; }
@@ -105,17 +98,6 @@ kbd {
 .spiel__score { font-weight: 700; }
 .spiel__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
-.spiel__palette { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; }
-.spiel__buckets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.eimer {
-  min-width: 0; min-height: 52px; padding: 6px 4px;
-  background: var(--farbe); color: var(--choc);
-  border: 3px solid var(--choc); border-radius: 12px 12px 20px 20px;
-  box-shadow: 0 4px 0 var(--choc); font-weight: 700; cursor: pointer;
-}
-.eimer[data-farbe="B"], .eimer[data-farbe="R"] { color: var(--white); }
-.eimer:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--choc); }
-.eimer.is-drin { outline: 4px solid var(--choc); outline-offset: 3px; }
 .spiel__pot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .spiel .linkbtn { padding: 4px 6px; }
 .spiel__pot p { line-height: 1.3; }
@@ -133,3 +115,46 @@ kbd {
 .spiel__bar { height: 18px; margin-top: 6px; background: var(--paper); border: 3px solid var(--choc); border-radius: 999px; overflow: hidden; }
 .spiel__bar span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #35C4E0, #9BDC3A, #FFE14A, #F28A1E, #E5262B); background-size: 250px 100%; }
 .spiel__werk.is-knapp { background: var(--alert-fill); border-color: var(--alert); color: var(--alert); }
+
+
+/* ---------- touch screens: the picture fills the screen (js/spiel-tasten.js) ----------
+   A slim glass strip shows what otherwise stands beside the picture: the numbers and the
+   message. It sits above the picture, or in the free space left of it on wide phones. */
+.spiel__glas { display: none; }
+.spiel__stage.tasten-voll { flex-direction: column; --glas-h: 58px; }
+.tasten-voll .spiel__glas {
+  display: flex; align-items: center; gap: 4px 10px; flex: none; order: -1; box-sizing: border-box;
+  width: 100%; height: var(--glas-h); overflow: hidden;
+  padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
+  color: #FFF6E1; font-size: 0.8rem; line-height: 1.25;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+.spiel__zu {
+  flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; cursor: pointer;
+  font: 700 1rem/1 var(--font-body); color: #fff;
+  background: rgba(255, 255, 255, 0.2); border: 1.5px solid rgba(255, 255, 255, 0.6);
+}
+.spiel__glas-stand { flex: none; font-weight: 700; white-space: nowrap; }
+.spiel__glas-stand b { font-family: var(--font-display); font-weight: 400; font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.spiel__glas-stand b.is-knapp { color: #FF8A7A; }
+.spiel__glas-stand i { display: inline-block; vertical-align: middle; width: 70px; height: 9px; margin-left: 4px; border: 1.5px solid rgba(255, 255, 255, 0.7); border-radius: 99px; overflow: hidden; }
+.spiel__glas-stand i u { display: block; height: 100%; background: linear-gradient(90deg, #35C4E0, #9BDC3A, #FFE14A, #F28A1E, #E5262B); background-size: 70px 100%; }
+.spiel__glas-text { flex: 1 1 0; min-width: 0; max-height: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+@media (max-aspect-ratio: 1/1) {             /* upright: room above the picture */
+  .spiel__stage.tasten-voll { --glas-h: 112px; justify-content: flex-start; }
+  .tasten-voll .spiel__glas { flex-wrap: wrap; align-content: center; padding-top: max(4px, env(safe-area-inset-top)); }
+  .spiel__glas-text { flex-basis: 100%; -webkit-line-clamp: 3; }
+}
+@media (min-aspect-ratio: 2/1) {             /* wide phone: room left of the picture */
+  .spiel__stage.tasten-voll { --glas-h: 0px; }
+  .tasten-voll .spiel__glas {
+    position: absolute; left: 0; top: 0; height: auto; max-height: 56vh;
+    width: calc((100vw - 133.334vh) / 2); width: calc((100vw - 133.334dvh) / 2);
+    flex-direction: column; align-items: flex-start; padding-top: 8px;
+    background: none; border: 0; font-size: 0.74rem;
+  }
+  .spiel__glas-stand { white-space: normal; }
+  .spiel__glas-text { flex: none; -webkit-line-clamp: 9; }
+}
+.spiel .btn[hidden] { display: none; }

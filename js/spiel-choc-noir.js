@@ -65,17 +65,17 @@
   /* What is shown before each hall: the title and how it is played. */
   var ROOMS = [
     { name: "prints", title: "Saal 1: Bunte Fussspuren",
-      lines: ["Die Abdrücke blitzen einzeln auf, überall am Boden.", "Jeder hat eine Zahl: Das ist die Reihenfolge!", "Später kommen die Zahlen durcheinander.", "Danach tippst du die Farben in der Reihenfolge", "1, 2, 3 …: Farbtöpfe anklicken oder Tasten 1 bis 4."],
-      tip: "Farben merken und nach den Zahlen ordnen. Dann tippen: auf die Farbtöpfe klicken oder <kbd>1</kbd> Rot, <kbd>2</kbd> Gelb, <kbd>3</kbd> Blau, <kbd>4</kbd> Grün." },
+      lines: ["Die Abdrücke blitzen einzeln auf, jeder mit einer", "Zahl: Das ist die Reihenfolge! Später kommen", "die Zahlen durcheinander. Danach gibst du die", "Farben der Reihe nach an: mit ← → den Farbtopf", "wählen, dann Leertaste (oder antippen)."],
+      tip: "Farben merken und nach den Zahlen ordnen. Dann der Reihe nach: mit <kbd>←</kbd> <kbd>→</kbd> den Farbtopf wählen und die <kbd>Leertaste</kbd> drücken (oder antippen)." },
     { name: "maze", title: "Saal 2: Der Irrgarten",
       lines: ["Zuerst siehst du den ganzen Weg, vom Ausgang", "oben bis zu Choc Noir unten. Merk ihn dir gut!", "Dann geht das Licht aus und nur die Taschenlampe", "leuchtet. Laufen: Pfeiltasten ← ↑ → ↓ halten", "(oder in die Richtung tippen und halten)."],
-      tip: "Laufen mit den Pfeiltasten <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> (oder dorthin tippen und halten). <kbd>M</kbd> zeigt den Plan nochmal, kostet aber " + PENALTY + " Sekunden." },
+      tip: "Laufen mit den Pfeiltasten <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> (oder dorthin tippen und halten). Die <kbd>Leertaste</kbd> zeigt den Plan nochmal, kostet aber " + PENALTY + " Sekunden." },
     { name: "code", title: "Saal 3: Der Türcode",
-      lines: ["Die Tür ist verschlossen!", "Drei Zettel verraten dir die drei Zahlen.", "Tippe den Code mit den Zahlentasten", "oder klicke auf die Tasten an der Wand."],
-      tip: "Drei Zettel, drei Zahlen. Code eingeben: Zahlentasten <kbd>0</kbd> bis <kbd>9</kbd> oder auf die Tasten klicken. <kbd>⌫</kbd> löscht." },
+      lines: ["Die Tür ist verschlossen!", "Drei Zettel verraten dir die drei Zahlen.", "Mit den Pfeiltasten zu einer Zahl gehen und die", "Leertaste drücken (oder die Zahl antippen)."],
+      tip: "Drei Zettel, drei Zahlen. Mit den Pfeiltasten <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> zu einer Zahl gehen, <kbd>Leertaste</kbd> drückt sie (oder antippen). <kbd>⌫</kbd> löscht." },
     { name: "guess", title: "Saal 4: Wohin geht er?",
-      lines: ["Sechs Bilder, aber nur bei einem ist er.", "Kein Hinweis reicht allein: Du musst sie", "alle zusammen betrachten und kombinieren.", "Klicke auf das richtige Bild", "oder drücke eine Taste von 1 bis 6."],
-      tip: "Kombiniere alle Hinweise: Nur ein Bild passt zu allen. Klicke darauf oder drücke <kbd>1</kbd> bis <kbd>6</kbd>. Raten kostet Zeit!" },
+      lines: ["Sechs Bilder, aber nur bei einem ist er.", "Kein Hinweis reicht allein: Du musst sie", "alle zusammen betrachten und kombinieren.", "Mit ← → zum richtigen Bild gehen und die", "Leertaste drücken (oder das Bild antippen)."],
+      tip: "Kombiniere alle Hinweise: Nur ein Bild passt zu allen. Mit <kbd>←</kbd> <kbd>→</kbd> hingehen und die <kbd>Leertaste</kbd> drücken (oder antippen). Raten kostet Zeit!" },
     { name: "sneak", title: "Saal 5: Anschleichen!",
       lines: ["Leertaste GEDRÜCKT HALTEN: Choc Noir schleicht.", "Dough Vinci zappelt beim Malen herum.", "Das ist noch harmlos, aber Achtung: Danach", "dreht er sich manchmal blitzschnell um!", "Dann sofort LOSLASSEN."],
       tip: "<kbd>Leertaste</kbd> <strong>gedrückt halten</strong> zum Schleichen (oder auf das Bild drücken und halten). Zappelt er, wird es gefährlich: Dreht er sich um, sofort <strong>loslassen</strong>!" }
@@ -109,7 +109,7 @@
   var holding = false;               // space bar or finger held down (hall 5)
   var st = {};                       // everything the current hall needs
 
-  function say(text) { $("meldung").textContent = text; }
+  function say(text) { $("meldung").textContent = text; $("glas-text").textContent = text; }
   function progress() { return Math.min(1, used / (SECONDS * 1000)); }
   function rand(n) { return Math.floor(Math.random() * n); }
   function shuffle(list) {
@@ -352,6 +352,8 @@
   function showSide(what) {
     $("spur").hidden = what !== "play";
     $("schluss").hidden = what !== "over";
+    if (what === "over") setFull(false);              // so the buttons beside the picture can be reached
+    showFullButton();
   }
   function showHud() {
     $("saal").textContent = (room + 1) + " / " + ROOMS.length;
@@ -362,6 +364,52 @@
       $("balken").style.width = pct + "%";
       $("werk").classList.toggle("is-knapp", pct >= 80);
     }
+    // the same numbers for the glass strip of the full-screen view
+    var html = "Saal <b>" + (room + 1) + " / " + ROOMS.length + "</b> · Meisterwerk <b" + (pct >= 80 ? ' class="is-knapp"' : "") + ">" + pct + " %</b><i><u style=\"width:" + pct + "%\"></u></i>";
+    if (html !== standShown) { standShown = html; $("glas-stand").innerHTML = html; }
+  }
+
+  /* ---------- touch screens: the picture fills the screen, glass buttons lie on top ---------- */
+
+  var T = window.DarlingsTasten || null;
+  var stage = document.querySelector(".spiel__stage");
+  var full = false;                                   // the stage fills the screen right now
+  var fullWanted = !!(T && T.touch);                  // switched off with the ✕, on again with the button
+  var standShown = "";
+
+  function showFullButton() {
+    $("vollbild-an").hidden = !(T && T.touch) || full || phase === "start" || phase === "won" || phase === "lost";
+  }
+  function setFull(on) {
+    full = !!on && !!T && T.touch;
+    if (!T) return;
+    T.voll(stage, full);
+    if (!full) T.aus();
+    fitFull();
+    showFullButton();
+  }
+  /* The picture as big as the screen allows, minus the glass strip when it lies above the picture. */
+  function fitFull() {
+    if (!full) return;
+    var strip = stage.querySelector(".spiel__glas");
+    var above = strip && window.getComputedStyle(strip).position !== "absolute" ? strip.offsetHeight : 0;
+    var width = Math.floor(Math.min(window.innerWidth, (window.innerHeight - above) * W / H));
+    canvas.style.setProperty("width", width + "px", "important");
+    canvas.style.setProperty("height", Math.floor(width * H / W) + "px", "important");
+  }
+  window.addEventListener("resize", fitFull);
+  window.addEventListener("orientationchange", function () { window.setTimeout(fitFull, 350); });
+  /* Which glass buttons the scene needs. */
+  function showKeys() {
+    if (!T || !full) return;
+    if (phase === "cut") T.zeige({ leer: "Weiter" });
+    else if (phase === "card") T.zeige({ leer: "Los!" });
+    else if (phase !== "play" || st.doneAt) T.aus();
+    else if (st.name === "prints") T.zeige({ pfeile: "lr", leer: "Diese Farbe" });
+    else if (st.name === "maze") { if (st.mode === "dark") T.zeige({ pfeile: "alle", leer: "Plan (−" + PENALTY + " s)" }); else T.aus(); }
+    else if (st.name === "code") T.zeige({ pfeile: "alle", leer: "Drücken" });
+    else if (st.name === "guess") T.zeige({ pfeile: "lr", leer: "Dieses Bild" });
+    else if (st.name === "sneak") T.zeige({ leer: "Schleichen" });
   }
 
   function mistake(text) {
@@ -386,6 +434,7 @@
   function begin() {
     music.unlock(); music.stop();
     $("start").hidden = true;
+    setFull(fullWanted);
     used = 0; mistakes = 0; lastShown = -1; room = firstRoom;
     var all = [];
     PAINTINGS.forEach(function (p, i) { all.push(i); });
@@ -396,7 +445,7 @@
     showHud();
     canvas.focus({ preventScroll: true });
     say("Mitten in der Nacht im Museum …");
-    $("tipp").innerHTML = "<kbd>Leertaste</kbd> oder Tippen: weiter.";
+    $("tipp").innerHTML = "<kbd>Leertaste</kbd> (oder antippen): weiter.";
     if (firstRoom) { openRoom(room); return; }
     play("intro", 8500, function () { openRoom(0); });
   }
@@ -440,6 +489,7 @@
     var i;
     st = { name: name };
     holding = false; moveKeys = {}; pointDir = null;
+    st.sel = 0;                                // where the highlight is (pots, keypad, paintings)
     if (name === "prints") {
       st.round = 0;
       newSequence();
@@ -475,6 +525,7 @@
       st.digits = [null, null, null];
       st.locked = [false, false, false];
       st.wrongAt = 0;
+      st.sel = 4;                              // the highlight starts on the 5 in the middle
     } else if (name === "guess") {
       st.order = shuffle(lineup.slice());
       st.crossed = [false, false, false, false, false, false];
@@ -540,6 +591,17 @@
       st.showAt = now + 600;
     }
   }
+  /* The highlight that the arrow keys move: a bright ring … */
+  function ring(x, y, r, now) {
+    ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(x, y, r + Math.sin(now / 180) * 1.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#FFE14A"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, r + Math.sin(now / 180) * 1.5, 0, Math.PI * 2); ctx.stroke();
+  }
+  /* … or a bright frame. */
+  function frameMark(x, y, w, h, r) {
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 9; roundRect(ctx, x, y, w, h, r); ctx.stroke();
+    ctx.strokeStyle = "#FFE14A"; ctx.lineWidth = 5; roundRect(ctx, x, y, w, h, r); ctx.stroke();
+  }
   var POTS_Y = 548;
   function potX(i) { return 190 + i * 140; }
 
@@ -587,9 +649,8 @@
       ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.arc(px, POTS_Y + 3, 41, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = PRINTS[i].hex; ctx.beginPath(); ctx.arc(px, POTS_Y, 37, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 4; ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.beginPath(); ctx.arc(px, POTS_Y, 15, 0, Math.PI * 2); ctx.fill();
-      label(String(i + 1), px, POTS_Y + 1, 19, "#3A1D12", true);
       ctx.globalAlpha = 1;
+      if (i === st.sel && showing === -1 && !st.doneAt) ring(px, POTS_Y, 47, now);
     }
   }
 
@@ -731,7 +792,7 @@
       ctx.fillStyle = dark; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "#3A1D12"; roundRect(ctx, PEEK_BTN.x, PEEK_BTN.y, PEEK_BTN.w, PEEK_BTN.h, 12); ctx.fill();
       ctx.fillStyle = "#FBE6AE"; roundRect(ctx, PEEK_BTN.x + 3, PEEK_BTN.y + 3, PEEK_BTN.w - 6, PEEK_BTN.h - 6, 9); ctx.fill();
-      label("Plan ansehen (Taste M): −" + PENALTY + " s", PEEK_BTN.x + PEEK_BTN.w / 2, PEEK_BTN.y + PEEK_BTN.h / 2 + 1, 13.5, "#3A1D12");
+      label("Plan ansehen (Leertaste): −" + PENALTY + " s", PEEK_BTN.x + PEEK_BTN.w / 2, PEEK_BTN.y + PEEK_BTN.h / 2 + 1, 13.5, "#3A1D12");
       label("← ↑ → ↓  Der Ausgang ist ganz oben.", 180, 30, 14, "#FFF6E1");
     } else if (phase === "play" && st.mode === "pan") {
       ctx.fillStyle = "rgba(20,8,10,0.8)"; roundRect(ctx, 150, 538, 500, 44, 14); ctx.fill();
@@ -786,6 +847,7 @@
       ctx.fillStyle = "#FFF6E1"; roundRect(ctx, b.x, b.y, b.w, b.h - 3, 9); ctx.fill();
       label(KEYS[i], b.x + b.w / 2, b.y + b.h / 2 - 1, 24, "#3A1D12", true);
     }
+    if (!open && phase === "play") { var kb = keyBox(st.sel); frameMark(kb.x - 3, kb.y - 3, kb.w + 6, kb.h + 3, 11); }
 
     drawFloor(440);
     for (i = 0; i < st.prints.length; i++) drawPrint(st.spots[i].x, st.spots[i].y, 22, PRINTS[st.prints[i]].hex, st.spots[i].left);
@@ -886,9 +948,6 @@
       ctx.fillStyle = "#FFF6E1"; roundRect(ctx, x - 3, GUESS.y + GUESS.h + 19, GUESS.w + 6, 70, 6); ctx.fill();
       twoLines(p.title, x + GUESS.w / 2, GUESS.y + GUESS.h + 32, GUESS.w, 12.5, "#3A1D12", true);
       twoLines(p.artist, x + GUESS.w / 2, GUESS.y + GUESS.h + 63, GUESS.w, 10.5, "#6A4435");
-      ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.arc(x + 4, GUESS.y + 2, 15, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#F2B632"; ctx.beginPath(); ctx.arc(x + 4, GUESS.y + 2, 12, 0, Math.PI * 2); ctx.fill();
-      label(String(i + 1), x + 4, GUESS.y + 3, 15, "#3A1D12", true);
       if (st.crossed[i]) {
         ctx.fillStyle = "rgba(20,8,10,0.6)"; ctx.fillRect(x, GUESS.y, GUESS.w, GUESS.h);
         ctx.strokeStyle = "#C8392D"; ctx.lineWidth = 8; ctx.lineCap = "round";
@@ -897,6 +956,8 @@
       }
       if (st.doneAt && st.order[i] === target) {
         ctx.strokeStyle = "#5BE08A"; ctx.lineWidth = 7; ctx.strokeRect(x - 9, GUESS.y - 9, GUESS.w + 18, GUESS.h + 18);
+      } else if (!st.doneAt && phase === "play" && i === st.sel) {
+        frameMark(x - 10, GUESS.y - 10, GUESS.w + 20, GUESS.h + 108, 10);
       }
     }
     drawFloor(470);
@@ -904,10 +965,17 @@
     bubble(st.doneAt ? "Hab ich's doch gewusst!" : "Hmm … gut kombinieren!", 590, 520, 17);
   }
 
+  /* Move the highlight to the next painting that is not crossed out yet. */
+  function moveGuess(dir) {
+    for (var k = 1; k <= st.order.length; k++) {
+      var j = (st.sel + dir * k + st.order.length * k) % st.order.length;
+      if (!st.crossed[j]) { st.sel = j; return; }
+    }
+  }
   function pickPainting(i) {
     if (phase !== "play" || st.name !== "guess" || st.doneAt || i >= st.order.length || st.crossed[i]) return;
     if (st.order[i] === target) roomDone("Genau! Er ist bei «" + PAINTINGS[target].title + "». Nichts wie hin!");
-    else { st.crossed[i] = true; mistake("Nein, bei «" + PAINTINGS[st.order[i]].title + "» ist niemand. Lies die Hinweise nochmal."); }
+    else { st.crossed[i] = true; if (st.sel === i) moveGuess(1); mistake("Nein, bei «" + PAINTINGS[st.order[i]].title + "» ist niemand. Lies die Hinweise nochmal."); }
   }
 
   /* ----- hall 5: sneaking up -----
@@ -1160,7 +1228,7 @@
     ctx.save(); ctx.translate(400, 432); ctx.scale(pulse, pulse);
     ctx.fillStyle = "#3A1D12"; roundRect(ctx, -170, -24, 340, 54, 27); ctx.fill();
     ctx.fillStyle = "#F2B632"; roundRect(ctx, -167, -24, 334, 48, 24); ctx.fill();
-    label("Leertaste oder Tippen: Los!", 0, 1, 21, "#3A1D12", true);
+    label("Leertaste (oder antippen): Los!", 0, 1, 20, "#3A1D12", true);
     ctx.restore();
   }
 
@@ -1180,6 +1248,7 @@
       else if (phase === "play" && !st.doneAt && progress() >= 1) lose();
     }
     if (phase === "cut" && cut && now - cut.t0 >= cut.dur) endCut(false);
+    showKeys();
 
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -1217,7 +1286,7 @@
     if (phase === "cut") { endCut(true); return; }
     if (phase === "card") { startRoom(); return; }
     if (playing("prints")) {
-      for (i = 0; i < PRINTS.length; i++) if (Math.hypot(p.x - potX(i), p.y - POTS_Y) <= 46) { typePrint(i); return; }
+      for (i = 0; i < PRINTS.length; i++) if (Math.hypot(p.x - potX(i), p.y - POTS_Y) <= 46) { st.sel = i; typePrint(i); return; }
     } else if (playing("maze")) {
       if (st.mode === "dark" && p.x >= PEEK_BTN.x && p.y >= PEEK_BTN.y && p.y <= PEEK_BTN.y + PEEK_BTN.h) { peekMaze(); return; }
       aimMaze(p);
@@ -1225,6 +1294,7 @@
       for (i = 0; i < KEYS.length; i++) {
         var b = keyBox(i);
         if (KEYS[i] && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) {
+          st.sel = i;
           if (KEYS[i] === "⌫") eraseDigit(); else typeDigit(Number(KEYS[i]));
           return;
         }
@@ -1246,34 +1316,43 @@
 
   function isSpace(event) { return event.key === " " || event.key === "Spacebar" || event.code === "Space"; }
 
+  /* Keyboard: the arrow keys and the space bar, nothing else. */
+  var ARROWS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+
+  /* The arrow keys move the highlight over the keypad of the door (3 keys wide, 4 rows). */
+  function moveCode(arrow) {
+    var d = DIRS[arrow], col = st.sel % 3 + d[0], row = Math.floor(st.sel / 3) + d[1];
+    if (col < 0 || col > 2 || row < 0 || row > 3 || !KEYS[row * 3 + col]) return;
+    st.sel = row * 3 + col;
+  }
+
   document.addEventListener("keydown", function (event) {
     if (phase !== "card" && phase !== "play" && phase !== "cut") return;
-    var onButton = event.target.closest && event.target.closest("button, a");
-    if (isSpace(event) || (event.key === "Enter" && !onButton)) {
+    if (isSpace(event)) {
       event.preventDefault();
       if (event.repeat) return;
       if (phase === "cut") endCut(true);
       else if (phase === "card") startRoom();
       else if (playing("sneak")) holding = true;
+      else if (playing("prints")) typePrint(st.sel);
+      else if (playing("maze")) peekMaze();
+      else if (playing("code")) { if (KEYS[st.sel] === "⌫") eraseDigit(); else typeDigit(Number(KEYS[st.sel])); }
+      else if (playing("guess")) pickPainting(st.sel);
       return;
     }
-    var arrow = ARROWS[event.key] || ARROWS[String(event.key).toLowerCase()];
-    if (arrow && playing("maze")) { event.preventDefault(); moveKeys[arrow] = true; return; }
-    if (event.repeat) return;
-    if ((event.key === "m" || event.key === "M") && playing("maze")) { peekMaze(); return; }
-    if (event.key === "Backspace" && playing("code")) { event.preventDefault(); eraseDigit(); return; }
-    if (/^[0-9]$/.test(event.key)) {
-      var d = Number(event.key);
-      if (playing("code")) typeDigit(d);
-      else if (playing("prints") && d >= 1 && d <= 4) typePrint(d - 1);
-      else if (playing("guess") && d >= 1 && d <= 6) pickPainting(d - 1);
-    }
+    var arrow = ARROWS[event.key];
+    if (!arrow) return;
+    event.preventDefault();
+    if (playing("maze")) { moveKeys[arrow] = true; return; }
+    if (event.repeat || phase !== "play" || st.doneAt) return;
+    if (st.name === "prints") { if (arrow === "left") st.sel = (st.sel + PRINTS.length - 1) % PRINTS.length; else if (arrow === "right") st.sel = (st.sel + 1) % PRINTS.length; }
+    else if (st.name === "code") moveCode(arrow);
+    else if (st.name === "guess") { if (arrow === "left") moveGuess(-1); else if (arrow === "right") moveGuess(1); }
   });
-  var ARROWS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right" };
   document.addEventListener("keyup", function (event) {
-    var arrow = ARROWS[event.key] || ARROWS[String(event.key).toLowerCase()];
+    var arrow = ARROWS[event.key];
     if (arrow) moveKeys[arrow] = false;
-    if (isSpace(event) || event.key === "Enter") {
+    if (isSpace(event)) {
       if (phase === "play" || phase === "card" || phase === "cut") event.preventDefault();
       holding = false;
     }
@@ -1283,8 +1362,15 @@
 
   document.addEventListener("click", function (event) {
     var t = event.target;
+    if (t.closest("#vollbild-aus")) { fullWanted = false; setFull(false); return; }
+    if (t.closest("#vollbild-an")) { fullWanted = true; setFull(true); canvas.focus({ preventScroll: true }); return; }
     if (t.closest("#los") || t.closest("#nochmal")) begin();
   });
+
+  /* For automatic tests only: choc-noir.html?probe=1 lets a test script look inside. */
+  if (/[?&]probe=1/.test(window.location.search)) {
+    window.__spiel = function () { return { phase: phase, room: room, st: st, target: target, used: used, mistakes: mistakes, full: full, showing: st.name === "prints" ? printsShowing(performance.now()) : null }; };
+  }
 
   showSide("none");
   window.requestAnimationFrame(tick);

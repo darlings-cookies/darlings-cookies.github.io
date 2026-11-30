@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/styles.css">
 <link rel="stylesheet" href="../css/spiel.css">
+<link rel="stylesheet" href="../css/spiel-tasten.css">
 <link rel="stylesheet" href="../css/spiel-golden.css">
 </head>
 <body class="spiel golden">
@@ -28,7 +29,8 @@
   <div class="golden__board">
     <div class="spiel__stage golden__stage">
       <canvas id="wand" width="1600" height="1200" tabindex="0"
-              aria-label="Das DARLINGS Café von oben. Gold Standard läuft mit den Pfeiltasten oder W, A, S, D. Mit E oder der Leertaste nimmt er etwas, stellt es ab oder serviert. Mit F schneidet er, kocht Kaffee, startet den Geschirrspüler und wischt auf."></canvas>
+              aria-label="Das DARLINGS Café von oben. Gold Standard läuft mit den Pfeiltasten, oder du tippst dorthin, wo er hingehen soll. Mit der Leertaste nimmt er etwas, stellt es ab oder serviert. Mit F schneidet er, kocht Kaffee, startet den Geschirrspüler und wischt auf. R zeigt die Rezepte, Q startet den Gold-Fokus."></canvas>
+      <button class="golden__pauseGlas" id="pause-glas" type="button" aria-label="Pause" hidden>II</button>
     </div>
 
     <p class="spiel__say golden__say" id="meldung" role="status">Willkommen im DARLINGS Café!</p>
@@ -39,32 +41,18 @@
       <button class="btn btn--plain" id="ton-knopf" type="button" aria-pressed="true">Ton: an</button>
       <button class="btn" id="fokus-knopf" type="button" disabled>★ Gold-Fokus <kbd>Q</kbd></button>
     </div>
-
-    <!-- Bedienung mit dem Finger -->
-    <div class="golden__touch" aria-label="Steuerung für den Finger">
-      <div class="golden__kreuz">
-        <button class="pfeil pfeil--up" type="button" data-lauf="up" aria-label="Nach oben gehen">▲</button>
-        <button class="pfeil pfeil--left" type="button" data-lauf="left" aria-label="Nach links gehen">◀</button>
-        <button class="pfeil pfeil--right" type="button" data-lauf="right" aria-label="Nach rechts gehen">▶</button>
-        <button class="pfeil pfeil--down" type="button" data-lauf="down" aria-label="Nach unten gehen">▼</button>
-      </div>
-      <div class="golden__tasten">
-        <button class="taste taste--e" type="button" id="knopf-e"><b>E</b><span>nehmen / geben</span></button>
-        <button class="taste taste--f" type="button" id="knopf-f"><b>F</b><span>machen</span></button>
-      </div>
-    </div>
   </div>
 </main>
 
 <!-- Start -->
 <div class="spiel__layer" id="start">
   <div class="spiel__panel golden__panel golden__panel--start">
-    <img class="golden__star" src="../images/golden-standard.webp" alt="Gold Standard: ein lächelnder Chocolate-Chip-Cookie mit einer blauen Rosette, auf der eine 1 steht.">
+    <img class="golden__star" src="../images/spiel/gs/theke.webp" width="868" height="900" alt="Gold Standard steht stolz hinter seiner Theke mit Cookies, einer Glocke und einem Blech frisch gebackener Cookies.">
     <div class="golden__startText">
       <p class="golden__ober">GOLD STANDARD</p>
       <h2>ALLES IM GRIFF!</h2>
       <p>«Ein perfekter Cookie braucht natürlich auch ein perfektes Café! Hilf Gold Standard beim Kochen, Servieren, Aufräumen und Organisieren. Klingt einfach? Warte nur, bis die anderen DARLINGS auftauchen!»</p>
-      <p class="golden__kurz">Laufen: <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> oder <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Nehmen, abstellen, servieren: <kbd>E</kbd> oder <kbd>Leertaste</kbd>. Schneiden, Kaffee kochen, Geschirrspüler starten, wischen: <kbd>F</kbd>. Am Handy: auf eine Station tippen oder die Knöpfe unten benutzen.</p>
+      <p class="golden__kurz"><strong>Laufen:</strong> Pfeiltasten <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> oder dorthin tippen. <strong>Nehmen, abstellen, servieren:</strong> <kbd>Leertaste</kbd>. <strong>Schneiden, kochen, starten, wischen:</strong> <kbd>F</kbd>.</p>
       <div class="golden__knoepfe">
         <button class="btn btn--big" type="button" id="spielen">Spielen</button>
         <button class="btn" type="button" data-zeige="level">Schicht auswählen</button>
@@ -92,18 +80,16 @@
   <div class="spiel__panel golden__panel">
     <h2>So läuft das Café</h2>
     <div class="spiel__how">
-      <h3>Laufen</h3>
-      <p><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> oder <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <strong>gedrückt halten</strong>. Mit dem Finger: auf eine Station oder den Boden tippen, oder das Steuerkreuz benutzen.</p>
-      <h3>Nehmen, abstellen, servieren: <kbd>E</kbd> oder <kbd>Leertaste</kbd></h3>
-      <p>Stell dich an eine Station. Sie leuchtet gelb, und darüber steht, was die Taste dort macht. Gold Standard trägt immer nur <strong>eine Sache</strong>.</p>
+      <h3>Laufen: Pfeiltasten</h3>
+      <p><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> gedrückt halten. Oder tippe auf eine Station, einen Tisch oder den Boden: Gold Standard läuft von selbst hin.</p>
+      <h3>Nehmen, abstellen, servieren: <kbd>Leertaste</kbd></h3>
+      <p>Die Station neben ihm leuchtet gelb, und darüber steht, was die Taste dort macht. Er trägt immer nur <strong>eine Sache</strong>.</p>
       <h3>Etwas tun: <kbd>F</kbd></h3>
-      <p>Schneiden am Brett, Kaffee kochen an der Kaffeemaschine, Geschirrspüler starten, Pfützen aufwischen.</p>
-      <h3>Bestellungen</h3>
-      <p>Oben hängen die Zettel: Tischnummer, Gast, was er möchte und wie viel Geduld er noch hat. Ist alles serviert, isst der Gast und lässt schmutziges Geschirr zurück. Erst wenn der Tisch abgeräumt ist, kann jemand Neues kommen.</p>
-      <h3>Geschirr</h3>
-      <p>Teller und Tassen sind knapp! Die Zahl am Tellerregal und an der Getränkestation zeigt, wie viele noch sauber sind. Schmutziges Geschirr in den Geschirrspüler (<kbd>E</kbd>), starten (<kbd>F</kbd>), später ausräumen (<kbd>E</kbd>) und ins Tellerregal stellen (<kbd>E</kbd>). Er läuft weiter, während du etwas anderes machst.</p>
-      <h3>Rezepte und Gold-Fokus</h3>
-      <p><kbd>R</kbd> zeigt das Rezeptbuch. Ist der Stern voll, macht <kbd>Q</kbd> Gold Standard ein paar Sekunden lang schneller, und die Gäste bleiben geduldiger. <kbd>Esc</kbd> oder <kbd>P</kbd> macht Pause.</p>
+      <p>Schneiden, Kaffee kochen, Geschirrspüler starten, Pfützen aufwischen.</p>
+      <h3>Bestellungen und Geschirr</h3>
+      <p>Oben hängen die Zettel: Tisch, Gast, Wunsch und Geduld. Nach dem Essen bleibt schmutziges Geschirr stehen: abräumen, in den Geschirrspüler, starten, ausräumen. Teller und Tassen sind knapp!</p>
+      <h3>Rezepte <kbd>R</kbd> und Gold-Fokus <kbd>Q</kbd></h3>
+      <p><kbd>R</kbd> zeigt das Rezeptbuch. Ist der Stern voll, macht <kbd>Q</kbd> Gold Standard ein paar Sekunden schneller. In den Menüs wählst du mit den Pfeiltasten und drückst mit der Leertaste.</p>
     </div>
     <div class="spiel__actions">
       <button class="btn btn--plain" type="button" data-zeige="start">Zurück</button>
@@ -146,7 +132,6 @@
       <button class="btn btn--plain" type="button" id="neu">Schicht neu starten</button>
       <button class="btn btn--plain" type="button" id="aufhoeren">Schicht auswählen</button>
     </div>
-    <p class="golden__klein"><kbd>Esc</kbd> oder <kbd>P</kbd> geht auch.</p>
   </div>
 </div>
 
@@ -169,6 +154,7 @@
   </div>
 </div>
 
+<script src="../js/spiel-tasten.js"></script>
 <script src="../js/spiel-golden-standard.js"></script>
 </body>
 </html>

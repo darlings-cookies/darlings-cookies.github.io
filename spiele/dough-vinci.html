@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/styles.css">
 <link rel="stylesheet" href="../css/spiel.css">
+<link rel="stylesheet" href="../css/spiel-tasten.css">
 </head>
 <body class="spiel">
 
@@ -27,7 +28,14 @@
   <div class="spiel__board">
   <div class="spiel__stage">
     <canvas id="wand" width="1600" height="1200" tabindex="0"
-            aria-label="Das Museum. Zuerst gehst du mit den Pfeiltasten links und rechts zu einem Bild und wählst es mit der Leertaste. Dann zielst du mit den Pfeiltasten, hältst die Leertaste für die Kraft und lässt sie los, um Farbe zu werfen."></canvas>
+            aria-label="Das Museum. Zuerst gehst du mit den Pfeiltasten links und rechts zu einem Bild und wählst es mit der Leertaste. Dann wählst du mit Pfeil nach unten einen Farbtopf und nimmst ihn mit Pfeil nach oben, zielst mit den Pfeiltasten links und rechts, hältst die Leertaste für die Kraft und lässt sie los, um Farbe zu werfen."></canvas>
+
+    <!-- on touch screens the picture fills the screen; this strip shows what stands beside it otherwise -->
+    <div class="spiel__glas" aria-hidden="true">
+      <button class="spiel__zu" id="vollbild-aus" type="button" tabindex="-1">✕</button>
+      <p class="spiel__glas-stand" id="glas-stand"></p>
+      <p class="spiel__glas-text" id="glas-text"></p>
+    </div>
 
     <!-- Start -->
     <div class="spiel__layer" id="start">
@@ -36,13 +44,11 @@
         <p>Dough Vinci findet: Die berühmten Bilder können noch besser werden. Aber <strong>Choc Noir</strong> ist ihm auf den Fersen!</p>
         <div class="spiel__how">
           <h3>1. Bild aussuchen</h3>
-          <p><kbd>←</kbd> oder <kbd>→</kbd> <strong>gedrückt halten</strong>: Dough Vinci geht durchs Museum. Mit dem Finger: links oder rechts von ihm drücken und halten.</p>
-          <p>Vor einem Bild stehen bleiben und die <kbd>Leertaste</kbd> drücken (oder auf das Bild tippen).</p>
+          <p><kbd>←</kbd> <kbd>→</kbd> <strong>halten</strong>: Dough Vinci geht durchs Museum. Vor einem Bild die <kbd>Leertaste</kbd> drücken (oder das Bild antippen).</p>
           <h3>2. Farbe mischen</h3>
-          <p>Auf die Farbtöpfe tippen oder <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> drücken. Zwei Farben zusammen ergeben eine neue. Der Punkt im Kreis zeigt, welche Farbe der Kreis will.</p>
+          <p><kbd>↓</kbd> wählt einen Farbtopf, <kbd>↑</kbd> nimmt ihn (oder den Topf antippen). Zwei Farben zusammen ergeben eine neue. Der Punkt im Kreis zeigt, welche Farbe der Kreis will.</p>
           <h3>3. Zielen und werfen</h3>
-          <p><strong>Tastatur:</strong> <kbd>←</kbd> <kbd>→</kbd> <strong>gedrückt halten</strong> zum Zielen. Dann die <kbd>Leertaste</kbd> <strong>gedrückt halten</strong>: Die Kraft lädt sich auf und der Pfeil wächst. <strong>Loslassen</strong>, und Dough Vinci wirft.</p>
-          <p><strong>Maus oder Finger:</strong> auf das Bild drücken, gedrückt halten, nach hinten ziehen wie bei einer Schleuder, loslassen. Weit ziehen heisst fest werfen.</p>
+          <p><kbd>←</kbd> <kbd>→</kbd> zielen. <kbd>Leertaste</kbd> <strong>halten</strong>: Die Kraft lädt sich auf. <strong>Loslassen</strong>: Dough Vinci wirft. (Oder auf das Bild drücken, nach hinten ziehen wie bei einer Schleuder und loslassen.)</p>
         </div>
         <p>Du hast <strong>60 Sekunden</strong>, dann ist Choc Noir da. Schaffst du alle Kreise vorher, unterschreibt Dough Vinci sein Bild und entwischt in den <strong>nächsten Saal</strong>. Dort hängen grössere Bilder und es wird schwieriger. Wie viele Meisterwerke schaffst du? Die Musik wird lauter, je näher Choc Noir kommt.</p>
         <button class="btn btn--big" id="los" type="button">Ab ins Museum!</button>
@@ -59,12 +65,7 @@
 
     <!-- im Museum unterwegs -->
     <div class="spiel__group" id="gehen" hidden>
-      <div class="spiel__walk">
-        <button class="btn btn--plain" type="button" data-gehen="left" aria-label="Nach links gehen, gedrückt halten">◀ Links</button>
-        <button class="btn btn--plain" type="button" data-gehen="right" aria-label="Nach rechts gehen, gedrückt halten">Rechts ▶</button>
-      </div>
-      <button class="btn" id="waehlen" type="button" disabled>Stell dich vor ein Bild</button>
-      <p class="spiel__tip"><kbd>←</kbd> <kbd>→</kbd> gedrückt halten zum Gehen. <kbd>Leertaste</kbd> wählt das Bild.</p>
+      <p class="spiel__tip"><kbd>←</kbd> <kbd>→</kbd> halten zum Gehen. <kbd>Leertaste</kbd> wählt das Bild.</p>
     </div>
 
     <!-- beim Malen -->
@@ -73,19 +74,14 @@
         <p class="spiel__chip">Zeit <strong id="zeit">60</strong></p>
         <p class="spiel__chip">Treffer <strong id="treffer">0 / 0</strong></p>
       </div>
-      <div class="spiel__buckets" role="group" aria-label="Farbtöpfe">
-        <button class="eimer" type="button" data-farbe="R" style="--farbe:#E53B2E"><span>1</span> Rot</button>
-        <button class="eimer" type="button" data-farbe="Y" style="--farbe:#F7C52B"><span>2</span> Gelb</button>
-        <button class="eimer" type="button" data-farbe="B" style="--farbe:#2F6FDE"><span>3</span> Blau</button>
-        <button class="eimer" type="button" data-farbe="W" style="--farbe:#FFFFFF"><span>4</span> Weiss</button>
-      </div>
       <div class="spiel__pot">
         <span class="spiel__swatch" id="topf-farbe" aria-hidden="true"></span>
         <p>Dein Farbtopf: <strong id="topf-name">leer</strong></p>
-        <button class="linkbtn" id="topf-leeren" type="button">Topf leeren</button>
       </div>
-      <p class="spiel__tip"><kbd>←</kbd> <kbd>→</kbd> zielen. <kbd>Leertaste</kbd> <strong>halten</strong> lädt die Kraft, <strong>loslassen</strong> wirft. Mit Maus oder Finger: drücken, nach hinten ziehen, loslassen.</p>
+      <p class="spiel__tip"><kbd>↓</kbd> Farbtopf wählen, <kbd>↑</kbd> nehmen. <kbd>←</kbd> <kbd>→</kbd> zielen. <kbd>Leertaste</kbd> <strong>halten</strong> lädt die Kraft, <strong>loslassen</strong> wirft.</p>
     </div>
+
+    <button class="btn btn--plain" id="vollbild-an" type="button" hidden>Vollbild mit Tasten</button>
 
     <!-- erwischt -->
     <div class="spiel__group" id="schluss" hidden>
@@ -96,6 +92,7 @@
   </div>
 </main>
 
+<script src="../js/spiel-tasten.js"></script>
 <script src="../js/spiel-dough-vinci.js"></script>
 </body>
 </html>

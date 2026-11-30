@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/styles.css">
 <link rel="stylesheet" href="../css/spiel.css">
+<link rel="stylesheet" href="../css/spiel-tasten.css">
 <link rel="stylesheet" href="../css/spiel-churro.css">
 </head>
 <body class="spiel churro">
@@ -28,18 +29,11 @@
   <div class="churro__board">
     <div class="spiel__stage churro__stage">
       <canvas id="wand" width="1600" height="1200" tabindex="0"
-              aria-label="Die Bühne. Rechts laufen Noten auf vier Bahnen nach unten. Drücke die Taste der Bahn, wenn eine Note auf der Linie ankommt. Die Leertaste schaltet das Rampenlicht ein, wenn es voll ist."></canvas>
+              aria-label="Die Bühne. Rechts laufen Noten auf vier Bahnen nach unten. Drücke die Zahl der Bahn, 1 bis 4, wenn eine Note auf der Linie ankommt, oder tippe auf die Bahn. Die Leertaste schaltet das Rampenlicht ein, wenn es voll ist."></canvas>
     </div>
 
     <div class="churro__leiste">
-      <button class="btn btn--plain" id="pause-knopf" type="button">Pause</button>
-      <button class="btn" id="rampe" type="button" disabled>★ Rampenlicht</button>
-    </div>
-    <div class="churro__pads" role="group" aria-label="Die vier Bahnen">
-      <button class="pad" type="button" data-bahn="0" style="--farbe:#3FA64B" aria-label="Grüne Bahn"><i class="pad__kreis"></i><b>D</b></button>
-      <button class="pad" type="button" data-bahn="1" style="--farbe:#E53B2E" aria-label="Rote Bahn"><i class="pad__raute"></i><b>F</b></button>
-      <button class="pad" type="button" data-bahn="2" style="--farbe:#F7C52B" aria-label="Gelbe Bahn"><i class="pad__dreieck"></i><b>J</b></button>
-      <button class="pad" type="button" data-bahn="3" style="--farbe:#2F6FDE" aria-label="Blaue Bahn"><i class="pad__quadrat"></i><b>K</b></button>
+      <button class="btn btn--plain" id="pause-knopf" type="button" aria-label="Pause">Pause</button>
     </div>
   </div>
 </main>
@@ -52,9 +46,9 @@
       <p class="churro__ober">THE CHARMING CHURRO</p>
       <h2>BÜHNE FREI!</h2>
       <p>«Schleife gerichtet, Bühne frei! Charming Churro ist bereit für ihren grossen Auftritt. Triff die Noten im richtigen Moment, bring das Publikum zum Jubeln und zeig allen, dass du das Zeug zum Bühnenstar hast!»</p>
-      <p class="churro__kurz">Tasten: <kbd data-zeig-taste="0">D</kbd> <kbd data-zeig-taste="1">F</kbd> <kbd data-zeig-taste="2">J</kbd> <kbd data-zeig-taste="3">K</kbd> für die vier Bahnen, <kbd>Leertaste</kbd> für das Rampenlicht. Am Handy: die vier grossen Felder.</p>
+      <p class="churro__kurz"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> für die vier Bahnen, <kbd>Leertaste</kbd> für das Rampenlicht. In den Menüs: Pfeiltasten und <kbd>Leertaste</kbd>.</p>
       <div class="churro__knoepfe">
-        <button class="btn btn--big" type="button" data-zeige="songs">Spielen</button>
+        <button class="btn btn--big" type="button" data-zeige="songs" data-haupt>Spielen</button>
         <button class="btn" type="button" id="probe">Probe: zuerst üben</button>
         <button class="btn btn--plain" type="button" data-zeige="hilfe">Anleitung</button>
         <button class="btn btn--plain" type="button" data-zeige="einstellungen">Einstellungen</button>
@@ -75,9 +69,9 @@
       <button class="btn btn--plain" type="button" data-stufe="2">Queen of the Stage<small>schwer, viele Noten</small></button>
     </div>
     <div class="churro__songs" id="song-liste"></div>
-    <p class="churro__klein">Ein Klick auf einen Song spielt ihn kurz an.</p>
+    <p class="churro__klein">Wählst du einen Song, wird er kurz angespielt.</p>
     <div class="spiel__actions">
-      <button class="btn btn--big" type="button" id="song-start">Spielen</button>
+      <button class="btn btn--big" type="button" id="song-start" data-haupt>Spielen</button>
       <button class="btn btn--plain" type="button" data-zeige="start">Zurück</button>
     </div>
   </div>
@@ -89,20 +83,18 @@
     <h2>So geht's</h2>
     <div class="spiel__how">
       <h3>1. Noten treffen</h3>
-      <p>Die Noten laufen auf vier Bahnen nach unten. Kommt eine Note auf der hellen Linie an, drückst du die Taste ihrer Bahn: <kbd data-zeig-taste="0">D</kbd> (grün, Kreis), <kbd data-zeig-taste="1">F</kbd> (rot, Raute), <kbd data-zeig-taste="2">J</kbd> (gelb, Dreieck), <kbd data-zeig-taste="3">K</kbd> (blau, Quadrat). Am Handy oder Tablet tippst du auf die vier grossen Felder.</p>
+      <p>Die Noten laufen auf vier Bahnen nach unten. Kommt eine Note auf der hellen Linie an, drückst du die Zahl ihrer Bahn: <kbd>1</kbd> (grün, Kreis), <kbd>2</kbd> (rot, Raute), <kbd>3</kbd> (gelb, Dreieck), <kbd>4</kbd> (blau, Quadrat). Du kannst auch direkt auf die Bahn tippen.</p>
       <h3>2. Lange Noten</h3>
-      <p>Hat eine Note einen Schweif, bleibt die Taste <strong>gedrückt</strong>, bis der Schweif vorbei ist. Das gibt Extrapunkte.</p>
+      <p>Hat eine Note einen Schweif, bleibt die Taste <strong>gedrückt</strong>, bis der Schweif vorbei ist.</p>
       <h3>3. Zwei auf einmal</h3>
       <p>Kommen zwei Noten nebeneinander, drückst du beide Tasten <strong>gleichzeitig</strong>.</p>
       <h3>4. Rampenlicht</h3>
-      <p>Stern-Noten füllen das Rampenlicht. Triff alle Sterne einer Reihe! Ist die Anzeige voll, drückst du die <kbd>Leertaste</kbd> (oder den Knopf «Rampenlicht»): 8 Sekunden lang zählen alle Punkte doppelt.</p>
+      <p>Stern-Noten füllen das Rampenlicht. Ist es voll, drückst du die <kbd>Leertaste</kbd>: 8 Sekunden lang zählen alle Punkte doppelt.</p>
       <h3>5. Serie und Applaus</h3>
       <p>Je genauer du triffst, desto besser: PERFEKT, SUPER oder GUT. Ab 10 Treffern in Folge zählen die Punkte ×2, ab 20 ×3, ab 30 ×4. Eine verpasste Note beendet die Serie, aber der Song läuft immer weiter.</p>
-      <h3>Pause</h3>
-      <p><kbd>Esc</kbd> oder <kbd>P</kbd> hält den Song an und lässt ihn weiterlaufen.</p>
     </div>
     <div class="spiel__actions">
-      <button class="btn" type="button" id="probe-2">Probe: zum Mitspielen üben</button>
+      <button class="btn" type="button" id="probe-2" data-haupt>Probe: zum Mitspielen üben</button>
       <button class="btn btn--plain" type="button" data-zeige="start">Zurück</button>
     </div>
   </div>
@@ -113,15 +105,6 @@
   <div class="spiel__panel churro__panel">
     <h2>Einstellungen</h2>
     <div class="spiel__how">
-      <h3>Tasten</h3>
-      <p>Klicke auf eine Bahn und drücke dann die neue Taste.</p>
-      <div class="churro__tasten">
-        <button class="btn btn--plain" type="button" data-taste="0"></button>
-        <button class="btn btn--plain" type="button" data-taste="1"></button>
-        <button class="btn btn--plain" type="button" data-taste="2"></button>
-        <button class="btn btn--plain" type="button" data-taste="3"></button>
-      </div>
-      <button class="linkbtn" type="button" id="tasten-zurueck">Zurück auf D, F, J, K</button>
       <h3>Ton und Bild abgleichen</h3>
       <p>Hörst du die Musik später, als die Noten ankommen (zum Beispiel mit Bluetooth-Kopfhörern)? Dann stell hier eine Verzögerung ein. Kommen dir die Noten zu spät vor, geh ins Minus.</p>
       <div class="churro__latenz">
@@ -131,7 +114,7 @@
       </div>
     </div>
     <div class="spiel__actions">
-      <button class="btn" type="button" data-zeige="start">Fertig</button>
+      <button class="btn" type="button" data-zeige="start" data-haupt>Fertig</button>
     </div>
   </div>
 </div>
@@ -156,17 +139,17 @@
     <h2>Pause</h2>
     <p>Kurz durchatmen, Schleife richten.</p>
     <div class="churro__knoepfe">
-      <button class="btn btn--big" type="button" id="weiter">Weiterspielen</button>
+      <button class="btn btn--big" type="button" id="weiter" data-haupt>Weiterspielen</button>
       <button class="btn btn--plain" type="button" id="neu">Song neu starten</button>
       <button class="btn btn--plain" type="button" id="aufhoeren">Song auswählen</button>
     </div>
-    <p class="churro__klein"><kbd>Esc</kbd> oder <kbd>P</kbd> geht auch.</p>
   </div>
 </div>
 
 <!-- Ergebnis -->
 <div class="spiel__layer" id="ergebnis" hidden>
   <div class="spiel__panel churro__panel churro__panel--schmal">
+    <img class="churro__tanz" src="../images/spiel/sh/churro-tanzt.webp" alt="" width="687" height="900">
     <h2 id="erg-titel" tabindex="-1">Was für ein Auftritt!</h2>
     <p id="erg-song"></p>
     <p class="churro__sterne" id="erg-sterne"></p>
@@ -187,6 +170,7 @@
   </div>
 </div>
 
+<script src="../js/spiel-tasten.js"></script>
 <script src="../js/spiel-charming-churro.js"></script>
 </body>
 </html>
