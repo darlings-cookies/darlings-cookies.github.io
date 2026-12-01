@@ -7,7 +7,7 @@
   "use strict";
   var G = window.SWEETHEART_GESCHICHTE;
   if (!G) return;
-  var R = G.REDEN, K = G.KAPITEL, stadt = G.stadt, platz = G.platz, M = 1.2;
+  var R = G.REDEN, K = G.KAPITEL, stadt = G.stadt, platz = G.platz, M = 1.1;
 
   /* =====================================================================
      04  Dabei sein ist alles?
@@ -25,7 +25,7 @@
         if (f.k4_brief === "zusammen") return null;                       // he walks along with Sweetheart
         return platz("festplatz", 470, 520, { b: f.k4_brief ? 2 : 0, rede: "k4_bb", neu: !f.k4_brief });
       },
-      cn: function (f) { return platz("museum", 560, 440, { rede: "k4_cn" }); }
+      cn: function (f) { return platz("museum", 250, 322, { rede: "k4_cn" }); }
     },
     ziel: function (f, hat) {
       if (!f.k4_brief) return "Biscoff Break wartet auf dem Festplatz. Er möchte dir etwas zeigen.";
@@ -238,8 +238,8 @@
     { kapitel: 5 }
   ];
   R.bank_4 = [
-    { pose: "sitzt" },
-    { w: "sh", p: "sitzt", t: "Alle haben abgestimmt. Ist etwas schon gerecht, nur weil die meisten dafür sind?" },
+    { pose: "denkt" },
+    { w: "sh", p: "denkt", t: "Alle haben abgestimmt. Ist etwas schon gerecht, nur weil die meisten dafür sind?" },
     { w: "*", t: "Und was ist mit dem, der sich nicht traut, die Hand zu heben?" },
     { pose: null }
   ];
@@ -253,7 +253,7 @@
     text: "Ein verschütteter Kaffee, ein schneller Witz, und alle lachen. Eine Stunde später erzählt man sich in der Stadt etwas ganz anderes. Wie wird aus einem Witz ein Gerücht?",
     ort: ["festplatz", 400, 548], start: "k5_start",
     leute: {
-      bb: function (f) { return f.k5_fertig ? platz("festplatz", 652, 450, { sitz: true, rede: "bb_ruhe" }) : platz("bibliothek", 168, 476, { b: 2, rede: "k5_bb", neu: !f.k5_weg }); },
+      bb: function (f) { return f.k5_fertig ? platz("festplatz", 652, 450, { sitz: true, rede: "bb_ruhe" }) : platz("bibliothek", 470, 340, { b: 2, rede: "k5_bb", neu: !f.k5_weg }); },
       gs: function (f) { return platz("cafe", 160, 454, { theke: true, rede: "k5_gs", neu: !f.k5_s1 }); },
       cc: function (f) { return platz("theater", 470, 392, { rede: "k5_cc", neu: f.k5_s1 && !f.k5_s2 }); },
       dv: function (f) { return platz("festplatz", 322, 478, { b: f.k5_s3 ? 3 : 1, rede: "k5_dv", neu: f.k5_s2 && !f.k5_s3 }); }
@@ -389,7 +389,7 @@
           { setze: { w_zugehoert: true } }
         ] },
         { t: "«Darf ich mich zu dir setzen?»", tun: [
-          { pose: "sitzt" },
+          { pose: "hoert-zu" },
           { w: "bb", m: 0, t: "Klar. Der Stapel daneben ist bequem. Lexikon A bis K." },
           { w: "*", t: "Eine Weile sagt niemand etwas. Dann seufzt Biscoff Break." },
           { w: "bb", m: 3, t: "Weisst du … ich habe mitgelacht. Aber innen drin hat es gezwickt." },
@@ -448,7 +448,7 @@
           { setze: { k5_weg: "cc" } }, { plus: "wir" }
         ] },
         { t: "«Dann bleiben wir eben hier. Sollen sie ruhig merken, dass du fehlst.»", tun: [
-          { pose: "sitzt" },
+          { pose: "hoert-zu" },
           { w: "*", t: "Sie lesen im Lexikon. Bei «Kaffee» müssen beide lachen. Draussen wird es stiller und stiller: Niemand hat heute jemanden gegrüsst." },
           { pose: null },
           { w: "*", t: "Dann geht die Tür auf. Dough Vinci, mit Farbe im Gesicht." },
@@ -507,8 +507,8 @@
     { kapitel: 6 }
   ];
   R.bank_5 = [
-    { pose: "sitzt" },
-    { w: "sh", p: "sitzt", t: "Wenn fünf Leute je ein kleines Stück zu etwas Gemeinem beitragen: Wer ist dann schuld? Keiner? Alle?" },
+    { pose: "denkt" },
+    { w: "sh", p: "denkt", t: "Wenn fünf Leute je ein kleines Stück zu etwas Gemeinem beitragen: Wer ist dann schuld? Keiner? Alle?" },
     { w: "*", t: "Und was ist mit dem, der nur zugehört und nichts gesagt hat?" },
     { pose: null }
   ];
@@ -519,17 +519,17 @@
   K[6] = {
     titel: "Auch Helden brauchen Hilfe", fertig: function (f) { return !!f.k6_fertig; }, thema: "Choc Noir · Grenzen setzen", zeit: "nacht",
     text: "Es ist Abend, und alle brauchen Sweetheart gleichzeitig. Kann man an drei Orten zugleich sein? Und wer passt eigentlich auf den auf, der immer auf alle aufpasst?",
-    ort: ["stadt", 560 * M, 962 * M], start: "k6_start",
+    ort: ["stadt", 640 * M, 960 * M], start: "k6_start",
     leute: {
-      bb: function (f) { return !f.k6_lichter && (f.k6_plan === "bb" || f.k6_plan === "sagen") ? platz("werkstatt", 470, 470, { b: 3, rede: "k6_bb", neu: true }) : platz("werkstatt", 470, 470, { b: f.b_lichter ? 1 : 2, rede: "k6_bb_ruhe" }); },
+      bb: function (f) { return !f.k6_lichter && (f.k6_plan === "bb" || f.k6_plan === "sagen") ? platz("werkstatt", 480, 340, { b: 3, rede: "k6_bb", neu: true }) : platz("werkstatt", 480, 340, { b: f.b_lichter ? 1 : 2, rede: "k6_bb_ruhe" }); },
       cc: function (f) { return platz("theater", 470, 392, { tanzt: !f.k6_probe_vorbei, rede: "k6_cc", neu: f.k6_weiter === "theater" }); },
-      cn: function (f) { return platz("museum", 560, 440, { b: f.k6_cn ? 1 : 2, rede: "k6_cn", neu: f.k6_weiter === "museum" && !f.k6_cn }); },
-      dv: function (f) { return f.k6_cn && !f.k6_fertig ? stadt(640, 482, { b: 1, rede: "k6_dv", neu: true }) : platz("festplatz", 322, 478, { b: 1, rede: "dv_ruhe" }); }
+      cn: function (f) { return platz("museum", 250, 322, { b: f.k6_cn ? 1 : 2, rede: "k6_cn", neu: f.k6_weiter === "museum" && !f.k6_cn }); },
+      dv: function (f) { return f.k6_cn && !f.k6_fertig ? stadt(452, 440, { b: 1, rede: "k6_dv", neu: true }) : platz("festplatz", 322, 478, { b: 1, rede: "dv_ruhe" }); }
     },
     dinge: [
-      { id: "k6_birnen", ort: "werkstatt", x: 520, y: 420, name: "im Regal nach Glühbirnen suchen", rede: "k6_birnen",
+      { id: "k6_birnen", ort: "werkstatt", x: 580, y: 262, name: "im Regal nach Glühbirnen suchen", rede: "k6_birnen",
         da: function (f, hat) { return (f.k6_plan === "bb" || f.k6_plan === "sagen") && !f.k6_lichter && !hat("birnen"); }, neu: function () { return true; } },
-      { id: "k6_buch", ort: "museum", x: 184, y: 396, name: "das offene Notizbuch ansehen", rede: "k6_buch",
+      { id: "k6_buch", ort: "museum", x: 150, y: 316, name: "das offene Notizbuch ansehen", rede: "k6_buch",
         da: function (f) { return f.k6_weiter === "museum" && !f.k6_notiz; }, neu: function () { return true; } }
     ],
     betreten: function (ort, f) {
@@ -641,8 +641,8 @@
   /* The rehearsal, seen properly (or after the lights). */
   R.k6_probe = [
     { geh: ["theater", 300, 480] },
-    { pose: "sitzt" },
-    { w: "*", t: "Sweetheart setzt sich leise hin. Charming Churro dreht sich, stolpert bei der dritten Drehung, lacht kurz. «Nochmal!»" },
+    { pose: "hoert-zu" },
+    { w: "*", t: "Sweetheart stellt sich leise an den Rand. Charming Churro dreht sich, stolpert bei der dritten Drehung, lacht kurz. «Nochmal!»" },
     { w: "*", t: "Sie übt die Drehung fünfmal. Beim sechsten Mal klappt sie." },
     { pose: null },
     { w: "sh", p: "hoert-zu", t: "Von aussen sieht es so leicht aus. Dabei steckt so viel Üben darin." },
@@ -798,8 +798,8 @@
     { kapitel: 7 }
   ];
   R.bank_6 = [
-    { pose: "sitzt" },
-    { w: "sh", p: "sitzt", t: "Wenn mir jemand etwas anvertraut und es ihm dabei schlecht geht: Muss ich schweigen? Darf ich Hilfe holen?" },
+    { pose: "denkt" },
+    { w: "sh", p: "denkt", t: "Wenn mir jemand etwas anvertraut und es ihm dabei schlecht geht: Muss ich schweigen? Darf ich Hilfe holen?" },
     { w: "*", t: "Die Laternen spiegeln sich im Brunnen. Vielleicht gibt es etwas dazwischen: fragen." },
     { pose: null }
   ];

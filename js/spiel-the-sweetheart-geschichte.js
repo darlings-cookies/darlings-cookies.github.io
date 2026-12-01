@@ -28,7 +28,7 @@
      { kapitel: 4 }                   the next chapter begins
      { spiel: "golden-standard", t, ja }   offers another DARLINGS game (never needed)
      { zu: "name" }                   carry on with another conversation
-     { pose: "sitzt" }                Sweetheart keeps a pose (null = normal again)
+     { pose: "denkt" }                Sweetheart keeps a pose (null = normal again)
      { geh: ["cafe", x, y] }          the scene moves somewhere else
      { buch: 1 } { kompliment: 1 } { ende: 1 }   book, compliment builder, ending
 
@@ -77,7 +77,7 @@
   var KAPITEL = [], REDEN = {}, DINGE = [], VORRANG = [];
   var AUTO = { "1": [], "2": [], "3": [] };
   var AUTOKOMP = { "1": [0, "muehe", 0], "2": [2, "schleife", 1], "3": [1, "hilfe", 2] };
-  var M = 1.2;                                     // town positions are given on the painted map and enlarged by this
+  var M = 1.1;                                     // town positions are given on the painted map and enlarged by this
   function stadt(x, y, more) { var o = more || {}; o.ort = "stadt"; o.x = x * M; o.y = y * M; return o; }
   function platz(ort, x, y, more) { var o = more || {}; o.ort = ort; o.x = x; o.y = y; return o; }
 
@@ -85,7 +85,7 @@
   var DAHEIM = {
     gs: function () { return platz("cafe", 160, 454, { theke: true, rede: "gs_ruhe" }); },
     dv: function () { return platz("festplatz", 322, 478, { b: 1, rede: "dv_ruhe" }); },
-    cn: function () { return platz("museum", 560, 440, { rede: "cn_ruhe" }); },
+    cn: function () { return platz("museum", 250, 322, { rede: "cn_ruhe" }); },
     bb: function () { return platz("festplatz", 652, 450, { sitz: true, rede: "bb_ruhe" }); },
     cc: function () { return platz("theater", 470, 392, { rede: "cc_ruhe" }); }
   };
@@ -128,7 +128,6 @@
   /* What the game draws depending on the story. */
   function zeig(name, k, f, hat) {
     if (name === "pinsel") return f.sq_pinsel === 1;
-    if (name === "notizbuch") return k === 6 && f.k6_weiter === "museum" && !f.k6_notiz;
     if (name === "kreideplan") return k === 3 && !f.k3_fertig;
     if (name === "sturm") return k === 8;
     if (name === "regen") return k === 8 && !f.k8_morgen;
@@ -202,9 +201,9 @@
     { buch: 1 }
   ];
   REDEN.z_fenster = [
-    { pose: "sitzt" },
-    { w: "*", t: "Sweetheart setzt sich ans Fenster und schaut über die Dächer. Hier darf er einfach nur da sein." },
-    { w: "sh", p: "sitzt", t: function (f) { return f.s_grenzen ? "Ich muss nicht überall gleichzeitig sein. Es reicht, wenn ich dort ganz da bin, wo ich gerade bin." : "So viel ist los in der Stadt. Kurz durchatmen. Dann gehe ich wieder hinaus."; } },
+    { pose: "denkt" },
+    { w: "*", t: "Sweetheart lehnt sich ans Fenster und schaut über die Dächer. Hier darf er einfach nur da sein." },
+    { w: "sh", p: "denkt", t: function (f) { return f.s_grenzen ? "Ich muss nicht überall gleichzeitig sein. Es reicht, wenn ich dort ganz da bin, wo ich gerade bin." : "So viel ist los in der Stadt. Kurz durchatmen. Dann gehe ich wieder hinaus."; } },
     { pose: null }
   ];
   DINGE.push({ id: "z_buch", ort: "zimmer", x: 430, y: 490, name: "ins Inspirationsbuch schauen", rede: "z_buch" });
@@ -217,17 +216,17 @@
   /* ---------- little stories on the side ---------- */
   /* The lost brush: Dough Vinci misses his favourite brush from chapter 3 on. It lies in the museum. */
   REDEN.sq_pinsel_fund = [
-    { w: "*", t: "Neben der Treppe liegt ein Pinsel mit rosa Spitze." },
+    { w: "*", t: "Hinter der Säule liegt ein Pinsel mit rosa Spitze." },
     { w: "sh", p: "jubelt", t: "Dough Vincis Lieblingspinsel! Den sucht er doch schon ewig." },
     { nimm: "pinsel" }, { setze: { sq_pinsel: 2 } }
   ];
   REDEN.sq_pinsel_da = [
     { gib: "pinsel" }, { setze: { sq_pinsel: 3 } },
-    { w: "dv", m: 1, t: "Mein Pinsel! Wo war er? … Neben der Museumstreppe. Natürlich. Danke, Sweetheart!" },
+    { w: "dv", m: 1, t: "Mein Pinsel! Wo war er? … Hinter der Säule im Museum. Natürlich. Danke, Sweetheart!" },
     { w: "dv", m: 0, t: "Weisst du, über den freue ich mich mehr als über jedes Lob. Aber sag das niemandem." },
     { notiz: ["dv", "Dankbarkeit", "Über seinen alten Pinsel freut er sich mehr als über jedes Lob."] }
   ];
-  DINGE.push({ id: "sq_pinsel", ort: "museum", x: 336, y: 400, name: "etwas aufheben", rede: "sq_pinsel_fund",
+  DINGE.push({ id: "sq_pinsel", ort: "museum", x: 742, y: 372, name: "etwas aufheben", rede: "sq_pinsel_fund",
     da: function (f) { return f.sq_pinsel === 1; }, neu: function () { return true; } });
   VORRANG.push(function (id, k, f, hat) { return id === "dv" && hat("pinsel") ? "sq_pinsel_da" : null; });
 
@@ -258,11 +257,11 @@
     { w: "sh", p: "denkt", t: "Jemand bringt heimlich Biscoff Breaks Bücher zurück. Die Schrift ist ganz gerade." },
     { setze: { sq_h3: true } }
   ];
-  DINGE.push({ id: "sq_h1", ort: "festplatz", x: 186, y: 540, name: "die Blumen ansehen", rede: "sq_helfer_1",
+  DINGE.push({ id: "sq_h1", ort: "festplatz", x: 262, y: 440, name: "die Blumen ansehen", rede: "sq_helfer_1",
     da: function (f, hat, k) { return k >= 2 && k <= 6 && !f.sq_h1; }, neu: function () { return true; } });
-  DINGE.push({ id: "sq_h2", ort: "werkstatt", x: 690, y: 432, name: "das Regal ansehen", rede: "sq_helfer_2",
+  DINGE.push({ id: "sq_h2", ort: "werkstatt", x: 706, y: 262, name: "das Regal ansehen", rede: "sq_helfer_2",
     da: function (f, hat, k) { return k >= 3 && k <= 6 && !f.sq_h2; }, neu: function () { return true; } });
-  DINGE.push({ id: "sq_h3", ort: "bibliothek", x: 690, y: 430, name: "den Zettel im Buch lesen", rede: "sq_helfer_3",
+  DINGE.push({ id: "sq_h3", ort: "bibliothek", x: 150, y: 262, name: "den Zettel im Buch lesen", rede: "sq_helfer_3",
     da: function (f, hat, k) { return k >= 3 && k <= 6 && !f.sq_h3; }, neu: function () { return true; } });
 
   /* For ?kapitel=N: begin at a later chapter, with the memories of one way through the earlier ones. */
@@ -271,7 +270,7 @@
     S.k = k;
     var kap = KAPITEL[k];
     if (kap.ort) { S.ort = kap.ort[0]; S.x = kap.ort[1]; S.y = kap.ort[2]; }
-    else { S.ort = "stadt"; S.x = 560 * M; S.y = 962 * M; }
+    else { S.ort = "stadt"; S.x = 640 * M; S.y = 1000 * M; }
   }
 
   window.SWEETHEART_GESCHICHTE = {

@@ -18,7 +18,7 @@
     ort: ["zimmer", 260, 540], start: "k7_start",
     leute: {
       cc: function (f) { var tanzt = f.k7_gesehen && !f.k7_ehrlich && !f.k7_fertig; return platz("theater", 470, 392, { tanzt: tanzt, bild: !tanzt && !f.k7_fertig ? "churro-heiser" : undefined, rede: "k7_cc", neu: !f.k7_fertig }); },
-      dv: function (f) { return platz("atelier", 560, 500, { b: 1, rede: "k7_dv" }); },
+      dv: function (f) { return platz("atelier", 626, 318, { b: 1, rede: "k7_dv" }); },
       bb: function (f) { return platz("festplatz", 652, 450, { sitz: true, rede: "k7_bb" }); }
     },
     dinge: [
@@ -28,7 +28,7 @@
     betreten: function (ort, f) { return ort === "theater" && !f.k7_begonnen ? "k7_theater" : null; },
     ziel: function (f) {
       if (!f.k7_begonnen) return "Charming Churro wartet im Theater auf dich.";
-      if (!f.k7_gesehen) return "Sie möchte wissen, wie ihre Drehung aussieht. Setz dich auf die Bank und schau genau zu, oder antworte ihr gleich.";
+      if (!f.k7_gesehen) return "Sie möchte wissen, wie ihre Drehung aussieht. Stell dich an die Bank und schau genau zu, oder antworte ihr gleich.";
       if (!f.k7_fertig) return "Sprich mit Charming Churro.";
       return "Geschafft.";
     },
@@ -53,10 +53,10 @@
     { w: "cc", m: 3, t: "Ich habe zu viel geübt. Sag es keinem, ja? Zuerst der Tanz. Schau genau hin und sag mir ehrlich, wie die Drehung ist." }
   ];
   R.k7_zuschauen = [
-    { pose: "sitzt" },
-    { w: "*", t: "Sweetheart setzt sich und schaut. Nicht auf die Schleife. Auf die Füsse, die Arme, den Blick." },
+    { pose: "hoert-zu" },
+    { w: "*", t: "Sweetheart stellt sich an den Rand und schaut. Nicht auf die Schleife. Auf die Füsse, die Arme, den Blick." },
     { w: "*", t: "Erste Drehung, zweite Drehung: Sie schaut geradeaus. Bei der dritten schaut sie auf ihre Füsse. Und stolpert." },
-    { w: "sh", p: "sitzt", t: "Jedes Mal an der gleichen Stelle. Und jedes Mal schaut sie kurz vorher nach unten." },
+    { w: "sh", p: "denkt", t: "Jedes Mal an der gleichen Stelle. Und jedes Mal schaut sie kurz vorher nach unten." },
     { pose: null },
     { setze: { k7_gesehen: true, f_probe: true } }
   ];
@@ -83,7 +83,7 @@
           { w: "cc", m: 1, t: "Gern! Die Bank dort links. Ich mache sie nochmals." }
         ] },
         { t: "«Etwas stimmt bei der dritten Drehung nicht. Aber ich weiss nicht, was.»", wenn: function (f) { return f.k7_schmeichel && !f.k7_gesehen; }, raus: true, tun: [
-          { w: "cc", m: 0, t: "Das ist schon ehrlicher. Setz dich auf die Bank und schau nochmals genau hin, ja?" }
+          { w: "cc", m: 0, t: "Das ist schon ehrlicher. Stell dich an die Bank und schau nochmals genau hin, ja?" }
         ] },
         { t: "«Lass uns über das Lied reden.»", wenn: function (f) { return f.k7_schmeichel; }, raus: true, tun: [
           { w: "cc", m: 0, t: "Ja. Das Lied." },
@@ -144,7 +144,7 @@
   R.k7_dran = [
     { wenn: function (f) { return !f.k7_dran_start; }, dann: [
       { w: "cc", m: 0, t: "So. Und jetzt du. Setz dich." },
-      { pose: "sitzt" },
+      { pose: "hoert-zu" },
       { w: "cc", m: 2, t: function (f) { return f.k6_plan === "alles" ? "Du bist gestern in meiner Probe eingeschlafen. Du hast Ringe unter den Augen. Wie geht es DIR, Sweetheart?" : f.k6_nein === false ? "Dough Vinci erzählt, du seist an seiner Leiter eingeschlafen. Wie geht es DIR, Sweetheart?" : "Seit drei Tagen rennst du für alle durch die Stadt. Wie geht es eigentlich DIR, Sweetheart?"; } },
       { setze: { k7_dran_start: true } }
     ] },
@@ -191,8 +191,8 @@
     { kapitel: 8 }
   ];
   R.bank_7 = [
-    { pose: "sitzt" },
-    { w: "sh", p: "sitzt", t: "Mag man mich, weil ich helfe? Oder würde man mich auch mögen, wenn ich einmal gar nichts tue?" },
+    { pose: "denkt" },
+    { w: "sh", p: "denkt", t: "Mag man mich, weil ich helfe? Oder würde man mich auch mögen, wenn ich einmal gar nichts tue?" },
     { w: "*", t: "Eine Taube setzt sich neben ihn. Sie will nichts von ihm. Sie sitzt einfach da." },
     { pose: null }
   ];
@@ -212,11 +212,11 @@
       cn: function (f) { return platz("festplatz", 280, 574, { b: f.k8_wand ? 1 : 0, rede: "k8_cn" }); },
       gs: function (f) { return platz("festplatz", 560, 548, { b: f.k8_essen ? 1 : 3, rede: "k8_gs" }); },
       bb: function (f) { return platz("festplatz", 652, 450, { sitz: true, rede: "k8_bb" }); },
-      cc: function (f) { return platz("festplatz", 470, 500, { b: 0, bild: f.k8_buehne ? undefined : "churro-erschoepft", rede: "k8_cc" }); }
+      cc: function (f) { return platz("festplatz", 470, 490, { b: 0, bild: f.k8_buehne ? undefined : "churro-erschoepft", rede: "k8_cc" }); }
     },
     dinge: [
       { id: "k8_wand", ort: "festplatz", x: 258, y: 548, name: "das verregnete Wandbild ansehen", rede: "k8_wand", da: function (f) { return !f.k8_wand; }, neu: function () { return true; } },
-      { id: "k8_buehne", ort: "festplatz", x: 512, y: 494, name: "die umgewehte Bühne ansehen", rede: "k8_buehne", da: function (f) { return !f.k8_buehne; }, neu: function () { return true; } },
+      { id: "k8_buehne", ort: "festplatz", x: 400, y: 452, name: "die umgewehte Bühne ansehen", rede: "k8_buehne", da: function (f) { return !f.k8_buehne; }, neu: function () { return true; } },
       { id: "k8_stand", ort: "festplatz", x: 690, y: 590, name: "den nassen Feststand ansehen", rede: "k8_stand", da: function (f) { return !f.k8_essen; }, neu: function () { return true; } }
     ],
     wache: function (ort, f) { return k8_alle(f) && !f.k8_fertig ? "k8_ende" : null; },
@@ -403,9 +403,9 @@
     { kapitel: 9 }
   ];
   R.bank_8 = [
-    { pose: "sitzt" },
-    { w: "sh", p: "sitzt", t: "Muss ein Fest perfekt sein, damit es ein gutes Fest ist? Oder reicht es, wenn alle dabei sind?" },
-    { w: "*", t: "Die Bank ist noch nass. Sweetheart bleibt trotzdem sitzen." },
+    { pose: "denkt" },
+    { w: "sh", p: "denkt", t: "Muss ein Fest perfekt sein, damit es ein gutes Fest ist? Oder reicht es, wenn alle dabei sind?" },
+    { w: "*", t: "Die Bank ist noch nass. Sweetheart bleibt lieber stehen und schaut über den Platz." },
     { pose: null }
   ];
 
@@ -420,7 +420,7 @@
     leute: {
       gs: function (f) { return platz("festplatz", 590, 548, { b: 1, rede: "k9_gs", neu: !f.k9_gs }); },
       dv: function (f) { return platz("festplatz", 322, 478, { b: 1, rede: "k9_dv", neu: !f.k9_dv }); },
-      cn: function (f) { return platz("festplatz", 652, 452, { bild: "choc-noir-sitzt", rede: "k9_cn", neu: !f.k9_cn }); },
+      cn: function (f) { return platz("festplatz", 652, 450, { bild: "choc-noir-sitzt", rede: "k9_cn", neu: !f.k9_cn }); },
       bb: function (f) { return platz("festplatz", 276, 574, { b: 1, bild: f.k4_mod === "cc" ? "biscoff-mikro-tasse" : "biscoff-mikro", rede: "k9_bb", neu: !f.k9_bb }); },
       cc: function (f) { return platz("festplatz", 462, 492, { b: f.ende ? 1 : 0, tanzt: !!f.k9_tanz && !f.k9_cc_da, rede: "finale", neu: !!f.k9_ueberrascht && !f.ende }); }
     },
@@ -595,9 +595,9 @@
     ] }
   ];
   R.bank_9 = [
-    { pose: "sitzt" },
-    { w: "*", t: "Sweetheart setzt sich einen Moment auf die Bank. Lichter, Stimmen, Musik." },
-    { w: "sh", p: "sitzt", t: "Vor drei Tagen wollte ich nur ein Kompliment finden. Jetzt kenne ich fünf Freunde besser. Und mich selbst auch." },
+    { pose: "denkt" },
+    { w: "*", t: "Sweetheart lehnt sich einen Moment an die Bank. Lichter, Stimmen, Musik." },
+    { w: "sh", p: "denkt", t: "Vor drei Tagen wollte ich nur ein Kompliment finden. Jetzt kenne ich fünf Freunde besser. Und mich selbst auch." },
     { pose: null }
   ];
 
