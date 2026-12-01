@@ -32,8 +32,10 @@
   function img(src) { var i = new Image(); i.src = src; return i; }
   var PIC = {
     figur: img("../images/spiel/sh/biscoff-break-figur.webp"),
-    kopf: img("../images/spiel/sh/biscoff-break-kopf.webp")
+    kopf: img("../images/spiel/sh/biscoff-break-kopf.webp"),
+    schraubt: img("../images/spiel/bb/biscoff-schraubt.webp")
   };
+  var toolUntil = 0;          // until then Biscoff stands at the board with his spanner
   function ready(i) { return i && i.complete && i.naturalWidth > 0; }
 
   /* the friends for the DARLINGS-Cup */
@@ -204,6 +206,7 @@
     sel = 0;
     runAnim(st, true);
     speak(raw.t, 1, 9000);
+    if (levelIndex === 0 || LV[levelIndex - 1].welt !== raw.welt) toolUntil = performance.now() + 7000;
     hideLayers();
     buildButtons();
     playView(true);
@@ -256,7 +259,7 @@
     if (!history.length && stored && stored.sol) res = { path: stored.sol.split(" ").filter(Boolean).map(BB.strMv) };
     else res = BB.solve(L, S, 60000);
     if (res && res.path && res.path.length) {
-      hintMove = res.path[0]; hintUntil = performance.now() + 6000;
+      hintMove = res.path[0]; hintUntil = performance.now() + 6000; toolUntil = hintUntil;
       var target = hintMove.t === "w" ? L.selectable.findIndex(function (s) { return s.t === "w" && s.i === hintMove.w; })
         : L.selectable.findIndex(function (s) { return s.t === "s" && s.i === hintMove.s; });
       if (target >= 0) sel = target;
@@ -411,10 +414,34 @@
       SFX.win();
     }
     $("duell-titel").textContent = t;
+    podium(end);
     var a = scored(S, 0), b = scored(S, 1);
     $("duell-text").textContent = (g ? "Du " + a + " : " + b + " " + g.name : "Spieler 1 " + a + " : " + b + " Spieler 2") +
       (g && end === 0 ? ". Im DARLINGS-Cup hast du jetzt " + cupCount() + " von " + GEGNER.length + " Freunden besiegt." : ".");
     showLayer("duell-ende");
+  }
+  /* the winner on the podium, the other one beside */
+  function headStyle(el, who, frame) {
+    el.className = el.className.replace(/ bb__platz--ganz/g, "");
+    if (!who) { el.removeAttribute("style"); return; }
+    if (who.bilder) {
+      el.className += " bb__platz--ganz";
+      el.style.backgroundImage = "url('../images/spiel/sh/" + who.bilder[frame === 1 ? 1 : 3] + ".webp')";
+      el.style.backgroundPosition = "";
+    } else {
+      el.style.backgroundImage = "url('../images/spiel/sh/" + (who.kopf || "biscoff-break") + "-kopf.webp')";
+      el.style.backgroundPosition = (frame * 100 / 3) + "% 0";
+    }
+  }
+  function podium(end) {
+    var me = { kopf: "biscoff-break" }, other = duel.gegner || { kopf: "biscoff-break" };
+    var first = null, second = null, third = null;
+    if (end === 0) { first = me; second = other; }
+    else if (end === 1) { first = other; second = me; }
+    else { second = me; third = other; }
+    headStyle($("platz-1"), first, 1);
+    headStyle($("platz-2"), second, first ? 3 : 1);
+    headStyle($("platz-3"), third, 1);
   }
   function cupCount() { var n = 0; GEGNER.forEach(function (g) { if (save.cup[g.id]) n++; }); return n; }
 
@@ -972,8 +999,12 @@
       ctx.fillStyle = "#2F7DE1"; ctx.fillText((g ? "Du" : "Spieler 1") + " ▲  " + a + " / " + owned(0), x + 14, 58);
       ctx.fillStyle = "#C8392D"; ctx.fillText((g ? g.name : "Spieler 2") + " ●  " + b + " / " + owned(1), x + 14, 80);
       ctx.fillStyle = "#3A1D12"; ctx.font = "700 13px Andika, sans-serif";
-      var who = duel.over ? "Fertig!" : duel.turn === 0 ? (g ? "Du bist dran" : "Spieler 1 ist dran") : (g ? g.name + (duel.thinking ? " überlegt …" : " ist dran") : "Spieler 2 ist dran");
-      ctx.fillText(who + " · noch " + Math.max(0, duel.movesLeft) + " Züge", x + 14, 104);
+      var who = duel.over ? "Fertig!" : duel.turn === 0 ? (g ? "Du bist dran" : "Spieler 1 ist dran") : (g ? (duel.thinking ? g.name + " überlegt …" : g.name + " ist dran") : "Spieler 2 ist dran");
+      ctx.font = (who.length > 24 ? "700 12px" : "700 13px") + " Andika, sans-serif";
+      ctx.fillText(who, x + 14, 104);
+      ctx.textAlign = "right"; ctx.fillStyle = "#6A4435"; ctx.font = "700 12px Andika, sans-serif";
+      ctx.fillText("noch " + Math.max(0, duel.movesLeft) + " Züge", x + w - 14, 32);
+      ctx.textAlign = "left";
     }
     /* buttons */
     BTN.forEach(function (b, k) {
@@ -1005,7 +1036,13 @@
     } else {
       var fr = face === 0 ? 0 : face === 1 ? 1 : face === 3 ? 3 : 2;
       var bob = Math.sin(now / 500) * 2;
-      if (ready(PIC.figur)) {
+      if (mode === "level" && now < toolUntil && ready(PIC.schraubt)) {
+        var th = Math.min(210, H - fy - 2), tw = th * PIC.schraubt.naturalWidth / PIC.schraubt.naturalHeight;
+        ctx.save(); ctx.translate(x + w / 2, fy + th);
+        ctx.rotate(Math.sin(now / 160) * 0.012);
+        ctx.drawImage(PIC.schraubt, -tw / 2, -th, tw, th);
+        ctx.restore();
+      } else if (ready(PIC.figur)) {
         var fw = PIC.figur.naturalWidth / 4, fh = PIC.figur.naturalHeight, hh = Math.min(200, H - fy - 2), ww = hh * fw / fh;
         ctx.drawImage(PIC.figur, fr * fw, 0, fw, fh, x + w / 2 - ww / 2, fy + bob, ww, hh);
       }
@@ -1039,6 +1076,11 @@
 
   function frame() {
     window.requestAnimationFrame(frame);
+    step();
+  }
+  /* if the browser holds back animation frames, moves and duels still finish */
+  window.setInterval(function () { if (performance.now() - lastNow > 300) step(); }, 250);
+  function step() {
     var now = performance.now();
     lastNow = now;
     try { music(); } catch (e) {}

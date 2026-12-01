@@ -36,7 +36,10 @@
 <!-- Start -->
 <div class="spiel__layer" id="start" hidden>
   <div class="spiel__panel bb__panel bb__panel--start">
-    <img class="bb__bild" src="../images/biscoff-break.webp" width="882" height="1000" alt="Biscoff Break mit seiner Kaffeetasse, er kratzt sich am Kopf und lacht.">
+    <div class="bb__bild bb__bild--start">
+      <img class="bb__maschine" src="../images/spiel/bb/maschine.webp" width="770" height="800" alt="Eine alte, bunte Keksmaschine auf Rädern: oben ein Trichter voller Kekse, dahinter Zahnräder, ein Ofen, ein Hebel, eine Glocke und ein Förderband mit Keksen.">
+      <img class="bb__vorne" src="../images/biscoff-break.webp" width="882" height="1000" alt="Biscoff Break mit seiner Kaffeetasse, er kratzt sich am Kopf und lacht.">
+    </div>
     <div class="bb__startText">
       <p class="bb__ober">BISCOFF BREAK</p>
       <h2>ALLES VERDREHT!</h2>
@@ -56,8 +59,13 @@
 <!-- Levels -->
 <div class="spiel__layer" id="welten" hidden>
   <div class="spiel__panel bb__panel bb__panel--liste">
-    <h2>Welches Level?</h2>
-    <p class="bb__klein">Ein Stern öffnet das nächste Level. Drei Sterne gibt es für den kürzesten Weg. Gespeichert wird nur in diesem Browser.</p>
+    <div class="bb__kopfzeile">
+      <img src="../images/spiel/bb/maschine.webp" width="770" height="800" alt="">
+      <div>
+        <h2>Welches Level?</h2>
+        <p class="bb__klein">Sieben Welten, eine Maschine. Ein Stern öffnet das nächste Level. Drei Sterne gibt es für den kürzesten Weg. Gespeichert wird nur in diesem Browser.</p>
+      </div>
+    </div>
     <div class="bb__liste" id="level-liste"></div>
     <div class="spiel__actions">
       <button class="btn btn--plain" type="button" data-zeige="start">Zurück</button>
@@ -68,7 +76,7 @@
 <!-- a new world begins -->
 <div class="spiel__layer" id="welt" hidden>
   <div class="spiel__panel bb__panel bb__panel--welt">
-    <img class="bb__bild bb__bild--klein" src="../images/spiel/gs/gast-biscoff-break.webp" width="956" height="300" alt="">
+    <img class="bb__bild bb__bild--welt" src="../images/spiel/bb/biscoff-schraubt.webp" width="766" height="800" alt="Biscoff Break schraubt mit einem Schraubenschlüssel an einer kleinen Maschine, daneben liegen ein Werkzeugkasten und Schrauben.">
     <h2 id="welt-titel">Welt</h2>
     <p class="bb__neu">Neu: <strong id="welt-neu"></strong></p>
     <p class="bb__zitat" id="welt-text"></p>
@@ -79,6 +87,7 @@
 <!-- level solved -->
 <div class="spiel__layer" id="fertig" hidden>
   <div class="spiel__panel bb__panel spiel__panel--wide">
+    <img class="bb__fertigbild" src="../images/spiel/bb/biscoff-schraubt.webp" width="766" height="800" alt="">
     <h2 id="fertig-titel">Level geschafft!</h2>
     <p class="bb__sterne" id="fertig-sterne">★★★</p>
     <div class="bb__zahlen">
@@ -98,7 +107,10 @@
 <!-- the cup -->
 <div class="spiel__layer" id="cup" hidden>
   <div class="spiel__panel bb__panel bb__panel--liste">
-    <h2>DARLINGS-Cup</h2>
+    <div class="bb__szene">
+      <img src="../images/spiel/bb/cup-podest.webp" width="1672" height="540" alt="Ein Festplatz mit Siegerpodest, goldenem Pokal, Wimpeln, Strohballen und einem Café-Stand.">
+      <h2 class="bb__schild">DARLINGS-Cup</h2>
+    </div>
     <p class="bb__klein">Ihr dreht abwechselnd an derselben Maschine. Deine Kekse haben einen blauen Rand ▲, die anderen einen roten ●. Wer zuerst alle eigenen unten hat, gewinnt. Aber Achtung: Jede Drehung bewegt auch die Kekse des anderen!</p>
     <div class="bb__gegnerliste" id="cup-liste"></div>
     <p class="bb__klein" id="cup-stand"></p>
@@ -111,6 +123,12 @@
 <!-- duel finished -->
 <div class="spiel__layer" id="duell-ende" hidden>
   <div class="spiel__panel bb__panel spiel__panel--wide">
+    <div class="bb__szene bb__szene--podest" id="podest">
+      <img src="../images/spiel/bb/cup-podest.webp" width="1672" height="540" alt="">
+      <span class="bb__platz bb__platz--2" id="platz-2"></span>
+      <span class="bb__platz bb__platz--1" id="platz-1"></span>
+      <span class="bb__platz bb__platz--3" id="platz-3"></span>
+    </div>
     <h2 id="duell-titel">Gewonnen!</h2>
     <p id="duell-text"></p>
     <div class="spiel__actions">
