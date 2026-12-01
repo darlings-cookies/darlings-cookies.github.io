@@ -1090,6 +1090,7 @@
       play("talk", 9000, function () {
         phase = "won";
         showSide("over");
+        melde("gewonnen");
         var pct = Math.floor(st.final * 100);
         say("Geschafft! Du hast Dough Vinci erwischt, als sein Meisterwerk erst zu " + pct + " % fertig war. " +
           (mistakes === 0 ? "Und das ganz ohne Fehler!" : mistakes === 1 ? "Nur 1 Fehler." : mistakes + " Fehler.") +
@@ -1107,6 +1108,7 @@
     play("gone", 9000, function () {
       phase = "lost";
       showSide("over");
+      melde("verloren");
       say("Zu spät! Dough Vinci hat sein Meisterwerk fertig gemalt und ist entwischt. Du bist bis Saal " + reached + " von " + ROOMS.length + " gekommen. Nächstes Mal kriegst du ihn!");
       $("nochmal").focus({ preventScroll: true });
     });
@@ -1365,7 +1367,28 @@
     if (t.closest("#vollbild-aus")) { fullWanted = false; setFull(false); return; }
     if (t.closest("#vollbild-an")) { fullWanted = true; setFull(true); canvas.focus({ preventScroll: true }); return; }
     if (t.closest("#los") || t.closest("#nochmal")) begin();
+    if (t.closest("#ins-buero") || t.closest("#start-buero")) { music.stop(); setFull(false); phase = "start"; melde("", "buero"); }
   });
+
+  /* ---------- Choc Noir's office (js/spiel-choc-noir-kern.js) opens this chase ---------- */
+  function melde(ergebnis, was) {
+    try { window.dispatchEvent(new CustomEvent("noir:museum", { detail: { ergebnis: ergebnis, was: was || "ende", mistakes: mistakes } })); } catch (err) {}
+  }
+  window.NoirMuseum = {
+    zeigeStart: function (was) {
+      music.stop(); setFull(false);
+      phase = "start"; cut = null;
+      $("start").hidden = false;
+      showSide("none");
+      var akte = was === "akte";
+      $("start-titel").textContent = akte ? "Akte 001: Nachts im Museum" : "Auf frischer Tat";
+      $("start-text").innerHTML = akte
+        ? "Der erste Fall von <strong>Choc Noir</strong>. Mitten in der Nacht übermalt <strong>Dough Vinci</strong> im Museum ein berühmtes Bild. Erwischst du ihn, bevor sein Meisterwerk fertig ist?"
+        : "Dieselbe Nacht im Museum, aber diesmal bist du <strong>Choc Noir</strong>. Irgendwo übermalt <strong>Dough Vinci</strong> gerade ein berühmtes Bild. Erwischst du ihn, bevor sein Meisterwerk fertig ist?";
+      say(akte ? "Akte 001: Hilf Choc Noir im Museum!" : "Hilf Choc Noir im Museum!");
+      window.setTimeout(function () { try { $("los").focus({ preventScroll: true }); } catch (err) {} }, 30);
+    }
+  };
 
   /* For automatic tests only: choc-noir.html?probe=1 lets a test script look inside. */
   if (/[?&]probe=1/.test(window.location.search)) {

@@ -154,7 +154,7 @@ window.DARLINGS_CATALOGUE = [
     image: "images/choc-noir.webp",
     imageAlt: "Choc Noir: ein dunkler Schokoladen-Cookie mit Maske, Handschuhen und roten Turnschuhen.",
     description: "Während andere noch überlegen, was da gerade schiefgelaufen ist, hat Choc Noir bereits einen Plan. Einen Plan B übrigens auch. Er behält den Überblick, kümmert sich um seine Freunde, beweist Mut und rettet regelmässig den Tag. Besonders dann, wenn ein gewisser Künstler wieder einmal eine brillante Idee hatte.",
-    game: { url: "spiele/choc-noir.html", label: "Spiel: Auf frischer Tat" },
+    game: { url: "spiele/choc-noir.html", label: "Spiel: Detektiv-Akademie" },
     draft: false,
     variety: "Triple Chocolate Chip",
     flavor: "Triple Chocolate Chip Cookie",

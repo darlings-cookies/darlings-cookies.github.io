@@ -64,12 +64,14 @@ next hall (`HALLS`) with bigger paintings and more, smaller circles. Adding
 `?zeit=20` to the game's address plays with 20 seconds and `?saal=3` starts in
 hall 3, for trying things out.
 
-Choc Noir's game «Auf frischer Tat» (`spiele/choc-noir.html`,
-`js/spiel-choc-noir.js`) is the same night from his side: five halls with one
-puzzle each (numbered footprints to remember, a maze walked by torchlight, a
-door code, a logic puzzle about six paintings, sneaking up) while Dough
-Vinci's masterpiece fills up as the clock. Time, penalty, rounds and paintings
-are at the top of the file; `?zeit=60` and `?saal=4` work here too.
+Choc Noir's game «Detektiv-Akademie» (`spiele/choc-noir.html`) starts in his
+office with eight case files, a puzzle academy, a «Fall des Tages» and the
+timed museum chase «Auf frischer Tat» (case 001, `js/spiel-choc-noir.js`,
+where `?zeit=60` and `?saal=4` still work). The cases are in
+`js/spiel-choc-noir-akten.js`, the puzzles in `js/spiel-choc-noir-raetsel.js`,
+the rooms in `js/spiel-choc-noir-raeume.js` and the shared parts in
+`js/spiel-choc-noir-kern.js`. For trying things out: `?akte=3&alle=1` opens a
+case, `?akademie=1` the academy, `?tag=1` the case of the day.
 
 Charming Churro's game «Bühne frei!» (`spiele/charming-churro.html`,
 `js/spiel-charming-churro.js`, `css/spiel-churro.css`) is a rhythm game with

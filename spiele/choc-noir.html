@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Choc Noir – Auf frischer Tat – DARLINGS Cookies</title>
-<meta name="description" content="Hilf Choc Noir, Dough Vinci auf frischer Tat zu erwischen: Fussspuren merken, durch den Irrgarten finden, den Türcode knacken und dich anschleichen, bevor das Meisterwerk fertig ist.">
+<title>Choc Noir – Detektiv-Akademie – DARLINGS Cookies</title>
+<meta name="description" content="Choc Noirs Detektiv-Akademie: Löse acht Fälle in der Stadt der DARLINGS. Spuren suchen, Zeugen befragen, Beweise verbinden, Codes knacken und Dough Vinci auf frischer Tat erwischen.">
 <link rel="icon" type="image/png" href="../images/favicon.png">
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/styles.css">
 <link rel="stylesheet" href="../css/spiel.css">
 <link rel="stylesheet" href="../css/spiel-tasten.css">
+<link rel="stylesheet" href="../css/spiel-noir.css">
 </head>
 <body class="spiel">
 
@@ -23,8 +24,13 @@
 </header>
 
 <main class="spiel__main">
-  <h1 class="spiel__title">Choc Noir – Auf frischer Tat</h1>
+  <h1 class="spiel__title">Choc Noir – Detektiv-Akademie</h1>
 
+  <!-- Choc Noir's office, the case files, the academy (js/spiel-choc-noir-kern.js) -->
+  <section class="ak" id="akte" aria-label="Choc Noirs Ermittlungsbüro. Alles geht mit den Pfeiltasten und der Leertaste, oder durch Antippen."></section>
+
+  <!-- the museum chase: case 001 and «Auf frischer Tat» (js/spiel-choc-noir.js) -->
+  <div id="museum" hidden>
   <div class="spiel__board">
   <div class="spiel__stage">
     <canvas id="wand" width="1600" height="1200" tabindex="0"
@@ -40,8 +46,8 @@
     <!-- Start -->
     <div class="spiel__layer" id="start">
       <div class="spiel__panel spiel__panel--start">
-        <h2>Auf frischer Tat</h2>
-        <p>Dieselbe Nacht im Museum, aber diesmal bist du <strong>Choc Noir</strong>. Irgendwo übermalt <strong>Dough Vinci</strong> gerade ein berühmtes Bild. Erwischst du ihn, bevor sein Meisterwerk fertig ist?</p>
+        <h2 id="start-titel">Auf frischer Tat</h2>
+        <p id="start-text">Dieselbe Nacht im Museum, aber diesmal bist du <strong>Choc Noir</strong>. Irgendwo übermalt <strong>Dough Vinci</strong> gerade ein berühmtes Bild. Erwischst du ihn, bevor sein Meisterwerk fertig ist?</p>
         <div class="spiel__how">
           <p>Du brauchst nur die <strong>Pfeiltasten</strong> <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> und die <kbd>Leertaste</kbd>. Oder du tippst direkt an, was du meinst.</p>
           <h3>Saal 1: Bunte Fussspuren</h3>
@@ -57,6 +63,7 @@
         </div>
         <p>Du siehst immer, wie weit das Meisterwerk schon ist. Bei <strong>100 %</strong> ist Dough Vinci fertig und weg. Jeder Fehler kostet ein paar Sekunden. Vor jedem Saal steht nochmal, wie es geht, und die Zeit wartet so lange.</p>
         <button class="btn btn--big" id="los" type="button">Auf Spurensuche!</button>
+        <button class="btn btn--plain" id="start-buero" type="button">Zurück ins Büro</button>
       </div>
     </div>
   </div>
@@ -81,14 +88,20 @@
     <!-- am Schluss -->
     <div class="spiel__group" id="schluss" hidden>
       <button class="btn" id="nochmal" type="button">Nochmal spielen</button>
+      <button class="btn btn--plain" id="ins-buero" type="button">Zurück ins Büro</button>
       <a class="btn btn--plain" href="dough-vinci.html">Jetzt als Dough Vinci spielen</a>
       <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den Cookies</a>
     </div>
+  </div>
   </div>
   </div>
 </main>
 
 <script src="../js/spiel-tasten.js"></script>
 <script src="../js/spiel-choc-noir.js"></script>
+<script src="../js/spiel-choc-noir-raetsel.js"></script>
+<script src="../js/spiel-choc-noir-raeume.js"></script>
+<script src="../js/spiel-choc-noir-akten.js"></script>
+<script src="../js/spiel-choc-noir-kern.js"></script>
 </body>
 </html>
