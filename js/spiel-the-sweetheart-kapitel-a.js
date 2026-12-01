@@ -16,7 +16,7 @@
     titel: "Sprachlos", fertig: function (f) { return !!f.prolog; }, thema: "Vorspiel · Mut", zeit: "morgen",
     text: "In drei Tagen feiern die DARLINGS ihr grosses Fest. Vor dem Theater steht Charming Churro. Sweetheart möchte ihr schon so lange etwas Schönes sagen. Heute traut er sich. Vielleicht.",
     leute: {
-      cc: function () { return stadt(900, 730, { rede: "prolog", neu: true }); }
+      cc: function () { return stadt(990, 482, { rede: "prolog", neu: true }); }
     },
     ziel: function () { return "Geh zu Charming Churro vor dem Theater und sprich sie an (Leertaste)."; },
     vorspul: function (f) { f.prolog = true; }
@@ -43,7 +43,7 @@
     text: "Die ganze Stadt bereitet das DARLINGS-Fest vor. Jeder hat einen Plan. Besuche alle fünf Freunde und finde heraus, was sie vorhaben. Ein gelbes ! zeigt dir, wo jemand auf dich wartet.",
     leute: {
       gs: function (f) { return platz("cafe", 160, 454, { theke: true, rede: "k1_gs", neu: !f.k1_gs }); },
-      cn: function (f) { return platz("museum", 250, 322, { rede: "k1_cn", neu: !f.k1_cn }); },
+      cn: function (f) { return platz("museum", 560, 440, { rede: "k1_cn", neu: !f.k1_cn }); },
       cc: function (f) { return platz("theater", 470, 392, { tanzt: !f.k1_cc, rede: "k1_cc", neu: !f.k1_cc }); },
       bb: function (f) { return f.k1_bb ? platz("festplatz", 652, 450, { sitz: true, rede: "k1_bb" }) : platz("festplatz", 470, 520, { b: 3, rede: "k1_bb", neu: true }); },
       dv: function (f) { return platz("festplatz", 322, 478, { b: f.a_fertig ? 1 : 0, rede: "a_dv", neu: !f.a_fertig && !f.a_gesehen }); }
@@ -129,7 +129,7 @@
           { setze: { b_wimpel: "gerade", k1_wimpel: "abgenommen" } }, { plus: "glanz" }
         ] },
         { t: "«Ich halte die Leiter. Du hängst sie auf, wie DU es schön findest.»", tun: [
-          { pose: "hilft" },
+          { pose: "steht" },
           { w: "*", t: "Biscoff Break steigt hinauf. Die Kette hängt am Ende etwas schief. Dafür hat er an jede Lampe eine Schleife gebunden." },
           { pose: null },
           { w: "bb", m: 1, t: "Schau! Schief, aber fröhlich. Wie ich!" },
@@ -137,7 +137,7 @@
         ] },
         { t: "«Wie stellst du es dir vor? Dann machen wir es zusammen.»", tun: [
           { w: "bb", m: 1, t: "Von der Laterne zum Brunnen und zurück! Du hältst das eine Ende, ich das andere." },
-          { pose: "hilft" },
+          { pose: "jubelt" },
           { w: "*", t: "Zu zweit geht es schnell. Zweimal fällt die Kette herunter. Beide Male lachen sie." },
           { pose: null },
           { setze: { b_wimpel: "gerade", k1_wimpel: "zusammen" } }, { plus: "wir" }
@@ -247,7 +247,7 @@
   ];
   R.bank_1 = [
     { pose: "sitzt" },
-    { w: "*", t: "Sweetheart setzt sich auf die Bank am Brunnen. Hier kann er gut nachdenken." },
+    { w: "*", t: "Sweetheart setzt sich auf die Bank an der grossen Mauer. Hier kann er gut nachdenken." },
     { w: "sh", p: "sitzt", t: "Ist ein Kompliment noch ein Kompliment, wenn es nicht stimmt? Und ist die Wahrheit noch nett, wenn sie wehtut?" },
     { w: "*", t: "Was meinst du? Die Bank hat Zeit." },
     { pose: null }
@@ -380,7 +380,7 @@
           { wahl: [
             { t: "«Sag du mir, was ich tun soll. Du bist der Chef.»", tun: [
               { w: "gs", m: 1, t: "Der Chef … Das gefällt mir. Gut: Du räumst ab, ich backe!" },
-              { pose: "hilft" }, { w: "*", t: "Sie arbeiten nebeneinander. Gold Standard pfeift sogar." }, { pose: null },
+              { pose: "traegt" }, { w: "*", t: "Sie arbeiten nebeneinander. Gold Standard pfeift sogar." }, { pose: null },
               { setze: { c_weg: "chef" } }, { plus: "wir" },
               { zu: "c_schluss" }
             ] },
@@ -451,12 +451,12 @@
     ort: ["festplatz", 400, 548], start: "k3_start",
     leute: {
       dv: function (f) { return platz("festplatz", 322, 478, { b: f.k3_fertig ? 1 : 2, rede: "k3_dv", neu: !f.k3_fertig && !f.k3_geheim }); },
-      cn: function (f) { return platz("festplatz", 440, 470, { b: f.k3_fertig ? 1 : 3, rede: "k3_cn", neu: !f.k3_fertig && k3_beweise(f) >= 2 }); },
+      cn: function (f) { return platz("festplatz", 470, 505, { b: f.k3_fertig ? 1 : 3, rede: "k3_cn", neu: !f.k3_fertig && k3_beweise(f) >= 2 }); },
       bb: function (f) { return platz("festplatz", 652, 450, { sitz: true, rede: "k3_bb", neu: !f.k3_b2 }); }
     },
     dinge: [
       { id: "k3_wand", ort: "festplatz", x: 258, y: 548, name: "die Mauer genau ansehen", rede: "k3_wand", neu: function (f) { return !f.k3_b1; } },
-      { id: "k3_buch", ort: "bibliothek", x: 626, y: 384, name: "im Festbuch nachlesen", rede: "k3_buch", neu: function (f) { return !f.k3_b3; } }
+      { id: "k3_buch", ort: "bibliothek", x: 470, y: 534, name: "im Festbuch nachlesen", rede: "k3_buch", neu: function (f) { return !f.k3_b3; } }
     ],
     ziel: function (f, hat) {
       if (f.k3_fertig) return "Der Streit ist beigelegt.";

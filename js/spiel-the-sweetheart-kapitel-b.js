@@ -7,7 +7,7 @@
   "use strict";
   var G = window.SWEETHEART_GESCHICHTE;
   if (!G) return;
-  var R = G.REDEN, K = G.KAPITEL, stadt = G.stadt, platz = G.platz, M = 1.1;
+  var R = G.REDEN, K = G.KAPITEL, stadt = G.stadt, platz = G.platz, M = 1.2;
 
   /* =====================================================================
      04  Dabei sein ist alles?
@@ -25,7 +25,7 @@
         if (f.k4_brief === "zusammen") return null;                       // he walks along with Sweetheart
         return platz("festplatz", 470, 520, { b: f.k4_brief ? 2 : 0, rede: "k4_bb", neu: !f.k4_brief });
       },
-      cn: function (f) { return platz("museum", 250, 322, { rede: "k4_cn" }); }
+      cn: function (f) { return platz("museum", 560, 440, { rede: "k4_cn" }); }
     },
     ziel: function (f, hat) {
       if (!f.k4_brief) return "Biscoff Break wartet auf dem Festplatz. Er möchte dir etwas zeigen.";
@@ -253,7 +253,7 @@
     text: "Ein verschütteter Kaffee, ein schneller Witz, und alle lachen. Eine Stunde später erzählt man sich in der Stadt etwas ganz anderes. Wie wird aus einem Witz ein Gerücht?",
     ort: ["festplatz", 400, 548], start: "k5_start",
     leute: {
-      bb: function (f) { return f.k5_fertig ? platz("festplatz", 652, 450, { sitz: true, rede: "bb_ruhe" }) : platz("bibliothek", 470, 340, { b: 2, rede: "k5_bb", neu: !f.k5_weg }); },
+      bb: function (f) { return f.k5_fertig ? platz("festplatz", 652, 450, { sitz: true, rede: "bb_ruhe" }) : platz("bibliothek", 168, 476, { b: 2, rede: "k5_bb", neu: !f.k5_weg }); },
       gs: function (f) { return platz("cafe", 160, 454, { theke: true, rede: "k5_gs", neu: !f.k5_s1 }); },
       cc: function (f) { return platz("theater", 470, 392, { rede: "k5_cc", neu: f.k5_s1 && !f.k5_s2 }); },
       dv: function (f) { return platz("festplatz", 322, 478, { b: f.k5_s3 ? 3 : 1, rede: "k5_dv", neu: f.k5_s2 && !f.k5_s3 }); }
@@ -519,17 +519,17 @@
   K[6] = {
     titel: "Auch Helden brauchen Hilfe", fertig: function (f) { return !!f.k6_fertig; }, thema: "Choc Noir · Grenzen setzen", zeit: "nacht",
     text: "Es ist Abend, und alle brauchen Sweetheart gleichzeitig. Kann man an drei Orten zugleich sein? Und wer passt eigentlich auf den auf, der immer auf alle aufpasst?",
-    ort: ["stadt", 640 * M, 960 * M], start: "k6_start",
+    ort: ["stadt", 560 * M, 962 * M], start: "k6_start",
     leute: {
-      bb: function (f) { return !f.k6_lichter && (f.k6_plan === "bb" || f.k6_plan === "sagen") ? platz("werkstatt", 480, 340, { b: 3, rede: "k6_bb", neu: true }) : platz("werkstatt", 480, 340, { b: f.b_lichter ? 1 : 2, rede: "k6_bb_ruhe" }); },
+      bb: function (f) { return !f.k6_lichter && (f.k6_plan === "bb" || f.k6_plan === "sagen") ? platz("werkstatt", 470, 470, { b: 3, rede: "k6_bb", neu: true }) : platz("werkstatt", 470, 470, { b: f.b_lichter ? 1 : 2, rede: "k6_bb_ruhe" }); },
       cc: function (f) { return platz("theater", 470, 392, { tanzt: !f.k6_probe_vorbei, rede: "k6_cc", neu: f.k6_weiter === "theater" }); },
-      cn: function (f) { return platz("museum", 250, 322, { b: f.k6_cn ? 1 : 2, rede: "k6_cn", neu: f.k6_weiter === "museum" && !f.k6_cn }); },
-      dv: function (f) { return f.k6_cn && !f.k6_fertig ? stadt(452, 440, { b: 1, rede: "k6_dv", neu: true }) : platz("festplatz", 322, 478, { b: 1, rede: "dv_ruhe" }); }
+      cn: function (f) { return platz("museum", 560, 440, { b: f.k6_cn ? 1 : 2, rede: "k6_cn", neu: f.k6_weiter === "museum" && !f.k6_cn }); },
+      dv: function (f) { return f.k6_cn && !f.k6_fertig ? stadt(640, 482, { b: 1, rede: "k6_dv", neu: true }) : platz("festplatz", 322, 478, { b: 1, rede: "dv_ruhe" }); }
     },
     dinge: [
-      { id: "k6_birnen", ort: "werkstatt", x: 580, y: 262, name: "im Regal nach Glühbirnen suchen", rede: "k6_birnen",
+      { id: "k6_birnen", ort: "werkstatt", x: 520, y: 420, name: "im Regal nach Glühbirnen suchen", rede: "k6_birnen",
         da: function (f, hat) { return (f.k6_plan === "bb" || f.k6_plan === "sagen") && !f.k6_lichter && !hat("birnen"); }, neu: function () { return true; } },
-      { id: "k6_buch", ort: "museum", x: 150, y: 316, name: "das offene Notizbuch ansehen", rede: "k6_buch",
+      { id: "k6_buch", ort: "museum", x: 184, y: 396, name: "das offene Notizbuch ansehen", rede: "k6_buch",
         da: function (f) { return f.k6_weiter === "museum" && !f.k6_notiz; }, neu: function () { return true; } }
     ],
     betreten: function (ort, f) {
@@ -620,7 +620,7 @@
           { setze: { k6_lichter: "abgenommen" } }
         ] },
         { t: "«Ich reiche dir die Birnen. Du schraubst.»", tun: [
-          { pose: "hilft" },
+          { pose: "spricht" },
           { w: "*", t: "Eine Birne rollt unter die Werkbank. Die anderen sechs sitzen. Die siebte auch, nach dem dritten Versuch." },
           { pose: null },
           { w: "bb", m: 1, t: "Sie leuchtet! Kaputt gemacht UND geflickt: beides ich!" },

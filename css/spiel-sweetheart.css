@@ -152,3 +152,17 @@
 
 /* only shown by the ?auto test run */
 #auto-bericht { position: fixed; left: 0; top: 0; z-index: 999; max-width: 100%; max-height: 60%; overflow: auto; margin: 0; padding: 6px 10px; background: #fff; color: #000; font: 11px/1.35 monospace; white-space: pre-wrap; }
+
+/* Phones: the heart sits above its list, one experience per line, nothing wider than the box */
+.sh__stuecke li { white-space: nowrap; min-width: 0; }
+.spiel--sh .spiel__panel { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.spiel--sh .spiel__panel .btn { white-space: normal; max-width: 100%; }
+@media (max-width: 560px) {
+  .sh__menu .sh__herzkasten { flex-direction: column; align-items: center; }
+  .sh__menu .sh__stuecke { grid-template-columns: 1fr 1fr; gap: 2px 12px; font-size: 0.8rem; width: 100%; }
+  .sh__menu .sh__stuecke li::before { margin-right: 4px; }
+  .sh__menu, .sh__buch, .sh__komp { width: 100%; }
+}
+@media (max-width: 320px) {
+  .sh__menu .sh__stuecke { grid-template-columns: 1fr; }
+}

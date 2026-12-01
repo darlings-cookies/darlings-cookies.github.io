@@ -17,8 +17,8 @@
     text: "Morgen ist das Fest. Heute ist Generalprobe. Unter Sweethearts Tür liegt ein Zettel: «Kommst du um drei? Ich brauche einen ehrlichen Zuschauer. C. C.»",
     ort: ["zimmer", 260, 540], start: "k7_start",
     leute: {
-      cc: function (f) { return platz("theater", 470, 392, { tanzt: f.k7_gesehen && !f.k7_ehrlich && !f.k7_fertig, rede: "k7_cc", neu: !f.k7_fertig }); },
-      dv: function (f) { return platz("atelier", 626, 318, { b: 1, rede: "k7_dv" }); },
+      cc: function (f) { var tanzt = f.k7_gesehen && !f.k7_ehrlich && !f.k7_fertig; return platz("theater", 470, 392, { tanzt: tanzt, bild: !tanzt && !f.k7_fertig ? "churro-heiser" : undefined, rede: "k7_cc", neu: !f.k7_fertig }); },
+      dv: function (f) { return platz("atelier", 560, 500, { b: 1, rede: "k7_dv" }); },
       bb: function (f) { return platz("festplatz", 652, 450, { sitz: true, rede: "k7_bb" }); }
     },
     dinge: [
@@ -212,11 +212,11 @@
       cn: function (f) { return platz("festplatz", 280, 574, { b: f.k8_wand ? 1 : 0, rede: "k8_cn" }); },
       gs: function (f) { return platz("festplatz", 560, 548, { b: f.k8_essen ? 1 : 3, rede: "k8_gs" }); },
       bb: function (f) { return platz("festplatz", 652, 450, { sitz: true, rede: "k8_bb" }); },
-      cc: function (f) { return platz("festplatz", 470, 490, { b: 0, rede: "k8_cc" }); }
+      cc: function (f) { return platz("festplatz", 470, 500, { b: 0, bild: f.k8_buehne ? undefined : "churro-erschoepft", rede: "k8_cc" }); }
     },
     dinge: [
       { id: "k8_wand", ort: "festplatz", x: 258, y: 548, name: "das verregnete Wandbild ansehen", rede: "k8_wand", da: function (f) { return !f.k8_wand; }, neu: function () { return true; } },
-      { id: "k8_buehne", ort: "festplatz", x: 400, y: 452, name: "die umgewehte Bühne ansehen", rede: "k8_buehne", da: function (f) { return !f.k8_buehne; }, neu: function () { return true; } },
+      { id: "k8_buehne", ort: "festplatz", x: 512, y: 494, name: "die umgewehte Bühne ansehen", rede: "k8_buehne", da: function (f) { return !f.k8_buehne; }, neu: function () { return true; } },
       { id: "k8_stand", ort: "festplatz", x: 690, y: 590, name: "den nassen Feststand ansehen", rede: "k8_stand", da: function (f) { return !f.k8_essen; }, neu: function () { return true; } }
     ],
     wache: function (ort, f) { return k8_alle(f) && !f.k8_fertig ? "k8_ende" : null; },
@@ -287,7 +287,7 @@
     { wahl: [
       { t: "«Ich male es mit dir nach, Strich für Strich, bis es aussieht wie vorher.»", tun: [
         { w: "dv", m: 0, t: "Du? Na gut. Du malst den Hintergrund. Aber nicht über die Linien!" },
-        { pose: "hilft" }, { w: "*", t: "Sweetheart malt, bis ihm der Arm zittert. Am Mittag leuchtet das Bild wieder wie neu." }, { pose: null },
+        { pose: "spricht" }, { w: "*", t: "Sweetheart malt, bis ihm der Arm zittert. Am Mittag leuchtet das Bild wieder wie neu." }, { pose: null },
         { setze: { k8_wand: true, k8_w: "selbst", b_wand: "fertig" } }, { plus: "glanz" }
       ] },
       { t: "«Dough Vinci malt. Choc Noir spannt die Plane und sagt, wo es noch tropft. Ich mische Farben.»", tun: [
@@ -315,7 +315,7 @@
   R.k8_wand_zus = [
     { w: "cn", m: 0, t: "Plane ist gespannt. Links oben tropft es noch. Jetzt nicht mehr." },
     { w: "dv", m: 1, t: "Und ich male darüber, als wäre nichts gewesen. Sweetheart: mehr Orange!" },
-    { pose: "hilft" }, { w: "*", t: "Einer malt, einer hält trocken, einer mischt. Am Mittag ist das Bild schöner als vorher. Sagt jedenfalls Dough Vinci." }, { pose: null },
+    { pose: "jubelt" }, { w: "*", t: "Einer malt, einer hält trocken, einer mischt. Am Mittag ist das Bild schöner als vorher. Sagt jedenfalls Dough Vinci." }, { pose: null },
     { wenn: function (f) { return f.k3_loesung === "wandplan"; }, dann: [ { setze: { b_wand: "plan" } } ], sonst: [ { setze: { b_wand: "fertig" } } ] },
     { setze: { k8_wand: true, k8_w: "zusammen" } }, { plus: "wir" }
   ];
@@ -420,8 +420,8 @@
     leute: {
       gs: function (f) { return platz("festplatz", 590, 548, { b: 1, rede: "k9_gs", neu: !f.k9_gs }); },
       dv: function (f) { return platz("festplatz", 322, 478, { b: 1, rede: "k9_dv", neu: !f.k9_dv }); },
-      cn: function (f) { return platz("festplatz", 652, 450, { sitz: true, rede: "k9_cn", neu: !f.k9_cn }); },
-      bb: function (f) { return platz("festplatz", 276, 574, { b: 1, rede: "k9_bb", neu: !f.k9_bb }); },
+      cn: function (f) { return platz("festplatz", 652, 452, { bild: "choc-noir-sitzt", rede: "k9_cn", neu: !f.k9_cn }); },
+      bb: function (f) { return platz("festplatz", 276, 574, { b: 1, bild: f.k4_mod === "cc" ? "biscoff-mikro-tasse" : "biscoff-mikro", rede: "k9_bb", neu: !f.k9_bb }); },
       cc: function (f) { return platz("festplatz", 462, 492, { b: f.ende ? 1 : 0, tanzt: !!f.k9_tanz && !f.k9_cc_da, rede: "finale", neu: !!f.k9_ueberrascht && !f.ende }); }
     },
     wache: function (ort, f) { return ort === "festplatz" && k9_runde(f) && !f.k9_ueberrascht ? "k9_ueberraschung" : null; },

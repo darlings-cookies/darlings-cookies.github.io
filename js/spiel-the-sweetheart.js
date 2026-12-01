@@ -44,15 +44,15 @@
   var AUTO = G.AUTO[query("auto")] ? query("auto") : "";
   var HALT = query("halt"), HALTK = query("haltk") === "" ? -1 : Number(query("haltk"));
   var TEMPO = Math.max(1, Math.min(10, Number(query("tempo")) || (AUTO ? 6 : 1)));
-  var M = 1.1;                         // the painted town map is drawn this much larger than the picture
-  var KLEIN = 0.74;                    // and figures in the town are drawn this much smaller than in a room
+  var M = 1.2;                         // the painted town map is drawn this much larger than the picture
+  var KLEIN = 0.66;                    // and figures in the town are drawn this much smaller than in a room
 
   /* ---------- pictures ---------- */
   function picture(src) { var p = new Image(); p.src = src; return p; }
   function ready(img) { return !!img && img.complete && img.naturalWidth > 0; }
   var POSEN = {};
   ["geht-vorn", "geht-seite", "geht-hinten", "geht-vorn-2", "geht-seite-2", "geht-hinten-2", "steht", "hoert-zu", "denkt", "spricht", "besorgt",
-   "verwirrt", "sitzt", "traegt", "hilft", "entschuldigt", "erroetet", "herz", "jubelt", "mutig"].forEach(function (n) { POSEN[n] = picture("../images/spiel/sh/" + n + ".webp"); });
+   "verwirrt", "sitzt", "traegt", "entschuldigt", "erroetet", "herz", "jubelt", "mutig"].forEach(function (n) { POSEN[n] = picture("../images/spiel/sh/" + n + ".webp"); });
   var KOPF = {}, FIGUR = {}, SITZ = {};
   Object.keys(G.BILDER).forEach(function (id) {
     KOPF[id] = picture("../images/spiel/sh/" + G.BILDER[id] + "-kopf.webp");
@@ -60,10 +60,15 @@
     SITZ[id] = picture("../images/spiel/gs/gast-" + G.BILDER[id] + ".webp");
   });
   var MALEREI = {
-    stadt: picture("../images/spiel/sh/stadt.webp"), festplatz: picture("../images/spiel/sh/ort-promenade.webp"),
+    stadt: picture("../images/spiel/sh/stadt.webp"), festplatz: picture("../images/spiel/sh/ort-festwand.webp"),
     zimmer: picture("../images/spiel/sh/ort-zimmer.webp"), theater: picture("../images/spiel/sh/ort-theater.webp"),
-    cafe: picture("../images/spiel/sh/ort-terrasse.webp")
+    cafe: picture("../images/spiel/sh/ort-terrasse.webp"), museum: picture("../images/spiel/sh/ort-museum.webp"),
+    atelier: picture("../images/spiel/sh/ort-atelier.webp"), bibliothek: picture("../images/spiel/sh/ort-bibliothek.webp"),
+    werkstatt: picture("../images/spiel/sh/ort-werkstatt.webp")
   };
+  /* Single pictures of the friends for special moments (t.bild). */
+  var EXTRA = {};
+  ["churro-erschoepft", "churro-heiser", "biscoff-mikro", "biscoff-mikro-tasse", "choc-noir-sitzt"].forEach(function (n) { EXTRA[n] = picture("../images/spiel/sh/" + n + ".webp"); });
   var THEKE = picture("../images/spiel/gs/theke.webp"), TANZ = picture("../images/spiel/sh/churro-tanzt.webp");
   function again() { if (lastPortrait && talking) portrait(lastPortrait[0], lastPortrait[1], lastPortrait[2]); }
   Object.keys(KOPF).forEach(function (id) { KOPF[id].addEventListener("load", again); });
@@ -74,7 +79,7 @@
 
   /* ---------- what is remembered ---------- */
   var S = null;                       // the saved state
-  function neu() { return { v: 2, k: 0, f: {}, tasche: [], notizen: {}, ort: "stadt", x: 640 * M, y: 1130 * M }; }
+  function neu() { return { v: 2, k: 0, f: {}, tasche: [], notizen: {}, ort: "stadt", x: 560 * M, y: 962 * M }; }
   function hat(item) { return S.tasche.indexOf(item) !== -1; }
   function speichern() {
     if (AUTO) return;
@@ -164,32 +169,42 @@
     return [[0, 0, 800, top], [-40, 0, 62, 640], [778, 0, 62, 640], [0, 592, aus[0], 60], [aus[1], 592, 800 - aus[1], 60]].concat(extra || []);
   }
   var ORTE = {
-    stadt: { w: 1254 * M, h: 1254 * M, name: "" },
-    museum: { name: "Kunstmuseum", aus: [346, 454], mauern: raum([346, 454], 244, [[674, 300, 40, 44]]), tuer: [452, 400] },
+    stadt: { w: 1448 * M, h: 1086 * M, name: "" },
+    museum: { name: "Kunstmuseum", bild: "museum", aus: [346, 454], gross: [388, 0.92, 590, 1.24],
+              mauern: raum([346, 454], 384, [[0, 330, 120, 270], [704, 300, 96, 132], [742, 492, 58, 108]]), tuer: [622, 248] },
     cafe: { name: "DARLINGS Café", bild: "cafe", aus: [226, 334], gross: [450, 1.12, 590, 1.32],
-            mauern: raum([226, 334], 446, [[352, 400, 450, 200], [60, 380, 200, 78], [0, 500, 74, 100]]), tuer: [965, 408] },
-    atelier: { name: "Atelier", aus: [346, 454], mauern: raum([346, 454], 244, [[84, 330, 70, 30]]), tuer: [405, 706] },
+            mauern: raum([226, 334], 446, [[352, 400, 450, 200], [60, 380, 200, 78], [0, 500, 74, 100]]), tuer: [1100, 246] },
+    atelier: { name: "Atelier", bild: "atelier", aus: [346, 454], gross: [462, 1.04, 590, 1.24],
+               mauern: raum([346, 454], 462, [[0, 380, 300, 220], [205, 455, 140, 145], [440, 330, 170, 140], [630, 330, 170, 160]]), tuer: [712, 462] },
     theater: { name: "Theater", bild: "theater", aus: [346, 454], gross: [430, 1.0, 590, 1.28],
-               mauern: raum([346, 454], 428, [[0, 420, 182, 140], [690, 400, 110, 84]]), tuer: [935, 710] },
-    festplatz: { name: "Festplatz", bild: "festplatz", aus: [346, 454], gross: [345, 0.84, 590, 1.24], taste: true,
-                 mauern: raum([346, 454], 338, [[0, 300, 240, 320], [200, 352, 78, 74], [528, 330, 272, 148]]), tuer: [628, 928] },
-    bibliothek: { name: "Bibliothek", aus: [346, 454], mauern: raum([346, 454], 250, [[560, 318, 160, 50]]), tuer: [272, 1158] },
-    werkstatt: { name: "Werkstatt", aus: [346, 454], mauern: raum([346, 454], 250, [[110, 250, 300, 66]]), tuer: [990, 1158] },
+               mauern: raum([346, 454], 428, [[0, 420, 182, 140], [690, 400, 110, 84]]), tuer: [1046, 462] },
+    festplatz: { name: "Festplatz", bild: "festplatz", aus: [346, 454], gross: [448, 1.08, 590, 1.3], taste: true,
+                 mauern: raum([346, 454], 446, [[40, 518, 142, 54], [586, 436, 140, 30], [708, 420, 92, 64]]), tuer: [822, 606] },
+    bibliothek: { name: "Bibliothek", bild: "bibliothek", aus: [346, 454], gross: [405, 0.98, 590, 1.24],
+                  mauern: raum([346, 454], 404, [[0, 0, 125, 440], [0, 360, 86, 112], [0, 488, 90, 112], [240, 386, 430, 132]]), tuer: [612, 944] },
+    werkstatt: { name: "Werkstatt", bild: "werkstatt", aus: [346, 454], gross: [404, 0.98, 590, 1.26],
+                 mauern: raum([346, 454], 402, [[0, 300, 300, 235], [160, 398, 110, 138], [640, 486, 115, 114], [712, 410, 88, 190]]), tuer: [1092, 944] },
     zimmer: { name: "Sweethearts Zimmer", bild: "zimmer", aus: [196, 324], gross: [462, 1.4, 590, 1.6],
-              mauern: raum([196, 324], 458, [[414, 440, 390, 160], [0, 440, 56, 110]]), tuer: [640, 1236], unten: true }
+              mauern: raum([196, 324], 458, [[414, 440, 390, 160], [0, 440, 56, 110]]), tuer: [560, 986], unten: true }
   };
   ["museum", "cafe", "atelier", "theater", "festplatz", "bibliothek", "werkstatt", "zimmer"].forEach(function (n) { ORTE[n].w = 800; ORTE[n].h = 600; });
   var TUEREN = Object.keys(ORTE).filter(function (n) { return ORTE[n].tuer; }).map(function (n) {
     return { ort: n, x: ORTE[n].tuer[0] * M, y: ORTE[n].tuer[1] * M, name: ORTE[n].name, unten: ORTE[n].unten, taste: ORTE[n].taste };
   });
-  /* Where nobody can walk on the town map (picture coordinates). */
-  var STADTMAUERN = [
-    [0, 0, 1254, 372], [268, 0, 374, 392], [755, 0, 400, 398], [698, 330, 128, 86], [1140, 0, 114, 384],
-    [252, 500, 336, 192], [330, 440, 190, 62], [718, 455, 438, 242], [640, 470, 84, 110], [1140, 440, 114, 300],
-    [498, 772, 266, 122], [190, 745, 214, 108], [930, 752, 325, 100],
-    [15, 940, 478, 210], [140, 868, 250, 74], [470, 1000, 66, 140], [772, 944, 440, 206], [880, 878, 220, 68], [742, 1085, 56, 66], [1150, 1090, 80, 66], [714, 992, 60, 96],
-    [0, 1150, 40, 104], [1215, 880, 40, 374], [0, 372, 268, 28]
+  /* Where one can walk on the town map: the paved paths (picture coordinates x, y, w, h).
+     Everything else (houses, gardens, the skatepark, the park, the river) is scenery. */
+  var STADTWEGE = [
+    [355, 215, 75, 775],                       // the promenade by the Limmat
+    [355, 238, 905, 36], [355, 458, 935, 44],  // the street below the museum and café, and the one below atelier and theater
+    [355, 712, 935, 38], [355, 940, 935, 48],  // the streets above and below the library and the workshop
+    [798, 230, 52, 760], [1212, 238, 48, 750], // the two lanes from top to bottom
+    [676, 500, 292, 122]                       // the square around the bandstand
   ].map(function (r) { return [r[0] * M, r[1] * M, r[2] * M, r[3] * M]; });
+  var STADTMAUERN = [[738, 470, 170, 130]].map(function (r) { return [r[0] * M, r[1] * M, r[2] * M, r[3] * M]; });   // the bandstand itself
+  /* The little name signs (the painted map has none) and the lamps that glow at night. */
+  var SCHILDER = [["Kunstmuseum", 512, 226], ["Café", 975, 230], ["Atelier", 560, 446], ["Theater", 925, 446], ["Festplatz", 822, 418],
+    ["Bibliothek", 470, 900], ["Werkstatt", 945, 900], ["Zuhause", 560, 1012], ["Bald geöffnet", 615, 585, true]];
+  var LAMPEN = [[167, 160], [322, 158], [380, 430], [382, 614], [112, 690], [668, 488], [965, 488], [1137, 172], [996, 800]];
   ORTE.stadt.mauern = STADTMAUERN;
 
   function tiefe(ort, y) {                        // how tall a figure is drawn at this depth of a painted scene
@@ -204,10 +219,16 @@
     var img = MALEREI.stadt, o = ORTE.stadt;
     if (ready(img)) ctx.drawImage(img, 0, 0, o.w, o.h);
     else { ctx.fillStyle = "#E6CDAA"; ctx.fillRect(0, 0, o.w, o.h); }
-    if (f.b_wimpel) {                               // bunting between the lamps around the fountain
-      wimpel(250 * M, 700 * M, 520 * M, 742 * M, f.b_wimpel === "schief" ? 30 : 16, 9, now);
-      wimpel(740 * M, 742 * M, 1010 * M, 706 * M, 16, 9, now);
+    if (f.b_wimpel) {                               // bunting along the street to the bandstand
+      wimpel(430 * M, 452 * M, 668 * M, 470 * M, f.b_wimpel === "schief" ? 30 : 16, 9, now);
+      wimpel(965 * M, 470 * M, 1205 * M, 452 * M, 16, 9, now);
     }
+    SCHILDER.forEach(function (sc) {
+      ctx.font = "700 " + (sc[3] ? 12 : 15) + "px Andika, Verdana, sans-serif";
+      var tw = ctx.measureText(sc[0]).width + 18, x = sc[1] * M, y = sc[2] * M;
+      box(x - tw / 2, y - 13, tw, 26, 8, sc[3] ? "rgba(255,246,225,0.82)" : "#FFF6E1", 2.5);
+      text(sc[0], x, y + 1, sc[3] ? 12 : 15, sc[3] ? "#6A4435" : INK);
+    });
   }
   function wimpel(x0, y0, x1, y1, sag, n, now) {
     var cols = ["#E5483B", "#F2B632", "#5AA0C8", "#8FB84E", "#F59AB5"];
@@ -240,27 +261,17 @@
     if (ready(img)) ctx.drawImage(img, x, y, w, h);
     ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
   }
-  function drawMuseum(now, f) {
-    var g = ctx.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, "#5E1F2B"); g.addColorStop(1, "#8A3340");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 240);
-    frame(90, 60, 180, 120, deko("stern", "../images/spiel/sternennacht.webp"));
-    frame(310, 46, 180, 134, deko("mona", "../images/spiel/mona-lisa.webp"));
-    frame(530, 60, 180, 120, deko("welle", "../images/spiel/die-welle.webp"));
-    [180, 400, 620].forEach(function (x, i) { box(x - 56, 196, 112, 22, 5, "#FFF6E1", 2); text(["Sternennacht", "Mona Lisa", "Die grosse Welle"][i], x, 207, 11.5, INK); });
-    roomFloor(240, "#A8743F", "#C99257", ORTE.museum);
-  }
   function museumProps(now, f) {
-    var list = [{ y: 346, draw: function () {
-      shadow(694, 346, 34);
-      box(672, 96, 44, 250, 6, "#E6DAC6", 3); box(662, 84, 64, 18, 5, "#EFE7D6", 3); box(662, 336, 64, 14, 5, "#EFE7D6", 3);
-    } }, { y: 300, draw: function () {                                     // Choc Noir's desk with his lists
-      shadow(150, 302, 60);
-      box(90, 262, 120, 14, 4, "#8A5A3A", 3); ctx.fillStyle = INK; ctx.fillRect(98, 276, 7, 26); ctx.fillRect(195, 276, 7, 26);
-      box(108, 246, 34, 18, 2, "#FFFDF6", 2); box(150, 240, 30, 24, 2, "#2B2B33", 2);
-      ctx.fillStyle = "#F2B632"; ctx.beginPath(); ctx.arc(196, 250, 8, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
-    } }];
-    if (G.zeig("pinsel", S.k, f, hat)) list.push({ y: 372, draw: function () {
-      ctx.save(); ctx.translate(742, 366); ctx.rotate(-0.6);
+    var list = [];
+    if (G.zeig("notizbuch", S.k, f, hat)) list.push({ y: 362, draw: function () {    // Choc Noir's open notebook on the bench
+      ctx.save(); ctx.translate(184, 344); ctx.rotate(-0.08);
+      box(-22, -8, 22, 15, 2, "#FFFDF6", 2); box(0, -8, 22, 15, 2, "#FFFDF6", 2);
+      ctx.strokeStyle = "rgba(58,29,18,0.6)"; ctx.lineWidth = 1;
+      for (var i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-18, -3 + i * 4); ctx.lineTo(-4, -3 + i * 4); ctx.moveTo(4, -3 + i * 4); ctx.lineTo(18, -3 + i * 4); ctx.stroke(); }
+      ctx.restore();
+    } });
+    if (G.zeig("pinsel", S.k, f, hat)) list.push({ y: 396, draw: function () {
+      ctx.save(); ctx.translate(336, 394); ctx.rotate(-0.6);
       box(-18, -3, 30, 6, 3, "#B9824E", 2); ctx.fillStyle = "#F59AB5"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(18, 0, 8, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
     } });
@@ -288,81 +299,9 @@
     });
     return c;
   }
-  function drawAtelier(now, f) {
-    ctx.fillStyle = "#EADCC4"; ctx.fillRect(0, 0, W, 240);
-    box(40, 50, 130, 130, 8, "#9CC3C9", 4); ctx.strokeStyle = INK; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(105, 50); ctx.lineTo(105, 180); ctx.moveTo(40, 115); ctx.lineTo(170, 115); ctx.stroke();
-    if (!painting) painting = makePainting(600, 360, true);
-    box(238, 24, 324, 204, 6, "#D9A22B", 4);
-    ctx.drawImage(painting, 250, 36, 300, 180); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(250, 36, 300, 180);
-    box(620, 70, 140, 14, 4, "#B9824E", 3);
-    ["#E53B2E", "#F7C52B", "#2F6FDE", "#3FA64B"].forEach(function (c, i) { box(630 + i * 32, 44, 24, 26, 4, c, 3); });
-    roomFloor(240, "#C9A77C", "#DBBE95", ORTE.atelier);
-    [["#F59AB5", 210, 420, 20], ["#3FA64B", 560, 500, 16], ["#F28A1E", 640, 430, 13], ["#8A4BC9", 300, 520, 12]].forEach(function (s) {
-      ctx.fillStyle = s[0]; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.ellipse(s[1], s[2], s[3] * 1.5, s[3] * 0.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-    });
-  }
-  function atelierProps() {
-    return [{ y: 360, draw: function () {
-      shadow(120, 362, 40);
-      ctx.strokeStyle = "#8A5A3A"; ctx.lineWidth = 6; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(96, 360); ctx.lineTo(120, 236); ctx.lineTo(144, 360); ctx.stroke();
-      box(84, 256, 72, 62, 3, "#FFFDF6", 3);
-      ctx.fillStyle = "#F7C52B"; ctx.beginPath(); ctx.arc(120, 286, 14, 0, Math.PI * 2); ctx.fill();
-    } }];
-  }
-  function drawBibliothek(now, f) {
-    ctx.fillStyle = "#E9D7B4"; ctx.fillRect(0, 0, W, 250);
-    var cols = ["#B9705A", "#86A47C", "#749CBE", "#DBA946", "#8C4A6B", "#C5604F", "#5E7E8C"];
-    for (var s = 0; s < 3; s++) {                                         // three tall shelves
-      var sx = 40 + s * 250;
-      box(sx, 20, 220, 222, 6, "#8A5A3A", 4);
-      for (var r = 0; r < 4; r++) {
-        ctx.fillStyle = "#5E3A22"; ctx.fillRect(sx + 8, 30 + r * 52, 204, 44);
-        for (var b = 0; b < 12; b++) {
-          var bh = 30 + rnd(s * 50 + r * 13 + b) * 12, bw = 12 + rnd(s * 7 + r * 3 + b) * 5;
-          ctx.fillStyle = cols[Math.floor(rnd(s * 31 + r * 17 + b * 5) * cols.length)];
-          ctx.fillRect(sx + 12 + b * 16.6, 30 + r * 52 + 44 - bh, bw, bh);
-        }
-      }
-    }
-    roomFloor(250, "#B98A5A", "#D2A878", ORTE.bibliothek);
-    box(250, 420, 300, 120, 60, "rgba(140,74,107,0.35)", 0);              // a carpet
-  }
-  function bibliothekProps(now, f) {
-    return [{ y: 368, draw: function () {                                 // the reading desk with the festival book
-      shadow(640, 370, 90);
-      box(560, 318, 160, 16, 4, "#8A5A3A", 3); ctx.fillStyle = INK; ctx.fillRect(570, 334, 8, 34); ctx.fillRect(702, 334, 8, 34);
-      box(596, 300, 60, 20, 3, "#C5604F", 3); box(600, 296, 52, 6, 2, "#FFFDF6", 2);
-      ctx.fillStyle = "#F2B632"; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;                    // a lamp
-      ctx.beginPath(); ctx.moveTo(680, 318); ctx.lineTo(690, 286); ctx.stroke(); ctx.beginPath(); ctx.arc(692, 280, 12, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    } }, { y: 300, draw: function () {                                    // a ladder
-      ctx.strokeStyle = "#B9824E"; ctx.lineWidth = 6; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(214, 300); ctx.lineTo(236, 110); ctx.moveTo(250, 300); ctx.lineTo(262, 110); ctx.stroke();
-      ctx.lineWidth = 4; for (var i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(218 + i * 3.6, 270 - i * 30); ctx.lineTo(252 + i * 2, 270 - i * 30); ctx.stroke(); }
-    } }];
-  }
-  function drawWerkstatt(now, f) {
-    ctx.fillStyle = "#D9C2A0"; ctx.fillRect(0, 0, W, 250);
-    ctx.strokeStyle = "rgba(58,29,18,0.18)"; ctx.lineWidth = 2;
-    for (var x = 0; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 250); ctx.stroke(); }
-    box(120, 50, 280, 120, 6, "#B9824E", 4);                              // the tool board
-    ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineCap = "round";
-    [[160, 80, 160, 140], [200, 80, 200, 130], [190, 80, 210, 80], [250, 84, 250, 142], [300, 80, 320, 140], [360, 84, 360, 140], [348, 84, 372, 84]].forEach(function (l) { ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(l[2], l[3]); ctx.stroke(); });
-    box(520, 40, 230, 14, 4, "#8A5A3A", 3); box(520, 120, 230, 14, 4, "#8A5A3A", 3);    // shelves with boxes
-    [["#86A47C", 532, 66], ["#DBA946", 600, 66], ["#C5604F", 668, 66], ["#749CBE", 548, 146 - 80 + 80], ["#B9705A", 640, 146]].forEach(function (b, i) {
-      box(b[1], i < 3 ? 66 : 146 - 14, 56, i < 3 ? 54 : 48, 4, b[0], 3);
-    });
-    ctx.fillStyle = "#F2B632"; ctx.strokeStyle = INK; ctx.lineWidth = 3;                // the gear sign
-    ctx.beginPath(); ctx.arc(60, 90, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#D9C2A0"; ctx.beginPath(); ctx.arc(60, 90, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    roomFloor(250, "#9C8A76", "#B7A48C", ORTE.werkstatt);
-  }
   function werkstattProps(now, f) {
-    return [{ y: 316, draw: function () {                                 // the workbench
-      shadow(260, 318, 170);
-      box(110, 262, 300, 20, 4, "#B9824E", 4); ctx.fillStyle = "#8A5A3A"; ctx.fillRect(122, 282, 12, 34); ctx.fillRect(386, 282, 12, 34);
-      if (G.zeig("lichter", S.k, f, hat)) lichter(130, 256, 380, 250, f.b_lichter ? now : -1, 9);
-      box(330, 240, 40, 22, 3, "#C8392D", 3);
+    return [{ y: 330, draw: function () {                                 // the string of lights on the workbench
+      if (G.zeig("lichter", S.k, f, hat)) lichter(40, 318, 270, 312, f.b_lichter ? now : -1, 9);
     } }];
   }
   function lichter(x0, y0, x1, y1, now, n) {       // a string of lights; now < 0 = dark and broken
@@ -415,59 +354,78 @@
     }
     wand[stufe] = c; return c;
   }
+  var MURAL = [92, 172, 330, 236];                   // where Dough Vinci's mural sits on the big wall
   function festBoden(now, f) {
-    var st = G.wand(S.k, f);
+    var st = G.wand(S.k, f), m = MURAL;
     if (st) {
-      ctx.save();                                    // the front of the wall in the painting
-      ctx.beginPath(); ctx.moveTo(0, 436); ctx.lineTo(229, 376); ctx.lineTo(229, 600); ctx.lineTo(0, 600); ctx.closePath(); ctx.clip();
-      if (st === "halb") { ctx.beginPath(); ctx.rect(0, 370, 132, 230); ctx.clip(); }
-      if (st !== "skizze") { ctx.fillStyle = "#EFE3CF"; ctx.fillRect(0, 370, 232, 230); }
-      ctx.drawImage(wandbild(st === "halb" ? "fertig" : st), -18, 376, 290, 224);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(m[0], m[1], st === "halb" ? m[2] * 0.52 : m[2], m[3]); ctx.clip();
+      ctx.globalAlpha = st === "skizze" ? 1 : 0.96;
+      ctx.drawImage(wandbild(st === "halb" ? "fertig" : st), m[0], m[1], m[2], m[3]);
       ctx.restore();
       if (st === "halb") {                           // the wet edge where he stopped
-        ctx.fillStyle = "#F28A1E"; [[132, 440, 14], [128, 500, 18], [136, 556, 12], [124, 470, 9]].forEach(function (b) { ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, Math.PI * 2); ctx.fill(); });
+        ctx.fillStyle = "#F28A1E"; [[0.52, 0.3, 12], [0.5, 0.55, 15], [0.53, 0.8, 10], [0.49, 0.42, 8]].forEach(function (b) { ctx.beginPath(); ctx.arc(m[0] + m[2] * b[0], m[1] + m[3] * b[1], b[2], 0, Math.PI * 2); ctx.fill(); });
       }
     }
     if (G.zeig("kreideplan", S.k, f, hat)) {        // Choc Noir's chalk plan, half painted over
-      ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = "#3D6FB0"; ctx.font = "700 12px Andika, Verdana, sans-serif"; ctx.textAlign = "left";
-      ctx.fillText("…PLAN", 156, 430); ctx.fillText("…tag: Bühne", 152, 448); ctx.fillText("…stag: Essen", 150, 466); ctx.fillText("Wer: ____", 160, 500); ctx.restore();
+      ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = "#3D6FB0"; ctx.font = "700 14px Andika, Verdana, sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("…PLAN", 352, 318); ctx.fillText("…tag: Bühne", 348, 340); ctx.fillText("…stag: Essen", 346, 362); ctx.fillText("Wer: ____", 356, 392); ctx.restore();
     }
-    if (f.b_wimpel) { wimpel(250, 96, 520, f.b_wimpel === "schief" ? 150 : 110, 10, 10, now); wimpel(520, f.b_wimpel === "schief" ? 150 : 110, 800, 70, 10, 10, now); }
-    if (f.b_lichter && !G.zeig("sturm", S.k, f, hat)) lichter(300, 200, 620, 190, now, 12);
+    brunnen(now);
+    if (f.b_wimpel) { wimpel(86, 178, 420, f.b_wimpel === "schief" ? 214 : 196, 10, 10, now); wimpel(420, f.b_wimpel === "schief" ? 214 : 196, 756, 172, 10, 10, now); }
     if (G.zeig("sturm", S.k, f, hat)) {             // puddles after the storm
       ctx.fillStyle = "rgba(120,170,200,0.45)";
-      [[330, 520, 60], [560, 560, 44], [140, 560, 36]].forEach(function (p) { ctx.beginPath(); ctx.ellipse(p[0], p[1], p[2], p[2] * 0.3, 0, 0, Math.PI * 2); ctx.fill(); });
+      [[330, 520, 60], [560, 560, 44], [250, 585, 36]].forEach(function (p) { ctx.beginPath(); ctx.ellipse(p[0], p[1], p[2], p[2] * 0.3, 0, 0, Math.PI * 2); ctx.fill(); });
     }
     var art = S.k >= 9 ? G.festArt(S.f) : "";
     if (art === "wir") {                             // one long table for everybody
-      box(250, 500, 300, 16, 6, "#FFF6E1", 3); ctx.fillStyle = "#E5483B"; for (var i = 0; i < 10; i++) if (i % 2) ctx.fillRect(254 + i * 29.2, 502, 29.2, 12);
+      box(250, 520, 300, 16, 6, "#FFF6E1", 3); ctx.fillStyle = "#E5483B"; for (var i = 0; i < 10; i++) if (i % 2) ctx.fillRect(254 + i * 29.2, 522, 29.2, 12);
     }
-    if (art === "klein") { ctx.fillStyle = "#E5483B"; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.ellipse(400, 520, 120, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-      ctx.strokeStyle = "#FFF6E1"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(400, 520, 100, 26, 0, 0, Math.PI * 2); ctx.stroke(); }
+    if (art === "klein") { ctx.fillStyle = "#E5483B"; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.ellipse(400, 530, 120, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = "#FFF6E1"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(400, 530, 100, 23, 0, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  /* The little heart fountain on the square (the stories meet there). */
+  function brunnen(now) {
+    var x = 110, y = 545;
+    shadow(x, y + 16, 78);
+    ctx.fillStyle = "#CDB89A"; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(x, y + 8, 70, 20, 0, 0, Math.PI); ctx.lineTo(x - 70, y - 6); ctx.ellipse(x, y - 6, 70, 20, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#7FB7D6"; ctx.beginPath(); ctx.ellipse(x, y - 6, 60, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#E3D3B8"; ctx.fillRect(x - 7, y - 46, 14, 40); ctx.strokeRect(x - 7, y - 46, 14, 40);
+    ctx.save(); ctx.translate(x, y - 56);                      // the heart on top
+    ctx.fillStyle = "#E5483B"; ctx.beginPath(); ctx.moveTo(0, 12); ctx.bezierCurveTo(-20, 0, -12, -16, 0, -6); ctx.bezierCurveTo(12, -16, 20, 0, 0, 12); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = "rgba(210,235,250,0.9)"; ctx.lineWidth = 2;
+    for (var i = 0; i < 2; i++) { var sx = i ? 1 : -1, ph = (now / 600) % 1; ctx.beginPath(); ctx.moveTo(x + sx * 8, y - 44); ctx.quadraticCurveTo(x + sx * 34, y - 60, x + sx * 44, y - 10 + ph * 2); ctx.stroke(); }
+    [["#F59AB5", -52], ["#F2B632", 48]].forEach(function (b) { ctx.fillStyle = b[0]; for (var j = 0; j < 5; j++) { ctx.beginPath(); ctx.arc(x + b[1] + (j % 3) * 7 - 7, y + 6 - Math.floor(j / 3) * 7, 4.5, 0, Math.PI * 2); ctx.fill(); } });
   }
   function festProps(now, f) {
-    var list = [];
-    if (f.b_schild) list.push({ y: 432, draw: function () {            // the festival plan as a sign
-      ctx.fillStyle = "#8A5A3A"; ctx.fillRect(598, 372, 8, 60); box(566, 330, 74, 54, 6, "#FFF6E1", 3);
-      text("FEST", 603, 346, 13, "#C8392D", true); ctx.strokeStyle = INK; ctx.lineWidth = 2;
-      for (var i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(576, 358 + i * 8); ctx.lineTo(630 - (i % 2) * 12, 358 + i * 8); ctx.stroke(); }
+    var list = [{ y: 462, draw: function () {                          // the bench against the wall
+      shadow(656, 466, 76);
+      box(588, 432, 136, 12, 4, "#B9824E", 3); box(588, 446, 136, 9, 3, "#C9925A", 3);
+      ctx.fillStyle = "#6A4435"; ctx.fillRect(598, 455, 7, 14); ctx.fillRect(707, 455, 7, 14);
+    } }];
+    if (f.b_schild) list.push({ y: 512, draw: function () {            // the festival plan as a sign
+      ctx.fillStyle = "#8A5A3A"; ctx.fillRect(232, 452, 8, 60); box(200, 410, 74, 54, 6, "#FFF6E1", 3);
+      text("FEST", 237, 426, 13, "#C8392D", true); ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      for (var i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(210, 438 + i * 8); ctx.lineTo(264 - (i % 2) * 12, 438 + i * 8); ctx.stroke(); }
     } });
-    if (f.b_stand) list.push({ y: 580, draw: function () {             // Gold Standard's festival stand
+    if (f.b_stand) list.push({ y: 584, draw: function () {             // Gold Standard's festival stand
       var img = deko("kuchen", "../images/spiel/gs/dinge/kuchen.webp"), nass = G.zeig("sturm", S.k, f, hat) && !f.k8_essen;
-      shadow(690, 582, 80);
-      box(620, 520, 140, 18, 5, "#C9925A", 3); ctx.fillStyle = "#8A5A3A"; ctx.fillRect(630, 538, 10, 42); ctx.fillRect(740, 538, 10, 42);
-      ctx.fillStyle = "#E5483B"; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(610, 470); ctx.lineTo(770, 470); ctx.lineTo(760, 446); ctx.lineTo(620, 446); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#8A5A3A"; ctx.fillRect(622, 470, 5, 52); ctx.fillRect(753, 470, 5, 52);
-      if (ready(img) && !nass) { ctx.drawImage(img, 632, 486, 50, 38); ctx.drawImage(img, 694, 486, 50, 38); }
+      shadow(690, 586, 80);
+      box(620, 530, 140, 18, 5, "#C9925A", 3); ctx.fillStyle = "#8A5A3A"; ctx.fillRect(630, 548, 10, 36); ctx.fillRect(740, 548, 10, 36);
+      ctx.fillStyle = "#E5483B"; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(610, 486); ctx.lineTo(770, 486); ctx.lineTo(760, 466); ctx.lineTo(620, 466); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#8A5A3A"; ctx.fillRect(622, 486, 5, 46); ctx.fillRect(753, 486, 5, 46);
+      if (ready(img) && !nass) { ctx.drawImage(img, 632, 496, 50, 38); ctx.drawImage(img, 694, 496, 50, 38); }
     } });
-    if (f.b_buehne) list.push({ y: 436, draw: function () {            // the little stage in front of the fountain
+    if (f.b_buehne) list.push({ y: 478, draw: function () {            // the little stage against the wall
       var kaputt = G.zeig("sturm", S.k, f, hat) && !f.k8_buehne;
-      box(336, 392, 190, 30, 6, "#B9824E", 4); ctx.fillStyle = "#C9925A"; ctx.fillRect(340, 396, 182, 10);
+      box(436, 446, 150, 30, 6, "#B9824E", 4); ctx.fillStyle = "#C9925A"; ctx.fillRect(440, 450, 142, 10);
       if (!kaputt) {
-        ctx.fillStyle = "#8A5A3A"; ctx.fillRect(340, 296, 7, 98); ctx.fillRect(515, 296, 7, 98);
-        box(334, 280, 194, 28, 8, "#C8392D", 3); text("DARLINGS-FEST", 431, 295, 15, "#FFF6E1", true);
+        ctx.fillStyle = "#8A5A3A"; ctx.fillRect(442, 300, 7, 148); ctx.fillRect(573, 300, 7, 148);
+        if (f.b_lichter) lichter(446, 318, 576, 318, now, 7);
+        box(430, 282, 162, 28, 8, "#C8392D", 3); text("DARLINGS-FEST", 511, 297, 14, "#FFF6E1", true);
       } else {
-        ctx.save(); ctx.translate(430, 384); ctx.rotate(0.12); box(-97, -14, 194, 28, 8, "#C8392D", 3); text("DARLINGS-FEST", 0, 1, 15, "#FFF6E1", true); ctx.restore();
+        ctx.save(); ctx.translate(512, 438); ctx.rotate(0.12); box(-81, -14, 162, 28, 8, "#C8392D", 3); text("DARLINGS-FEST", 0, 1, 14, "#FFF6E1", true); ctx.restore();
       }
     } });
     return list;
@@ -476,10 +434,10 @@
   function leer() { return []; }
 
   ORTE.stadt.boden = drawTown; ORTE.stadt.props = townProps;
-  ORTE.museum.boden = drawMuseum; ORTE.museum.props = museumProps;
-  ORTE.atelier.boden = drawAtelier; ORTE.atelier.props = atelierProps;
-  ORTE.bibliothek.boden = drawBibliothek; ORTE.bibliothek.props = bibliothekProps;
-  ORTE.werkstatt.boden = drawWerkstatt; ORTE.werkstatt.props = werkstattProps;
+  ORTE.museum.boden = drawGemalt; ORTE.museum.props = museumProps;
+  ORTE.atelier.boden = drawGemalt; ORTE.atelier.props = leer;
+  ORTE.bibliothek.boden = drawGemalt; ORTE.bibliothek.props = leer;
+  ORTE.werkstatt.boden = drawGemalt; ORTE.werkstatt.props = werkstattProps;
   ORTE.cafe.boden = drawGemalt; ORTE.cafe.props = cafeProps;
   ORTE.theater.boden = drawGemalt; ORTE.theater.props = leer;
   ORTE.zimmer.boden = drawGemalt; ORTE.zimmer.props = leer;
@@ -496,8 +454,8 @@
     } else if (zeit === "nacht" || zeit === "fest") {
       ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = zeit === "fest" ? (innen ? "#E4DAEC" : "#A99BD0") : innen ? "#C9C2DE" : "#6C7CB4"; ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = "screen";
-      var lampen = S.ort === "stadt" ? [[262, 262], [155, 492], [680, 258], [1195, 265], [628, 760]].map(function (l) { return [l[0] * M - cam.x, l[1] * M - cam.y, 150]; })
-        : S.ort === "festplatz" ? [[455, 215, 150], [660, 420, 90]] : S.ort === "cafe" ? [[322, 60, 150], [640, 190, 190]] : [[400, 120, 260]];
+      var lampen = S.ort === "stadt" ? LAMPEN.map(function (l) { return [l[0] * M - cam.x, l[1] * M - cam.y, 130]; })
+        : S.ort === "festplatz" ? [[150, 140, 120], [400, 70, 150], [640, 150, 130], [110, 500, 90]] : S.ort === "cafe" ? [[322, 60, 150], [640, 190, 190]] : [[400, 120, 260]];
       lampen.forEach(function (l) {
         var g = ctx.createRadialGradient(l[0], l[1], 4, l[0], l[1], l[2]);
         g.addColorStop(0, "rgba(255,214,130,0.6)"); g.addColorStop(1, "rgba(255,214,130,0)");
@@ -533,7 +491,7 @@
     var list = [];
     Object.keys(G.BILDER).forEach(function (id) {
       var at = G.wo(id, S.k, S.f, hat);
-      if (at && at.ort === ort) list.push({ id: id, wer: id, x: at.x, y: at.y, b: at.b || 0, sitz: at.sitz, theke: at.theke, tanzt: at.tanzt, rede: at.rede, neu: !!at.neu });
+      if (at && at.ort === ort) list.push({ id: id, wer: id, x: at.x, y: at.y, b: at.b || 0, sitz: at.sitz, theke: at.theke, bild: at.bild, tanzt: at.tanzt, rede: at.rede, neu: !!at.neu });
     });
     G.dinge(S.k, S.f, hat).forEach(function (d) {
       if (d.ort === ort) list.push({ id: d.id, x: d.x, y: d.y, name: d.name, rede: d.rede, neu: !!d.neu });
@@ -565,13 +523,13 @@
   var lastTime = 0, pose = null, linePose = null;
 
   function frei(x, y) {
-    var o = ORTE[S.ort], m = o.mauern, i, r = S.ort === "stadt" ? 12 : 13;
+    var o = ORTE[S.ort], m = o.mauern || [], i, r = S.ort === "stadt" ? 8 : 13;
     for (i = 0; i < m.length; i++) if (x + r > m[i][0] && x - r < m[i][0] + m[i][2] && y + 4 > m[i][1] && y - 10 < m[i][1] + m[i][3]) return false;
     if (S.ort === "stadt") {
-      if (y > 395 * M && y < 880 * M && x < (268 - (y / M - 395) * 0.55) * M) return false;      // the Limmat and its railing
-      return x > 14 && x < o.w - 14 && y > 14 && y < o.h - 10;
+      for (i = 0; i < STADTWEGE.length; i++) { var w = STADTWEGE[i]; if (x >= w[0] && x <= w[0] + w[2] && y >= w[1] && y <= w[1] + w[3]) return true; }
+      return false;
     }
-    if (S.ort === "festplatz" && S.f.b_buehne && x > 326 && x < 536 && y > 384 && y < 440) return false;
+    if (S.ort === "festplatz" && S.f.b_buehne && x > 426 && x < 596 && y > 436 && y < 482) return false;
     return x > 10 && x < o.w - 10 && y > 10 && y < o.h + 30;
   }
   function wechsel(ort, x, y, still) {             // go to another place
@@ -965,6 +923,12 @@
     if (t.theke) {                                  // Gold Standard behind his counter
       if (ready(THEKE)) { var th = 196, tw = th * THEKE.naturalWidth / THEKE.naturalHeight; ctx.drawImage(THEKE, t.x - tw / 2, t.y - th, tw, th); return; }
     }
+    if (t.bild && ready(EXTRA[t.bild])) {          // a special picture for this moment
+      var img = EXTRA[t.bild], bh = (t.bild === "choc-noir-sitzt" ? 100 : 132) * sc, bw = bh * img.naturalWidth / img.naturalHeight;
+      shadow(t.x, t.y + 2, 32 * sc);
+      ctx.drawImage(img, t.x - bw / 2, t.y + bob * 0.5 - bh + (t.bild === "choc-noir-sitzt" ? 6 * sc : 0), bw, bh);
+      return;
+    }
     if (t.tanzt && ready(TANZ)) {                   // Charming Churro dancing
       var dh = 150 * sc, dw = dh * TANZ.naturalWidth / TANZ.naturalHeight, sway = Math.sin(now / 320) * 0.07;
       shadow(t.x, t.y + 2, 30 * sc);
@@ -1183,6 +1147,10 @@
   /* ---------- starting ---------- */
   function beginne(state, fresh) {
     S = state; stack = []; talking = false; wait = null; pose = null; wasAt = null;
+    if (!frei(S.x, S.y)) {                          // a save from an older map: put him somewhere he can stand
+      if (S.ort === "stadt") { S.x = 560 * M; S.y = 962 * M; }
+      else { S.x = (ORTE[S.ort].aus[0] + ORTE[S.ort].aus[1]) / 2; S.y = 556; }
+    }
     $("dialog").hidden = true;
     $("spielfeld").hidden = false; $("hud").hidden = false;
     zeige(null);
@@ -1246,7 +1214,7 @@
     var st = plan[botAt++];
     botWords = (st[2] || []).slice(); botLeer = 0;
     if (S.ort !== st[0]) {
-      if (st[0] === "stadt") wechsel("stadt", 640 * M, 1000 * M, true);
+      if (st[0] === "stadt") wechsel("stadt", 560 * M, 962 * M, true);
       else wechsel(st[0], (ORTE[st[0]].aus[0] + ORTE[st[0]].aus[1]) / 2, 556);
       if (talking || fenster) { botAt--; return; }       // something started by itself: finish it first, then do this step
     }
