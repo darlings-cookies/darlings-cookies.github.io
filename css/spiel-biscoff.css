@@ -1,0 +1,64 @@
+/* =====================================================================
+   DARLINGS – Biscoff Break: Alles verdreht! (spiele/biscoff-break.html)
+   ===================================================================== */
+
+.biscoff { background: #2B1A12; }
+
+/* the machine is 4:3 and never taller than the screen */
+.bb__stage { width: min(100%, calc((100vh - 150px) * 4 / 3), 1100px); background: #3E2216; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.bb__panel { gap: 10px; }
+.bb__panel--start { width: min(100%, 860px); flex-direction: row; align-items: center; gap: 18px; }
+.bb__bild { width: clamp(120px, 26%, 230px); height: auto; flex: none; }
+.bb__bild--klein { width: min(100%, 320px); align-self: center; }
+.bb__startText { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bb__ober { font-family: var(--font-display); color: #B4532A; letter-spacing: 0.04em; }
+.bb__panel h2 { font-size: clamp(1.5rem, 3.6vw, 2.2rem); line-height: 1.05; }
+.bb__kurz { padding: 8px 12px; background: var(--white); border: 3px solid var(--choc); border-radius: 14px; font-size: 0.95rem; line-height: 1.6; }
+.bb__knoepfe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bb__knoepfe .btn { align-self: auto; }
+.bb__klein { font-size: 0.9rem; color: var(--choc-soft); }
+.bb__zitat { font-weight: 700; font-style: italic; }
+.bb__neu { font-size: 1.05rem; }
+.bb__panel--welt { width: min(100%, 560px); align-items: center; text-align: center; }
+
+/* chosen with the arrow keys */
+.spiel__layer .btn.is-gewaehlt, .spiel__layer .is-gewaehlt { outline: 4px solid #2F7DE1; outline-offset: 3px; }
+
+.bb__panel--liste { width: min(100%, 760px); }
+.bb__liste { display: flex; flex-direction: column; gap: 12px; }
+.bb__welt h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; }
+.bb__welt p { font-size: 0.88rem; color: var(--choc-soft); }
+.bb__levels { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.bb__level {
+  width: 74px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+  background: var(--white); border: 3px solid var(--choc); border-radius: 14px; font: inherit; color: var(--choc);
+}
+.bb__level b { font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; }
+.bb__level span { color: #C88A10; letter-spacing: 1px; font-size: 0.9rem; }
+.bb__level:disabled { opacity: 0.45; cursor: default; }
+.bb__level:not(:disabled):hover { background: var(--butter); }
+
+.bb__sterne { font-size: clamp(2.4rem, 8vw, 3.4rem); color: #E9A515; letter-spacing: 6px; line-height: 1; text-shadow: 0 3px 0 var(--choc); }
+.bb__zahlen { display: flex; gap: 14px; justify-content: center; }
+.bb__zahlen p { padding: 6px 16px; background: var(--white); border: 3px solid var(--choc); border-radius: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; }
+.bb__zahlen strong { font-family: var(--font-display); font-weight: 400; font-size: 1.8rem; }
+
+.bb__gegnerliste { display: flex; flex-direction: column; gap: 8px; }
+.bb__gegner {
+  display: flex; align-items: center; gap: 12px; padding: 6px 12px; text-align: left; cursor: pointer;
+  background: var(--white); border: 3px solid var(--choc); border-radius: 16px; font: inherit; color: var(--choc);
+}
+.bb__gegner:disabled { opacity: 0.45; cursor: default; }
+.bb__gegner:not(:disabled):hover { background: var(--butter); }
+.bb__gegner b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; }
+.bb__gegner small { display: block; font-size: 0.85rem; color: var(--choc-soft); }
+.bb__kopf { width: 58px; height: 58px; flex: none; background-repeat: no-repeat; background-size: 400% 100%; background-position: 0 0; }
+.bb__kopf--ganz { background-size: contain; background-position: center; }
+.bb__haken { margin-left: auto; font-size: 1.6rem; color: #2E7D4F; font-weight: 700; }
+
+@media (max-width: 640px) {
+  .bb__panel--start { flex-direction: column; }
+  .bb__bild { width: 110px; }
+}

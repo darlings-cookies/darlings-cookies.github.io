@@ -92,6 +92,13 @@ the end looks different depending on what happened. The story text is in
 His poses, the others' portraits, the town map and the painted scenes are in
 `images/spiel/sh/`. `?kapitel=4` starts at a chapter, for trying things out.
 
+Biscoff Break's game «Alles verdreht!» (`spiele/biscoff-break.html`,
+`js/spiel-biscoff-break.js`, `css/spiel-biscoff.css`) is a puzzle game with a
+cookie machine of turning wheels and slides: 45 levels in 7 worlds, plus duels
+against the computer or a friend. The levels, the rules and a solver that
+checks every level is solvable are in `js/spiel-biscoff-break-level.js`.
+`?level=12&alle=1` jumps to a level, for trying things out.
+
 Controls are the same in every game: arrow keys and space bar only (plus the
 number keys 1–4 in Charming Churro's game and the task letters in Gold
 Standard's café). On phones and tablets the game fills the screen and glass
