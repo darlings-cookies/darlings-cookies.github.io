@@ -72,7 +72,10 @@ timed museum chase «Auf frischer Tat» (case 001, `js/spiel-choc-noir.js`,
 where `?zeit=60` and `?saal=4` still work). The cases are in
 `js/spiel-choc-noir-akten.js`, the puzzles in `js/spiel-choc-noir-raetsel.js`,
 the rooms in `js/spiel-choc-noir-raeume.js` and the shared parts in
-`js/spiel-choc-noir-kern.js`. For trying things out: `?akte=3&alle=1` opens a
+`js/spiel-choc-noir-kern.js`. The office and the rooms (museum, library,
+atelier, workshop, Festplatz) are painted pictures in `images/spiel/cn/`
+(`ort-*.webp`); evening and night darken them with colour layers, and the old
+code drawing is only a fallback while a picture loads. For trying things out: `?akte=3&alle=1` opens a
 case, `?akademie=1` the academy, `?tag=1` the case of the day.
 
 Charming Churro's game «Bühne frei!» (`spiele/charming-churro.html`,

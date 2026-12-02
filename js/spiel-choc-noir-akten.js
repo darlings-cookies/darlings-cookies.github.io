@@ -17,6 +17,8 @@
    ab / bis = first / last step in which something is there,
    wenn / nicht = flags that must (not) be set.
    Lines are [who, expression 0–3, text]; who: noir, gs, dv, bb, cc, sh, erz.
+   Dough Vinci also has 4 (laughing) and 5 (offended). A person can show a
+   single picture instead of the usual figure: bild: "cn/dough-vinci-lacht".
 
    The two characters that are not introduced yet appear
    nowhere in these cases.
@@ -27,55 +29,58 @@
 
   var GRAFFITI = '<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="14" width="184" height="84" fill="none" stroke="#C9971C" stroke-width="3"/><circle cx="58" cy="56" r="30" fill="#E8B52E" stroke="#3D6FD1" stroke-width="5"/><g stroke-width="8"><line x1="104" y1="30" x2="184" y2="30" stroke="#3D6FD1"/><line x1="104" y1="48" x2="184" y2="48" stroke="#E8B52E"/><line x1="104" y1="66" x2="184" y2="66" stroke="#3D6FD1"/><line x1="104" y1="84" x2="184" y2="84" stroke="#E8B52E"/></g><text x="58" y="68" font-size="34" text-anchor="middle" fill="#1F3F8A" font-family="Georgia" font-weight="bold">1</text></svg>';
   var SCHNURRBART = '<svg viewBox="0 0 60 20" xmlns="http://www.w3.org/2000/svg"><path d="M30 6 C22 0 8 2 2 12 C10 8 20 12 30 9 C40 12 50 8 58 12 C52 2 38 0 30 6Z" fill="#E46FA6" stroke="#9C2B63" stroke-width="1.5"/></svg>';
-  var LEERER_RAHMEN = '<svg viewBox="0 0 100 70" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="62" fill="#2B3B52" stroke="#C9971C" stroke-width="7"/><text x="50" y="47" font-size="36" text-anchor="middle" fill="#F2B632" font-family="Georgia" font-weight="bold">?</text></svg>';
+  var LEERER_RAHMEN = '<svg viewBox="0 0 70 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2A36"/><stop offset="1" stop-color="#1E1620"/></linearGradient></defs><rect x="2" y="2" width="66" height="96" fill="url(#lr)" stroke="#7A5A1C" stroke-width="3"/><text x="35" y="62" font-size="40" text-anchor="middle" fill="#F2B632" font-family="Georgia" font-weight="bold">?</text></svg>';
+  var STERNENNACHT = '<div style="aspect-ratio:70/100;background:#1E2A4A url(../images/spiel/sternennacht.webp) 50% 50%/cover;box-shadow:inset 0 0 0 2px #7A5A1C"></div>';
+  /* a free-standing wooden festival wall for the painted Festplatz (cases 003 and 008) */
+  var FESTWAND = '<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fwH" x1="0" x2="1"><stop offset="0" stop-color="#6B4426"/><stop offset=".45" stop-color="#A8743F"/><stop offset="1" stop-color="#5C3A20"/></linearGradient><linearGradient id="fwP" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#F6E3BE"/><stop offset="1" stop-color="#D8B485"/></linearGradient><radialGradient id="fwS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3A1D12" stop-opacity=".45"/><stop offset="1" stop-color="#3A1D12" stop-opacity="0"/></radialGradient></defs><ellipse cx="27" cy="146" rx="16" ry="4" fill="url(#fwS)"/><ellipse cx="173" cy="146" rx="16" ry="4" fill="url(#fwS)"/><rect x="21" y="12" width="12" height="134" rx="2" fill="url(#fwH)" stroke="#3A1D12" stroke-width="2"/><rect x="167" y="12" width="12" height="134" rx="2" fill="url(#fwH)" stroke="#3A1D12" stroke-width="2"/><rect x="12" y="16" width="176" height="98" rx="4" fill="#8A5A33" stroke="#3A1D12" stroke-width="2.5"/><rect x="17" y="21" width="166" height="88" rx="2" fill="url(#fwP)"/><rect x="17" y="21" width="166" height="88" rx="2" fill="none" stroke="#C9A06A" stroke-width="1.5"/><rect x="6" y="6" width="188" height="12" rx="3" fill="url(#fwH)" stroke="#3A1D12" stroke-width="2.5"/><g stroke="#3A1D12" stroke-width="1"><path d="M14 18 L20 28 L26 18Z" fill="#E53B6E"/><path d="M40 18 L46 28 L52 18Z" fill="#F2B632"/><path d="M66 18 L72 28 L78 18Z" fill="#7B4FB8"/><path d="M122 18 L128 28 L134 18Z" fill="#E53B6E"/><path d="M148 18 L154 28 L160 18Z" fill="#F2B632"/><path d="M174 18 L180 28 L186 18Z" fill="#7B4FB8"/></g><circle cx="100" cy="12" r="7" fill="#E8B66A" stroke="#3A1D12" stroke-width="1.5"/><g fill="#6B4426"><circle cx="97" cy="10" r="1.4"/><circle cx="102" cy="11" r="1.4"/><circle cx="99" cy="15" r="1.4"/></g></svg>';
   var DANKE = '<svg viewBox="0 0 220 90" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dk" x1="0" x2="1"><stop offset="0" stop-color="#E53B2E"/><stop offset=".3" stop-color="#F7C52B"/><stop offset=".6" stop-color="#3F9B57"/><stop offset="1" stop-color="#2F6FDE"/></linearGradient></defs><text x="110" y="40" font-size="34" text-anchor="middle" fill="url(#dk)" stroke="#2A1A14" stroke-width="2" font-family="Londrina Solid, Bagel Fat One, sans-serif">DANKE,</text><text x="110" y="80" font-size="34" text-anchor="middle" fill="url(#dk)" stroke="#2A1A14" stroke-width="2" font-family="Londrina Solid, Bagel Fat One, sans-serif">CHOC NOIR!</text></svg>';
 
   N.faelle = [
 
   /* =================================================================
-     AKTE 002 – Die verschwundene Rosette
+     AKTE 002 – Der verschwundene Schneebesen
      ================================================================= */
   {
-    id: "002", titel: "Die verschwundene Rosette", untertitel: "Gold Standard ist sich ganz sicher. Leider.", zeit: "tag", start: "cafe",
+    id: "002", titel: "Der verschwundene Schneebesen", untertitel: "Gold Standard ist sich ganz sicher. Leider.", zeit: "tag", start: "cafe",
     werkzeuge: ["lupe", "notizbuch"],
     intro: [
       ["erz", 0, "Ein ganz normaler Morgen. Bis jemand in Choc Noirs Büro stürmt."],
-      ["gs", 2, "Choc Noir! Ein Notfall! Meine Rosette ist weg! Komm sofort ins Café!"],
-      ["noir", 2, "Eine verschwundene Rosette. Ich nehme den Fall an."],
+      ["gs", 2, "Choc Noir! Ein Notfall! Mein goldener Schneebesen ist weg! Komm sofort ins Café!"],
+      ["noir", 2, "Ein verschwundener Schneebesen. Ich nehme den Fall an."],
       ["noir", 0, "So ermittle ich: Mit den Pfeiltasten bewege ich die Lupe. Mit der Leertaste schaue ich etwas an oder spreche mit jemandem. Antippen geht auch."]
     ],
     beweise: {
-      a_gs: { name: "Aussage Gold Standard", icon: "💬", art: "aussage", text: "«Um 8 Uhr habe ich die Rosette zum Polieren auf den Tisch gelegt. Dann war Dough Vinci hier.»" },
+      a_gs: { name: "Aussage Gold Standard", icon: "💬", art: "aussage", text: "«Um 8 Uhr habe ich den Schneebesen zum Polieren auf den Tisch gelegt. Dann war Dough Vinci hier.»" },
       a_gs2: { name: "Aussage Gold Standard", icon: "💬", art: "aussage", text: "«Biscoff Break hat heute Morgen die Lieferkisten fürs Fest gepackt. Auf meinem Tisch.»" },
-      staub: { name: "Abdruck im Zuckerstaub", icon: "✺", art: "objekt", text: "Ein runder Abdruck mit Zacken auf dem Tisch. Hier lag die Rosette wirklich." },
+      staub: { name: "Abdruck im Zuckerstaub", icon: "✺", art: "objekt", text: "Ein langer Abdruck mit rundem Ende und feinen Drähten auf dem Tisch. Hier lag der Schneebesen wirklich." },
       kruemel: { name: "Biscoff-Krümel", icon: "🍪", art: "objekt", text: "Eine Krümelspur vom Tisch Richtung Strasse." },
       fleck: { name: "Kaffeefleck", icon: "☕", art: "objekt", text: "Ein Fleck in Tassenform auf dem Stuhl. Jemand hatte es eilig." },
       a_dv: { name: "Aussage Dough Vinci", icon: "💬", art: "aussage", text: "«Ich habe um halb neun nur einen Kaffee gekauft.»" },
-      erinnerung: { name: "Dough Vincis Erinnerung", icon: "🎨", art: "aussage", text: "Um 8:31 Uhr wackelte Biscoffs Kistenstapel. Etwas Blaues landete in einer Kiste." },
-      faden: { name: "Blauer Faden", icon: "🧵", art: "objekt", text: "Ein blauer Faden auf der Promenade. Wie vom Band einer Rosette." },
+      erinnerung: { name: "Dough Vincis Erinnerung", icon: "🎨", art: "aussage", text: "Um 8:31 Uhr wackelte Biscoffs Kistenstapel. Etwas Goldenes landete in einer Kiste." },
+      politur: { name: "Goldpolitur-Tupfer", icon: "✨", art: "objekt", text: "Ein frischer Tupfer goldene Politur auf der Promenade. Genau die Politur für einen Schneebesen." },
       farbe: { name: "Frische Farbe", icon: "🎨", art: "objekt", text: "Farbspritzer neben dem Regenbogen. Dough Vinci war hier. Keine Überraschung." },
-      getragen: { name: "Schluss: Sie wurde getragen", icon: "🧠", art: "schluss", text: "Die Rosette lag auf dem Tisch und kam bis zur Promenade. Rosetten haben keine Beine. Jemand hat sie mitgenommen." },
+      getragen: { name: "Schluss: Er wurde getragen", icon: "🧠", art: "schluss", text: "Der Schneebesen lag auf dem Tisch und kam bis zur Promenade. Schneebesen haben keine Beine. Jemand hat ihn mitgenommen." },
       lieferschein: { name: "Lieferschein", icon: "📄", art: "objekt", text: "«7 Kisten fürs Fest, vom Café zur Werkstatt.» Unterschrieben mit einem Kaffeefleck." },
-      zeitstrahl: { name: "Biscoffs Morgen", icon: "⏳", art: "foto", text: "Die Rosette lag schon auf dem Tisch, als Biscoff dort die Kisten gestapelt hat." },
-      kistenidee: { name: "Schluss: Sie ist in einer Kiste", icon: "🧠", art: "schluss", text: "Biscoff hat beim Stapeln etwas Blaues in eine Kiste gepackt. Die Rosette ist in einer Lieferkiste!" },
-      kiste: { name: "Kiste Nr. 3", icon: "📦", art: "objekt", text: "Die Café-Kiste: Tassen-Stempel, rote Schnur, Nummer 3. Durch einen Spalt glitzert etwas Blaues." },
-      a_bb: { name: "Aussage Biscoff Break", icon: "💬", art: "aussage", text: "«Da lag so ein blaues Ding auf dem Tisch. Ich dachte, das ist Deko fürs Fest!»" }
+      zeitstrahl: { name: "Biscoffs Morgen", icon: "⏳", art: "foto", text: "Der Schneebesen lag schon auf dem Tisch, als Biscoff dort die Kisten gestapelt hat." },
+      kistenidee: { name: "Schluss: Er ist in einer Kiste", icon: "🧠", art: "schluss", text: "Biscoff hat beim Stapeln etwas Goldenes in eine Kiste gepackt. Der Schneebesen ist in einer Lieferkiste!" },
+      kiste: { name: "Kiste Nr. 3", icon: "📦", art: "objekt", text: "Die Café-Kiste: Tassen-Stempel, rote Schnur, Nummer 3. Durch einen Spalt glitzert etwas Goldenes." },
+      a_bb: { name: "Aussage Biscoff Break", icon: "💬", art: "aussage", text: "«Da lag so ein goldenes Ding auf dem Tisch. Ich dachte, das ist Deko fürs Fest!»" }
     },
     personen: [
       { id: "gs_cafe", wer: "gs", ort: "cafe", x: 74, y: 97, h: 50, frame: 3, bis: 1,
         gespraech: [
           { ab: 1, zeilen: [["gs", 3, "Und? Hast du Dough Vinci schon verhaftet?"], ["noir", 0, "Ich verhafte niemanden ohne Beweise. Nicht einmal Dough Vinci."]] },
           { zeilen: [
-              ["gs", 2, "Choc Noir! Endlich! Meine Rosette ist weg! Die echte, vom grossen Backwettbewerb!"],
-              ["noir", 0, "Du trägst doch eine."],
-              ["gs", 3, "Das ist die Ersatzrosette. Die echte glänzt mehr."],
-              ["gs", 0, "Um acht Uhr habe ich sie hier auf den Tisch gelegt. Zum Polieren. Ganz sicher."],
+              ["gs", 2, "Choc Noir! Endlich! Mein goldener Schneebesen ist weg! Mein Preis vom grossen Backwettbewerb!"],
+              ["noir", 0, "Ein Schneebesen. Aus Gold."],
+              ["gs", 3, "Vergoldet. Mit dem schlägt man keinen Rahm. Den poliert man."],
+              ["gs", 0, "Um acht Uhr habe ich ihn hier auf den Tisch gelegt. Zum Polieren. Ganz sicher."],
               ["gs", 3, "Und wer war vorhin hier? Dough Vinci! Mit Farbe an den Fingern!"],
               ["noir", 2, "Ein Verdacht. Noch kein Beweis."]],
             setzt: "gs1", gibt: "a_gs",
             fragen: [
               { id: "wer", t: "Wer war heute Morgen noch hier?", zeilen: [["gs", 0, "Biscoff Break. Er hat die Lieferkisten fürs Fest gepackt. Auf meinem Tisch."], ["gs", 3, "Wie immer etwas … schwungvoll."]], gibt: "a_gs2" },
-              { id: "sicher", t: "Bist du ganz sicher, dass du sie hingelegt hast?", zeilen: [["gs", 3, "Ich bin Gold Standard. Ich bin mir immer sicher."], ["noir", 1, "Notiert."]] }
+              { id: "sicher", t: "Bist du ganz sicher, dass du ihn hingelegt hast?", zeilen: [["gs", 3, "Ich bin Gold Standard. Ich bin mir immer sicher."], ["noir", 1, "Notiert."]] }
             ] }
         ] },
       { id: "dv_prom", wer: "dv", ort: "promenade", x: 34, y: 93, h: 52, frame: 0,
@@ -84,7 +89,7 @@
               ["dv", 0, "Ah, der Herr Detektiv. Bin ich wieder verdächtig?"],
               ["noir", 0, "Du warst heute Morgen im Café."],
               ["dv", 1, "Ich habe einen Kaffee gekauft. Künstler brauchen Koffein. Und Inspiration."],
-              ["dv", 2, "Eine Rosette? Blau, mit einer Eins? Bitte. Das passt überhaupt nicht zu meinem Stil."]],
+              ["dv", 5, "Ein goldener Schneebesen? Bitte. Ich rühre Farbe mit dem Pinsel um."]],
             gibt: "a_dv", setzt: "dv1",
             fragen: [
               { id: "gesehen", t: "Hast du im Café etwas gesehen?", zeilen: [["dv", 3, "Hm. Da war etwas. Warte, ich male es dir im Kopf nach …"]], rueckblick: "rb1" },
@@ -95,7 +100,7 @@
         gespraech: [
           { ab: 3, wenn: "b:kiste", zeilen: [
               ["bb", 3, "Oh! Jetzt weiss ich wieder, was ich dir sagen wollte!"],
-              ["bb", 0, "Da lag so ein blaues Ding auf dem Tisch. Ich dachte, das ist Deko fürs Fest!"],
+              ["bb", 0, "Da lag so ein goldenes Ding auf dem Tisch. Ich dachte, das ist Deko fürs Fest!"],
               ["noir", 2, "Deko. Natürlich."]], gibt: "a_bb" },
           { ab: 2, zeilen: [
               ["bb", 2, "Choc Noir! Ich wollte dir eh etwas sagen. Etwas Wichtiges! … Was war es nur?"],
@@ -106,50 +111,50 @@
             fragen: [
               { id: "zettel", t: "Erzähl mir deinen Morgen. In der richtigen Reihenfolge.", zeilen: [["bb", 2, "Reihenfolge ist nicht so meins. Aber ich habe mir Zettel gemacht! Sie sind nur … etwas durcheinander."]],
                 raetsel: { typ: "zeitstrahl", titel: "Biscoffs Morgen", aufgabe: "Bring Biscoffs Zettel in die richtige Reihenfolge.",
-                  karten: ["Gold Standard legt die Rosette auf den Tisch.", "Biscoff stapelt die Kisten auf dem Tisch.", "Dough Vinci kauft einen Kaffee.", "Die oberste Kiste wackelt.", "Biscoff trägt alle Kisten weg."],
+                  karten: ["Gold Standard legt den Schneebesen auf den Tisch.", "Biscoff stapelt die Kisten auf dem Tisch.", "Dough Vinci kauft einen Kaffee.", "Die oberste Kiste wackelt.", "Biscoff trägt alle Kisten weg."],
                   uhr: ["8:00", "8:15", "8:30", "8:31", "8:45"],
                   start: [3, 0, 4, 2, 1],
-                  hinweise: ["Biscoff: «Als ich die Kisten gestapelt habe, lag die Rosette schon da.»", "Biscoff: «Dough Vinci kam, als die Kisten schon standen.»", "Dough Vinci hat gesehen, wie die Kiste gewackelt hat.", "Biscoff: «Nach dem Wackeln habe ich alles schnell weggebracht.»"] },
-                danach: [["noir", 2, "Die Rosette lag also auf dem Tisch, als Biscoff dort Kisten gestapelt hat. Interessant."]], gibt: "zeitstrahl", setzt: "zeit1" }
+                  hinweise: ["Biscoff: «Als ich die Kisten gestapelt habe, lag der Schneebesen schon da.»", "Biscoff: «Dough Vinci kam, als die Kisten schon standen.»", "Dough Vinci hat gesehen, wie die Kiste gewackelt hat.", "Biscoff: «Nach dem Wackeln habe ich alles schnell weggebracht.»"] },
+                danach: [["noir", 2, "Der Schneebesen lag also auf dem Tisch, als Biscoff dort Kisten gestapelt hat. Interessant."]], gibt: "zeitstrahl", setzt: "zeit1" }
             ] }
         ] },
       { id: "gs_werk", wer: "gs", ort: "werkstatt", x: 74, y: 97, h: 50, frame: 0, ab: 4,
-        gespraech: [{ zeilen: [["gs", 3, "Ich bin da. Ich habe nicht viel Zeit. Ich muss eine neue Rosette … gewinnen."], ["noir", 0, "Das wird nicht nötig sein."]] }] }
+        gespraech: [{ zeilen: [["gs", 3, "Ich bin da. Ich habe nicht viel Zeit. Ich muss einen neuen Schneebesen … gewinnen."], ["noir", 0, "Das wird nicht nötig sein."]] }] }
     ],
     spots: [
-      { id: "staub", ort: "cafe", x: 56, y: 55, r: 6, icon: "✺", gr: 2.2, gibt: "staub", text: [["noir", 2, "Ein runder Abdruck im Zuckerstaub. Mit Zacken. Hier lag wirklich etwas."]] },
+      { id: "staub", ort: "cafe", x: 56, y: 55, r: 6, icon: "✺", gr: 2.2, gibt: "staub", text: [["noir", 2, "Ein langer Abdruck im Zuckerstaub. Mit rundem Ende und feinen Drähten. Hier lag wirklich etwas."]] },
       { id: "kruemel", ort: "cafe", x: 30, y: 88, r: 6, icon: "🍪", gr: 1.8, gibt: "kruemel", text: [["noir", 0, "Biscoff-Krümel. Eine ganze Spur davon. Richtung Strasse."]] },
       { id: "fleck", ort: "cafe", x: 86, y: 70, r: 5, icon: "☕", gr: 1.6, extra: true, gibt: "fleck", text: [["noir", 0, "Ein Kaffeefleck in Tassenform. Jemand hatte es eilig. Freiwilliger Hinweis, aber ich notiere ihn."]] },
       { id: "uv_fenster", ort: "cafe", x: 80, y: 18, r: 7, uv: "Ich bin die Nr. 1", gr: 1.6, braucht: "uv", geheim: true, text: [["noir", 1, "Mit der UV-Lampe sieht man es: Jemand hat mit Geheimtinte ans Fenster geschrieben: «Ich bin die Nr. 1». Sehr ordentliche Schrift."], ["noir", 2, "Ich verrate nicht, wer. Aber ich ahne es."]] },
-      { id: "faden", ort: "promenade", ab: 1, x: 50, y: 86, r: 6, icon: "🧵", gr: 1.8, gibt: "faden", text: [["noir", 2, "Ein blauer Faden. Genau wie das Band einer Rosette."]] },
+      { id: "politur", ort: "promenade", ab: 1, x: 50, y: 86, r: 6, icon: "✨", gr: 1.8, gibt: "politur", text: [["noir", 2, "Ein frischer Tupfer goldene Politur. Genau die Politur, mit der Gold Standard seinen Schneebesen poliert."]] },
       { id: "farbe", ort: "promenade", ab: 1, x: 22, y: 76, r: 6, icon: "🎨", gr: 1.6, extra: true, gibt: "farbe", text: [["noir", 0, "Frische Farbe. Dough Vinci war hier. Das ist allerdings keine Überraschung."]] },
-      { id: "lieferschein", ort: "werkstatt", ab: 2, x: 24, y: 50, r: 6, icon: "📄", gr: 1.8, gibt: "lieferschein", text: [["noir", 2, "Ein Lieferschein: «7 Kisten fürs Fest, vom Café zur Werkstatt.» Unterschrieben mit einem Kaffeefleck."]] },
-      { id: "kisten", ort: "werkstatt", ab: 3, x: 88, y: 74, r: 8, icon: "📦", gr: 3, gibt: "kiste",
+      { id: "lieferschein", ort: "werkstatt", ab: 2, x: 26, y: 37, r: 6, icon: "📄", gr: 1.8, gibt: "lieferschein", text: [["noir", 2, "Ein Lieferschein: «7 Kisten fürs Fest, vom Café zur Werkstatt.» Unterschrieben mit einem Kaffeefleck."]] },
+      { id: "kisten", ort: "werkstatt", ab: 3, x: 92, y: 82, r: 8, icon: "📦", gr: 3, gibt: "kiste",
         text: [["noir", 2, "Sieben Kisten. Gold Standard hat gesagt, wie seine Café-Kisten aussehen. Welche ist es?"]],
         raetsel: { typ: "original", art: "kiste", titel: "Die richtige Kiste", aufgabe: "Welche Kiste kommt aus dem Café?",
           beschreibung: ["Café-Kisten haben einen Stempel mit einer Tasse.", "Sie sind mit roter Schnur verschnürt.", "Heute war es die Nummer 3.", "Der Deckel ist zugeklebt."],
           ziel: [2, 0, 0, 1], kandidaten: [[1, 0, 0, 1], [2, 1, 0, 1], [2, 0, 0, 1], [2, 0, 1, 1], [2, 0, 0, 0]], richtig: 2 },
-        nachher: [["noir", 3, "Kiste Nummer drei. Durch einen Spalt glitzert etwas Blaues."], ["noir", 2, "Ich öffne sie erst, wenn alle dabei sind. Beweise sind für alle da."]] }
+        nachher: [["noir", 3, "Kiste Nummer drei. Durch einen Spalt glitzert etwas Goldenes."], ["noir", 2, "Ich öffne sie erst, wenn alle dabei sind. Beweise sind für alle da."]] }
     ],
     schritte: [
       { titel: "Der Tatort", ort: "cafe", ziel: "Sprich mit Gold Standard und untersuche die Café-Terrasse mit der Lupe.", fertig: ["gs1", "b:staub", "b:kruemel"],
         tipp: [{ wenn: "gs1", t: "Sprich zuerst mit Gold Standard." }, { wenn: "b:staub", t: "Auf dem runden Tisch ist etwas im Zuckerstaub. Die Lupe glänzt golden, wenn du nah dran bist." }, { t: "Schau auf den Boden. Wer krümelt hier so?" }] },
       { titel: "Der erste Verdacht", ort: "promenade", ziel: "Dough Vinci malt auf der Promenade. Frag ihn aus und such Spuren. Dann verbinde zwei passende Karten an der Ermittlungswand.",
         start: [["noir", 0, "Gold Standard verdächtigt Dough Vinci. Ich gehe zur Promenade. Mit der Karte komme ich überall hin."]],
-        fertig: ["rb1", "b:faden", "b:getragen"],
-        tipp: [{ wenn: "rb1", t: "Frag Dough Vinci, was er im Café gesehen hat." }, { wenn: "b:faden", t: "Am Boden der Promenade liegt etwas Blaues." }, { t: "Öffne die Wand (🧶). Der blaue Faden und der Abdruck im Zuckerstaub gehören zusammen." }] },
+        fertig: ["rb1", "b:politur", "b:getragen"],
+        tipp: [{ wenn: "rb1", t: "Frag Dough Vinci, was er im Café gesehen hat." }, { wenn: "b:politur", t: "Am Boden der Promenade glänzt etwas Goldenes." }, { t: "Öffne die Wand (🧶). Der Goldpolitur-Tupfer und der Abdruck im Zuckerstaub gehören zusammen." }] },
       { titel: "Biscoff erinnert sich … fast", ort: "werkstatt", ziel: "Biscoff Break hat die Kisten in die Werkstatt gebracht. Frag ihn nach seinem Morgen.",
         fertig: ["zeit1", "b:lieferschein", "b:kistenidee"],
         tipp: [{ wenn: "zeit1", t: "Frag Biscoff nach seinem Morgen und ordne seine Zettel." }, { wenn: "b:lieferschein", t: "Auf der Werkbank links liegt Papier." }, { t: "An der Wand: Biscoffs Morgen und Dough Vincis Erinnerung passen zusammen." }] },
       { titel: "Die richtige Kiste", ort: "werkstatt", ziel: "Sieben Kisten. In einer steckt die Wahrheit. Untersuche den Kistenstapel.", fertig: ["b:kiste"],
         tipp: "Der Kistenstapel steht rechts unten. Vergleiche jede Kiste mit der Beschreibung." },
-      { titel: "Die Auflösung", ort: "werkstatt", ziel: "Gold Standard ist da. Erkläre, was mit der Rosette passiert ist (⚖️ Auflösen).", anklage: true,
+      { titel: "Die Auflösung", ort: "werkstatt", ziel: "Gold Standard ist da. Erkläre, was mit dem Schneebesen passiert ist (⚖️ Auflösen).", anklage: true,
         start: [["erz", 0, "Gold Standard kommt in die Werkstatt geeilt."]],
-        tipp: "Niemand wollte sie stehlen. Zeig die Kiste und eine Karte, die erklärt, wie sie hineinkam." }
+        tipp: "Niemand wollte ihn stehlen. Zeig die Kiste und eine Karte, die erklärt, wie er hineinkam." }
     ],
     links: [
-      { a: "faden", b: "staub", gibt: "getragen", text: [["noir", 2, "Die Rosette lag auf dem Tisch. Ihr Faden liegt auf der Promenade. Rosetten haben keine Beine."], ["noir", 0, "Jemand hat sie mitgenommen. Absichtlich oder nicht."]] },
-      { a: "zeitstrahl", b: "erinnerung", gibt: "kistenidee", text: [["noir", 3, "Biscoff stapelt Kisten neben der Rosette. Die Kiste wackelt, etwas Blaues fällt hinein …"], ["noir", 1, "Die Rosette ist in einer Lieferkiste!"]] },
+      { a: "politur", b: "staub", gibt: "getragen", text: [["noir", 2, "Der Schneebesen lag auf dem Tisch. Seine frische Politur tropft auf der Promenade. Schneebesen haben keine Beine."], ["noir", 0, "Jemand hat ihn mitgenommen. Absichtlich oder nicht."]] },
+      { a: "zeitstrahl", b: "erinnerung", gibt: "kistenidee", text: [["noir", 3, "Biscoff stapelt Kisten neben dem Schneebesen. Die Kiste wackelt, etwas Goldenes fällt hinein …"], ["noir", 1, "Der Schneebesen ist in einer Lieferkiste!"]] },
       { a: "a_dv", b: "erinnerung", gibt: null, text: [["noir", 2, "Dough Vinci hat wirklich nur Kaffee getrunken. Das ist … ungewohnt."]] }
     ],
     falschLinks: [{ a: "a_gs", b: "a_dv", text: "Gold Standard sagt, Dough Vinci war da. Dough Vinci sagt, er war da. Das ist kein Widerspruch. Das ist einfach … wahr." }],
@@ -158,30 +163,30 @@
         { zeit: "8:30", x: 22, text: "Dough Vinci betritt das Café. Er will nur einen Kaffee." },
         { zeit: "8:31", x: 40, text: "Biscoff Break stapelt Kisten auf dem Tisch. Viel zu hoch. Die oberste wackelt …" },
         { zeit: "8:31", x: 46, aktion: { text: "Hilf Dough Vinci, die wackelnde Kiste aufzufangen: Leertaste (oder antippen), wenn der Kreis im grünen Feld ist!", symbol: "📦", leer: "Auffangen!" }, text: "Schnell!" },
-        { zeit: "8:32", x: 46, text: "Gefangen! Aber aus der Kiste rutscht etwas Blaues. Biscoff stopft es zurück, ohne hinzuschauen.", textDaneben: "Plumps! Die Kiste fällt. Biscoff packt alles schnell wieder ein, auch etwas Blaues vom Tisch." },
+        { zeit: "8:32", x: 46, text: "Gefangen! Aber aus der Kiste rutscht etwas Goldenes. Biscoff stopft es zurück, ohne hinzuschauen.", textDaneben: "Plumps! Die Kiste fällt. Biscoff packt alles schnell wieder ein, auch etwas Goldenes vom Tisch." },
         { zeit: "8:45", x: 60, text: "Dann trägt Biscoff alle Kisten fort. Dough Vinci trinkt seinen Kaffee. Kunst muss warten." }
-      ], danach: [["noir", 2, "Dough Vinci hat also gesehen, wie etwas Blaues in einer Kiste verschwand."], ["noir", 0, "Und er war es nicht. Das ist … ungewohnt."]], setzt: "rb1", gibt: "erinnerung" }
+      ], danach: [["noir", 2, "Dough Vinci hat also gesehen, wie etwas Goldenes in einer Kiste verschwand."], ["noir", 0, "Und er war es nicht. Das ist … ungewohnt."]], setzt: "rb1", gibt: "erinnerung" }
     },
     anklage: {
-      frage: "Was ist mit der Rosette passiert?",
+      frage: "Was ist mit dem Schneebesen passiert?",
       optionen: [
-        { t: "Dough Vinci hat sie gestohlen.", f: "Eine interessante Theorie. Jetzt fehlen nur noch die Beweise. Dough Vinci hat nur Kaffee getrunken." },
-        { t: "Biscoff Break hat sie gestohlen.", f: "Gestohlen? Biscoff kann sich ja nicht einmal merken, wo er seine Tasse hinstellt. Das war keine Absicht." },
-        { t: "Niemand hat sie gestohlen. Biscoff hat sie aus Versehen in eine Lieferkiste gepackt." },
-        { t: "Gold Standard hat sie gar nicht auf den Tisch gelegt.", f: "Der Abdruck im Zuckerstaub sagt etwas anderes. Sie lag dort." }
+        { t: "Dough Vinci hat ihn gestohlen.", f: "Eine interessante Theorie. Jetzt fehlen nur noch die Beweise. Dough Vinci hat nur Kaffee getrunken." },
+        { t: "Biscoff Break hat ihn gestohlen.", f: "Gestohlen? Biscoff kann sich ja nicht einmal merken, wo er seine Tasse hinstellt. Das war keine Absicht." },
+        { t: "Niemand hat ihn gestohlen. Biscoff hat ihn aus Versehen in eine Lieferkiste gepackt." },
+        { t: "Gold Standard hat ihn gar nicht auf den Tisch gelegt.", f: "Der Abdruck im Zuckerstaub sagt etwas anderes. Er lag dort." }
       ],
       richtig: 2, alle: ["kiste"], eins: ["zeitstrahl", "erinnerung", "kistenidee", "a_bb"]
     },
     ende: {
       zeilen: [
-        ["erz", 0, "Choc Noir öffnet Kiste Nummer drei. Zwischen Girlanden und Papierherzen: die blaue Rosette."],
-        ["gs", 1, "Meine Rosette! Sie glänzt noch!"],
-        ["gs", 2, "Ich war mir so sicher, dass jemand sie gestohlen hat."],
+        ["erz", 0, "Choc Noir öffnet Kiste Nummer drei. Zwischen Girlanden und Papierherzen: der goldene Schneebesen."],
+        ["gs", 1, "Mein Schneebesen! Er glänzt noch!"],
+        ["gs", 2, "Ich war mir so sicher, dass jemand ihn gestohlen hat."],
         ["noir", 1, "Sicher sein ist gut. Nachschauen ist besser."],
         ["bb", 3, "Tut mir leid. Ich dachte wirklich, das ist Deko."],
-        ["gs", 0, "Schon gut. Sie sieht ja auch aus wie die beste Deko der Welt."],
+        ["gs", 0, "Schon gut. Er sieht ja auch aus wie die beste Deko der Welt."],
         ["noir", 1, "Fall abgeschlossen. Bis Dough Vinci wieder eine Idee hat."]],
-      werkzeug: "kamera", fazit: "Niemand hat die Rosette gestohlen. Manchmal ist die einfachste Erklärung die richtige."
+      werkzeug: "kamera", fazit: "Niemand hat den Schneebesen gestohlen. Manchmal ist die einfachste Erklärung die richtige."
     }
   },
 
@@ -212,14 +217,14 @@
       skizze: { name: "Zerrissene Skizze", icon: "📐", art: "foto", text: "Ein Entwurf des Bildes, mit Lineal gezeichnet. Darauf steht: «Entwurf Nr. 7 – perfekt?»" },
       schuhvergleich: { name: "Spurenvergleich", icon: "👞", art: "foto", text: "Der Abdruck vor der Wand passt genau zu Gold Standards Schuhen." }
     },
-    deko: [{ ort: "festplatz", x: 25, y: 14, w: 50, html: GRAFFITI }],
+    deko: [{ ort: "festplatz", x: 36, y: 14.6, w: 28, html: FESTWAND }, { ort: "festplatz", x: 39.6, y: 20.4, w: 20.8, html: GRAFFITI }],
     personen: [
-      { id: "dv_at", wer: "dv", ort: "atelier", x: 46, y: 97, h: 54, frame: 2,
+      { id: "dv_at", wer: "dv", ort: "atelier", x: 46, y: 97, h: 54, bild: "cn/dough-vinci-empoert",
         gespraech: [
           { ab: 2, zeilen: [["dv", 0, "Ich helfe dir immer noch. Nur damit klar ist: Ich würde so etwas nie malen."]] },
           { zeilen: [
               ["noir", 0, "Dough Vinci. Die Festwand. Gestern Nacht."],
-              ["dv", 2, "Das da an der Festwand? Diese Farbkomposition? Bitte. Ich habe einen Ruf zu verlieren."],
+              ["dv", 5, "Das da an der Festwand? Diese Farbkomposition? Bitte. Ich habe einen Ruf zu verlieren."],
               ["dv", 0, "Gold auf Beige. Linien wie mit dem Lineal. Kein einziger Tropfen. Das ist kein Graffiti, das ist eine Einkaufsliste."],
               ["noir", 2, "Wo warst du gestern Abend?"],
               ["dv", 1, "Im Theater. Bei der Probe von Charming Churro. Frag sie."]],
@@ -264,12 +269,12 @@
       { id: "dv_end", wer: "dv", ort: "festplatz", x: 28, y: 97, h: 50, frame: 0, ab: 5, gespraech: [{ zeilen: [["dv", 1, "Ich bin gespannt. Wirklich."]] }] }
     ],
     spots: [
-      { id: "bild", ort: "festplatz", x: 50, y: 40, r: 10, gibt: "ordentlich", setzt: "verdacht", text: [["noir", 2, "Alle Linien schnurgerade. Alle Kreise perfekt rund. Kein einziger Tropfen."], ["noir", 0, "Graffiti. Nachts. Das war Dough Vinci. Fall gelöst."], ["noir", 2, "… Fast. Erst einmal sammle ich Beweise."]] },
-      { id: "farbprobe", ort: "festplatz", x: 66, y: 58, r: 5, icon: "✨", gr: 1.8, gibt: "farbprobe", text: [["noir", 2, "Eine Farbprobe von der Wand: Gold, mit Glitzer. Sie riecht nach … Vanille?"]] },
-      { id: "schuhspur", ort: "festplatz", x: 44, y: 84, r: 6, icon: "👣", gr: 2.2, gibt: "schuhspur", text: [["noir", 0, "Schuhabdrücke vor der Wand. Runde Sohle, Querstreifen. Der Spurenscanner speichert das Muster."]] },
-      { id: "lineal", ort: "festplatz", x: 80, y: 74, r: 5, icon: "📏", gr: 2, dreh: 30, gibt: "lineal", text: [["noir", 3, "Ein Lineal. Mit Goldfarbe. Wer malt Graffiti mit einem Lineal?"]] },
-      { id: "uv_wand", ort: "festplatz", x: 30, y: 62, r: 6, uv: "Entwurf 7 ✓", gr: 1.4, braucht: "uv", geheim: true, text: [["noir", 1, "Mit UV-Licht: Ganz unten an der Wand ein kleines Häkchen. «Entwurf 7 ✓». Wer hakt ein Graffiti ab?"]] },
-      { id: "regal", ort: "atelier", ab: 1, x: 10, y: 30, r: 8, gibt: "ausleihe",
+      { id: "bild", ort: "festplatz", x: 50, y: 31, r: 8, gibt: "ordentlich", setzt: "verdacht", text: [["noir", 2, "Alle Linien schnurgerade. Alle Kreise perfekt rund. Kein einziger Tropfen."], ["noir", 0, "Graffiti. Nachts. Das war Dough Vinci. Fall gelöst."], ["noir", 2, "… Fast. Erst einmal sammle ich Beweise."]] },
+      { id: "farbprobe", ort: "festplatz", x: 59, y: 39.4, r: 4.5, icon: "✨", gr: 1.8, gibt: "farbprobe", text: [["noir", 2, "Eine Farbprobe von der Wand: Gold, mit Glitzer. Sie riecht nach … Vanille?"]] },
+      { id: "schuhspur", ort: "festplatz", x: 48, y: 63, r: 6, icon: "👣", gr: 2.2, gibt: "schuhspur", text: [["noir", 0, "Schuhabdrücke vor der Wand. Runde Sohle, Querstreifen. Der Spurenscanner speichert das Muster."]] },
+      { id: "lineal", ort: "festplatz", x: 21, y: 76, r: 5, icon: "📏", gr: 2, dreh: 30, gibt: "lineal", text: [["noir", 3, "Ein Lineal. Mit Goldfarbe. Wer malt Graffiti mit einem Lineal?"]] },
+      { id: "uv_wand", ort: "festplatz", x: 41.6, y: 41.4, r: 4.5, uv: "Entwurf 7 ✓", gr: 1.4, braucht: "uv", geheim: true, text: [["noir", 1, "Mit UV-Licht: Ganz unten an der Wand ein kleines Häkchen. «Entwurf 7 ✓». Wer hakt ein Graffiti ab?"]] },
+      { id: "regal", ort: "atelier", ab: 1, x: 27, y: 27, r: 8, gibt: "ausleihe",
         text: [["noir", 0, "Dough Vincis Farbregal. Welche Farbe passt zur Probe von der Wand?"]],
         raetsel: { typ: "widerspruch", titel: "Welche Farbe war es?", frage: "Die Probe von der Wand: Gold, mit Glitzer, Vanilleduft. Welcher Platz im Regal passt?",
           fakten: ["Die Farbprobe ist goldfarben.", "Sie glitzert.", "Sie riecht nach Vanille."],
@@ -295,7 +300,7 @@
     ],
     schritte: [
       { titel: "Das Bild an der Wand", ort: "festplatz", ziel: "Untersuche das Bild an der Festwand und den Boden davor.", fertig: ["verdacht", "b:farbprobe", "b:schuhspur", "b:lineal"],
-        tipp: [{ wenn: "verdacht", t: "Schau dir zuerst das Bild in der Mitte der Wand an." }, { wenn: "b:farbprobe", t: "Rechts unten am Bild glitzert etwas." }, { wenn: "b:schuhspur", t: "Vor der Wand sind Abdrücke auf dem Boden." }, { t: "Neben dem Fass liegt noch etwas Gerades." }] },
+        tipp: [{ wenn: "verdacht", t: "Schau dir zuerst das Bild in der Mitte der Wand an." }, { wenn: "b:farbprobe", t: "Rechts unten am Bild glitzert etwas." }, { wenn: "b:schuhspur", t: "Vor der Wand sind Abdrücke auf dem Boden." }, { t: "Neben dem Blumenkasten links liegt noch etwas Gerades." }] },
       { titel: "Dough Vinci ist beleidigt", ort: "atelier", ziel: "Stell Dough Vinci im Atelier zur Rede. Prüf auch sein Farbregal.",
         start: [["noir", 0, "Ich besuche den Hauptverdächtigen. Im Atelier."]], fertig: ["dv3", "partner", "b:ausleihe"],
         tipp: [{ wenn: "dv3", t: "Sprich mit Dough Vinci." }, { wenn: "partner", t: "Frag Dough Vinci, wer denn so malt." }, { t: "Das Farbregal steht links oben." }] },
@@ -334,11 +339,11 @@
         ["gs", 3, "Ich wollte zeigen, dass ich auch Kunst kann. Perfekte Kunst. Sieben Entwürfe habe ich gemacht."],
         ["gs", 2, "Aber es ist nicht perfekt. Der Kreis oben links ist zwei Millimeter zu klein."],
         ["dv", 2, "Für einen Anfänger … gar nicht so schlecht."],
-        ["dv", 1, "Die Linien sind langweilig. Aber die Farbe ist mutig. Nächstes Mal malen wir zusammen. Ohne Lineal."],
+        ["dv", 4, "Die Linien sind langweilig. Aber die Farbe ist mutig. Nächstes Mal malen wir zusammen. Ohne Lineal."],
         ["gs", 1, "Ohne Lineal? … Na gut. Ich versuche es."],
         ["noir", 2, "Ich habe zuerst Dough Vinci verdächtigt. Die Beweise haben etwas anderes gesagt."],
         ["noir", 1, "Fall abgeschlossen. Bis Dough Vinci wieder eine Idee hat."],
-        ["dv", 2, "Diesmal war es nicht einmal meine Idee!"]],
+        ["dv", 5, "Diesmal war es nicht einmal meine Idee!"]],
       werkzeug: "uv", fazit: "Der erste Verdacht war falsch. Gut, dass Beweise mehr zählen als Vermutungen."
     }
   },
@@ -521,7 +526,7 @@
               ["erz", 0, "Sweetheart wird knallrot und schaut auf seine Füsse."]],
             gibt: "nervoes", setzt: "sh_nervoes" }
         ] },
-      { id: "dv_at", wer: "dv", ort: "atelier", x: 32, y: 97, h: 52, frame: 0, ab: 2, bis: 2,
+      { id: "dv_at", wer: "dv", ort: "atelier", x: 32, y: 97, h: 52, bild: "cn/dough-vinci-lacht", ab: 2, bis: 2,
         gespraech: [
           { zeilen: [["dv", 0, "Ein Liebesbrief? Wie romantisch. Und wie langweilig. Ich schreibe nur mit der Spraydose."]],
             fragen: [{ id: "schrift", t: "Kennst du die Handschriften der anderen?", zeilen: [["dv", 1, "Natürlich. Handschriften sind wie Pinselstriche. Ich habe von allen eine Unterschrift für meine Galerie gesammelt. Vergleich selbst."]],
@@ -548,11 +553,11 @@
     spots: [
       { id: "umschlag", ort: "theater", x: 62, y: 84, r: 6, icon: "💌", gr: 2, gibt: "umschlag", text: [["noir", 2, "Der Umschlag. Ein paar Salzkörner kleben daran. Und er riecht nach … Karamell."]] },
       { id: "uvherz", ort: "theater", x: 35, y: 28, r: 7, uv: "♥", gr: 3.4, braucht: "uv", gibt: "uvherz", text: [["noir", 1, "Mit der UV-Lampe: Auf der Pinnwand leuchtet ein kleines Herz. Frisch gemalt. Mit Geheimtinte."]] },
-      { id: "karte", ort: "bibliothek", ab: 1, x: 47, y: 56, r: 7, icon: "📇", gr: 2, gibt: "ausleihe",
+      { id: "karte", ort: "bibliothek", ab: 1, x: 50.4, y: 47, r: 6, icon: "📇", gr: 2, gibt: "ausleihe",
         text: [["noir", 0, "Die Ausleihkarte für «Geheimschriften für Anfänger». Jemand hat seinen Namen abgerissen. In Stücke."]],
         raetsel: { typ: "zettel", titel: "Die zerrissene Ausleihkarte", zeilen: ["Geheimschriften", "für Anfänger", "geliehen von: S…"], spalten: 3, reihen: 2, seed: 55, tinte: "#3A1D12" },
         nachher: [["noir", 2, "Geliehen von «S…». Der Rest fehlt. S wie … viele Möglichkeiten."]] },
-      { id: "geheimfach", ort: "bibliothek", ab: 1, x: 74, y: 38, r: 6, uv: "S ♥ C ?", gr: 1.4, braucht: "uv", geheim: true, text: [["noir", 1, "Am Globus leuchtet unter UV etwas: «S ♥ C ?». Jemand hat hier geübt. Ich notiere es nicht. Manches bleibt privat."]] },
+      { id: "geheimfach", ort: "bibliothek", ab: 1, x: 22, y: 42, r: 6, uv: "S ♥ C ?", gr: 1.4, braucht: "uv", geheim: true, text: [["noir", 1, "Am Globus leuchtet unter UV etwas: «S ♥ C ?». Jemand hat hier geübt. Ich notiere es nicht. Manches bleibt privat."]] },
       { id: "tuer", ort: "zimmer", ab: 3, x: 50, y: 45, r: 50, nicht: "angeklopft", text: [["noir", 2, "Sweethearts Zimmer. Die Tür ist angelehnt. Er ist drin, aber er hat mich noch nicht bemerkt."]],
         raetsel: { typ: "auswahl", titel: "Was tust du?", frage: "Darfst du einfach in sein Zimmer und suchen?",
           optionen: ["Einfach hineingehen und nach Beweisen suchen.", "Anklopfen und fragen, ob du reinkommen darfst.", "Durchs Fenster schauen."], richtig: 1,
@@ -564,7 +569,7 @@
         tipp: [{ wenn: "b:botschaft", t: "Sprich mit Charming Churro und lass dir den Brief zeigen." }, { wenn: "b:umschlag", t: "Auf dem Boden vor der Bühne liegt etwas." }, { t: "Schalte die UV-Lampe ein (🔦) und schau dir die Pinnwand links an." }] },
       { titel: "In der Bibliothek", ort: "bibliothek", ziel: "Wer kann Geheimschrift? Such in der Bibliothek nach dem Buch und frag Biscoff.",
         start: [["noir", 0, "Wer Geheimschrift schreibt, hat sie irgendwo gelernt. In der Bibliothek."]], fertig: ["b:ausleihe", "bb5"],
-        tipp: [{ wenn: "b:ausleihe", t: "Auf dem grossen Tisch liegt eine Karte." }, { t: "Frag Biscoff Break, wen er gesehen hat." }] },
+        tipp: [{ wenn: "b:ausleihe", t: "Auf dem runden Tisch hinten in der Mitte liegt eine Karte." }, { t: "Frag Biscoff Break, wen er gesehen hat." }] },
       { titel: "Nervös ist kein Beweis", ort: "atelier", ziel: "Sweetheart ist im Atelier. Sprich mit ihm und mit Dough Vinci. Denk an der Wand nach.",
         fertig: ["sh_nervoes", "b:kein_beweis", "b:handschrift"],
         tipp: [{ wenn: "sh_nervoes", t: "Sprich mit Sweetheart." }, { wenn: "b:kein_beweis", t: "An der Wand: Was beweist Sweethearts Nervosität eigentlich? Verbinde sie mit der Botschaft." }, { t: "Dough Vinci kennt alle Handschriften." }] },
@@ -632,15 +637,15 @@
       requisiten: { name: "Requisitenkiste", icon: "🎭", art: "objekt", text: "«Requisiten für: Der Meisterdieb». Darin: pinke Pinsel, Schablonen, Karten mit «DV» und Bühnenschminke." },
       a_cc: { name: "Aussage Charming Churro", icon: "💬", art: "aussage", text: "«Ich wollte testen, ob meine Requisiten echt genug aussehen. Und wer merkt das am besten? Der beste Detektiv der Stadt!»" }
     },
-    deko: [{ ort: "museum", x: 4, y: 26.5, w: 4.6, html: SCHNURRBART }],
+    deko: [{ ort: "museum", x: 34, y: 36.5, w: 1.8, html: SCHNURRBART }],
     personen: [
-      { id: "dv_at", wer: "dv", ort: "atelier", x: 46, y: 97, h: 54, frame: 3,
+      { id: "dv_at", wer: "dv", ort: "atelier", x: 46, y: 97, h: 54, bild: "cn/dough-vinci-empoert",
         gespraech: [
           { ab: 2, zeilen: [["dv", 2, "Hast du den Fälscher schon? Ich will ihm persönlich erklären, wie man einen Schnurrbart malt."]] },
           { zeilen: [
               ["noir", 0, "Dough Vinci. Die Büste. Der Schnurrbart. Der Pinsel. Deine Unterschrift."],
-              ["dv", 3, "Ein Schnurrbart? In Pink? Auf einer Marmorbüste? Das ist … das ist künstlerisch so billig!"],
-              ["dv", 2, "Jemand imitiert meinen Stil. Und zwar schlecht. Das ist eine Beleidigung!"]],
+              ["dv", 5, "Ein Schnurrbart? In Pink? Auf einer Marmorbüste? Das ist … das ist künstlerisch so billig!"],
+              ["dv", 5, "Jemand imitiert meinen Stil. Und zwar schlecht. Das ist eine Beleidigung!"]],
             gibt: "a_dv", setzt: "dv6",
             fragen: [{ id: "sig", t: "Zeig mir deine echte Unterschrift.", zeilen: [["dv", 0, "Gern. Ich unterschreibe immer gleich. Ich habe Standards. Hier sind ein paar Proben, aber nur eine ist von mir."], ["dv", 1, "Meine: «DV». Mit Kringel. Rosa Tropfen. Unterstrichen, natürlich."]],
               raetsel: { typ: "original", art: "signatur", titel: "Die echte Unterschrift", aufgabe: "Welche Unterschrift ist wirklich von Dough Vinci?",
@@ -662,12 +667,12 @@
         ] }
     ],
     spots: [
-      { id: "pinsel", ort: "museum", x: 12, y: 66, r: 6, icon: "🖌️", gr: 2, dreh: -30, gibt: "pinsel", text: [["noir", 2, "Ein pinker Pinsel. Er sieht ganz neu aus. Kein einziger alter Farbfleck am Griff."]] },
-      { id: "signatur", ort: "museum", x: 32, y: 56, r: 6, icon: "🃏", gr: 2, gibt: "signatur", text: [["noir", 0, "Eine Karte auf der Bank. Unterschrieben: «DV». Wie praktisch."]] },
-      { id: "spuren", ort: "museum", x: 52, y: 82, r: 7, icon: "👣", gr: 2.2, gibt: "pinkspur", text: [["noir", 2, "Pinke Fussspuren Richtung Ausgang. Alle genau gleich gross. Seltsam ordentlich."]] },
+      { id: "pinsel", ort: "museum", x: 8, y: 46.5, r: 6, icon: "🖌️", gr: 2, dreh: -30, gibt: "pinsel", text: [["noir", 2, "Ein pinker Pinsel. Er sieht ganz neu aus. Kein einziger alter Farbfleck am Griff."]] },
+      { id: "signatur", ort: "museum", x: 20.6, y: 55.6, r: 6, icon: "🃏", gr: 2, gibt: "signatur", text: [["noir", 0, "Eine Karte auf der Bank. Unterschrieben: «DV». Wie praktisch."]] },
+      { id: "spuren", ort: "museum", x: 50, y: 80, r: 7, icon: "👣", gr: 2.2, gibt: "pinkspur", text: [["noir", 2, "Pinke Fussspuren Richtung Ausgang. Alle genau gleich gross. Seltsam ordentlich."]] },
       { id: "schablone", ort: "museum", x: 68, y: 88, r: 6, uv: "▭ ▭ ▭", gr: 1.6, braucht: "uv", gibt: "schablone", text: [["noir", 3, "Unter UV-Licht: Klebeband-Reste auf dem Boden. Die Spuren wurden mit einer Schablone gemacht!"]] },
-      { id: "buste", ort: "museum", x: 6, y: 30, r: 6, extra: true, text: [["noir", 1, "Der Schnurrbart. Bei genauem Hinsehen: Er glänzt wie Schminke, nicht wie Farbe."]], setzt: "schminke" },
-      { id: "pinselkrug", ort: "atelier", ab: 1, x: 17, y: 60, r: 7, gibt: "alte_pinsel", text: [["noir", 0, "Dough Vincis Pinsel. Alle alt, voller Farbe. In jeden ist sein Name eingeritzt."]] },
+      { id: "buste", ort: "museum", x: 34.6, y: 36, r: 5, extra: true, text: [["noir", 1, "Der Schnurrbart. Bei genauem Hinsehen: Er glänzt wie Schminke, nicht wie Farbe."]], setzt: "schminke" },
+      { id: "pinselkrug", ort: "atelier", ab: 1, x: 92.6, y: 74, r: 7, gibt: "alte_pinsel", text: [["noir", 0, "Dough Vincis Pinsel. Alle alt, voller Farbe. In jeden ist sein Name eingeritzt."]] },
       { id: "spur_prom", ort: "promenade", ab: 2, x: 52, y: 84, r: 7, icon: "👣", gr: 2, gibt: "route",
         text: [["noir", 0, "Hier sind die pinken Spuren wieder. Mit der Ermittlungskarte zeichne ich ihren Weg nach."]],
         raetsel: { typ: "route", titel: "Der Weg der pinken Spuren", start: "museum", orte: ["museum", "cafe", "atelier", "theater", "festplatz", "bibliothek", "werkstatt"],
@@ -681,7 +686,7 @@
         tipp: [{ wenn: "b:pinsel", t: "Auf der Vitrine links liegt etwas." }, { wenn: "b:signatur", t: "Auf der roten Bank liegt eine Karte." }, { wenn: "b:pinkspur", t: "Schau auf den Boden in der Mitte." }, { t: "Schalte die UV-Lampe ein und schau dir den Boden rechts an." }] },
       { titel: "Dough Vinci ist empört", ort: "atelier", ziel: "Frag Dough Vinci im Atelier. Vergleiche seine echte Unterschrift und seine Pinsel. Denk an der Wand nach.",
         start: [["noir", 2, "Alles zeigt auf Dough Vinci. Fast zu schön, um wahr zu sein."]], fertig: ["dv6", "b:falsch_pinsel", "b:falsch_signatur"],
-        tipp: [{ wenn: "dv6", t: "Sprich mit Dough Vinci." }, { wenn: "b:echt", t: "Frag Dough Vinci nach seiner echten Unterschrift." }, { wenn: "b:alte_pinsel", t: "Links steht ein Krug mit Pinseln." }, { wenn: "b:falsch_pinsel", t: "An der Wand: Der pinke Pinsel und Dough Vincis Pinsel passen nicht zusammen." }, { t: "An der Wand: Die Karte mit «DV» und die echte Unterschrift vergleichen." }] },
+        tipp: [{ wenn: "dv6", t: "Sprich mit Dough Vinci." }, { wenn: "b:echt", t: "Frag Dough Vinci nach seiner echten Unterschrift." }, { wenn: "b:alte_pinsel", t: "Rechts unten steht ein Krug mit Pinseln." }, { wenn: "b:falsch_pinsel", t: "An der Wand: Der pinke Pinsel und Dough Vincis Pinsel passen nicht zusammen." }, { t: "An der Wand: Die Karte mit «DV» und die echte Unterschrift vergleichen." }] },
       { titel: "Die Spur durch die Stadt", ort: "promenade", ziel: "Die pinken Spuren führen durch die Stadt. Zeichne ihren Weg mit der Ermittlungskarte nach.", fertig: ["b:route"],
         start: [["noir", 0, "Die Spuren gehen auch draussen weiter. Ich folge ihnen."]], tipp: "Auf der Promenade, unten in der Mitte, sind wieder Spuren." },
       { titel: "Im Theater", ort: "theater", ziel: "Die Spuren enden im Theater. Such dort weiter.", fertig: ["b:requisiten", "cc6"],
@@ -714,7 +719,7 @@
         ["dv", 2, "Aber die Unterschrift: nächstes Mal mit Kringel. Und unterstrichen. Ich habe Standards."],
         ["noir", 2, "Am Anfang habe ich nur gesehen, was ich sehen wollte. Die Wahrheit war wichtiger, als recht zu haben."],
         ["noir", 1, "Fall abgeschlossen. Bis Dough Vinci wieder eine Idee hat."],
-        ["dv", 3, "Diesmal hatte jemand anders die Idee! Ich bin hier das Opfer!"],
+        ["dv", 5, "Diesmal hatte jemand anders die Idee! Ich bin hier das Opfer!"],
         ["noir", 1, "Notiert."]],
       werkzeug: "geraeusch", fazit: "Zu viele Beweise auf einmal können auch eine falsche Fährte sein."
     }
@@ -737,25 +742,25 @@
       rillen: { name: "Rillen im Boden", icon: "〰️", art: "objekt", text: "Unter dem Bild: feine Rillen im Boden. Wie Schienen." },
       schild: { name: "Kleines Schild", icon: "🔖", art: "objekt", text: "«Sicherheitssystem N.O.I.R. – bei Alarm wird das wertvollste Bild gesichert.»" },
       gaestebuch: { name: "Das Gästebuch", icon: "▦", art: "foto", text: "Gold Standard 21 Uhr, Charming Churro 22 Uhr, Biscoff Break 23 Uhr, Dough Vinci Mitternacht." },
-      a_bb: { name: "Aussage Biscoff Break", icon: "💬", art: "aussage", text: "«Um 23 Uhr habe ich meinen Becher kurz auf einen roten Knopf beim Kristall gestellt.»" },
+      a_bb: { name: "Aussage Biscoff Break", icon: "💬", art: "aussage", text: "«Um 23 Uhr habe ich meinen Becher kurz auf einen roten Knopf bei der Keks-Statue gestellt.»" },
       alarm: { name: "Schluss: Der Alarm", icon: "🧠", art: "schluss", text: "Biscoffs Becher hat den Alarm des Sicherheitssystems ausgelöst." },
       bauplan: { name: "Der Bauplan", icon: "📐", art: "foto", text: "Sicherheitssystem N.O.I.R. Bei Alarm fährt das wertvollste Bild in ein Geheimfach im Boden. Erfinder: Choc Noir." },
       fach: { name: "Schluss: Das Geheimfach", icon: "🧠", art: "schluss", text: "Die Rillen sind Schienen. Das Bild ist ins Geheimfach unter dem Boden gefahren." },
       fach_offen: { name: "Klopfzeichen", icon: "🎧", art: "foto", text: "Das richtige Klopfmuster öffnet die Klappe im Boden." },
       bild: { name: "Die Sternennacht", icon: "🌌", art: "objekt", text: "Unversehrt im Geheimfach. Gut gesichert. Sehr gut sogar." }
     },
-    deko: [{ ort: "museum", x: 78.4, y: 32.5, w: 9.2, html: LEERER_RAHMEN, nicht: "zurueck" }],
+    deko: [{ ort: "museum", x: 87.6, y: 20.8, w: 7.6, html: LEERER_RAHMEN, nicht: "zurueck" }, { ort: "museum", x: 87.6, y: 20.8, w: 7.6, html: STERNENNACHT, wenn: "zurueck" }],
     personen: [
-      { id: "gs_mu", wer: "gs", ort: "museum", x: 60, y: 92, h: 40, frame: 3,
+      { id: "gs_mu", wer: "gs", ort: "museum", x: 31, y: 93, h: 36, frame: 3,
         gespraech: [
           { ab: 1, zeilen: [["gs", 2, "Morgen um zehn kommen die Gäste. Bitte beeil dich. Aber gründlich. Aber schnell."]] },
           { zeilen: [
               ["gs", 2, "Um 22 Uhr war die Sternennacht noch da. Ich habe es auf meiner Liste abgehakt! Und jetzt …"],
               ["noir", 0, "Jetzt ist sie weg. Wer war heute Abend im Museum?"],
-              ["gs", 0, "Alle haben sich ins Gästebuch eingetragen. Es liegt links in der Vitrine. Aber ohne Uhrzeit, nur mit Hinweisen. Ich hatte keinen Stift mit Uhr."]],
+              ["gs", 0, "Alle haben sich ins Gästebuch eingetragen. Es liegt rechts in der Vitrine. Aber ohne Uhrzeit, nur mit Hinweisen. Ich hatte keinen Stift mit Uhr."]],
             gibt: "a_gs", setzt: "gs7" }
         ] },
-      { id: "dv_mu", wer: "dv", ort: "museum", x: 36, y: 93, h: 44, frame: 0,
+      { id: "dv_mu", wer: "dv", ort: "museum", x: 15, y: 95, h: 40, frame: 0,
         gespraech: [
           { ab: 1, zeilen: [["dv", 0, "Ich helfe dir. Ausnahmsweise. Die Sternennacht ist mein Lieblingsbild."]] },
           { zeilen: [
@@ -766,26 +771,26 @@
             setzt: "partner",
             fragen: [{ id: "auge", t: "Was fällt einem Künstler hier auf?", zeilen: [["dv", 0, "Der Rahmen. Niemand nimmt ein Bild aus dem Rahmen, ohne ihn zu zerkratzen. Ausser … es ging von selbst."]] }] }
         ] },
-      { id: "bb_mu", wer: "bb", ort: "museum", x: 84, y: 94, h: 40, frame: 0, ab: 1,
+      { id: "bb_mu", wer: "bb", ort: "museum", x: 46, y: 92, h: 34, frame: 0, ab: 1,
         gespraech: [
           { zeilen: [["bb", 1, "Hallo! Ich habe gehört, hier ist etwas los. Ich war vorhin auch schon da!"]],
-            fragen: [{ id: "becher", t: "Was hast du um 23 Uhr hier gemacht?", wenn: "b:gaestebuch", zeilen: [["bb", 0, "Ich wollte die Bilder anschauen. Mit Kaffee."], ["bb", 2, "Ich habe meinen Becher kurz abgestellt. Auf so einem roten Knopf beim Kristall. Der hat so schön gepasst."], ["noir", 3, "Ein roter Knopf."]], gibt: "a_bb", setzt: "bb7" }] }
+            fragen: [{ id: "becher", t: "Was hast du um 23 Uhr hier gemacht?", wenn: "b:gaestebuch", zeilen: [["bb", 0, "Ich wollte die Bilder anschauen. Mit Kaffee."], ["bb", 2, "Ich habe meinen Becher kurz abgestellt. Auf so einem roten Knopf bei der Keks-Statue. Der hat so schön gepasst."], ["noir", 3, "Ein roter Knopf."]], gibt: "a_bb", setzt: "bb7" }] }
         ] },
       { id: "dv_bib", wer: "dv", ort: "bibliothek", x: 84, y: 98, h: 50, frame: 3, ab: 2,
         gespraech: [{ zeilen: [["dv", 1, "Dein Bauplan? Du hast das System gebaut und vergessen? Das muss ich malen. Sofort."], ["noir", 0, "Wehe."]] }] }
     ],
     spots: [
-      { id: "rahmen", ort: "museum", x: 83, y: 41, r: 7, gibt: "rahmen", text: [["noir", 2, "Der Rahmen hängt noch. Kein Kratzer. Keine Spur von Gewalt."], ["noir", 0, "Als hätte sich das Bild einfach in Luft aufgelöst."]] },
-      { id: "rillen", ort: "museum", x: 84, y: 66, r: 6, icon: "〰️", gr: 1.6, gibt: "rillen", text: [["noir", 2, "Unter dem Bild: feine Rillen im Boden. Wie Schienen."]] },
-      { id: "schild", ort: "museum", x: 74, y: 55, r: 5, icon: "🔖", gr: 1.4, gibt: "schild", text: [["noir", 0, "Ein kleines Schild beim Kristall: «Sicherheitssystem N.O.I.R. – bei Alarm wird das wertvollste Bild gesichert.»"], ["noir", 2, "N.O.I.R. Den Namen habe ich schon einmal gehört. Irgendwo."]] },
-      { id: "dino", ort: "museum", x: 90, y: 24, r: 6, uv: "Hier war ich! BB", gr: 1.3, braucht: "uv", geheim: true, text: [["noir", 1, "UV-Licht an der Wand beim Wellenbild: «Hier war ich! BB». Biscoff hat mit Geheimtinte unterschrieben. Wenigstens ehrlich."]] },
-      { id: "gaestebuch", ort: "museum", ab: 1, x: 10, y: 68, r: 7, icon: "📖", gr: 1.6, gibt: "gaestebuch",
+      { id: "rahmen", ort: "museum", x: 91.4, y: 30, r: 7, gibt: "rahmen", text: [["noir", 2, "Der Rahmen hängt noch. Kein Kratzer. Keine Spur von Gewalt."], ["noir", 0, "Als hätte sich das Bild einfach in Luft aufgelöst."]] },
+      { id: "rillen", ort: "museum", x: 81.4, y: 63, r: 6, icon: "〰️", gr: 1.6, gibt: "rillen", text: [["noir", 2, "Unter dem Bild: feine Rillen im Boden. Wie Schienen."]] },
+      { id: "schild", ort: "museum", x: 59, y: 61, r: 5, icon: "🔖", gr: 1.4, gibt: "schild", text: [["noir", 0, "Ein kleines Schild bei der Keks-Statue: «Sicherheitssystem N.O.I.R. – bei Alarm wird das wertvollste Bild gesichert.»"], ["noir", 2, "N.O.I.R. Den Namen habe ich schon einmal gehört. Irgendwo."]] },
+      { id: "dino", ort: "museum", x: 27, y: 24, r: 6, uv: "Hier war ich! BB", gr: 1.3, braucht: "uv", geheim: true, text: [["noir", 1, "UV-Licht an der Säule neben dem Stadtbild: «Hier war ich! BB». Biscoff hat mit Geheimtinte unterschrieben. Wenigstens ehrlich."]] },
+      { id: "gaestebuch", ort: "museum", ab: 1, x: 93.4, y: 58, r: 7, icon: "📖", gr: 1.6, gibt: "gaestebuch",
         text: [["noir", 0, "Das Gästebuch. Keine Uhrzeiten. Nur Hinweise. Typisch."]],
         raetsel: { typ: "gitter", titel: "Wer kam wann?", kat: "Uhrzeit", zeilen: ["Gold Standard", "Charming Churro", "Biscoff Break", "Dough Vinci"], spalten: ["21 Uhr", "22 Uhr", "23 Uhr", "Mitternacht"],
           hinweise: ["Gold Standard kam früher als alle anderen.", "Dough Vinci kam genau eine Stunde nach Biscoff Break.", "Charming Churro kam nicht um Mitternacht."],
           loesung: [0, 1, 2, 3] },
         nachher: [["noir", 2, "Um 22 Uhr war das Bild noch da. Danach kamen Biscoff um 23 Uhr und Dough Vinci um Mitternacht."]] },
-      { id: "bauplan", ort: "bibliothek", ab: 2, x: 52, y: 56, r: 7, icon: "📐", gr: 2, gibt: "bauplan",
+      { id: "bauplan", ort: "bibliothek", ab: 2, x: 50.4, y: 47, r: 6, icon: "📐", gr: 2, gibt: "bauplan",
         text: [["noir", 0, "In der Abteilung «Museumstechnik» liegt ein zerrissener Plan. Er riecht nach … meinem Büro."]],
         raetsel: { typ: "zettel", titel: "Der zerrissene Bauplan", spalten: 3, reihen: 3, seed: 77, zeichnung: function (x, W, H) {
           x.fillStyle = "#DDE8F5"; x.fillRect(0, 0, W, H);
@@ -796,11 +801,11 @@
           x.strokeStyle = "#C8392D"; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(105, 90); x.lineTo(105, 140); x.stroke(); x.setLineDash([]);
         } },
         nachher: [["noir", 3, "«System N.O.I.R. Saal 3: Geheimfach im Boden. Klopfzeichen …» Unterschrift: C. N."], ["noir", 3, "Das … ist meine Handschrift."], ["noir", 2, "Ich habe das System vor zwei Jahren gebaut. Und dann vergessen, wie gründlich es ist."]] },
-      { id: "klopfen", ort: "museum", ab: 3, x: 84, y: 76, r: 7, icon: "🎧", gr: 1.8, gibt: "fach_offen",
+      { id: "klopfen", ort: "museum", ab: 3, x: 79, y: 72, r: 7, icon: "🎧", gr: 1.8, gibt: "fach_offen",
         text: [["noir", 0, "Der Geräuschdetektor hört: Hier klingt der Boden hohl. Jetzt das Klopfzeichen aus dem Bauplan."]],
         raetsel: { typ: "ton", titel: "Das Klopfzeichen", folge: [0, 2, 2, 1, 3], text: "Hör dir das Klopfzeichen an und klopf es nach: Glocke, Schritte, Schritte, Tür, Pfiff. Mit den Pfeiltasten oder durch Antippen." },
         nachher: [["erz", 0, "Klack. Eine Klappe im Boden springt auf. Darunter: ein Zahlenschloss mit Buchstaben."]] },
-      { id: "schloss", ort: "museum", ab: 3, wenn: "b:fach_offen", x: 74, y: 84, r: 6, icon: "🔒", gr: 1.8, gibt: "bild",
+      { id: "schloss", ort: "museum", ab: 3, wenn: "b:fach_offen", x: 74, y: 82, r: 6, icon: "🔒", gr: 1.8, gibt: "bild",
         text: [["noir", 2, "Das Schloss will ein Passwort. Ich habe es selbst ausgedacht. Hoffentlich war ich damals schlau."], ["dv", 1, "Lass mich raten: Es ist dein Name."]],
         raetsel: { typ: "code", art: "verschiebung", schritt: 2, wort: "MASKE", titel: "Das Passwort", extra: "Auf dem Schloss steht: «Verschlüsselt. Jeder Buchstabe 2 weiter.»" },
         nachher: [["noir", 1, "«MASKE». Nicht mein Name. Ha."], ["dv", 2, "Fast dein Name."], ["erz", 0, "Die Klappe gleitet zur Seite. Darin liegt, gut gepolstert, die Sternennacht."]] }
@@ -808,14 +813,14 @@
     schritte: [
       { titel: "Ein leerer Rahmen", ort: "museum", ziel: "Sprich mit Gold Standard und Dough Vinci. Untersuche den leeren Rahmen und den Boden darunter.",
         fertig: ["gs7", "partner", "b:rahmen", "b:rillen", "b:schild"],
-        tipp: [{ wenn: "gs7", t: "Sprich mit Gold Standard." }, { wenn: "partner", t: "Sprich mit Dough Vinci." }, { wenn: "b:rahmen", t: "Der leere Rahmen hängt rechts an der Wand." }, { wenn: "b:rillen", t: "Schau auf den Boden unter dem Rahmen." }, { t: "Beim Kristall unter der Glasglocke steht ein kleines Schild." }] },
+        tipp: [{ wenn: "gs7", t: "Sprich mit Gold Standard." }, { wenn: "partner", t: "Sprich mit Dough Vinci." }, { wenn: "b:rahmen", t: "Der leere Rahmen hängt rechts an der Wand." }, { wenn: "b:rillen", t: "Schau auf den Boden unter dem Rahmen." }, { t: "Bei der grossen Keks-Statue in der Mitte steht ein kleines Schild." }] },
       { titel: "Das Gästebuch", ort: "museum", ziel: "Finde heraus, wer wann im Museum war. Frag dann Biscoff, der plötzlich auch hier ist.",
         start: [["erz", 0, "Die Tür quietscht. Biscoff Break schaut herein."]], fertig: ["b:gaestebuch", "bb7"],
-        tipp: [{ wenn: "b:gaestebuch", t: "Das Gästebuch liegt in der Vitrine links." }, { t: "Frag Biscoff, was er um 23 Uhr gemacht hat." }] },
+        tipp: [{ wenn: "b:gaestebuch", t: "Das Gästebuch liegt in der Vitrine rechts." }, { t: "Frag Biscoff, was er um 23 Uhr gemacht hat." }] },
       { titel: "Ein Plan in der Bibliothek", ort: "bibliothek", ziel: "Verbinde an der Wand Biscoffs Becher mit dem Schild. Dann such in der Bibliothek nach Plänen des Museums.",
         start: [["dv", 0, "Wer ein Museum baut, hinterlässt Pläne. Wer Pläne hat, hat eine Bibliothek. Ich bin genial."], ["noir", 2, "Gelegentlich."]],
         fertig: ["b:alarm", "b:bauplan", "b:fach"],
-        tipp: [{ wenn: "b:alarm", t: "An der Wand: Biscoffs Aussage und das Schild beim Kristall gehören zusammen." }, { wenn: "b:bauplan", t: "Auf dem runden Tisch in der Bibliothek liegt ein Plan." }, { t: "An der Wand: Die Rillen im Boden und der Bauplan." }] },
+        tipp: [{ wenn: "b:alarm", t: "An der Wand: Biscoffs Aussage und das Schild bei der Keks-Statue gehören zusammen." }, { wenn: "b:bauplan", t: "Auf dem runden Tisch in der Bibliothek liegt ein Plan." }, { t: "An der Wand: Die Rillen im Boden und der Bauplan." }] },
       { titel: "Klopf, klopf", ort: "museum", ziel: "Zurück ins Museum. Finde das Geheimfach unter dem Rahmen und öffne es.", fertig: ["b:bild"],
         tipp: [{ wenn: "b:fach_offen", t: "Unter dem Rahmen auf dem Boden klingt es hohl. Das Klopfzeichen steht auf dem Bauplan." }, { t: "Jetzt das Schloss: Jeder Buchstabe ist 2 weiter hinten im ABC. Geh 2 zurück." }] },
       { titel: "Die Auflösung", ort: "museum", ziel: "Erkläre allen, wie die Sternennacht verschwunden ist (⚖️ Auflösen).", anklage: true,
@@ -823,7 +828,7 @@
         tipp: "Es war kein Dieb. Zeig den Bauplan und, was den Alarm ausgelöst hat." }
     ],
     links: [
-      { a: "a_bb", b: "schild", gibt: "alarm", text: [["noir", 3, "Ein roter Knopf beim Kristall. Und daneben das Schild: «Bei Alarm wird das wertvollste Bild gesichert»."], ["noir", 2, "Biscoffs Becher hat den Alarm ausgelöst."]] },
+      { a: "a_bb", b: "schild", gibt: "alarm", text: [["noir", 3, "Ein roter Knopf bei der Keks-Statue. Und daneben das Schild: «Bei Alarm wird das wertvollste Bild gesichert»."], ["noir", 2, "Biscoffs Becher hat den Alarm ausgelöst."]] },
       { a: "rillen", b: "bauplan", gibt: "fach", text: [["noir", 2, "Die Rillen im Boden sind Schienen. Bei Alarm fährt das Bild hinunter in ein Geheimfach."], ["noir", 0, "Das Bild wurde nicht gestohlen. Es wurde gesichert."]] },
       { a: "a_gs", b: "gaestebuch", gibt: null, text: [["noir", 0, "Um 22 Uhr war das Bild noch da. Danach kamen nur Biscoff und Dough Vinci."]] }
     ],
@@ -841,7 +846,7 @@
     ende: {
       zeilen: [
         ["noir", 3, "Der Täter … bin ich. Beziehungsweise meine Erfindung."],
-        ["dv", 1, "Der grosse Choc Noir hat sich selbst bestohlen! Das male ich. Das wird mein Meisterwerk!"],
+        ["dv", 4, "Der grosse Choc Noir hat sich selbst bestohlen! Das male ich. Das wird mein Meisterwerk!"],
         ["noir", 0, "Wehe."],
         ["gs", 1, "Hauptsache, die Ausstellung ist gerettet. Ich hake ab: Sternennacht – da."],
         ["bb", 3, "Tut mir leid wegen dem Knopf."],
@@ -868,13 +873,13 @@
     beweise: {
       a_bb: { name: "Biscoffs Beobachtung", icon: "👃", art: "aussage", text: "«Alle Zettel heute Nacht riechen nach Kuchen. Frischem Kuchen!»" },
       hinweis1: { name: "Botschaft 1", icon: "🔢", art: "foto", text: "Zahlencode aus der Werkstatt: THEATER." },
-      hinweis2: { name: "Botschaft 2", icon: "🎵", art: "foto", text: "Die Melodie aus dem Theater führt in die Bibliothek: «Regal mit der Büste»." },
+      hinweis2: { name: "Botschaft 2", icon: "🎵", art: "foto", text: "Die Melodie aus dem Theater führt in die Bibliothek: «Regal mit der Leiter»." },
       wer_schrieb: { name: "Wer schrieb was?", icon: "▦", art: "foto", text: "Biscoff: Zahlencode. Charming Churro: Melodie. Gold Standard: Bücherrätsel. Dough Vinci: Graffiti." },
       hinweis3: { name: "Botschaft 3", icon: "🧩", art: "foto", text: "«Komm um Mitternacht zum Festplatz. Allein. Oder nicht allein.»" },
       gestalt: { name: "Die Gestalt im Dunkeln", icon: "🎂", art: "objekt", text: "Die Gestalt war Dough Vinci. Er trug etwas Grosses, Rundes. Mit Kerzen." },
       zusammen: { name: "Schluss: Sie stecken alle dahinter", icon: "🧠", art: "schluss", text: "Jede Botschaft kam von einem anderen Freund, und alle riechen nach Kuchen. Sie stecken alle zusammen dahinter." }
     },
-    deko: [{ ort: "festplatz", x: 22, y: 16, w: 56, html: DANKE, wenn: "party" }],
+    deko: [{ ort: "festplatz", x: 36, y: 14.6, w: 28, html: FESTWAND }, { ort: "festplatz", x: 39, y: 23, w: 22, html: DANKE, wenn: "party" }],
     personen: [
       { id: "bb_w", wer: "bb", ort: "werkstatt", x: 44, y: 96, h: 50, frame: 3,
         gespraech: [
@@ -895,26 +900,26 @@
       { id: "cc_f", wer: "cc", ort: "festplatz", x: 86, y: 98, h: 42, frame: 1, ab: 4, gespraech: [{ zeilen: [["cc", 1, "Gleich ist Mitternacht!"]] }] },
       { id: "bb_f", wer: "bb", ort: "festplatz", x: 16, y: 98, h: 44, frame: 1, ab: 4, gespraech: [{ zeilen: [["bb", 1, "Ich habe nichts fallen lassen! Noch nicht."]] }] },
       { id: "sh_f", wer: "sh", ort: "festplatz", x: 52, y: 98, h: 40, frame: 0, ab: 4, gespraech: [{ zeilen: [["sh", 1, "Hallo, Choc Noir. Schön, dass du da bist."]] }] },
-      { id: "dv_f", wer: "dv", ort: "festplatz", x: 32, y: 98, h: 48, frame: 1, ab: 4, gespraech: [{ zeilen: [["dv", 1, "Schau nicht auf die Wand. Noch nicht."]] }] }
+      { id: "dv_f", wer: "dv", ort: "festplatz", x: 32, y: 98, h: 48, bild: "cn/dough-vinci-lacht", ab: 4, gespraech: [{ zeilen: [["dv", 1, "Schau nicht auf die Wand. Noch nicht."]] }] }
     ],
     spots: [
-      { id: "kiste", ort: "werkstatt", x: 90, y: 76, r: 7, icon: "🔢", gr: 1.8, gibt: "hinweis1",
+      { id: "kiste", ort: "werkstatt", x: 92, y: 82, r: 7, icon: "🔢", gr: 1.8, gibt: "hinweis1",
         text: [["noir", 0, "In der Zahnrad-Kiste klemmt ein Zettel. Lauter Zahlen."]],
         raetsel: { typ: "code", art: "zahl", wort: "THEATER", titel: "Botschaft 1: Der Zahlencode" },
         nachher: [["noir", 2, "THEATER. Mein nächstes Ziel. Und der Zettel riecht tatsächlich nach Kuchen."]] },
-      { id: "werkzeugwand", ort: "werkstatt", x: 55, y: 30, r: 6, extra: true, text: [["noir", 1, "An der Werkzeugwand fehlt ein Tortenheber. Wer braucht um Mitternacht einen Tortenheber?"]], setzt: "tortenheber" },
+      { id: "werkzeugwand", ort: "werkstatt", x: 24, y: 27, r: 6, extra: true, text: [["noir", 1, "An der Werkzeugwand fehlt ein Tortenheber. Wer braucht um Mitternacht einen Tortenheber?"]], setzt: "tortenheber" },
       { id: "melodie", ort: "theater", ab: 1, x: 58, y: 44, r: 8, icon: "🎵", gr: 2, gibt: "hinweis2",
         text: [["noir", 0, "Auf der Bühne steht eine Spieldose. Sie spielt eine Melodie aus Geräuschen."], ["cc", 1, "Spiel sie nach! Dann passiert etwas. Glaube ich."]],
         raetsel: { typ: "ton", titel: "Botschaft 2: Die Melodie", folge: [3, 0, 1, 0, 2, 3] },
-        nachher: [["erz", 0, "Die Spieldose klickt. Ein Zettel fällt heraus: «Bibliothek. Regal mit der Büste.»"]] },
-      { id: "liste", ort: "bibliothek", ab: 2, x: 47, y: 56, r: 7, icon: "📋", gr: 2, gibt: "wer_schrieb",
+        nachher: [["erz", 0, "Die Spieldose klickt. Ein Zettel fällt heraus: «Bibliothek. Regal mit der Leiter.»"]] },
+      { id: "liste", ort: "bibliothek", ab: 2, x: 50.4, y: 47, r: 6, icon: "📋", gr: 2, gibt: "wer_schrieb",
         text: [["gs", 0, "Hier ist meine Liste. Sie ist … ein Rätsel. Ich wollte es dir nicht zu leicht machen."]],
         raetsel: { typ: "gitter", titel: "Wer schrieb welche Botschaft?", kat: "Botschaft", zeilen: ["Biscoff Break", "Charming Churro", "Gold Standard", "Dough Vinci"], spalten: ["Zahlencode", "Melodie", "Bücherrätsel", "Graffiti"],
           hinweise: ["Wer die Melodie gemacht hat, singt jeden Tag auf der Bühne.", "Dough Vinci hat keine Zahlen geschrieben und kein Rätsel gebastelt.", "Gold Standard hat das Bücherrätsel gemacht. Ordentlich, mit Inhaltsverzeichnis.", "Biscoff Break hat etwas geschrieben, das man nicht singen kann."],
           loesung: [0, 1, 2, 3] },
         nachher: [["noir", 3, "Biscoff, Charming Churro, Gold Standard, Dough Vinci. Jede Botschaft von einem anderen Freund."]] },
-      { id: "regal", ort: "bibliothek", ab: 2, x: 84, y: 40, r: 7, icon: "📕", gr: 1.8, gibt: "hinweis3",
-        text: [["noir", 0, "Im Regal bei der Büste steckt ein zerrissener Zettel zwischen zwei Büchern."]],
+      { id: "regal", ort: "bibliothek", ab: 2, x: 68.4, y: 38, r: 7, icon: "📕", gr: 1.8, gibt: "hinweis3",
+        text: [["noir", 0, "Im Regal bei der Leiter steckt ein zerrissener Zettel zwischen zwei Büchern."]],
         raetsel: { typ: "zettel", titel: "Botschaft 3", zeilen: ["Komm um Mitternacht", "zum Festplatz.", "Allein. Oder nicht."], spalten: 3, reihen: 3, seed: 88, tinte: "#9C2B63" },
         nachher: [["noir", 2, "«Komm um Mitternacht zum Festplatz. Allein. Oder nicht.» Das ist entweder eine Falle. Oder …"]] },
       { id: "schatten", ort: "promenade", ab: 3, x: 62, y: 70, r: 10, icon: "👤", gr: 2.6, gibt: "gestalt",
@@ -927,9 +932,9 @@
         tipp: [{ wenn: "h_bb", t: "Sprich mit Biscoff Break." }, { wenn: "b:a_bb", t: "Frag Biscoff, ob ihm etwas aufgefallen ist." }, { t: "Rechts unten steht eine Zahnrad-Kiste." }] },
       { titel: "Licht im Theater", ort: "theater", ziel: "Im Theater brennt Licht. Charming Churro hilft dir mit der Melodie.", fertig: ["h_cc", "b:hinweis2"],
         start: [["noir", 0, "Die erste Botschaft sagt: Theater. Ich gehe hin."]], tipp: [{ wenn: "h_cc", t: "Sprich mit Charming Churro." }, { t: "Auf der Bühne steht eine Spieldose." }] },
-      { titel: "Die Bibliothek", ort: "bibliothek", ziel: "Gold Standard wartet mit einer Liste. Finde heraus, wer welche Botschaft geschrieben hat, und such im Regal bei der Büste.",
+      { titel: "Die Bibliothek", ort: "bibliothek", ziel: "Gold Standard wartet mit einer Liste. Finde heraus, wer welche Botschaft geschrieben hat, und such im Regal bei der Leiter.",
         fertig: ["h_gs", "b:wer_schrieb", "b:hinweis3"],
-        tipp: [{ wenn: "h_gs", t: "Sprich mit Gold Standard." }, { wenn: "b:wer_schrieb", t: "Gold Standards Liste liegt auf dem Tisch." }, { t: "Das Regal mit der Büste steht rechts." }] },
+        tipp: [{ wenn: "h_gs", t: "Sprich mit Gold Standard." }, { wenn: "b:wer_schrieb", t: "Gold Standards Liste liegt auf dem Tisch." }, { t: "Das Regal mit der Leiter steht rechts." }] },
       { titel: "Schatten auf der Promenade", ort: "promenade", ziel: "Verbinde an der Wand, was die Botschaften gemeinsam haben. Dann folge der Gestalt auf der Promenade.",
         start: [["noir", 0, "Auf dem Weg zum Festplatz komme ich an der Promenade vorbei. Da bewegt sich etwas."]],
         fertig: ["b:zusammen", "b:gestalt"],
@@ -958,7 +963,7 @@
         ["erz", 0, "Die Lichterkette geht an. An der Festwand leuchtet ein riesiges Graffiti: «DANKE, CHOC NOIR!»"],
         ["gs", 1, "Überraschung!"],
         ["cc", 1, "Du passt immer auf uns auf. Heute passen wir auf dich auf."],
-        ["dv", 1, "Ich habe die Wand gemalt. Mit Erlaubnis. Diesmal."],
+        ["dv", 4, "Ich habe die Wand gemalt. Mit Erlaubnis. Diesmal."],
         ["bb", 1, "Und ich habe die Torte nicht fallen lassen! … Fast nicht."],
         ["sh", 1, "Jeder braucht mal jemanden, der an ihn denkt. Auch du."],
         ["noir", 3, "… Ich bin sprachlos. Das kommt in meinen Akten selten vor."],

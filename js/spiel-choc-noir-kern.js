@@ -52,7 +52,8 @@
   var EINZEL = {
     "sh/steht": [264, 300], "sh/erroetet": [263, 300], "sh/besorgt": [264, 294], "sh/verwirrt": [272, 292],
     "sh/biscoff-mikro": [714, 700], "sh/biscoff-mikro-tasse": [586, 700], "sh/churro-heiser": [497, 700], "sh/churro-erschoepft": [477, 700],
-    "sh/choc-noir-sitzt": [488, 700], "gs/theke": [868, 900], "choc-noir-vorn": [499, 640], "dough-vinci-seite": [399, 640], "choc-noir-seite": [314, 640]
+    "sh/choc-noir-sitzt": [488, 700], "gs/theke": [868, 900], "choc-noir-vorn": [499, 640], "dough-vinci-seite": [399, 640], "choc-noir-seite": [314, 640],
+    "cn/dough-vinci-lacht": [492, 640], "cn/dough-vinci-empoert": [429, 640]
   };
   var ORTE = {
     buero: { name: "Choc Noirs Büro" },
@@ -66,7 +67,7 @@
     theater: { name: "Theater", bild: "ort-theater", karte: "theater", vier: true },
     zimmer: { name: "Sweethearts Zimmer", bild: "ort-zimmer", karte: "sweetheart", vier: true, kartenName: "Sweethearts Haus" }
   };
-  function ortBild(o) { return o.gemalt ? N.raeume.bild(o.gemalt) : "../images/spiel/sh/" + o.bild + ".webp"; }
+  function ortBild(o) { return o.gemalt ? N.raeume.foto(o.gemalt) : "../images/spiel/sh/" + o.bild + ".webp"; }
   var WERKZEUGE = [
     { id: "lupe", name: "Lupe", icon: "🔍", text: "Kleine Details entdecken." },
     { id: "notizbuch", name: "Notizbuch", icon: "📓", text: "Aussagen und Beweise sammeln." },
@@ -363,7 +364,8 @@
      ===================================================================== */
   function portrait(wer, frame) {
     var p = PERSONEN[wer] || {}, d = el("span", "ak-portrait");
-    if (p.kopf) { d.style.backgroundImage = "url(../images/spiel/sh/" + p.kopf + "-kopf.webp)"; d.style.backgroundSize = "400% 100%"; d.style.backgroundPosition = ((frame || 0) * 100 / 3) + "% 0"; }
+    if (wer === "dv" && frame >= 4) { d.style.backgroundImage = "url(../images/spiel/cn/dough-vinci-kopf2.webp)"; d.style.backgroundSize = "200% 100%"; d.style.backgroundPosition = ((frame - 4) * 100) + "% 0"; }
+    else if (p.kopf) { d.style.backgroundImage = "url(../images/spiel/sh/" + p.kopf + "-kopf.webp)"; d.style.backgroundSize = "400% 100%"; d.style.backgroundPosition = ((frame || 0) * 100 / 3) + "% 0"; }
     else if (p.posen) { d.style.backgroundImage = "url(../images/spiel/sh/" + p.posen[(frame || 0) % 4] + ".webp)"; d.classList.add("is-pose"); }
     else d.classList.add("is-leer");
     return d;
@@ -600,7 +602,10 @@
     var o = ORTE[ortId];
     var zeit = fall.def.zeit || "tag";
     var s = el("div", "ak-szene zeit-" + zeit + (o.vier ? " is-vier" : ""));
-    var img = el("img", "ak-hg"); img.src = ortBild(o); img.alt = o.name; img.draggable = false;
+    var img = el("img", "ak-hg"); img.alt = o.name; img.draggable = false;
+    // a painted room that cannot be loaded falls back to the drawn one
+    if (o.gemalt) img.onerror = function () { img.onerror = null; img.dataset.gezeichnet = "1"; img.src = N.raeume.bild(o.gemalt); };
+    img.src = ortBild(o);
     s.appendChild(img);
     var ebeneDinge = el("div", "ak-dinge"); s.appendChild(ebeneDinge);
     s.appendChild(el("div", "ak-licht"));
@@ -1087,15 +1092,19 @@
     document.querySelector(".spiel__title").textContent = "Choc Noir – Detektiv-Akademie";
     leere();
     var b = el("section", "ak-buero");
+    var bild = el("div", "ak-buero-bild");
+    var bszene = el("div", "ak-buero-szene"); bild.appendChild(bszene);
+    var hg = el("img", "ak-buero-hg"); hg.src = "../images/spiel/cn/ort-buero.webp"; hg.alt = ""; hg.draggable = false; bszene.appendChild(hg);
+    var fig = el("img", "ak-buero-figur"); fig.src = "../images/spiel/choc-noir-vorn.webp"; fig.alt = "Choc Noir"; fig.draggable = false; bszene.appendChild(fig);
+    b.appendChild(bild);
     var kopf = el("header", "ak-buero-kopf");
-    var por = portrait("noir", 1); por.classList.add("is-gross"); kopf.appendChild(por);
     var t = el("div");
     t.appendChild(el("h2", "", "Choc Noirs Ermittlungsbüro"));
     t.appendChild(el("p", "ak-vertraulich", "Vertraulich · DARLINGS-Spezialeinheit"));
     var r = RAENGE[rang()];
     var rg = el("p", "ak-rang"); rg.appendChild(el("b", "", "Rang: " + r.name)); rg.appendChild(document.createTextNode(" – " + r.text)); t.appendChild(rg);
     kopf.appendChild(t);
-    b.appendChild(kopf);
+    bild.appendChild(kopf);
 
     var raster = el("div", "ak-buero-raster");
     var schrank = el("div", "ak-schrank");
@@ -1279,11 +1288,11 @@
   function tagesNummer() { var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
   var TAGESORTE = [
     { ort: "cafe", name: "Café", plaetze: [[15, 82], [62, 50], [88, 88]], leute: [[30, 98], [72, 98]] },
-    { ort: "museum", name: "Museum", plaetze: [[10, 66], [74, 46], [56, 86]], leute: [[36, 92], [66, 92]] },
-    { ort: "atelier", name: "Atelier", plaetze: [[27, 64], [78, 58], [52, 86]], leute: [[44, 96], [70, 96]] },
+    { ort: "museum", name: "Museum", plaetze: [[46, 80], [20.6, 55.6], [93.4, 58]], leute: [[36, 94], [70, 94]] },
+    { ort: "atelier", name: "Atelier", plaetze: [[30, 76], [66, 55], [92.6, 74]], leute: [[44, 96], [70, 96]] },
     { ort: "theater", name: "Theater", plaetze: [[35, 30], [90, 66], [55, 86]], leute: [[30, 96], [68, 96]] },
-    { ort: "bibliothek", name: "Bibliothek", plaetze: [[45, 56], [74, 40], [12, 86]], leute: [[30, 98], [84, 98]] },
-    { ort: "werkstatt", name: "Werkstatt", plaetze: [[25, 52], [90, 75], [10, 86]], leute: [[42, 96], [68, 96]] }
+    { ort: "bibliothek", name: "Bibliothek", plaetze: [[40, 80], [51, 41], [87, 56]], leute: [[30, 98], [72, 98]] },
+    { ort: "werkstatt", name: "Werkstatt", plaetze: [[44, 74], [26, 31], [92, 82]], leute: [[42, 96], [68, 96]] }
   ];
   var TAGESDINGE = [
     { name: "Notenblatt", der: "das Notenblatt", icon: "🎼", versteck: "KISTE" }, { name: "Pinsel", der: "der Lieblingspinsel", icon: "🖌️", versteck: "REGAL" },
@@ -1403,7 +1412,7 @@
      START
      ===================================================================== */
   window.requestAnimationFrame(schleife);
-  N.raeume.beiNeu(function () { if (szene && ORTE[szene.ort].gemalt && szene.bild) szene.bild.src = ortBild(ORTE[szene.ort]); });
+  N.raeume.beiNeu(function () { if (szene && ORTE[szene.ort].gemalt && szene.bild && szene.bild.dataset.gezeichnet) szene.bild.src = N.raeume.bild(ORTE[szene.ort].gemalt); });
   window.__noir = function () { return { modus: modus, fall: fall && { id: fall.def.id, schritt: fall.st.schritt, flags: fall.st.flags, beweise: fall.st.beweise, ort: fall.st.ort }, ebenen: ebenen.map(function (e) { return e.className; }).join("|"), modul: !!modul, dlg: !!dialogWeiter, fokus: fokus && (fokus.textContent || fokus.className), save: save, log: autoLog }; };
   window.__noirTest = { fallDesTages: fallDesTages, akademie: akademieRaetsel, FAECHER: FAECHER };
 

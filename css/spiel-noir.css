@@ -33,6 +33,27 @@ html.ak-tasten .is-fokus:not([data-zeiger]) { outline: 4px solid var(--gold) !im
   box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
 }
 .ak-buero-kopf { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+/* the painted office at the top, with Choc Noir standing in it */
+.ak-buero-bild {
+  position: relative; overflow: hidden; aspect-ratio: 21 / 8;
+  margin: calc(-1 * clamp(14px, 3vw, 26px)) calc(-1 * clamp(14px, 3vw, 26px)) 18px;
+  border-radius: 16px 16px 0 0; border-bottom: 4px solid #120B08; background: #2C1A12;
+}
+.ak-buero-szene { position: absolute; inset: 0; }
+.ak-buero-hg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; pointer-events: none; }
+.ak-buero-figur { position: absolute; right: 3%; bottom: -3%; height: 92%; width: auto; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
+.ak-buero-bild .ak-buero-kopf {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 44px clamp(14px, 3vw, 26px) 14px;
+  padding-right: 30%; background: linear-gradient(180deg, transparent, rgba(18, 9, 5, 0.6) 35%, rgba(18, 9, 5, 0.92));
+}
+.ak-buero-bild .ak-buero-kopf h2 { text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7); }
+@media (max-width: 640px) {
+  .ak-buero-bild { aspect-ratio: auto; }
+  .ak-buero-szene { position: relative; aspect-ratio: 16 / 10; }
+  .ak-buero-hg { object-position: 50% 45%; }
+  .ak-buero-figur { height: 88%; right: 1%; bottom: -2%; }
+  .ak-buero-bild .ak-buero-kopf { position: relative; padding: 12px clamp(14px, 3vw, 26px) 14px; background: rgba(18, 9, 5, 0.92); }
+}
 .ak-buero-kopf h2 { font-size: clamp(1.4rem, 4vw, 2.1rem); color: var(--papier); }
 .ak-buero-kopf > div { flex: 1 1 220px; }
 .ak-vertraulich { color: var(--rot); font-family: var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.85rem; }
@@ -120,7 +141,7 @@ html.ak-tasten .is-fokus:not([data-zeiger]) { outline: 4px solid var(--gold) !im
    day a little cooler, evening dusky violet, night really dark blue with glowing lamps */
 .ak-lampen, .ak-uvebene { position: absolute; inset: 0; pointer-events: none; }
 .zeit-tag .ak-licht { background: linear-gradient(180deg, rgba(40, 62, 120, 0.12), rgba(18, 18, 46, 0.16)), radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(10, 8, 20, 0.4) 100%); }
-.zeit-abend .ak-licht { background: linear-gradient(180deg, rgba(120, 60, 130, 0.5), rgba(40, 30, 90, 0.55)); mix-blend-mode: multiply; }
+.zeit-abend .ak-licht { background: linear-gradient(180deg, rgba(110, 54, 128, 0.62), rgba(40, 30, 90, 0.64)); mix-blend-mode: multiply; }
 .zeit-nacht .ak-licht { background: linear-gradient(180deg, rgba(34, 50, 130, 0.8), rgba(20, 28, 86, 0.82)); mix-blend-mode: multiply; }
 .ak-lampe {
   position: absolute; width: calc(26cqw * var(--g, 1)); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;

@@ -1,13 +1,14 @@
 /* =====================================================================
-   DARLINGS – Choc Noir, Detektiv-Akademie: rooms drawn in code
+   DARLINGS – Choc Noir, Detektiv-Akademie: the painted rooms
 
-   Museum, Bibliothek, Atelier, Werkstatt and Festplatz have no painted
-   picture yet, so they are drawn here in the flat, outlined style of the
-   museum chase (16:9, 1600 × 900) and handed to the case screen as a
-   picture. The positions of tables, shelves and frames match the
-   evidence spots in js/spiel-choc-noir-akten.js.
+   Museum, Bibliothek, Atelier, Werkstatt and Festplatz are painted
+   pictures (images/spiel/cn/ort-*.webp, 16:9, 1600 × 900). The evidence
+   spots in js/spiel-choc-noir-akten.js sit on things in these paintings.
+   The flat drawings below are only a fallback for when a picture cannot
+   be loaded.
 
-     NoirAkte.raeume.bild(id)       picture address (data URL) of a room
+     NoirAkte.raeume.foto(id)       address of the painted picture
+     NoirAkte.raeume.bild(id)       the drawn fallback (data URL)
      NoirAkte.raeume.lampen[id]     where the lamps are (glow at night)
    ===================================================================== */
 (function () {
@@ -285,12 +286,14 @@
   };
   var LICHTER = [[10, 16.4], [17, 19.6], [24, 21.4], [31, 20.6], [38, 17.6], [44, 13.4], [56, 13.4], [62, 17.6], [69, 20.6], [76, 21.4], [83, 19.6], [90, 16.4]];
 
+  /* lamps in the paintings, [x %, y %, strength] (only lit in the evening and at night) */
   var LAMPEN = {
-    museum: [[40, 20], [64, 20], [83, 30]],
-    bibliothek: [[40, 10], [62, 10], [58.4, 46]],
-    atelier: [[90, 12], [40, 8], [34, 26], [49, 26]],
-    werkstatt: [[22, 8], [56, 8], [76, 38]],
-    festplatz: LICHTER.map(function (p) { return [p[0], p[1] + 1.2, 0.55]; }),
+    museum: [[36, 11], [73.4, 16], [18, 13.6, 0.7], [90.6, 12.4, 0.7], [34.6, 29.6, 0.5], [73, 24.6, 0.5]],
+    bibliothek: [[30, 9.6], [70.6, 9.6], [38.6, 34], [61.4, 34], [7.6, 38.4, 0.8], [50, 30.4, 0.5], [52.6, 40.8, 0.6]],
+    atelier: [[39, 9], [68.6, 12.6], [6.6, 38.4, 0.8]],
+    werkstatt: [[25.6, 9], [64, 14.4], [83, 14], [50.6, 22.4, 0.5], [14.4, 13.4, 0.5], [44, 10, 0.35], [49, 10.6, 0.35], [53.6, 8, 0.35], [57, 7, 0.35], [66.4, 1.8, 0.35], [70, 2.8, 0.35], [74, 1, 0.35]],
+    festplatz: [[19.6, 10.6, 0.5], [22, 8.4, 0.5], [25, 6.4, 0.5], [28.4, 1.6, 0.5], [37, 9.4, 0.5], [41, 10.6, 0.5], [45.8, 10, 0.5], [48.6, 7.8, 0.5], [51.2, 5.6, 0.5], [54, 3.4, 0.5], [57.2, 1.2, 0.5],
+      [96.4, 9.6], [93, 31.4, 0.8], [68.4, 34.6, 0.6], [76.4, 38.4, 0.6], [13.8, 31.6, 0.45], [16.8, 31.6, 0.45], [19.6, 31.6, 0.45]],
     cafe: [[40, 22], [72, 52, 0.7], [85, 30]],
     promenade: [[58, 30], [82, 30, 0.7]],
     theater: [[3, 6], [9, 7], [16, 9], [24, 10], [40, 4], [58, 2], [76, 4]],
@@ -310,5 +313,6 @@
     cache[id] = url;
     return url;
   }
-  N.raeume = { bild: bild, lampen: LAMPEN, gemalt: RAEUME, beiNeu: function (f) { wartende.push(f); } };
+  function foto(id) { return "../images/spiel/cn/ort-" + id + ".webp"; }
+  N.raeume = { foto: foto, bild: bild, lampen: LAMPEN, gemalt: RAEUME, beiNeu: function (f) { wartende.push(f); } };
 })();

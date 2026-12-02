@@ -294,7 +294,7 @@
 
   /* --- torn note --- */
   var ZETTEL = [
-    ["Treffpunkt:", "Brücke beim", "Museum, 18 Uhr"], ["Nicht vergessen:", "Rosette", "polieren!"], ["Geheim!", "Der Schlüssel", "liegt im Buch"],
+    ["Treffpunkt:", "Brücke beim", "Museum, 18 Uhr"], ["Nicht vergessen:", "Schneebesen", "polieren!"], ["Geheim!", "Der Schlüssel", "liegt im Buch"],
     ["Einkauf:", "Zimt, Zucker,", "Kakao, Mehl"], ["Liebe Grüsse", "aus der", "Werkstatt"], ["Der Code", "ist", "4 – 7 – 2"]
   ];
   function genZettel(seed, stufe) {
