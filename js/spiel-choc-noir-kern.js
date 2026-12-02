@@ -1287,7 +1287,7 @@
      ===================================================================== */
   function tagesNummer() { var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
   var TAGESORTE = [
-    { ort: "cafe", name: "Café", plaetze: [[15, 82], [62, 50], [88, 88]], leute: [[30, 98], [72, 98]] },
+    { ort: "cafe", name: "Café", plaetze: [[7, 93], [62, 50], [88, 88]], leute: [[23, 99], [43, 99]] },
     { ort: "museum", name: "Museum", plaetze: [[46, 80], [20.6, 55.6], [93.4, 58]], leute: [[36, 94], [70, 94]] },
     { ort: "atelier", name: "Atelier", plaetze: [[30, 76], [66, 55], [92.6, 74]], leute: [[44, 96], [70, 96]] },
     { ort: "theater", name: "Theater", plaetze: [[35, 30], [90, 66], [55, 86]], leute: [[30, 96], [68, 96]] },

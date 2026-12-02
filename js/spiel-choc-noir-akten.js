@@ -67,7 +67,7 @@
       a_bb: { name: "Aussage Biscoff Break", icon: "💬", art: "aussage", text: "«Da lag so ein goldenes Ding auf dem Tisch. Ich dachte, das ist Deko fürs Fest!»" }
     },
     personen: [
-      { id: "gs_cafe", wer: "gs", ort: "cafe", x: 74, y: 97, h: 50, frame: 3, bis: 1,
+      { id: "gs_cafe", wer: "gs", ort: "cafe", x: 36, y: 99, h: 40, frame: 3, bis: 1,
         gespraech: [
           { ab: 1, zeilen: [["gs", 3, "Und? Hast du Dough Vinci schon verhaftet?"], ["noir", 0, "Ich verhafte niemanden ohne Beweise. Nicht einmal Dough Vinci."]] },
           { zeilen: [
@@ -123,7 +123,7 @@
     ],
     spots: [
       { id: "staub", ort: "cafe", x: 56, y: 55, r: 6, icon: "✺", gr: 2.2, gibt: "staub", text: [["noir", 2, "Ein langer Abdruck im Zuckerstaub. Mit rundem Ende und feinen Drähten. Hier lag wirklich etwas."]] },
-      { id: "kruemel", ort: "cafe", x: 30, y: 88, r: 6, icon: "🍪", gr: 1.8, gibt: "kruemel", text: [["noir", 0, "Biscoff-Krümel. Eine ganze Spur davon. Richtung Strasse."]] },
+      { id: "kruemel", ort: "cafe", x: 18, y: 92, r: 6, icon: "🍪", gr: 1.8, gibt: "kruemel", text: [["noir", 0, "Biscoff-Krümel. Eine ganze Spur davon. Richtung Strasse."]] },
       { id: "fleck", ort: "cafe", x: 86, y: 70, r: 5, icon: "☕", gr: 1.6, extra: true, gibt: "fleck", text: [["noir", 0, "Ein Kaffeefleck in Tassenform. Jemand hatte es eilig. Freiwilliger Hinweis, aber ich notiere ihn."]] },
       { id: "uv_fenster", ort: "cafe", x: 80, y: 18, r: 7, uv: "Ich bin die Nr. 1", gr: 1.6, braucht: "uv", geheim: true, text: [["noir", 1, "Mit der UV-Lampe sieht man es: Jemand hat mit Geheimtinte ans Fenster geschrieben: «Ich bin die Nr. 1». Sehr ordentliche Schrift."], ["noir", 2, "Ich verrate nicht, wer. Aber ich ahne es."]] },
       { id: "politur", ort: "promenade", ab: 1, x: 50, y: 86, r: 6, icon: "✨", gr: 1.8, gibt: "politur", text: [["noir", 2, "Ein frischer Tupfer goldene Politur. Genau die Politur, mit der Gold Standard seinen Schneebesen poliert."]] },
@@ -248,7 +248,7 @@
                 danach: [["noir", 3, "Gold Standard war um 21 Uhr auf dem Festplatz. Vor der Wand."]], gibt: "gitter3" }
             ] }
         ] },
-      { id: "gs_cafe", wer: "gs", ort: "cafe", x: 72, y: 97, h: 50, frame: 3, ab: 3,
+      { id: "gs_cafe", wer: "gs", ort: "cafe", x: 36, y: 99, h: 40, frame: 3, ab: 3,
         gespraech: [
           { wenn: "b:widerspruch", zeilen: [["gs", 2, "Ich … ich sage nichts mehr ohne meine Liste."]] },
           { zeilen: [
@@ -372,7 +372,7 @@
       rezept: { name: "Das Rezept", icon: "📜", art: "objekt", text: "Das Zimtschnecken-Rezept. Es klebte zwischen Charming Churros Notenblättern." }
     },
     personen: [
-      { id: "gs_cafe", wer: "gs", ort: "cafe", x: 76, y: 97, h: 50, frame: 3,
+      { id: "gs_cafe", wer: "gs", ort: "cafe", x: 41, y: 99, h: 40, frame: 3,
         gespraech: [
           { ab: 1, zeilen: [["gs", 3, "Hast du schon jemanden? Ich will wissen, wer mein Café durcheinandergebracht hat."]] },
           { zeilen: [
@@ -382,7 +382,7 @@
             gibt: "a_gs", setzt: "gs4",
             fragen: [{ id: "auf", t: "Wann hast du heute aufgeschlossen?", zeilen: [["gs", 0, "Um sieben Uhr. Pünktlich. Wie immer."], ["gs", 3, "Und vorher war abgeschlossen. Den Ersatzschlüssel kennen nur Freunde."]] }] }
         ] },
-      { id: "bb_cafe", wer: "bb", ort: "cafe", x: 25, y: 98, h: 48, frame: 1, ab: 1, bis: 1,
+      { id: "bb_cafe", wer: "bb", ort: "cafe", x: 22, y: 99, h: 40, frame: 1, ab: 1, bis: 1,
         gespraech: [
           { ab: 1, wenn: "b:bb_widerspruch", zeilen: [["bb", 3, "Na gut. Ich war hier. Ich wollte nur aufräumen!"], ["noir", 0, "Aufräumen."], ["bb", 0, "Als ich kam, standen alle Tische an der Wand. Wie für eine Tanzfläche! Ich habe alles weggeräumt … irgendwohin."]], gibt: "a_bb", setzt: "bb4" },
           { ab: 1, zeilen: [
@@ -410,8 +410,8 @@
             gibt: "a_cc", setzt: "cc4",
             fragen: [{ id: "rez", t: "Hast du ein Rezept mitgenommen?", zeilen: [["cc", 2, "Ein Rezept? Nein! Ich habe nur meine Notenblätter mitgenommen."], ["noir", 2, "Nur die Notenblätter. Hm."]] }] }
         ] },
-      { id: "cc_end", wer: "cc", ort: "cafe", x: 26, y: 98, h: 46, frame: 0, ab: 3, gespraech: [{ zeilen: [["cc", 3, "Ich hoffe, Gold Standard ist nicht zu böse."]] }] },
-      { id: "bb_end", wer: "bb", ort: "cafe", x: 48, y: 98, h: 46, frame: 0, ab: 3, gespraech: [{ zeilen: [["bb", 3, "Ich habe nur geholfen. Glaube ich."]] }] }
+      { id: "cc_end", wer: "cc", ort: "cafe", x: 12, y: 99, h: 40, frame: 0, ab: 3, gespraech: [{ zeilen: [["cc", 3, "Ich hoffe, Gold Standard ist nicht zu böse."]] }] },
+      { id: "bb_end", wer: "bb", ort: "cafe", x: 26, y: 99, h: 40, frame: 0, ab: 3, gespraech: [{ zeilen: [["bb", 3, "Ich habe nur geholfen. Glaube ich."]] }] }
     ],
     spots: [
       { id: "foto", ort: "cafe", x: 58, y: 48, r: 7, icon: "📷", gr: 1.8, gibt: "foto", wenn: "gs4",
@@ -420,7 +420,7 @@
           objekte: [{ e: "📜", x: 60, y: 50 }, { e: "💐", x: 66, y: 42 }, { e: "🫙", x: 82, y: 30 }, { e: "☕", x: 50, y: 52 }, { e: "🍴", x: 40, y: 66 }, { e: "🧁", x: 20, y: 44 }, { e: "🍬", x: 88, y: 64 }, { e: "🕯️", x: 74, y: 52 }],
           unterschiede: [{ i: 0, art: "weg" }, { i: 1, art: "anders", e2: "🩰" }, { i: 2, art: "verschoben", dx: -8, dy: 6 }, { i: 6, art: "anders", e2: "✨" }, { i: 4, art: "verschoben", dx: 7, dy: -7 }] },
         nachher: [["noir", 2, "Das Rezept fehlt. Statt Blumen liegt da ein Ballettschuh. Und Glitzer. Zimtzucker-Glitzer."]] },
-      { id: "absaetze", ort: "cafe", x: 50, y: 90, r: 6, icon: "👠", gr: 1.8, gibt: "absaetze", text: [["noir", 2, "Kleine runde Abdrücke. Wie von hohen Absätzen. Hinein, im Kreis herum und wieder hinaus."], ["noir", 0, "Hat hier jemand … getanzt?"]] },
+      { id: "absaetze", ort: "cafe", x: 55, y: 93, r: 6, icon: "👠", gr: 1.8, gibt: "absaetze", text: [["noir", 2, "Kleine runde Abdrücke. Wie von hohen Absätzen. Hinein, im Kreis herum und wieder hinaus."], ["noir", 0, "Hat hier jemand … getanzt?"]] },
       { id: "becher", ort: "cafe", x: 44, y: 52, r: 5, icon: "☕", gr: 1.8, gibt: "becher", text: [["noir", 0, "Ein Becher. Aufschrift: «Biscoff Break». Noch lauwarm."]] },
       { id: "schluessel", ort: "cafe", x: 6, y: 66, r: 6, icon: "🔑", gr: 1.4, extra: true, gibt: "schluessel", text: [["noir", 1, "Unter dem Blumentopf: der Ersatzschlüssel. Das ist kein gutes Versteck. Aber ein freundliches."]] },
       { id: "bons", ort: "cafe", ab: 1, x: 82, y: 24, r: 6, icon: "🧾", gr: 1.8, gibt: "bons",
