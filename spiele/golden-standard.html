@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gold Standard – Alles im Griff! – DARLINGS Cookies</title>
-<meta name="description" content="Gold Standard eröffnet das DARLINGS Café: kochen, servieren, abräumen und abwaschen, alles gleichzeitig. Behältst du den Überblick?">
+<title>Gold Standard – The Golden Café – DARLINGS Cookies</title>
+<meta name="description" content="Gold Standard baut sein eigenes Café: kochen, backen, servieren, planen und zusammen mit den anderen DARLINGS ein ganzes Fest versorgen.">
 <link rel="icon" type="image/png" href="../images/favicon.png">
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/styles.css">
@@ -24,12 +24,12 @@
 </header>
 
 <main class="spiel__main">
-  <h1 class="spiel__title">Gold Standard – Alles im Griff!</h1>
+  <h1 class="spiel__title">Gold Standard – The Golden Café</h1>
 
   <div class="golden__board">
     <div class="spiel__stage golden__stage">
       <canvas id="wand" width="1600" height="1200" tabindex="0"
-              aria-label="Das DARLINGS Café von oben. Gold Standard läuft mit den Pfeiltasten, oder du tippst dorthin, wo er hingehen soll. Mit der Leertaste nimmt er etwas, stellt es ab oder serviert. Mit F schneidet er, kocht Kaffee, startet den Geschirrspüler und wischt auf. R zeigt die Rezepte, Q startet den Gold-Fokus."></canvas>
+              aria-label="Das DARLINGS Café von oben. Gold Standard läuft mit den Pfeiltasten, oder du tippst dorthin, wo er hingehen soll. Mit der Leertaste nimmt er etwas, stellt es ab oder serviert. Mit F schneidet, mixt, formt, startet und wischt er. R zeigt die Rezepte, Q startet den Gold-Fokus."></canvas>
       <button class="golden__pauseGlas" id="pause-glas" type="button" aria-label="Pause" hidden>II</button>
     </div>
 
@@ -37,6 +37,7 @@
 
     <div class="golden__leiste">
       <button class="btn btn--plain" id="pause-knopf" type="button">Pause</button>
+      <button class="btn" id="oeffnen-knopf" type="button" hidden>Café öffnen</button>
       <button class="btn btn--plain" id="rezepte-knopf" type="button">Rezepte <kbd>R</kbd></button>
       <button class="btn btn--plain" id="ton-knopf" type="button" aria-pressed="true">Ton: an</button>
       <button class="btn" id="fokus-knopf" type="button" disabled>★ Gold-Fokus <kbd>Q</kbd></button>
@@ -47,31 +48,116 @@
 <!-- Start -->
 <div class="spiel__layer" id="start">
   <div class="spiel__panel golden__panel golden__panel--start">
-    <img class="golden__star" src="../images/spiel/gs/theke.webp" width="868" height="900" alt="Gold Standard steht stolz hinter seiner Theke mit Cookies, einer Glocke und einem Blech frisch gebackener Cookies.">
+    <img class="golden__star" src="../images/spiel/gs/gs-teller.webp" width="295" height="300" alt="Gold Standard mit Schürze und Stirnband hält stolz einen Teller frischer Cookies hoch.">
     <div class="golden__startText">
       <p class="golden__ober">GOLD STANDARD</p>
-      <h2>ALLES IM GRIFF!</h2>
-      <p>«Ein perfekter Cookie braucht natürlich auch ein perfektes Café! Hilf Gold Standard beim Kochen, Servieren, Aufräumen und Organisieren. Klingt einfach? Warte nur, bis die anderen DARLINGS auftauchen!»</p>
-      <p class="golden__kurz"><strong>Laufen:</strong> Pfeiltasten <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> oder dorthin tippen. <strong>Nehmen, abstellen, servieren:</strong> <kbd>Leertaste</kbd>. <strong>Schneiden, kochen, starten, wischen:</strong> <kbd>F</kbd>.</p>
+      <h2>THE GOLDEN CAFÉ</h2>
+      <p>«Ein perfekter Cookie braucht ein perfektes Café! Erst ein kleines Café, dann eine Backstube, eine Terrasse, ein Jazzclub … und am Ende das grosse DARLINGS-Fest. Hilfst du mir?»</p>
+      <p class="golden__kurz"><strong>Laufen:</strong> Pfeiltasten oder dorthin tippen. <strong>Nehmen, abstellen, servieren:</strong> <kbd>Leertaste</kbd>. <strong>Machen</strong> (schneiden, mixen, formen, starten): <kbd>F</kbd>.</p>
       <div class="golden__knoepfe">
-        <button class="btn btn--big" type="button" id="spielen">Spielen</button>
-        <button class="btn" type="button" data-zeige="level">Schicht auswählen</button>
+        <button class="btn btn--big" type="button" id="spielen">Weiterspielen</button>
+        <button class="btn" type="button" data-zeige="karte">Meine Café-Geschichte</button>
+        <button class="btn" type="button" id="traum-knopf">Mein Traumcafé</button>
+        <button class="btn" type="button" data-zeige="werkstatt">Café-Werkstatt</button>
+        <button class="btn btn--plain" type="button" data-zeige="modi">Mehr Spiele</button>
+        <button class="btn btn--plain" type="button" data-zeige="schleifen">Schleifen</button>
         <button class="btn btn--plain" type="button" data-zeige="hilfe">Anleitung</button>
-        <button class="btn btn--plain" type="button" data-zeige="schleifen">Schleifensammlung</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Schichten -->
-<div class="spiel__layer" id="level" hidden>
-  <div class="spiel__panel golden__panel">
-    <h2>Welche Schicht?</h2>
-    <div class="golden__levels" id="level-liste"></div>
-    <p class="golden__klein">Eine Schicht mit mindestens 2 Sternen öffnet die nächste. Gespeichert wird nur in diesem Browser auf diesem Gerät.</p>
+<!-- Die Café-Geschichte: Kapitel und Schichten -->
+<div class="spiel__layer" id="karte" hidden>
+  <div class="spiel__panel golden__panel golden__panel--breit">
+    <div class="golden__kopf"><h2>Meine Café-Geschichte</h2><p class="golden__muenzen" id="karte-muenzen"></p></div>
+    <div class="golden__plan" id="grundriss" aria-label="Der Grundriss: so ist das Café gewachsen"></div>
+    <div class="golden__kapitel" id="kapitel-liste"></div>
     <div class="spiel__actions">
       <button class="btn btn--plain" type="button" data-zeige="start">Zurück</button>
     </div>
+  </div>
+</div>
+
+<!-- Eine Schicht: Ziel, Menü und Team -->
+<div class="spiel__layer" id="schicht" hidden>
+  <div class="spiel__panel golden__panel">
+    <div class="golden__schichtkopf">
+      <img id="schicht-bild" src="../images/spiel/gs/gs-notiz.webp" alt="" width="207" height="300">
+      <div>
+        <p class="golden__ober" id="schicht-ober"></p>
+        <h2 id="schicht-name"></h2>
+        <p id="schicht-text"></p>
+        <p class="golden__ziel" id="schicht-ziel"></p>
+      </div>
+    </div>
+    <p class="golden__intro" id="schicht-intro" hidden></p>
+    <div class="golden__menu" id="schicht-menu" aria-label="Auf der Karte"></div>
+    <p class="golden__neu" id="schicht-neu" hidden></p>
+    <div id="team-box" hidden>
+      <h3 class="golden__zwischen" id="team-titel">Dein Team für heute</h3>
+      <div class="golden__team" id="team-liste"></div>
+      <p class="golden__klein" id="team-tipp"></p>
+    </div>
+    <div class="golden__knoepfe">
+      <button class="btn btn--big" type="button" id="schicht-los">Los geht's!</button>
+      <button class="btn btn--plain" type="button" id="schicht-einrichten">Café einrichten</button>
+      <button class="btn btn--plain" type="button" id="schicht-zurueck">Zurück</button>
+    </div>
+  </div>
+</div>
+
+<!-- Café-Werkstatt -->
+<div class="spiel__layer" id="werkstatt" hidden>
+  <div class="spiel__panel golden__panel golden__panel--breit">
+    <div class="golden__kopf"><h2>Café-Werkstatt</h2><p class="golden__muenzen" id="werkstatt-muenzen"></p></div>
+    <p class="golden__klein">Café-Münzen verdienst du in jeder Schicht. Sie sind nur zum Spielen, nie echtes Geld. Was hilft dir am meisten?</p>
+    <div class="golden__shop" id="shop-liste"></div>
+    <h3 class="golden__zwischen">Dekorationen für dein Traumcafé</h3>
+    <div class="golden__shop" id="deko-liste"></div>
+    <div class="spiel__actions">
+      <button class="btn btn--plain" type="button" id="werkstatt-zurueck">Zurück</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mehr Spiele -->
+<div class="spiel__layer" id="modi" hidden>
+  <div class="spiel__panel golden__panel">
+    <h2>Mehr Spiele</h2>
+    <div class="golden__levels" id="modi-liste"></div>
+    <div class="spiel__actions">
+      <button class="btn btn--plain" type="button" data-zeige="start">Zurück</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mein Traumcafé -->
+<div class="spiel__layer" id="traum" hidden>
+  <div class="spiel__panel golden__panel golden__panel--breit">
+    <h2>Mein Traumcafé</h2>
+    <p class="golden__klein">Ohne Uhr: Wähle die Räume, die Karte und dein Team. Eingerichtet und dekoriert wird mit «Einrichten».</p>
+    <h3 class="golden__zwischen">Räume</h3>
+    <div class="golden__wahl" id="traum-raeume"></div>
+    <h3 class="golden__zwischen">Auf der Karte</h3>
+    <div class="golden__wahl" id="traum-menu"></div>
+    <h3 class="golden__zwischen">Team</h3>
+    <div class="golden__wahl" id="traum-team"></div>
+    <div class="golden__wahl" id="traum-optionen"></div>
+    <div class="golden__knoepfe">
+      <button class="btn btn--big" type="button" id="traum-los">Café öffnen</button>
+      <button class="btn" type="button" id="traum-einrichten">Einrichten und dekorieren</button>
+      <button class="btn btn--plain" type="button" data-zeige="start">Zurück</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dekoration wählen (beim Einrichten) -->
+<div class="spiel__layer" id="dekowahl" hidden>
+  <div class="spiel__panel golden__panel golden__panel--schmal">
+    <h2>Welche Dekoration?</h2>
+    <div class="golden__wahl" id="dekowahl-liste"></div>
+    <div class="spiel__actions"><button class="btn btn--plain" type="button" id="dekowahl-zurueck">Zurück</button></div>
   </div>
 </div>
 
@@ -81,13 +167,17 @@
     <h2>So läuft das Café</h2>
     <div class="spiel__how">
       <h3>Laufen: Pfeiltasten</h3>
-      <p><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> gedrückt halten. Oder tippe auf eine Station, einen Tisch oder den Boden: Gold Standard läuft von selbst hin.</p>
+      <p><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> gedrückt halten. Oder tippe auf eine Station, einen Tisch oder den Boden.</p>
       <h3>Nehmen, abstellen, servieren: <kbd>Leertaste</kbd></h3>
-      <p>Die Station neben ihm leuchtet gelb, und darüber steht, was die Taste dort macht. Er trägt immer nur <strong>eine Sache</strong>.</p>
+      <p>Die Station neben ihm leuchtet gelb, darüber steht, was die Taste macht. Er trägt immer nur <strong>eine Sache</strong> (mit dem Serviertablett aus der Werkstatt bis zu drei).</p>
       <h3>Etwas tun: <kbd>F</kbd></h3>
-      <p>Schneiden, Kaffee kochen, Geschirrspüler starten, Pfützen aufwischen.</p>
-      <h3>Bestellungen und Geschirr</h3>
-      <p>Oben hängen die Zettel: Tisch, Gast, Wunsch und Geduld. Nach dem Essen bleibt schmutziges Geschirr stehen: abräumen, in den Geschirrspüler, starten, ausräumen. Teller und Tassen sind knapp!</p>
+      <p>Schneiden, Kaffee und Kakao machen, Mixer starten, Cookies formen, verzieren, Geschirrspüler starten, aufwischen, reparieren.</p>
+      <h3>Backen</h3>
+      <p>Zutaten aus dem Regal → Mixer (F) → Formtisch (F) → Ofen → Kühlgitter. Dann mit einem Teller oder einer Box die Cookies holen. Was fertig im Ofen liegt, brennt nach einer Weile an!</p>
+      <h3>Vorbereitung</h3>
+      <p>Ab Kapitel 2 ist das Café zuerst zu. Ohne Uhr kannst du vorbacken und vorbereiten. Geöffnet wird am Schild an der Tür (Leertaste).</p>
+      <h3>Das Team</h3>
+      <p>Nach und nach helfen dir die anderen DARLINGS. Jeder kann etwas anderes besonders gut.</p>
       <h3>Rezepte <kbd>R</kbd> und Gold-Fokus <kbd>Q</kbd></h3>
       <p><kbd>R</kbd> zeigt das Rezeptbuch. Ist der Stern voll, macht <kbd>Q</kbd> Gold Standard ein paar Sekunden schneller. In den Menüs wählst du mit den Pfeiltasten und drückst mit der Leertaste.</p>
     </div>
@@ -110,10 +200,11 @@
 
 <!-- Schleifen -->
 <div class="spiel__layer" id="schleifen" hidden>
-  <div class="spiel__panel golden__panel">
+  <div class="spiel__panel golden__panel golden__panel--breit">
     <h2>Schleifensammlung</h2>
+    <p class="golden__klein" id="schleifen-zahl"></p>
     <ul class="golden__schleifen" id="schleifen-liste"></ul>
-    <h3 class="golden__zwischen">Bestenleistungen</h3>
+    <h3 class="golden__zwischen">Bestleistungen</h3>
     <ul class="golden__bestwerte" id="best-liste"></ul>
     <div class="spiel__actions">
       <button class="btn btn--plain" type="button" data-zeige="start">Zurück</button>
@@ -130,31 +221,39 @@
       <button class="btn btn--big" type="button" id="weiter">Weiterspielen</button>
       <button class="btn btn--plain" type="button" id="feierabend">Feierabend machen</button>
       <button class="btn btn--plain" type="button" id="neu">Schicht neu starten</button>
-      <button class="btn btn--plain" type="button" id="aufhoeren">Schicht auswählen</button>
+      <button class="btn btn--plain" type="button" id="aufhoeren">Zur Café-Geschichte</button>
     </div>
   </div>
 </div>
 
-<!-- Ergebnis -->
+<!-- Feierabend -->
 <div class="spiel__layer" id="ergebnis" hidden>
-  <div class="spiel__panel golden__panel golden__panel--schmal">
-    <img class="golden__erg-bild" src="../images/spiel/gs/tragen.webp" alt="" width="439" height="360" loading="lazy">
+  <div class="spiel__panel golden__panel golden__panel--erg">
+    <img class="golden__erg-bild" id="erg-bild" src="../images/spiel/gs/gs-teller.webp" alt="" width="295" height="300" loading="lazy">
     <h2 id="erg-titel" tabindex="-1">Feierabend!</h2>
     <p id="erg-unter"></p>
     <p class="golden__sterne" id="erg-sterne" aria-hidden="true"></p>
+    <p class="golden__ziel" id="erg-ziel"></p>
+    <div class="golden__wertung" id="erg-wertung"></div>
     <div class="golden__zahlen" id="erg-zahlen"></div>
     <p class="golden__rekord" id="erg-rekord" hidden>Neue Bestleistung!</p>
+    <p class="golden__dank" id="erg-team" hidden></p>
+    <p class="golden__intro" id="erg-zitat" hidden></p>
     <ul class="golden__schleifen golden__schleifen--neu" id="erg-schleifen"></ul>
     <div class="golden__knoepfe">
+      <button class="btn btn--big" type="button" id="erg-weiter">Nächste Schicht</button>
       <button class="btn" type="button" id="erg-nochmal">Nochmals spielen</button>
-      <button class="btn" type="button" id="erg-weiter">Nächste Schicht</button>
-      <button class="btn btn--plain" type="button" id="erg-level">Schicht auswählen</button>
+      <button class="btn btn--plain" type="button" id="erg-werkstatt">Café-Werkstatt</button>
+      <button class="btn btn--plain" type="button" id="erg-karte">Café-Geschichte</button>
       <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den DARLINGS</a>
     </div>
   </div>
 </div>
 
 <script src="../js/spiel-tasten.js"></script>
+<script src="../js/spiel-golden-standard-daten.js"></script>
+<script src="../js/spiel-golden-standard-bild.js"></script>
 <script src="../js/spiel-golden-standard.js"></script>
+<script src="../js/spiel-golden-standard-menue.js"></script>
 </body>
 </html>

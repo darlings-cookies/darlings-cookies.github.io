@@ -95,11 +95,16 @@ opens the career at a chapter, `?level=4-3&szene=0` starts a level,
 Biscoff's dance picture and the painted jazz club, backstage and festival
 stage are in `images/spiel/cc/`.
 
-The Golden Standard's game «Alles im Griff!» (`spiele/golden-standard.html`,
-`js/spiel-golden-standard.js`, `css/spiel-golden.css`) is a café simulation:
-he walks between stations, cooks, serves and washes up while several timers
-run at once. His animation strips are in `images/spiel/gs/` (one row of equal
-frames per file).
+Gold Standard's game «The Golden Café» (`spiele/golden-standard.html`,
+`css/spiel-golden.css`) is a café adventure: 8 chapters with 6 shifts each in
+a café that grows room by room, baking the DARLINGS cookies, a preparation
+phase before opening, a team of DARLINGS helpers, the Café-Werkstatt with
+upgrades, «Mein Traumcafé» and modes for two (player 2 taps or clicks). The
+data is in `js/spiel-golden-standard-daten.js`, rooms and drawing in
+`-bild.js`, menus in `-menue.js`, the game in `js/spiel-golden-standard.js`;
+rooms, poses, animation strips (one row of equal frames per file) and cut
+items are in `images/spiel/gs/`. For trying things out: `?level=4-3`,
+`?alle=1`, `?team=biscoff-break,choc-noir`, `?auto=1`.
 
 Sweetheart's game «Ein Herz voller Mut» (`spiele/the-sweetheart.html`,
 `js/spiel-the-sweetheart.js`, `css/spiel-sweetheart.css`) is a story adventure

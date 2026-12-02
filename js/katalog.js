@@ -100,7 +100,7 @@ window.DARLINGS_CATALOGUE = [
     image: "images/golden-standard.webp",
     imageAlt: "Gold Standard: ein lächelnder Chocolate-Chip-Cookie mit einer blauen Rosette, auf der eine 1 steht.",
     description: "Mit einer Extraportion Ehrgeiz und mindestens genauso viel guter Laune gebacken. Er liebt Herausforderungen, freut sich über jedes kleine Erfolgserlebnis und jubelt bei den Erfolgen seiner Freunde genauso laut wie bei seinen eigenen. Wenn es etwas zu tun gibt, ist er meistens schon mittendrin.",
-    game: { url: "spiele/golden-standard.html", label: "Spiel: Alles im Griff!" },
+    game: { url: "spiele/golden-standard.html", label: "Spiel: The Golden Café" },
     draft: false,
     variety: "Classic Chocolate Chip",
     flavor: "Klassischer Chocolate Chip Cookie",
