@@ -20,6 +20,7 @@
     </a>
     <nav class="top__nav" aria-label="Hauptnavigation">
       <a href="#cookies">Cookies</a>
+      <a href="welt.html">DARLINGS World</a>
       <a href="#bestellen">So bestellst du</a>
     </nav>
     <button class="cartbtn" id="warenkorb-oeffnen" type="button" aria-haspopup="dialog">
@@ -51,6 +52,36 @@
       <img class="hero__scene" src="images/gruppenbild-geheim.webp" width="1670" height="942"
            alt="Die DARLINGS am Limmatquai in Zürich, im Hintergrund das Grossmünster: Ein noch geheimer DARLING springt als schwarzer Schatten im Handstand auf dem Skateboard von der Rampe, Gold Standard jubelt ihm zu. Dough Vinci sprayt ein buntes «DARLINGS» an die Mauer, über ihm schleicht sich Choc Noir heran. Am Geländer wirft Charming Churro Sweetheart eine Kusshand zu. Auf der Bank sitzen ein zweiter geheimer DARLING als schwarzer Schatten und Biscoff Break mit seiner Kaffeetasse.">
     </div>
+  </section>
+
+  <section class="eingang" aria-label="Wohin möchtest du?">
+    <div class="wrap eingang__grid">
+      <a class="eingang__karte eingang__karte--shop" href="#cookies">
+        <span class="eingang__bild eingang__bild--shop" aria-hidden="true">
+          <img src="images/golden-standard.webp" alt="" width="300" height="330" loading="lazy">
+          <img src="images/biscoff-break.webp" alt="" width="300" height="330" loading="lazy">
+          <img src="images/the-sweetheart.webp" alt="" width="300" height="330" loading="lazy">
+        </span>
+        <span class="eingang__text">
+          <span class="eingang__titel">Der Cookie-Shop</span>
+          <span class="eingang__lead">Entdecke unsere Cookies.</span>
+          <span class="btn">Cookies entdecken</span>
+        </span>
+      </a>
+      <a class="eingang__karte eingang__karte--welt" href="welt.html">
+        <span class="eingang__bild eingang__bild--welt" aria-hidden="true">
+          <img src="images/spiel/sh/stadt.webp" alt="" width="1254" height="1254" loading="lazy">
+        </span>
+        <span class="eingang__text">
+          <span class="eingang__titel" lang="en">DARLINGS World</span>
+          <span class="eingang__lead">Eine kleine Welt voller Abenteuer.</span>
+          <span class="btn">Welt entdecken</span>
+        </span>
+      </a>
+    </div>
+    <p class="wrap eingang__weiter" id="weiterspielen" hidden>
+      <a class="btn btn--plain" id="weiterspielen-link" href="welt.html">Weiterspielen</a>
+    </p>
   </section>
 
   <section class="cookies" id="cookies" tabindex="-1" aria-labelledby="cookies-titel">
@@ -208,5 +239,7 @@
 
 <script src="js/katalog.js"></script>
 <script src="js/app.js"></script>
+<script src="js/welt-daten.js"></script>
+<script src="js/welt-start.js"></script>
 </body>
 </html>

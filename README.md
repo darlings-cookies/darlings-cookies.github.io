@@ -53,6 +53,21 @@ figures in the header picture and the silhouette card pictures are made by
 `tools/lock-characters.py` (the list `LOCKED` at its top). To unlock one, take
 it out of that list, run the script, and set `locked: false`.
 
+## DARLINGS World
+
+`welt.html` (`css/welt.css`, `js/welt*.js`) is the town map from
+Sweetheart's game as a hub: walk with the arrow keys (or tap), open a house
+with space to start that character's game. The town shows what the games
+have saved in this browser (lights at the café, case files at the museum,
+posters at the theatre, gears at the workshop, hearts at the fountain); it
+only reads the games' saves and keeps its own small record under
+`darlings-welt-v1` (chosen figure, last game, hidden treasures, quiz result).
+In the Bibliothek: «Mein Abenteuerpass» (nine strengths), the quiz «Welcher
+DARLING steckt in dir?» and choosing a figure. Six treasures are hidden on the
+homepage, in the town and in the pass; all six unlock a thank-you comic.
+`?probe=1` adds test helpers. The homepage shows two entry cards (shop and
+world) and «Weiterspielen».
+
 ## Mini games
 
 A character can have a mini game: `game: { url, label }` in `js/katalog.js`

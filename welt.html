@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DARLINGS World – DARLINGS Cookies</title>
+<meta name="description" content="Eine kleine Welt voller Abenteuer: Spaziere durch die Stadt der DARLINGS, besuche Café, Museum, Atelier, Theater, Werkstatt und Festplatz und entdecke deine Stärken im Abenteuerpass.">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/spiel.css">
+<link rel="stylesheet" href="css/spiel-tasten.css">
+<link rel="stylesheet" href="css/welt.css">
+</head>
+<body class="spiel welt">
+
+<header class="top">
+  <div class="top__inner">
+    <a class="top__logo" href="index.html" aria-label="DARLINGS, zurück zur Startseite">
+      <img src="images/logo.webp" alt="DARLINGS" width="900" height="355">
+    </a>
+    <a class="btn btn--plain spiel__back" href="index.html#cookies">Zum Cookie-Shop</a>
+  </div>
+</header>
+
+<main class="spiel__main welt__main">
+  <h1 class="spiel__title" lang="en">DARLINGS World</h1>
+
+  <div class="welt__stage" id="buehne">
+    <canvas id="stadt" width="1200" height="800" tabindex="0"
+            aria-label="Die Stadt der DARLINGS. Mit den Pfeiltasten läufst du durch die Stadt. Vor einem Haus öffnest du es mit der Leertaste. In der Bibliothek findest du deinen Abenteuerpass."></canvas>
+
+    <div class="welt__hud">
+      <button class="welt__hudknopf" id="hud-pass" type="button">Pass</button>
+      <a class="welt__hudknopf" id="hud-shop" href="index.html#cookies" aria-label="Zum Cookie-Shop">Shop</a>
+    </div>
+
+    <p class="welt__hinweis" id="hinweis" role="status" aria-live="polite"></p>
+
+    <div class="welt__panel" id="panel" hidden>
+      <div class="welt__karte" id="panel-inhalt" role="dialog" aria-modal="true" aria-labelledby="panel-titel"></div>
+    </div>
+  </div>
+
+  <p class="welt__hilfe">Pfeiltasten: laufen. Leertaste: hineingehen und wählen. Oder tippe dorthin, wo du hinwillst.</p>
+  <div class="welt__leiste">
+    <button class="btn btn--plain" type="button" data-oeffne="pass">Mein Abenteuerpass</button>
+    <button class="btn btn--plain" type="button" data-oeffne="quiz">Welcher DARLING steckt in dir?</button>
+    <button class="btn btn--plain" type="button" data-oeffne="figur">Figur wählen</button>
+  </div>
+</main>
+
+<script src="js/katalog.js"></script>
+<script src="js/spiel-tasten.js"></script>
+<script src="js/welt-daten.js"></script>
+<script src="js/welt-panels.js"></script>
+<script src="js/welt.js"></script>
+</body>
+</html>

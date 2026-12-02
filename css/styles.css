@@ -559,3 +559,54 @@ dialog::backdrop { background: rgba(58, 29, 18, 0.62); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- two ways in: the cookie shop and DARLINGS World ---------- */
+
+.eingang { background: var(--paper); padding: clamp(28px, 5vw, 56px) 0 0; }
+.eingang__grid { display: grid; gap: clamp(16px, 3vw, 28px); grid-template-columns: 1fr; }
+@media (min-width: 760px) { .eingang__grid { grid-template-columns: 1fr 1fr; } }
+.eingang__karte {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--white); color: var(--choc); text-decoration: none;
+  border: var(--line) solid var(--choc); border-radius: 28px; box-shadow: var(--drop);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.eingang__karte:hover { transform: translateY(-2px) rotate(-0.3deg); box-shadow: 8px 10px 0 var(--choc); }
+.eingang__karte:focus-visible { outline: 4px solid var(--mustard); outline-offset: 4px; }
+.eingang__bild { display: block; height: clamp(150px, 22vw, 230px); border-bottom: var(--line) solid var(--choc); overflow: hidden; }
+.eingang__bild--shop { display: flex; align-items: flex-end; justify-content: center; gap: 2%; padding: 14px 10px 0; background: var(--mustard); }
+.eingang__bild--shop img { width: 31%; height: auto; max-height: 100%; object-fit: contain; object-position: bottom; }
+.eingang__bild--shop img:nth-child(1) { transform: rotate(-5deg) translateY(6px); }
+.eingang__bild--shop img:nth-child(3) { transform: rotate(5deg) translateY(6px); }
+.eingang__bild--welt img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.eingang__text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 22px 22px; }
+.eingang__titel { font-family: var(--font-display); font-size: clamp(1.6rem, 3.4vw, 2.2rem); line-height: 1.05; }
+.eingang__lead { font-size: 1.1rem; margin-bottom: 8px; }
+.eingang__weiter { margin-top: 18px; display: flex; justify-content: center; }
+.eingang__weiter[hidden] { display: none; }
+
+/* ---------- hidden treasures and their message (js/welt-daten.js) ---------- */
+
+.schatz {
+  position: absolute; z-index: 3; width: 34px; height: 34px; padding: 0;
+  background: none; border: 0; cursor: pointer; opacity: 0.9;
+  transition: transform 0.2s ease, opacity 0.5s ease;
+}
+.schatz svg { width: 100%; height: 100%; display: block; }
+.schatz:hover { transform: scale(1.25) rotate(-8deg); }
+.schatz.is-weg { transform: scale(1.8) translateY(-20px); opacity: 0; }
+.foot { position: relative; }
+.schatz--fuss { right: clamp(14px, 6vw, 80px); top: -22px; transform: rotate(14deg); }
+.howto .wrap { position: relative; }
+.schatz--howto { right: var(--gutter); top: -14px; width: 28px; height: 28px; transform: rotate(-12deg); }
+
+.welt-toast {
+  position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 1000;
+  display: flex; align-items: center; gap: 10px; max-width: min(92vw, 560px);
+  padding: 10px 18px 10px 12px; background: var(--white); color: var(--choc);
+  border: 3px solid var(--choc); border-radius: 20px; box-shadow: 0 6px 0 var(--choc);
+  font-weight: 700; line-height: 1.3;
+  transform: translate(-50%, 160%); transition: transform 0.35s ease; pointer-events: none;
+}
+.welt-toast.is-da { transform: translate(-50%, 0); }
+.welt-toast svg { width: 40px; height: 40px; flex: none; }
