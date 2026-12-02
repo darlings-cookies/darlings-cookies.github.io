@@ -119,3 +119,82 @@
 .churro__werte strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .churro__rekord { padding: 4px 14px; background: #FFE14A; border: 3px solid var(--choc); border-radius: 999px; font-family: var(--font-display); }
 .churro__rekord[hidden] { display: none; }
+
+/* ---------- Born to Perform: career, talking, studio, Tanzbuch ---------- */
+.churro__panel--breit { width: min(100%, 880px); }
+.churro__panel h2[lang="en"] { font-size: clamp(1.9rem, 5.4vw, 2.9rem); line-height: 1; }
+.churro__stufen--klein .btn { min-height: 48px; }
+.churro__stufen--vier { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 700px) { .churro__stufen--vier { grid-template-columns: 1fr 1fr; } }
+.churro__knoepfe--spalte { flex-direction: column; align-items: stretch; }
+
+.kar__kopf { padding: 14px 16px; border: 3px solid var(--choc); border-radius: 18px; background-size: cover; background-position: center; display: flex; flex-direction: column; gap: 4px; }
+.kar__kopf h2 { font-size: clamp(1.6rem, 4.6vw, 2.3rem); line-height: 1.05; }
+.kar__ort { font-weight: 700; color: #B36B00; }
+.kar__level { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+@media (max-width: 760px) { .kar__level { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) { .kar__karte { min-height: 96px; padding: 8px 9px; } .kar__name { font-size: 0.98rem; } }
+.kar__karte {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; min-height: 120px;
+  padding: 10px 12px; background: var(--white); color: var(--choc); border: 3px solid var(--choc); border-radius: 16px;
+  box-shadow: 0 4px 0 var(--choc); cursor: pointer; font-family: var(--font-body);
+}
+.kar__karte.is-da { background: var(--butter); }
+.kar__karte.is-zu { opacity: 0.55; cursor: not-allowed; background: var(--paper); }
+.kar__karte:focus { outline: 5px solid #E5262B; outline-offset: 3px; }
+.kar__nr { display: inline-grid; place-items: center; min-width: 46px; height: 30px; padding: 0 8px; border-radius: 999px; background: #C8392D; color: var(--white); font-family: var(--font-display); font-size: 1rem; }
+.kar__name { font-family: var(--font-display); font-size: 1.08rem; line-height: 1.15; }
+.kar__info { font-size: 0.8rem; font-weight: 700; color: var(--choc-soft); line-height: 1.3; }
+.kar__neu { font-size: 0.76rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #FFE14A; border: 2px solid var(--choc); }
+.kar__sterne { margin-top: auto; color: #E8A317; letter-spacing: 2px; font-size: 1rem; }
+
+.spiel__layer--szene { align-items: flex-end; }
+.szene { width: min(100%, 760px); gap: 12px; }
+.szene__zeile { display: flex; gap: 14px; align-items: center; }
+.szene__zeile[hidden] { display: none; }
+.szene__kopf { flex: none; width: clamp(84px, 20vw, 130px); aspect-ratio: 1; border-radius: 20px; border: 3px solid var(--choc); background-color: var(--butter); background-repeat: no-repeat; }
+.szene__kopf--erz { display: none; }
+.szene__sprache { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.szene__name { font-family: var(--font-display); font-size: 1.1rem; color: #C8392D; }
+.szene__text { font-size: clamp(1.02rem, 2.6vw, 1.2rem); font-weight: 700; line-height: 1.45; }
+.szene__text.is-erz { font-style: italic; color: var(--choc-soft); }
+.szene__neu { padding: 12px 16px; background: #FFE14A; border: 3px solid var(--choc); border-radius: 16px; display: flex; flex-direction: column; gap: 4px; }
+.szene__neu[hidden] { display: none; }
+.szene__neu h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.4rem; }
+
+.songs__album { grid-column: 1 / -1; margin-top: 6px; font-family: var(--font-display); font-size: 1.1rem; color: #C8392D; }
+
+.erg__neu { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 14px; background: #FFE14A; border: 3px solid var(--choc); border-radius: 16px; }
+.erg__neu[hidden] { display: none; }
+.erg__zeichen { font-size: 1.8rem; line-height: 1; }
+.erg__sagen { display: flex; flex-direction: column; gap: 4px; padding: 0; list-style: none; font-size: 0.92rem; font-weight: 700; line-height: 1.4; }
+.erg__sagen:empty { display: none; }
+.erg__sagen .is-zugabe { color: #C8392D; font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; }
+
+.st__einstellungen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@media (max-width: 640px) { .st__einstellungen { grid-template-columns: 1fr 1fr; } }
+.st__einstellungen .btn { min-height: 46px; font-size: 0.92rem; padding: 4px 8px; }
+.st__zeit { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.st__zeit.is-lang { grid-template-columns: repeat(8, 1fr); }
+@media (max-width: 560px) { .st__zeit { grid-template-columns: repeat(4, 1fr); } }
+.st__schlag, .st__zug {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 76px; padding: 6px 4px;
+  background: var(--white); color: var(--choc); border: 3px solid var(--choc); border-radius: 14px; box-shadow: 0 3px 0 var(--choc);
+  cursor: pointer; font-family: var(--font-body); text-align: center;
+}
+.st__schlag.is-leer { background: var(--paper); border-style: dashed; }
+.st__schlag:focus, .st__zug:focus { outline: 5px solid #E5262B; outline-offset: 2px; }
+.st__nr { font-size: 0.72rem; font-weight: 700; color: var(--choc-soft); }
+.st__zeichen { font-size: 1.5rem; line-height: 1; }
+.st__name { font-size: 0.76rem; font-weight: 700; line-height: 1.15; }
+.st__wo { font-size: 0.7rem; color: var(--choc-soft); font-weight: 700; }
+.st__wahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; max-height: 42vh; overflow-y: auto; padding: 4px; }
+.st__wahl--buch { max-height: 38vh; }
+.st__zug.is-an { background: #FFE14A; }
+.st__zug.is-zu { opacity: 0.55; background: var(--paper); }
+.st__zug--leer { background: var(--paper); }
+.st__vorschau { display: flex; align-items: center; gap: 14px; }
+.st__vorschau canvas { width: min(46vw, 220px); height: auto; aspect-ratio: 6 / 5; border: 3px solid var(--choc); border-radius: 16px; flex: none; }
+.st__vorschau p { font-weight: 700; line-height: 1.45; }
+.sl__zeile { display: flex; gap: 8px; align-items: stretch; }
+.sl__zeile .btn:first-child { flex: 1; text-align: left; font-size: 0.92rem; }

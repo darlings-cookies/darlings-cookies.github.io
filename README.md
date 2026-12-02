@@ -78,10 +78,20 @@ atelier, workshop, Festplatz) are painted pictures in `images/spiel/cn/`
 code drawing is only a fallback while a picture loads. For trying things out: `?akte=3&alle=1` opens a
 case, `?akademie=1` the academy, `?tag=1` the case of the day.
 
-Charming Churro's game «Bühne frei!» (`spiele/charming-churro.html`,
-`js/spiel-charming-churro.js`, `css/spiel-churro.css`) is a rhythm game with
-four lanes (keys 1 2 3 4, Spotlight on the space bar). The songs are made by the browser itself from the
-compositions in the script; the notes to hit come from the same data.
+Charming Churro's game «Born to Perform» (`spiele/charming-churro.html`,
+`css/spiel-churro.css`) is a rhythm game and a stage career: 7 chapters with 5
+levels each, 29 songs the browser plays itself (the notes to hit come from the
+same data), 39 dance moves to collect in the «Tanzbuch», a dance studio for
+your own choreographies (saved in this browser or shared as a link), and free
+play alone, against your record ghost, as a duel or as a duet for two. Lanes
+are the keys 1 2 3 4, the Spotlight is the space bar. The code is split into
+`js/spiel-charming-churro-lieder.js` (songs), `-karriere.js` (chapters,
+levels, dialogue, dance moves), `-musik.js` (notes and band), `-tanz.js` (her
+dancing, the others, the stages), `-bild.js` (drawing), `-menue.js` (screens),
+`-studio.js` (studio and Tanzbuch) and `js/spiel-charming-churro.js` (playing
+and scoring). For trying things out: `?alle=1` opens everything, `?kapitel=4`
+opens the career at a chapter, `?level=4-3&szene=0` starts a level,
+`?studio=1`, `?tanzbuch=1`, `?auto=1` plays by itself.
 
 The Golden Standard's game «Alles im Griff!» (`spiele/golden-standard.html`,
 `js/spiel-golden-standard.js`, `css/spiel-golden.css`) is a café simulation:
