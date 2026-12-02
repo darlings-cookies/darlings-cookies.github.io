@@ -91,7 +91,9 @@ dancing, the others, the stages), `-bild.js` (drawing), `-menue.js` (screens),
 `-studio.js` (studio and Tanzbuch) and `js/spiel-charming-churro.js` (playing
 and scoring). For trying things out: `?alle=1` opens everything, `?kapitel=4`
 opens the career at a chapter, `?level=4-3&szene=0` starts a level,
-`?studio=1`, `?tanzbuch=1`, `?auto=1` plays by itself.
+`?studio=1`, `?tanzbuch=1`, `?auto=1` plays by itself. Her dance poses,
+Biscoff's dance picture and the painted jazz club, backstage and festival
+stage are in `images/spiel/cc/`.
 
 The Golden Standard's game «Alles im Griff!» (`spiele/golden-standard.html`,
 `js/spiel-golden-standard.js`, `css/spiel-golden.css`) is a café simulation:

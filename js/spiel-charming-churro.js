@@ -344,13 +344,18 @@
       var s = run.solos[note.solo];
       s.hit++;
       if (s.hit === s.total && !s.failed && !s.done) {
-        s.done = true; run.score += BONUS.solo; run.soloDone = true;
+        s.done = true; run.score += BONUS.solo; run.soloDone = true; var jubel = true;
         toast("SOLO GEMEISTERT! +" + BONUS.solo, "#FFE14A"); M.blip("bonus");
         var c0 = churroPos(); run.fx.regen(0, G.cx - G.wTop, 0, 40); run.fx.emit("stern", c0.x, c0.y - c0.h * 0.6, 16);
       }
     }
     var chord = run.notes.some(function (n) { return n !== note && !n.demo && Math.abs(n.t - note.t) < 0.001; });
-    if (!spot) danceFor(note, chord);
+    if (!spot) {
+      danceFor(note, chord);
+      var spb = run.built.bars[note.bar] ? run.built.bars[note.bar].spb : run.built.spb;
+      if (jubel) startMove("jubel", spb * 2000);                                       // a mastered solo: her spin with the golden rings
+      else if (run.combo % 25 === 0 && !note.end) startMove("kuss", spb * 1600);      // every 25 in a row: a kiss to the audience
+    }
     if (note.duo) {
       run.duoRun++;
       if (run.partner === "alle") ["gs", "bb", "dv", "noir", "sh"].forEach(function (w) { partnerMove(w, 520); });

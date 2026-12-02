@@ -18,9 +18,14 @@
   /* Her pictures. k = how big to draw it so the cookie stays the same size; ax = where her middle is. */
   var POSES = {
     stehen: { k: 1, ax: 0.5 }, gehen: { k: 0.84, ax: 0.57 }, kuss: { k: 1, ax: 0.58 },
-    pose: { k: 0.84, ax: 0.56 }, dreh: { k: 1.08, ax: 0.5 }, zwinker: { k: 0.86, ax: 0.6 }
+    pose: { k: 0.84, ax: 0.56 }, dreh: { k: 1.08, ax: 0.5 }, zwinker: { k: 0.86, ax: 0.6 },
+    // the dance sheet (images/spiel/cc/): k and ax measured so her cookie stays the same size
+    "schritt-a": { k: 0.91, ax: 0.56, cc: 1 }, "schritt-b": { k: 0.94, ax: 0.42, cc: 1 }, puh: { k: 0.92, ax: 0.57, cc: 1 },
+    kusshand: { k: 0.95, ax: 0.56, cc: 1 }, seite: { k: 1.0, ax: 0.42, cc: 1 }, offen: { k: 0.93, ax: 0.53, cc: 1 },
+    sprung: { k: 0.88, ax: 0.49, cc: 1 }, knicks: { k: 0.9, ax: 0.46, cc: 1 }, dip: { k: 0.86, ax: 0.54, cc: 1 },
+    wirbel: { k: 0.94, ax: 0.5, cc: 1 }, stolpern: { k: 0.92, ax: 0.53, cc: 1 }
   };
-  Object.keys(POSES).forEach(function (n) { POSES[n].img = picture(BASE + "spiel/churro-" + n + ".webp"); });
+  Object.keys(POSES).forEach(function (n) { POSES[n].img = picture(BASE + (POSES[n].cc ? "spiel/cc/churro-" : "spiel/churro-") + n + ".webp"); });
 
   /* The others: a strip of four pictures each (standing, happy, big, unsure), Sweetheart as single pictures. */
   var FIGUREN = {
@@ -29,6 +34,7 @@
     dv: { img: picture(BASE + "spiel/sh/dough-vinci-figur.webp") },
     noir: { img: picture(BASE + "spiel/sh/choc-noir-figur.webp") }
   };
+  var BB_TANZT = picture(BASE + "spiel/cc/biscoff-tanzt.webp");      // Biscoff kicking and pointing: his dance picture
   var SH = { steht: picture(BASE + "spiel/sh/steht.webp"), jubelt: picture(BASE + "spiel/sh/jubelt.webp"),
     herz: picture(BASE + "spiel/sh/herz.webp"), erroetet: picture(BASE + "spiel/sh/erroetet.webp"), besorgt: picture(BASE + "spiel/sh/besorgt.webp") };
 
@@ -37,21 +43,22 @@
      dx, dy are parts of her height; sx < 0 means mirrored (that is how she turns around). */
   function form() { return { pose: "stehen", dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, alpha: 1, fx: "", ghost: 0 }; }
   var PI = Math.PI;
-  function spin(f, turns, k) { var c = Math.cos(2 * PI * turns * k); f.sx = c >= 0 ? Math.max(0.16, c) : Math.min(-0.16, c); }
   function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  /* a turn with her real pictures: to the side, the spin with the golden rings, arms open */
+  function turn(f, k) { f.pose = k < 0.25 ? "seite" : k < 0.8 ? "wirbel" : "offen"; f.rot = k > 0.25 && k < 0.8 ? 0.06 * Math.sin(8 * PI * k) : 0; }
   var ZUG = {
-    "schritt-l": function (f, k, s) { f.pose = "gehen"; f.sx = -1; f.dx = -0.13 * s; f.dy = -0.02 * s; f.rot = 0.04 * s; },
-    "schritt-r": function (f, k, s) { f.pose = "gehen"; f.dx = 0.13 * s; f.dy = -0.02 * s; f.rot = -0.04 * s; },
-    dreh: function (f, k, s) { f.pose = "dreh"; spin(f, 1, k); f.dy = -0.03 * s; f.fx = "glitzer"; },
+    "schritt-l": function (f, k, s) { f.pose = "schritt-a"; f.dx = -0.13 * s; f.dy = -0.02 * s; f.rot = 0.04 * s; },
+    "schritt-r": function (f, k, s) { f.pose = "schritt-b"; f.dx = 0.13 * s; f.dy = -0.02 * s; f.rot = -0.04 * s; },
+    dreh: function (f, k, s) { turn(f, k); f.dy = -0.03 * s; f.fx = "glitzer"; },
     pose: function (f, k) { f.pose = "pose"; var p = Math.max(0, 1 - k * 5); f.sx = f.sy = 1 + 0.06 * p; f.rot = 0.03; },
-    sprung: function (f, k, s) { f.pose = "pose"; f.dy = -0.24 * s; f.sy = k < 0.12 || k > 0.88 ? 0.9 : 1.02; },
-    knicks: function (f, k, s) { f.pose = "stehen"; f.dy = 0.05 * s; f.sy = 1 - 0.1 * s; f.sx = 1 + 0.04 * s; },
+    sprung: function (f, k, s) { f.pose = k < 0.12 || k > 0.88 ? "stehen" : "sprung"; f.dy = -0.24 * s; f.sy = k < 0.12 || k > 0.88 ? 0.9 : 1.02; },
+    knicks: function (f, k, s) { f.pose = "knicks"; f.dy = 0.03 * s; f.sy = 1 - 0.06 * s; },
     zwinker: function (f, k, s) { f.pose = "zwinker"; f.rot = 0.08 * s; f.dx = 0.03 * s; },
     huefte: function (f, k) { f.pose = "stehen"; f.rot = 0.12 * Math.sin(4 * PI * k) * (1 - 0.3 * k); f.dx = 0.03 * Math.sin(4 * PI * k); },
-    chacha: function (f, k) { f.pose = "gehen"; var n = Math.floor(k * 3); f.sx = n % 2 ? -1 : 1; f.dx = 0.07 * Math.sin(3 * PI * k); f.dy = -0.03 * Math.abs(Math.sin(3 * PI * k)); },
+    chacha: function (f, k) { var n = Math.floor(k * 3); f.pose = n % 2 ? "schritt-b" : "schritt-a"; f.dx = 0.07 * Math.sin(3 * PI * k); f.dy = -0.03 * Math.abs(Math.sin(3 * PI * k)); },
     swingkick: function (f, k, s) { f.pose = "gehen"; f.rot = -0.22 * s; f.dy = -0.05 * s; f.dx = 0.03 * s; },
-    shuffle: function (f, k) { f.pose = "stehen"; f.dy = -0.04 * Math.abs(Math.sin(4 * PI * k)); f.dx = 0.04 * Math.sin(2 * PI * k); f.sx = k < 0.5 ? 1 : -1; },
-    walzer: function (f, k, s) { f.pose = "dreh"; spin(f, 1, k); f.dx = 0.12 * Math.sin(2 * PI * k); f.dy = -0.05 * s; f.fx = "glitzer"; },
+    shuffle: function (f, k) { f.pose = k < 0.5 ? "schritt-a" : "schritt-b"; f.dy = -0.04 * Math.abs(Math.sin(4 * PI * k)); f.dx = 0.04 * Math.sin(2 * PI * k); },
+    walzer: function (f, k, s) { f.pose = ["offen", "seite", "wirbel", "offen"][Math.min(3, Math.floor(k * 4))]; f.dx = 0.12 * Math.sin(2 * PI * k); f.dy = -0.05 * s; f.fx = "glitzer"; },
     rutscher: function (f, k) {
       f.pose = "gehen";
       if (k < 0.45) { f.dx = 0.1 * Math.sin(PI * k / 0.45); }
@@ -60,34 +67,38 @@
     praezision: function (f, k) { f.pose = "pose"; f.rot = k < 0.2 ? 0.15 * (1 - k / 0.2) : 0; f.sx = f.sy = 1.05; f.fx = "gold"; },
     funk: function (f, k) { var w = Math.sin(4 * PI * k); f.pose = "zwinker"; f.dy = -0.03 * Math.abs(w); f.rot = 0.1 * w; f.sy = 1 - 0.05 * Math.abs(w); },
     freeze: function (f, k) { f.pose = "pose"; f.rot = 0.3 * ease(k * 6) * (k > 0.85 ? (1 - k) / 0.15 : 1); f.dx = -0.04 * ease(k * 6); },
-    drehsprung: function (f, k, s) { f.pose = "dreh"; spin(f, 1, k); f.dy = -0.22 * s; f.fx = "glitzer"; },
+    drehsprung: function (f, k, s) { f.pose = k < 0.45 ? "sprung" : "wirbel"; f.dy = -0.22 * s; f.fx = "glitzer"; },
     welle: function (f, k) { f.pose = "stehen"; f.sy = 1 + 0.08 * Math.sin(4 * PI * k); f.sx = 1 - 0.05 * Math.sin(4 * PI * k + 1); f.rot = 0.05 * Math.sin(2 * PI * k); },
-    farbwirbel: function (f, k, s) { f.pose = "dreh"; spin(f, 2, k); f.dy = -0.04 * s; f.fx = "farbe"; },
-    schatten: function (f, k) { f.pose = "gehen"; f.sx = -1; f.dx = 0.1 - 0.2 * k; f.ghost = 2; f.alpha = 0.85; },
-    pirouette: function (f, k, s) { f.pose = "dreh"; spin(f, 2, k); f.dy = -0.05 * s; f.sy = 1.04; f.fx = "glitzer"; },
-    mondgleiter: function (f, k, s) { f.pose = "gehen"; f.dx = -0.14 * s; f.ghost = 1; f.fx = "stern"; },
-    tango: function (f, k) { f.pose = "pose"; var dip = k < 0.3 ? ease(k / 0.3) : k > 0.85 ? 1 - ease((k - 0.85) / 0.15) : 1; f.rot = -0.32 * dip; f.dy = 0.04 * dip; f.dx = -0.04 * dip; },
-    spirale: function (f, k, s) { f.pose = "dreh"; spin(f, 3, k); f.sy = 1 - 0.16 * s; f.dy = 0.05 * s; f.fx = "stern"; },
-    auftritt: function (f, k) { f.pose = "gehen"; f.dx = 0.16 * (k - 0.5); f.sy = 1.04; f.dy = -0.03 * Math.abs(Math.sin(2 * PI * k)); },
-    impro: function (f, k, s) { if (k < 0.5) { f.pose = "zwinker"; f.rot = 0.14 * Math.sin(6 * PI * k); } else { f.pose = "dreh"; spin(f, 0.5, (k - 0.5) * 2); f.dy = -0.08 * s; } },
+    farbwirbel: function (f, k, s) { f.pose = k < 0.2 ? "seite" : "wirbel"; f.rot = 0.08 * Math.sin(4 * PI * k); f.dy = -0.04 * s; f.fx = "farbe"; },
+    schatten: function (f, k) { f.pose = "seite"; f.dx = 0.1 - 0.2 * k; f.ghost = 2; f.alpha = 0.85; },
+    pirouette: function (f, k, s) { f.pose = k < 0.25 ? "seite" : k < 0.85 ? "wirbel" : "offen"; f.dy = -0.05 * s; f.sy = 1.04; f.fx = "glitzer"; },
+    mondgleiter: function (f, k, s) { f.pose = "schritt-a"; f.dx = -0.14 * s; f.ghost = 1; f.fx = "stern"; },
+    tango: function (f, k) { var dip = k < 0.3 ? ease(k / 0.3) : k > 0.85 ? 1 - ease((k - 0.85) / 0.15) : 1; f.pose = dip > 0.35 ? "dip" : "seite"; f.rot = -0.1 * dip; f.dy = 0.02 * dip; f.dx = -0.04 * dip; },
+    spirale: function (f, k, s) { f.pose = "wirbel"; f.rot = 0.1 * Math.sin(6 * PI * k); f.sy = 1 - 0.12 * s; f.dy = 0.04 * s; f.fx = "stern"; },
+    auftritt: function (f, k) { f.pose = Math.floor(k * 4) % 2 ? "schritt-b" : "schritt-a"; f.dx = 0.16 * (k - 0.5); f.dy = -0.03 * Math.abs(Math.sin(2 * PI * k)); },
+    impro: function (f, k, s) { if (k < 0.5) { f.pose = "zwinker"; f.rot = 0.14 * Math.sin(6 * PI * k); } else { f.pose = "offen"; f.dy = -0.08 * s; } },
     stern: function (f, k, s) { f.pose = "pose"; f.sx = f.sy = 1 + 0.1 * s; f.fx = "stern"; },
     wippe: function (f, k) { f.pose = "stehen"; f.rot = 0.1 * Math.sin(2 * PI * k); f.dy = 0.02 * Math.sin(4 * PI * k); },
-    verbeugung: function (f, k, s) { f.pose = "stehen"; f.rot = 0.42 * s; f.dy = 0.02 * s; },
-    herzklopfen: function (f, k) { f.pose = "zwinker"; var p = Math.abs(Math.sin(4 * PI * k)); f.sx = f.sy = 1 + 0.06 * p; f.fx = "herz"; },
-    kuss: function (f, k, s) { f.pose = "kuss"; f.rot = 0.05 * s; f.fx = "herz"; },
-    stolper: function (f, k) { f.pose = k < 0.7 ? "gehen" : "pose"; f.rot = 0.25 * Math.sin(6 * PI * k) * (1 - k); f.dx = 0.05 * Math.sin(3 * PI * k); },
-    schweben: function (f, k, s) { f.pose = "pose"; f.dy = -0.09 * s; f.rot = 0.05 * Math.sin(2 * PI * k); f.fx = "glitzer"; },
+    verbeugung: function (f, k, s) { f.pose = "knicks"; f.rot = 0.22 * s; f.dy = 0.02 * s; },
+    herzklopfen: function (f, k) { f.pose = "knicks"; var p = Math.abs(Math.sin(4 * PI * k)); f.sx = f.sy = 1 + 0.06 * p; f.fx = "herz"; },
+    kuss: function (f, k, s) { f.pose = k < 0.35 ? "kuss" : "kusshand"; f.rot = 0.05 * s; f.fx = "herz"; },
+    stolper: function (f, k) { f.pose = k < 0.7 ? "stolpern" : "offen"; f.rot = 0.18 * Math.sin(6 * PI * k) * (1 - k); f.dx = 0.05 * Math.sin(3 * PI * k); },
+    schweben: function (f, k, s) { f.pose = "offen"; f.dy = -0.09 * s; f.rot = 0.05 * Math.sin(2 * PI * k); f.fx = "glitzer"; },
     wiege: function (f, k) { f.pose = "stehen"; f.rot = 0.14 * Math.sin(2 * PI * k); f.dx = 0.05 * Math.sin(2 * PI * k); },
-    festhuepfer: function (f, k) { f.pose = "pose"; f.dy = -0.2 * Math.abs(Math.sin(2 * PI * k)); f.fx = "konfetti"; },
-    ola: function (f, k, s) { f.pose = "pose"; f.sy = 1 + 0.12 * s; f.dy = -0.06 * s; f.fx = "konfetti"; },
+    festhuepfer: function (f, k) { var j = Math.abs(Math.sin(2 * PI * k)); f.pose = j > 0.25 ? "sprung" : "offen"; f.dy = -0.2 * j; f.fx = "konfetti"; },
+    ola: function (f, k, s) { f.pose = "offen"; f.sy = 1 + 0.08 * s; f.dy = -0.06 * s; f.fx = "konfetti"; },
     queen: function (f, k) { f.pose = "pose"; f.sx = f.sy = 1 + 0.08 * ease(k * 4); f.rot = 0.06; f.fx = "gold"; },
-    finale: function (f, k, s) { f.pose = "dreh"; spin(f, 1, k); f.dy = -0.18 * s; f.fx = "konfetti"; },
+    finale: function (f, k, s) { f.pose = k < 0.3 ? "sprung" : "wirbel"; f.dy = -0.18 * s; f.fx = "konfetti"; },
+    // her own pictures for the moments in between
+    stolpern: function (f, k) { f.pose = "stolpern"; f.rot = 0.12 * Math.sin(8 * PI * k) * (1 - k); },
+    puh: function (f, k, s) { f.pose = "puh"; f.dy = 0.01 * s; },
+    jubel: function (f, k, s) { f.pose = "wirbel"; f.dy = -0.06 * s; f.fx = "glitzer"; },
     alle: function (f, k, s) {                    // a bit of everyone: precise, the wrong way round, colourful, cool
       var q = Math.floor(k * 4), kk = k * 4 - q, ss = Math.sin(PI * kk);
       if (q === 0) { f.pose = "pose"; f.rot = kk < 0.3 ? 0.12 * (1 - kk / 0.3) : 0; f.fx = "gold"; }
-      else if (q === 1) { f.pose = "gehen"; f.sx = -1; f.rot = 0.12 * Math.sin(6 * PI * kk); }
-      else if (q === 2) { f.pose = "dreh"; spin(f, 1, kk); f.fx = "farbe"; }
-      else { f.pose = "pose"; f.rot = -0.22 * ss; f.dy = 0.03 * ss; }
+      else if (q === 1) { f.pose = "schritt-b"; f.rot = 0.12 * Math.sin(6 * PI * kk); }
+      else if (q === 2) { f.pose = "wirbel"; f.fx = "farbe"; }
+      else { f.pose = "dip"; f.rot = -0.08 * ss; f.dy = 0.02 * ss; }
     }
   };
   function zugForm(id, k) {
@@ -138,6 +149,7 @@
       var b = beat + 0.37;
       o.dy = -0.035 * Math.abs(Math.sin(b * PI));
       o.frame = active ? 1 : big ? 3 : (Math.floor(beat / 8) % 2 ? 2 : 0);
+      if (active || big) o.tanz = true;          // kicking and pointing
       if (active && pm.seed % 3 === 0) { o.flip = k < 0.6; o.rot = 0.12 * Math.sin(8 * PI * k) * (1 - k); o.bubble = k < 0.5 ? "Ups!" : ""; }
     } else if (who === "dv") {                  // freestyle: big tilts, arms open
       o.rot = 0.1 * Math.sin(beat * PI / 2) + (active ? 0.14 * s * (pm.seed % 2 ? 1 : -1) : 0);
@@ -161,6 +173,7 @@
     else {
       var F = FIGUREN[who]; if (!F || !ready(F.img)) return;
       img = F.img; sw = img.naturalWidth / 4; sx = sw * (o.frame || 0);
+      if (who === "bb" && o.tanz && ready(BB_TANZT)) { img = BB_TANZT; sx = 0; sw = img.naturalWidth; }
     }
     var w = h * sw / img.naturalHeight;
     ctx.fillStyle = "rgba(20,8,10,0.28)";
@@ -232,14 +245,17 @@
   /* painted rooms: [x %, y %, strength] of the lamps that glow in the evening and at night */
   var BUEHNEN = {
     probe: { name: "Probenraum", bild: "spiel/sh/ort-theater.webp", fokus: 0.3, lampen: [[3, 6], [9, 7], [16, 9], [24, 10], [40, 4], [58, 2], [76, 4]], innen: true },
-    jazzclub: { name: "Cinnamon Jazz Club", bild: "spiel/sh/ort-terrasse.webp", fokus: 0.35, lampen: [[40, 22], [72, 52, 0.7], [85, 30]], schild: "Cinnamon Jazz Club" },
+    jazzclub: { name: "Cinnamon Jazz Club", bild: "spiel/cc/ort-jazzclub.webp", fokus: 0.58, schnitt: 0.2, innen: true, schild: "Cinnamon Jazz Club",
+      lampen: [[23.6, 7.6], [34.4, 15], [40.8, 7.2], [80.8, 12.6], [14.4, 46.6, 0.5], [26.4, 45.6, 0.5], [31.6, 43.4, 0.4], [6, 61.6, 0.6], [94, 66.6, 0.6], [53.6, 15.4, 0.4], [58.8, 16, 0.4], [63.8, 15.2, 0.4]] },
     promenade: { name: "Dough Vincis Wand", bild: "spiel/sh/ort-promenade.webp", fokus: 0.12, lampen: [[58, 30], [82, 30, 0.7]] },
     museum: { name: "Museum bei Nacht", bild: "spiel/cn/ort-museum.webp", fokus: 0.42, lampen: [[36, 11], [73.4, 16], [18, 13.6, 0.7], [90.6, 12.4, 0.7], [34.6, 29.6, 0.5], [73, 24.6, 0.5]], innen: true },
     theater: { name: "Theater", bild: "spiel/sh/ort-theater.webp", fokus: 0.48, lampen: [[3, 6], [9, 7], [16, 9], [24, 10], [40, 4], [58, 2], [76, 4]], innen: true },
     zimmer: { name: "Sweethearts Zimmer", bild: "spiel/sh/ort-zimmer.webp", fokus: 0.45, lampen: [[88, 26], [10, 2, 0.6], [30, 2, 0.6], [44, 4, 0.6]], innen: true },
-    festplatz: { name: "Festplatz", bild: "spiel/cn/ort-festplatz.webp", fokus: 0.3, lampen: [[19.6, 10.6, 0.5], [22, 8.4, 0.5], [25, 6.4, 0.5], [28.4, 1.6, 0.5], [37, 9.4, 0.5], [41, 10.6, 0.5], [45.8, 10, 0.5], [48.6, 7.8, 0.5], [51.2, 5.6, 0.5], [54, 3.4, 0.5], [96.4, 9.6], [93, 31.4, 0.8], [68.4, 34.6, 0.6], [76.4, 38.4, 0.6], [13.8, 31.6, 0.45], [16.8, 31.6, 0.45], [19.6, 31.6, 0.45]] },
+    festplatz: { name: "Festplatz", bild: "spiel/cc/ort-festbuehne.webp", fokus: 0.5, schnitt: 0.4, bunt: true,
+      lampen: [[19.0, 20.5, 0.32], [26.8, 15.9, 0.32], [34.5, 12.0, 0.32], [42.2, 9.4, 0.32], [50.0, 8.5, 0.32], [57.8, 9.4, 0.32], [65.5, 12.0, 0.32], [73.2, 15.9, 0.32], [81.0, 20.5, 0.32], [19.6, 26.0, 0.3], [80.6, 26.0, 0.3], [19.6, 34.0, 0.3], [80.6, 34.0, 0.3], [19.6, 42.0, 0.3], [80.6, 42.0, 0.3], [19.6, 50.0, 0.3], [80.6, 50.0, 0.3], [37, 27, 0.45], [46, 27, 0.45], [54.6, 27, 0.45], [63, 27, 0.45], [1.8, 33, 0.6], [16, 34.6, 0.6], [83.8, 34.8, 0.6], [96.6, 31, 0.6]] },
     see: { name: "Am See", code: "see" },
-    backstage: { name: "Hinter der Bühne", code: "backstage", innen: true },
+    backstage: { name: "Hinter der Bühne", bild: "spiel/cc/ort-backstage.webp", ersatz: "backstage", fokus: 0.58, schnitt: 0.22, innen: true,
+      lampen: [[55, 7], [81, 6], [12, 15, 0.6], [6.4, 24, 0.35], [18.4, 24, 0.35], [6.4, 42, 0.35], [18.4, 42, 0.35], [64, 19, 0.5], [94, 20, 0.7], [80, 29, 0.35], [84, 29, 0.35], [87.6, 29, 0.35]] },
     studio: { name: "Tanzstudio", code: "theater", innen: true }
   };
   Object.keys(BUEHNEN).forEach(function (k) { if (BUEHNEN[k].bild) BUEHNEN[k].img = picture(BASE + BUEHNEN[k].bild); });
@@ -254,21 +270,24 @@
     ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
   /* a picture laid over a rectangle so that it fills it ("cover"), the bottom kept */
-  function cover(img, W, H, fokus) {
-    var s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
-    return { x: Math.min(0, Math.max(W - w, W / 2 - w * fokus)), y: H - h, w: w, h: h };
+  /* schnitt: how much of the painting's bottom stays below the stage edge (foreground furniture), so the
+     figures stand on the open floor; r.h is the height of the whole painting, r.sh of the part that is drawn */
+  function cover(img, W, H, fokus, schnitt) {
+    var nh = img.naturalHeight * (1 - (schnitt || 0));
+    var s = Math.max(W / img.naturalWidth, H / nh), w = img.naturalWidth * s, h = img.naturalHeight * s;
+    return { x: Math.min(0, Math.max(W - w, W / 2 - w * fokus)), y: H - nh * s, w: w, h: h, sh: nh };
   }
 
   /* o: { W, H, floor, stage, licht, beat, now, spot, combo, deko, vorhang, lichtfarbe, solo, churroX, churroH, upright } */
   function zeichneBuehne(ctx, o) {
     var B = BUEHNEN[o.stage] || BUEHNEN.probe, W = o.W, fl = o.floor, area = fl + 20, i;
     if (B.img && ready(B.img)) {
-      var r = cover(B.img, W, area, o.upright ? Math.min(0.9, B.fokus + 0.05) : B.fokus);
-      ctx.drawImage(B.img, r.x, r.y, r.w, r.h);
+      var r = cover(B.img, W, area, o.upright ? Math.min(0.9, B.fokus + 0.05) : B.fokus, B.schnitt);
+      ctx.drawImage(B.img, 0, 0, B.img.naturalWidth, r.sh, r.x, r.y, r.w, area - r.y);
       licht(ctx, o.licht, W, area, (B.lampen || []).map(function (l) { return [r.x + l[0] / 100 * r.w, r.y + l[1] / 100 * r.h, (l[2] || 1) * r.w * 0.09]; }), !!B.innen);
-      if (o.stage === "festplatz") festDeko(ctx, o, r);
+      if (o.stage === "festplatz") festDeko(ctx, o, r, B);
       if (B.schild && o.schild) neon(ctx, B.schild, W * (o.upright ? 0.5 : 0.27), o.upright ? 40 : 58, o.upright ? 22 : 30, o.now);
-    } else if (B.code === "backstage") backstage(ctx, o);
+    } else if (B.code === "backstage" || B.ersatz === "backstage") backstage(ctx, o);
     else codeBuehne(ctx, o, B.code === "see" ? 1 : 0);
     // spotlights on her, more of them with a long series
     var glowCol = LICHTFARBEN[o.lichtfarbe] || (B.code ? "255,220,140" : "255,226,160");
@@ -327,10 +346,19 @@
     ctx.fillStyle = flick > 0.5 ? "#FFB8E0" : "#B86A98"; ctx.fillText(txt, x, y);
   }
 
-  /* the festival fills up: 1 flags, 2 lights and banners, 3 audience, 4 fireworks */
-  function festDeko(ctx, o, r) {
+  /* the festival fills up: 1 flags, 2 lights and banners, 3 audience, 4 fireworks.
+     The painted festival stage (B.bunt) has its own flags: there the bulbs round the stage light up instead. */
+  function festDeko(ctx, o, r, B) {
     var W = o.W, d = o.deko || 0, i, now = o.now;
-    if (d >= 1) {
+    if (d >= 2 && B.bunt) {
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      B.lampen.slice(0, 17).forEach(function (l, n) {
+        var on = 0.45 + 0.35 * Math.sin(o.beat * PI + n * 0.9);
+        glow(ctx, r.x + l[0] / 100 * r.w, r.y + l[1] / 100 * r.h, 12 * r.w / 1464 * 1.6, ["255,230,150", "255,170,210", "160,220,255"][n % 3], on);
+      });
+      ctx.restore();
+    }
+    if (d >= 1 && !B.bunt) {
       (o.upright ? [90, 114] : [96, 124]).forEach(function (yy, row) {
         if (row && d < 2) return;
         for (i = 0; i < 18; i++) {
@@ -342,7 +370,7 @@
         ctx.beginPath(); for (i = 0; i <= 18; i++) ctx.lineTo(i * W / 18, yy + Math.sin(i / 18 * PI) * 14); ctx.stroke();
       });
     }
-    if (d >= 2) {
+    if (d >= 2 && !B.bunt) {
       ctx.save(); ctx.globalCompositeOperation = "lighter";
       for (i = 0; i < 22; i++) {
         var lx = (i + 0.5) * W / 22, ly = (o.upright ? 140 : 152) + Math.abs(Math.sin(i * 0.8)) * 22;

@@ -191,6 +191,9 @@
       $("erg-titel").textContent = title;
       $("erg-song").textContent = (cfg.modus === "karriere" ? "Level " + l.id + ": " : "") + "«" + cfg.song.title + "»" + (cfg.song.probe ? "" : " · " + C.DIFFS[cfg.diff].name);
       $("erg-sterne").textContent = cfg.song.probe ? "" : stars(res.stars);
+      // her picture: a happy spin for a great show, a relieved «puh» when it was hard
+      var bild = document.querySelector(".churro__tanz");
+      if (bild) bild.src = "../images/spiel/" + (cfg.song.probe || res.stars === 3 ? "sh/churro-tanzt.webp" : res.stars >= 4 ? "cc/churro-wirbel.webp" : "cc/churro-puh.webp");
       $("erg-sterne").setAttribute("aria-label", res.stars + " von 5 Sternen");
       $("erg-punkte").textContent = res.score.toLocaleString("de-CH");
       $("erg-genau").textContent = res.acc + " %";

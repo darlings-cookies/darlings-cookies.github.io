@@ -115,12 +115,14 @@
       var n = Math.floor(beat / 2), list = run.tanz.routine;
       return T.zugForm(list[((n % list.length) + list.length) % list.length], beat / 2 - n);
     }
-    var mv = run.move;
+    var mv = run.move, since = now - run.missAt;
+    if (since < 420 && C.phase() === "play") return T.zugForm("stolpern", since / 420);   // a missed step: she stumbles, then improvises
     if (mv && now - mv.at < mv.dur) return T.zugForm(mv.id, (now - mv.at) / mv.dur);
-    if (C.phase() === "done") return T.zugForm("pose", 0.6);
-    var f = T.ruheForm(beat, run.combo >= 20), since = now - run.missAt;
-    if (since < 450) f.rot += Math.sin(since / 38) * 0.2 * (1 - since / 450);
-    return f;
+    if (C.phase() === "done") {
+      var c = run.counts, all = c[0] + c[1] + c[2] + c[3], acc = all ? (c[0] + c[1] + c[2]) / all : 1;
+      return T.zugForm(acc >= 0.85 ? "jubel" : acc >= 0.6 ? "kuss" : "puh", 0.6);
+    }
+    return T.ruheForm(beat, run.combo >= 20);
   }
 
   /* ----- the highway ----- */
