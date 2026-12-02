@@ -368,8 +368,9 @@
     c.fillStyle = "rgba(20,8,10,0.3)";
     c.beginPath(); c.ellipse(x, y, size * 0.3, size * 0.055, 0, 0, Math.PI * 2); c.fill();
     c.save();
-    c.translate(x, y - (step ? Math.abs(Math.sin(step)) * size * 0.07 : 0));
-    c.rotate(step ? Math.sin(step) * 0.06 * dir : 0);
+    // a calm, sneaking walk: small bob, hardly any sway (fast big steps looked like shaking)
+    c.translate(x, y - (step ? Math.abs(Math.sin(step)) * size * 0.035 : 0));
+    c.rotate(step ? Math.sin(step) * 0.025 * dir : 0);
     c.scale(dir, 1);
     c.drawImage(noirSide, -w * 0.5, -size, w, size);
     c.restore();
@@ -672,7 +673,7 @@
       var gone = Math.min(1, (now - startedAt) / (SECONDS * 1000));
       var nx = 850 - (850 - 478) * gone, hop = Math.abs(Math.sin(now / 130)) * 5;
       hop = 0;
-      drawSideNoir(ctx, nx, 594, 112, -1, now / (150 - 60 * gone));
+      drawSideNoir(ctx, nx, 594, 112, -1, now / (340 - 100 * gone));
       var lx = Math.min(nx, W - 84);                  // the sign stays inside the picture
       ctx.fillStyle = "#3A1D12"; roundRect(ctx, lx - 76, 462 - hop, 152, 30, 14); ctx.fill();
       ctx.fillStyle = gone > 0.83 ? "#FDE3DF" : "#FFFFFF"; roundRect(ctx, lx - 73, 465 - hop, 146, 24, 11); ctx.fill();
@@ -862,7 +863,7 @@
     }
 
     if (listening) drawNoir(ctx, x, 580, 170, 1, hop);                      // he stops and listens, facing us
-    else drawSideNoir(ctx, x, 582, 176, dir, running > 0 ? now / 55 : 0);
+    else drawSideNoir(ctx, x, 582, 176, dir, running > 0 ? now / 120 : 0);
 
     // a noise from the paintings
     if (p > 0.36 && p < 0.78) {
@@ -898,7 +899,8 @@
   /* The unhappy ending. p runs from 0 to 1 while Choc Noir jumps and «ERWISCHT!» flashes;
      then the cleaning starts (drawPutzen). */
   function drawCaught(now, p) {
-    var shake = p > 0.3 && p < 0.5 ? Math.sin(now / 18) * 5 : 0;
+    // one short, soft bump when he lands (no long rattling)
+    var shake = p > 0.3 && p < 0.4 ? Math.sin((p - 0.3) / 0.1 * Math.PI * 2) * 3 * (1 - (p - 0.3) / 0.1) : 0;
     ctx.save(); ctx.translate(shake, 0);
     drawStudio(now, { actors: function () {
       var jump = part(p, 0, 0.3), settle = part(p, 0.75, 1);
@@ -986,7 +988,7 @@
           var nx = -80 + ease(come) * 470;
           var sad = p > 0.5 && p < 0.78, cheeky = p >= 0.78;
           var hop = come < 1 ? Math.abs(Math.sin(now / 70)) * 16 : cheeky ? Math.abs(Math.sin(now / 200)) * 12 : 0;
-          if (come < 1) drawSideNoir(ctx, nx, 582, 176, 1, now / 55);
+          if (come < 1) drawSideNoir(ctx, nx, 582, 176, 1, now / 120);
           else drawNoir(ctx, nx, 580, 170, 1, hop, sad ? 0.1 : 0);
           if (sad) {
             ctx.fillStyle = "#8CC4F2"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2.5;       // a drop of sweat
