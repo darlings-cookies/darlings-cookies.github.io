@@ -74,11 +74,15 @@
   var ready = B.ready;
 
   var front = picture("../images/golden-standard.webp");
-  var STRIPS = { jubel: 8, schneiden: 12, spuelen: 12, wischen: 12, stress: 15, kochen: 16, "gehen-seite": 4, "gehen-vorn": 4, "gehen-hinten": 4 };
-  var strips = {};
-  Object.keys(STRIPS).forEach(function (n) { strips[n] = picture("../images/spiel/gs/" + n + ".webp"); });
+  /* Gold Standard in his apron and headband: walking (front, side, back) and working
+     (cutting, cooking, washing up, wiping). One picture each; the walk is a bob.
+     hoch = how tall the figure stands compared with the walking picture. */
+  var GSP = { vorn: 1, seite: 0.98, hinten: 1, schneiden: 1, kochen: 1, spuelen: 1, putzen: 0.93 };
+  var gsPic = {};
+  Object.keys(GSP).forEach(function (n) { gsPic[n] = picture("../images/spiel/gs/gs-" + (/^(vorn|seite|hinten)$/.test(n) ? "gehen-" + n : n) + ".webp"); });
   CAST.forEach(function (c) { c.img = picture("../images/" + c.id + ".webp"); c.seat = picture("../images/spiel/gs/gast-" + c.id + ".webp"); });
-  var wipePic = picture("../images/spiel/gs/gs-wischen.webp");
+  var WALK = {};                               // the five helpers walking (all face right)
+  ["biscoff-break", "dough-vinci", "choc-noir", "charming-churro", "the-sweetheart"].forEach(function (id) { WALK[id] = picture("../images/spiel/gs/geht-" + id + ".webp"); });
   var CHURRO = {};
   ["schritt-a", "schritt-b", "wirbel", "kusshand", "offen", "knicks"].forEach(function (n) { CHURRO[n] = picture("../images/spiel/cc/churro-" + n + ".webp"); });
   var biscoffDance = picture("../images/spiel/cc/biscoff-tanzt.webp");
@@ -502,7 +506,7 @@
     grid = null;
     // fetch the pictures this shift needs
     ["station-spuele", "station-getraenke", "station-pass", "teller-sauber", "teller-schmutzig", "station-zutaten", "station-schneiden", "station-herd",
-      "st-ofen-zu", "st-ofen-auf", "st-mixer", "st-arbeitstisch", "st-vitrine", "st-theke", "st-etagere", "st-abfall", "deko-tafel", "d-box", "d-keks", "d-tablett", "d-blech", "d-blech-roh", "st-stahltisch", "st-tisch-rund"].forEach(ding);
+      "st-ofen-zu", "st-ofen-auf", "st-mixer", "st-arbeitstisch", "st-vitrine", "st-theke", "st-etagere", "st-abfall", "deko-tafel", "d-box", "d-keks", "d-tablett", "d-blech", "d-blech-roh", "st-stahltisch", "st-tisch-rund", "st-kuehlgitter", "st-tisch-gross", "st-tisch-klein", "st-tisch-holz"].forEach(ding);
     menuCodes = cfg.menu.slice();
     areas.forEach(function (a) { B.roomPic(D.ROOMS[a.room].img); });
   }
@@ -1961,16 +1965,16 @@
   }
 
   /* ---------- drawing ---------- */
-  function drawCell(name, f, x, y, h, flip) {
-    var img = strips[name], n = STRIPS[name];
+  /* One of his pictures standing on (x, y): lift = hop up, tilt = lean, flip = look left. */
+  function drawPose(name, x, y, h, flip, lift, tilt, sq) {
+    var img = gsPic[name];
     if (!ready(img)) return false;
-    var cw = img.naturalWidth / n, w = h * cw / img.naturalHeight;
-    f = clamp(Math.floor(f), 0, n - 1);
-    if (flip) { ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(img, f * cw, 0, cw, img.naturalHeight, -w / 2, y - h, w, h); ctx.restore(); }
-    else ctx.drawImage(img, f * cw, 0, cw, img.naturalHeight, x - w / 2, y - h, w, h);
+    h = h * GSP[name];
+    var s = sq || 0, w = h * img.naturalWidth / img.naturalHeight;
+    ctx.save(); ctx.translate(x, y - (lift || 0)); if (tilt) ctx.rotate(tilt); ctx.scale((flip ? -1 : 1) * (1 + s), 1 - s);
+    ctx.drawImage(img, -w / 2, -h, w, h); ctx.restore();
     return true;
   }
-  function drawStrip(name, part, x, y, h) { return drawCell(name, part * STRIPS[name], x, y, h, false); }
   function shadow(x, y, r) { ctx.fillStyle = "rgba(58,29,18,0.22)"; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.3, 0, 0, Math.PI * 2); ctx.fill(); }
   function stressed() {
     var waiting = custs.filter(function (g) { return g.state === "wait"; });
@@ -1990,20 +1994,37 @@
       ctx.fillStyle = glow; ctx.fillRect(x - 64, y - 100, 128, 128);
     }
     if (lk) {
-      var p = (T - lk.t0) / Math.max(0.01, lk.until - lk.t0);
-      if (lk.kind === "chop" || lk.kind === "form") drawn = drawStrip("schneiden", (p * 2) % 1, x, y + 8, 104);
-      else if (lk.kind === "mop" || lk.kind === "deko") drawn = drawStrip("wischen", p, x, y + 4, 96);
-      else if (lk.kind === "stir" || lk.kind === "milk") drawn = drawStrip("kochen", 0.3 + p * 0.3, x + 10, y + 4, 100);
-      else if (lk.kind === "wash" || lk.kind === "repair") drawn = drawStrip("spuelen", 0.2 + p * 0.5, x - 12, y + 4, 100);
+      // the working pictures already hold their knife, pan, sink or cloth; the rest is done facing the station
+      if (lk.kind === "chop") drawn = drawPose("schneiden", x, y, h, false, Math.floor(now / 160) % 2 ? 1.5 : 0);
+      else if (lk.kind === "stir") drawn = drawPose("kochen", x, y, h, false, 0, Math.sin(now / 260) * 0.02);
+      else if (lk.kind === "wash") drawn = drawPose("spuelen", x, y, h, false, 0, Math.sin(now / 240) * 0.02);
+      else if (lk.kind === "mop") {
+        // wiping the floor: he bends down a little and the cloth goes to and fro
+        drawn = drawPose("vorn", x, y, h, false, 0, Math.sin(now / 200) * 0.05, 0.06);
+        var cxw = x + Math.sin(now / 200) * 14;
+        ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#6F9BD1"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(cxw, y - 2, 11, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (Math.floor(now / 300) % 2) { ctx.fillStyle = "#FFE14A"; star(cxw + 14, y - 14, 4); }
+      }
+      else drawn = drawPose("hinten", x, y, h, false, Math.abs(Math.sin(now / 150)) * 1.5);
     } else if (c.P.moving) {
-      var step = (now / 120) % 4;
-      if (c.P.up) drawn = drawCell("gehen-hinten", step, x, y, h, false);
-      else if (c.P.down) drawn = drawCell("gehen-vorn", step, x, y, h, false);
-      else drawn = drawCell("gehen-seite", step, x, y, h, c.P.dir < 0);
+      var ph = now / 140, lift = Math.abs(Math.sin(ph)) * 3, lean = Math.sin(ph) * 0.035;
+      if (c.P.up) drawn = drawPose("hinten", x, y, h, false, lift, lean);
+      else if (c.P.down) drawn = drawPose("vorn", x, y, h, false, lift, lean);
+      else drawn = drawPose("seite", x, y, h, c.P.dir < 0, lift, lean * c.P.dir);
     }
-    else if (T < cheerUntil && phase !== "pause") drawn = drawStrip("jubel", (now / 900) % 1, x, y, 90);
-    else if (!it && stressed()) drawn = drawStrip("stress", ((now / 2600) % 1) * 0.66, x, y, 88);
-    else drawn = drawCell("gehen-vorn", 1, x, y, h, false);
+    else if (T < cheerUntil && phase !== "pause") {
+      drawn = drawPose("vorn", x, y, h, false, Math.abs(Math.sin(now / 170)) * 9);
+      ctx.fillStyle = "#FFE14A";
+      for (var sp = 0; sp < 3; sp++) star(x - 30 + sp * 30, y - h - 6 - ((now / 400 + sp * 0.33) % 1) * 16, 4 + sp % 2 * 2);
+    }
+    else if (!it && stressed()) {
+      drawn = drawPose("vorn", x, y, h, false, 0, Math.sin(now / 320) * 0.03);
+      var dy = ((now / 900) % 1) * 10;
+      ctx.fillStyle = "#7FC4F0"; ctx.strokeStyle = CHOC; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x + 26, y - h + 10 + dy); ctx.quadraticCurveTo(x + 32, y - h + 20 + dy, x + 26, y - h + 22 + dy); ctx.quadraticCurveTo(x + 20, y - h + 20 + dy, x + 26, y - h + 10 + dy); ctx.fill(); ctx.stroke();
+    }
+    else drawn = drawPose("vorn", x, y, h, false, 0, 0, Math.sin(now / 700) * 0.012);
     if (!drawn) {
       if (ready(front)) {
         w = h * front.naturalWidth / front.naturalHeight;
@@ -2013,16 +2034,19 @@
     }
     if (it) carryBubble(it, x, y - h - 20 + Math.sin(now / 260) * 2);
   }
-  /* The helpers are their painted pictures: they bob along when they walk. */
+  /* The helpers: their walking picture while they walk (it looks right, so it is mirrored
+     for walking left), their usual picture when they stand or work. */
   function drawHelper(c, now) {
-    var who = WHO[c.who], x = c.P.x, y = c.P.y + 6, h = 70, img = who ? who.img : null;
+    var who = WHO[c.who], x = c.P.x, y = c.P.y + 6, h = 70, img = who ? who.img : null, walk = c.P.moving && ready(WALK[c.who]);
     if (c.role === "show") return;              // Charming Churro is drawn on her stage
     shadow(x, y, 18);
-    if (c.who === "biscoff-break" && c.P.moving === false && T < cheerUntil && ready(biscoffDance)) img = biscoffDance;
+    if (walk) img = WALK[c.who];
+    else if (c.who === "biscoff-break" && c.P.moving === false && T < cheerUntil && ready(biscoffDance)) img = biscoffDance;
     if (ready(img)) {
-      var w = h * img.naturalWidth / img.naturalHeight, bob = c.P.moving ? Math.abs(Math.sin(now / 90)) * 5 : (c.lock ? Math.abs(Math.sin(now / 70)) * 3 : 0);
-      ctx.save(); ctx.translate(x, y - bob); ctx.rotate(c.P.moving ? Math.sin(now / 90) * 0.06 : 0);
-      if (c.P.dir < 0 && c.who !== "dough-vinci") ctx.scale(-1, 1);
+      var ph = now / 140 + x * 0.01, w = h * img.naturalWidth / img.naturalHeight;
+      var bob = c.P.moving ? Math.abs(Math.sin(ph)) * 3 : (c.lock ? Math.abs(Math.sin(now / 150)) * 2 : 0);
+      ctx.save(); ctx.translate(x, y - bob); ctx.rotate(c.P.moving ? Math.sin(ph) * 0.035 : 0);
+      if (walk ? c.P.dir < 0 : (c.P.dir < 0 && c.who !== "dough-vinci")) ctx.scale(-1, 1);
       ctx.drawImage(img, -w / 2, -h, w, h); ctx.restore();
     }
     if (c.p2) { ctx.fillStyle = "#2B4E9B"; box(x - 16, y + 4, 32, 14, 7, "#2B4E9B", 1.5); label("P2", x, y + 11, 9.5, "#FFFFFF", true); }
@@ -2203,7 +2227,7 @@
     } else if (st.kind === "pos") {
       if (st.vitrine) {
         if (!B.stand(ctx, ding("st-vitrine"), cx, y + ISL_H, st.w + 8, 58)) box(st.x + 2, y, st.w - 4, ISL_H, 6, "#CFE6E2");
-      } else {
+      } else if (!B.stand(ctx, ding("st-kuehlgitter"), cx, y + 54, st.w - 2, 40)) {
         box(st.x + 3, y + 18, st.w - 6, 30, 6, "#8E979C");
         ctx.strokeStyle = "#5E6B73"; ctx.lineWidth = 1.5;
         for (i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(st.x + 3 + i * (st.w - 6) / 6, y + 20); ctx.lineTo(st.x + 3 + i * (st.w - 6) / 6, y + 46); ctx.stroke(); }
@@ -2252,6 +2276,9 @@
     }
     label("Abfall", st.x + st.w / 2, st.y + st.h + 6, 8.5, "#FFF3D6");
   }
+  /* The guest tables: picture, width (part of the table's space), height squeeze, where the top is. */
+  var TABLES = { gross: { pic: "st-tisch-gross", w: 0.8, k: 0.75, top: 0.17 }, holz: { pic: "st-tisch-holz", w: 0.74, k: 0.78, top: 0.14 },
+    klein: { pic: "st-tisch-klein", w: 0.64, k: 0.7, top: 0.11 } };
   function drawTable(t, now) {
     var g = t.cust, cx = t.cx, i, n, ty = t.y, dy = ty - 404;
     ctx.save(); ctx.translate(0, dy);
@@ -2283,21 +2310,29 @@
         }
       });
     }
-    var half = t.w / 2 - 2;
+    var half = t.w / 2 - 2, sy = 468;
     shadow(cx, 504, half);
-    ctx.fillStyle = CHOC; ctx.fillRect(cx - 5, 484, 10, 20); if (t.big) { ctx.fillRect(cx - half + 12, 484, 8, 20); ctx.fillRect(cx + half - 20, 484, 8, 20); }
-    box(cx - half, 460, half * 2, 28, 13, "#F6E6C2");
-    ctx.fillStyle = "#E8C890"; ctx.fillRect(cx - half + 8, 476, half * 2 - 16, 3);
+    // the painted café tables: a big round one for groups, otherwise wood and small marble ones in turn
+    var TT = t.big ? TABLES.gross : t.n % 2 ? TABLES.holz : TABLES.klein, timg = ding(TT.pic);
+    if (ready(timg)) {
+      var tw = half * 2 * TT.w, th = tw * timg.naturalHeight / timg.naturalWidth * TT.k;
+      ctx.drawImage(timg, cx - tw / 2, 506 - th, tw, th);
+      sy = 506 - th + th * TT.top;                // the middle of the table top
+    } else {
+      ctx.fillStyle = CHOC; ctx.fillRect(cx - 5, 484, 10, 20); if (t.big) { ctx.fillRect(cx - half + 12, 484, 8, 20); ctx.fillRect(cx + half - 20, 484, 8, 20); }
+      box(cx - half, 460, half * 2, 28, 13, "#F6E6C2");
+      ctx.fillStyle = "#E8C890"; ctx.fillRect(cx - half + 8, 476, half * 2 - 16, 3);
+    }
     ctx.fillStyle = "#2B4E9B"; ctx.beginPath(); ctx.arc(cx - half + 12, 496, 10, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = CHOC; ctx.stroke();
     label(String(t.n), cx - half + 12, 497, 12, "#FFFFFF", true);
-    if (t.reserved) { box(cx - 40, 430, 80, 22, 6, "#FFF6E1", 2); label("Reserviert " + clock(cfg.gruppe.at), cx, 441, 10.5, "#C8392D", true); }
+    if (t.reserved) { box(cx - 40, 412, 80, 22, 6, "#FFF6E1", 2); label("Reserviert " + clock(cfg.gruppe.at), cx, 423, 10.5, "#C8392D", true); }
     if (g) {
       n = 0;
-      g.order.forEach(function (it) { if (it.done) { drawCode(it.code, cx - 22 + n * 22, 468, 24); n++; } });
+      g.order.forEach(function (it) { if (it.done) { drawCode(it.code, cx - 22 + n * 22, sy, 24); n++; } });
     }
-    if (t.p > 0) drawIcon("dirtyPlate", cx - 12, 466, 22 + Math.min(4, t.p) * 3);
-    for (i = 0; i < Math.min(4, t.c); i++) drawIcon("dirtyCup", cx + 18 + i * 9, 466, 18);
-    if (t.p + t.c > 0 && Math.floor(now / 400) % 2) { ctx.fillStyle = "#F2B632"; star(cx + 34, 452, 7); }
+    if (t.p > 0) drawIcon("dirtyPlate", cx - 12, sy - 2, 22 + Math.min(4, t.p) * 3);
+    for (i = 0; i < Math.min(4, t.c); i++) drawIcon("dirtyCup", cx + 18 + i * 9, sy - 2, 18);
+    if (t.p + t.c > 0 && Math.floor(now / 400) % 2) { ctx.fillStyle = "#F2B632"; star(cx + 34, sy - 16, 7); }
     ctx.restore();
   }
   function drawBubbles(now) {
@@ -2533,9 +2568,10 @@
     });
     dekos.forEach(function (d) { things.push({ y: d.y, run: function () { drawDeko([d], false); } }); });
     chefs.forEach(function (c) {
-      if (c.main && phase === "done" && ready(wipePic)) {
+      if (c.main && phase === "done" && ready(gsPic.putzen)) {
+        // Feierabend: he wipes down his board on the Anrichte (the board in the picture lies on the counter)
         var s0 = slots()[0];
-        if (s0) { things.push({ y: s0.y + 1, run: function () { var h = 66, w = h * wipePic.naturalWidth / wipePic.naturalHeight; ctx.drawImage(wipePic, s0.x + s0.w / 2 - w / 2, s0.y + 10 - h, w, h); } }); return; }
+        if (s0) { things.push({ y: s0.y + s0.h + 1, run: function () { drawPose("putzen", s0.x + s0.w / 2, s0.y + 40, 84, false, 0, Math.sin(now / 300) * 0.015); } }); return; }
       }
       things.push({ y: c.P.y, run: function () { if (c.main) drawGold(c, now); else drawHelper(c, now); } });
     });
@@ -2554,7 +2590,7 @@
     var now = performance.now();
     var dt = Math.min(0.05, (now - lastNow) / 1000 || 0);
     lastNow = now;
-    if (phase === "play" || phase === "prep") {
+    if ((phase === "play" || phase === "prep") && !holdStill) {
       for (var n = 0; n < TEMPO && (phase === "play" || phase === "prep"); n++) { try { update(dt); } catch (err) { if (window.console) window.console.error(err); } }
       try { music(stat ? custs.length / Math.max(1, tables.length) : 0); } catch (err2) {}
     } else if (phase === "done") { T += dt; }
@@ -2726,6 +2762,19 @@
       opt: a ? JSON.stringify(Object.keys(options(a.st)).map(function (k) { var o = options(a.st)[k]; return k + "=" + (o && o.text ? o.text : o); })) : "",
       racks: ST.filter(function (p) { return p.kind === "pos"; }).map(function (p) { return p.id + "=" + p.sort + ":" + p.n; }).join(" "), mixer: S.mixer ? S.mixer.state + ":" + S.mixer.what : "", jars: ST.filter(function (j) { return j.kind === "jar"; }).map(function (j) { return j.what + j.n; }).join(","),
       demand: demand().map(function (d) { return d.code + "@" + (d.target ? d.target.id : "-") + (d.wait ? "" : "?"); }).join(" "), slots: slots().map(function (s) { return s.item ? s.item.t : "-"; }).join(",") };
+  };
+  /* for screenshots: put Gold Standard into a pose and stop the clock */
+  var holdStill = false;
+  if (query("probe") === "1") window.__gsLook = function (o) {
+    var m = main(); load(m); holdStill = true;
+    if (o.st) { var st = ST.filter(function (s) { return s.kind === o.st; })[0]; if (st) { var sp = stands(st)[0]; P.x = sp.x; P.y = sp.y; } }
+    if (o.x !== undefined) { P.x = o.x; P.y = o.y; }
+    lock = o.lock ? { kind: o.lock, t0: T, until: T + 999, done: function () {} } : null;
+    P.path = null; P.moving = !!o.move; P.up = o.move === "up"; P.down = o.move === "down"; P.dir = o.move === "left" ? -1 : 1;
+    if (o.cheer) cheerUntil = T + 999;
+    keep(m);
+    if (o.helpers) chefs.forEach(function (c, i) { if (!c.main) { c.P.moving = true; c.P.path = null; c.P.dir = i % 2 ? -1 : 1; c.P.x = o.helpers[0] + i * 80; c.P.y = o.helpers[1]; } });
+    return window.__gs();
   };
   /* for automatic tests: run the game for some seconds of game time at once */
   if (query("probe") === "1") window.__gsRun = function (sec) {

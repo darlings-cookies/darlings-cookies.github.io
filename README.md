@@ -104,7 +104,11 @@ data is in `js/spiel-golden-standard-daten.js`, rooms and drawing in
 `-bild.js`, menus in `-menue.js`, the game in `js/spiel-golden-standard.js`;
 rooms, poses, animation strips (one row of equal frames per file) and cut
 items are in `images/spiel/gs/`. For trying things out: `?level=4-3`,
-`?alle=1`, `?team=biscoff-break,choc-noir`, `?auto=1`.
+`?alle=1`, `?team=biscoff-break,choc-noir`, `?auto=1`. His walking and working
+pictures with apron and headband (`gs-gehen-*`, `gs-schneiden`, `gs-kochen`,
+`gs-spuelen`, `gs-putzen`), the helpers' walking pictures (`geht-*`), the
+cooling rack and the café tables (`dinge/st-kuehlgitter`, `dinge/st-tisch-*`)
+are in `images/spiel/gs/`.
 
 Sweetheart's game «Ein Herz voller Mut» (`spiele/the-sweetheart.html`,
 `js/spiel-the-sweetheart.js`, `css/spiel-sweetheart.css`) is a story adventure
