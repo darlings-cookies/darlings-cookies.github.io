@@ -7,7 +7,9 @@
    colour, aim, hold the space bar to load up power, let go to throw.
    Every circle wants exactly its own colour. After 90 seconds Choc Noir
    is there. Finished in time: Dough Vinci signs the picture and escapes.
-   Too slow: Choc Noir catches him and he has to clean.
+   Too slow: Choc Noir catches him and he has to clean: the buttons for
+   another round lie under big splats of paint until he has scrubbed
+   them all away.
 
    Things you can safely change are at the top: the time, the colours
    and the paintings.
@@ -159,7 +161,7 @@
 
   var CHARGE = 1400;                  // milliseconds of holding the space bar for full power
 
-  var phase = "start";                // start | walk | cut | paint | over
+  var phase = "start";                // start | walk | cut | paint | putzen (cleaning up) | over
   var cut = null;                     // a little film scene: { name, t0, dur, next }
   var charging = null;                // when the space bar went down
   var lastPower = 0;                  // how hard the last throw was (a mark on the meter)
@@ -175,6 +177,7 @@
   function potAt(i) { return { x: 29, y: 92 + i * 86, r: 25 }; }   // the pots stand in a column left of the painting
   var hallAt = 0;                     // when he entered this hall
   var startedAt = 0, endsAt = 0, misses = 0, lastShown = -1, lastTime = 0, caught = false;
+  var putz = null;                    // the cleaning after being caught (see startCleaning)
 
   /* ---------- colours ---------- */
 
@@ -237,12 +240,18 @@
     c.fillStyle = hex;
     c.strokeStyle = "rgba(58,29,18,0.6)";
     c.lineWidth = 2;
+    // a soft outline: curves through the middle between 14 wobbly points
+    var pts = [];
+    for (i = 0; i < 14; i++) {
+      a = i / 14 * Math.PI * 2;
+      rr = r * (0.84 + 0.3 * rnd(seed + i * 3.3));
+      pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]);
+    }
     c.beginPath();
-    for (i = 0; i <= 14; i++) {
-      a = (i % 14) / 14 * Math.PI * 2;
-      rr = r * (0.84 + 0.3 * rnd(seed + (i % 14) * 3.3));
-      if (i === 0) c.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-      else c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    c.moveTo((pts[13][0] + pts[0][0]) / 2, (pts[13][1] + pts[0][1]) / 2);
+    for (i = 0; i < 14; i++) {
+      var nx = pts[(i + 1) % 14];
+      c.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + nx[0]) / 2, (pts[i][1] + nx[1]) / 2);
     }
     c.closePath(); c.fill(); c.stroke();
     for (i = 0; i < 6; i++) {
@@ -757,6 +766,21 @@
           note(f, t + i * (happy ? 0.13 : 0.2), happy ? 0.35 : 0.5, happy ? "triangle" : "sawtooth", happy ? 0.8 : 0.4);
         });
         master.gain.setTargetAtTime(0, t + 1.6, 0.2);
+      },
+      /* Little sounds while cleaning: "schrubb" (the sponge squeaks), "pling" (a splat is gone),
+         "fertig" (all clean). */
+      fx: function (kind) {
+        if (!ac) return;
+        var t = ac.currentTime + 0.01;
+        if (!playing) { master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(0.3, t, 0.01); }
+        if (kind === "schrubb") {
+          var f = 950 + Math.random() * 350;
+          note(f, t, 0.06, "triangle", 0.22); note(f * 1.3, t + 0.05, 0.05, "triangle", 0.16);
+        } else if (kind === "pling") {
+          note(1046.5, t, 0.2, "sine", 0.5); note(1567.98, t + 0.08, 0.3, "sine", 0.4);
+        } else if (kind === "fertig") {
+          [783.99, 987.77, 1174.66, 1567.98].forEach(function (fr, i) { note(fr, t + i * 0.09, 0.3, "sine", 0.45); });
+        }
       }
     };
   })();
@@ -857,46 +881,39 @@
     label(ctx, "Währenddessen im Saal nebenan …", 194, 35, 17, "#FFF6E1");
   }
 
+  /* A bucket of water standing on y; sponge = true puts the sponge on its rim. */
+  function drawBucket(bx, by, sponge) {
+    shadow(bx, by, 30);
+    ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.moveTo(bx - 30, by - 52); ctx.lineTo(bx + 30, by - 52); ctx.lineTo(bx + 23, by + 2); ctx.lineTo(bx - 23, by + 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#9FB6C4"; ctx.beginPath(); ctx.moveTo(bx - 26, by - 49); ctx.lineTo(bx + 26, by - 49); ctx.lineTo(bx + 20, by - 1); ctx.lineTo(bx - 20, by - 1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.ellipse(bx, by - 51, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#8CC4F2"; ctx.beginPath(); ctx.ellipse(bx, by - 51, 26, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(bx, by - 50, 30, Math.PI, 0); ctx.stroke();
+    if (!sponge) return;
+    ctx.fillStyle = "#3A1D12"; roundRect(ctx, bx - 22, by - 70, 38, 22, 7); ctx.fill();
+    ctx.fillStyle = "#F7C52B"; roundRect(ctx, bx - 19, by - 67, 32, 16, 5); ctx.fill();
+    ctx.fillStyle = "#D9A22B"; [[-12, -62], [-2, -58], [6, -63]].forEach(function (d) { ctx.beginPath(); ctx.arc(bx + d[0], by + d[1], 2, 0, Math.PI * 2); ctx.fill(); });
+  }
+
   /* The unhappy ending. p runs from 0 to 1 while Choc Noir jumps and «ERWISCHT!» flashes;
-     after that (p = 2) the picture stays: Choc Noir points at a bucket of water and a sponge. */
+     then the cleaning starts (drawPutzen). */
   function drawCaught(now, p) {
-    var still = p > 1;
-    var shake = !still && p > 0.3 && p < 0.5 ? Math.sin(now / 18) * 5 : 0;
+    var shake = p > 0.3 && p < 0.5 ? Math.sin(now / 18) * 5 : 0;
     ctx.save(); ctx.translate(shake, 0);
     drawStudio(now, { actors: function () {
-      var jump = still ? 1 : part(p, 0, 0.3), settle = still ? 1 : part(p, 0.75, 1);
+      var jump = part(p, 0, 0.3), settle = part(p, 0.75, 1);
       // Dough Vinci turns round, caught
       if (settle > 0) { shadow(318, 592, 36); drawSideVinci(ctx, 318, 594, 128, 1, 0); }
       else drawBackVinci(HAND.x - 82 * part(p, 0.3, 0.75), 598, 112, vinciBack);
 
       // the bucket of water with the sponge
-      if (settle > 0) {
-        var bx = 408, by = 592;
-        shadow(bx, by, 30);
-        ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.moveTo(bx - 30, by - 52); ctx.lineTo(bx + 30, by - 52); ctx.lineTo(bx + 23, by + 2); ctx.lineTo(bx - 23, by + 2); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#9FB6C4"; ctx.beginPath(); ctx.moveTo(bx - 26, by - 49); ctx.lineTo(bx + 26, by - 49); ctx.lineTo(bx + 20, by - 1); ctx.lineTo(bx - 20, by - 1); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.ellipse(bx, by - 51, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#8CC4F2"; ctx.beginPath(); ctx.ellipse(bx, by - 51, 26, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(bx, by - 50, 30, Math.PI, 0); ctx.stroke();
-        ctx.fillStyle = "#3A1D12"; roundRect(ctx, bx - 22, by - 70 , 38, 22, 7); ctx.fill();       // the sponge on the rim
-        ctx.fillStyle = "#F7C52B"; roundRect(ctx, bx - 19, by - 67, 32, 16, 5); ctx.fill();
-        ctx.fillStyle = "#D9A22B"; [[-12, -62], [-2, -58], [6, -63]].forEach(function (d) { ctx.beginPath(); ctx.arc(bx + d[0], by + d[1], 2, 0, Math.PI * 2); ctx.fill(); });
-      }
+      if (settle > 0) drawBucket(408, 592, true);
 
-      // Choc Noir: he jumps in, then stands there and points at the bucket
-      var nx = 478 + 22 * settle, wag = still ? Math.sin(now / 260) * 0.04 : 0;
-      drawNoir(ctx, nx - ease(jump) * 40 * (1 - settle), 592 - Math.sin(jump * Math.PI) * 70, 104 + ease(jump) * 26, settle > 0 ? 1 : -1, 0, wag);
-      if (still) {
-        // an arrow from his raised hand down to the bucket
-        var bob = Math.sin(now / 200) * 4;
-        ctx.save(); ctx.translate(432 + bob * 0.4, 500 + bob); ctx.rotate(2.1);
-        ctx.beginPath(); ctx.moveTo(-18, -6); ctx.lineTo(4, -6); ctx.lineTo(4, -14); ctx.lineTo(22, 0); ctx.lineTo(4, 14); ctx.lineTo(4, 6); ctx.lineTo(-18, 6); ctx.closePath();
-        ctx.lineJoin = "round"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = "#FFFFFF"; ctx.fill();
-        ctx.restore();
-        bubble(ctx, "Da: Eimer und Schwamm. Putzen!", 530, 440, 18, "#FDE3DF");
-      }
+      // Choc Noir jumps in
+      var nx = 478 + 22 * settle;
+      drawNoir(ctx, nx - ease(jump) * 40 * (1 - settle), 592 - Math.sin(jump * Math.PI) * 70, 104 + ease(jump) * 26, settle > 0 ? 1 : -1, 0, 0);
 
-      if (!still && p > 0.3 && p < 0.92) {
+      if (p > 0.3 && p < 0.92) {
         var grow = Math.min(1, (p - 0.3) * 6) * (p > 0.8 ? 1 - (p - 0.8) / 0.12 : 1);
         ctx.save(); ctx.translate(400, 250); ctx.rotate(-0.08); ctx.scale(Math.max(0.01, grow), Math.max(0.01, grow));
         ctx.fillStyle = "#F2B632"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 6; ctx.beginPath();
@@ -988,6 +1005,118 @@
     label(ctx, "Leertaste oder Tippen: weiter", W - 112, H - 22, 13, "#FFF6E1");
   }
 
+  /* ---------- caught: Dough Vinci has to clean up ----------
+     A card with «Nochmal ins Museum» and «Zurück zu den Cookies» hangs on the wall, covered
+     with big splats of paint. The arrow keys move the sponge on its long handle, the space
+     bar scrubs (one press is one scrub, holding it keeps scrubbing); on a touch screen the
+     finger simply rubs over the paint. Each splat needs about three scrubs. Only when all
+     of them are gone can a button be pressed. */
+  var CARD = { x: 190, y: 34, w: 420, h: 388 };
+  var EXITS = [                                        // the two buttons on the card
+    { x: 230, y: 214, w: 340, h: 68, text: "Nochmal ins Museum", size: 27, fill: "#F2B632" },
+    { x: 230, y: 306, w: 340, h: 60, text: "Zurück zu den Cookies", size: 23, fill: "#FFFFFF" }
+  ];
+  /* The splats: x, y, size and how much wider than high (the four on the buttons hide them completely). */
+  var MESS = [[322, 250, 78, 1.35], [482, 244, 76, 1.35], [318, 340, 72, 1.35], [486, 334, 74, 1.35], [400, 150, 50, 1.1]];
+  var DIRT = ["#E53B2E", "#F7C52B", "#2F6FDE", "#3FA64B", "#8A4BC9", "#F28A1E", "#EE5C8F"];
+  var SCRUB = 0.34;                                    // one press of the space bar: a third of a splat
+  var SCRUB_HELD = 0.75;                               // holding the space bar: this much per second
+  var RUB = 300;                                       // finger or mouse: pixels of rubbing for a whole splat
+  var SPONGE_SPEED = 340;                              // pixels per second with the arrow keys
+
+  function fleckText(n) { return n === 1 ? "Noch 1 Fleck" : "Noch " + n + " Flecken"; }
+
+  function drawPutzen(now) {
+    var clean = phase === "over", sp = putz.sponge, since = now - putz.t0, touch = !!(T && T.touch);
+    drawMuseumWall(ctx, FLOOR, 0);
+    drawSpot(ctx, 400, 0, 470, 420, 1);
+    drawFloor(ctx, FLOOR, 0);
+
+    // the card on the wall
+    ctx.fillStyle = "rgba(20,8,10,0.35)"; roundRect(ctx, CARD.x + 6, CARD.y + 10, CARD.w, CARD.h, 28); ctx.fill();
+    ctx.fillStyle = "#3A1D12"; roundRect(ctx, CARD.x - 5, CARD.y - 5, CARD.w + 10, CARD.h + 10, 31); ctx.fill();
+    ctx.fillStyle = "#FFF6E1"; roundRect(ctx, CARD.x, CARD.y, CARD.w, CARD.h, 26); ctx.fill();
+    label(ctx, "ERWISCHT!", 400, 88, 52, "#A8231B", "400");
+    label(ctx, putz.lines[0], 400, 142, 21, "#3A1D12");
+    label(ctx, putz.lines[1], 400, 172, 19, "#6B4A3A");
+    EXITS.forEach(function (b, n) {
+      var on = clean && putz.sel === n, lift = on ? 2 + Math.sin(now / 180) * 2 : 0;
+      if (on) {
+        ctx.strokeStyle = "#FFE14A"; ctx.lineWidth = 8;
+        roundRect(ctx, b.x - 11, b.y - 11 - lift, b.w + 22, b.h + 22, b.h / 2 + 11); ctx.stroke();
+      }
+      ctx.fillStyle = "#3A1D12"; roundRect(ctx, b.x - 4, b.y - 4 - lift, b.w + 8, b.h + 12 + lift, b.h / 2 + 4); ctx.fill();
+      ctx.fillStyle = b.fill; roundRect(ctx, b.x, b.y - lift, b.w, b.h, b.h / 2); ctx.fill();
+      label(ctx, b.text, b.x + b.w / 2, b.y + b.h / 2 + 1 - lift, b.size, "#3A1D12", "400");
+    });
+
+    // the paint: it fades and shrinks with every scrub, and wobbles while it is scrubbed
+    putz.splats.forEach(function (s) {
+      if (s.dirt <= 0) return;
+      var k = 0.55 + 0.45 * s.dirt, wob = now - s.rubbed < 220 ? Math.sin(now / 25) * 0.03 : 0;
+      ctx.save();
+      ctx.globalAlpha = 0.3 + 0.7 * s.dirt;
+      ctx.translate(s.x, s.y); ctx.scale((k + wob) * s.wide, k - wob);
+      drawSplat(ctx, 0, 0, s.r, s.hex, s.seed);
+      ctx.restore();
+    });
+
+    drawBucket(92, 592, clean);
+
+    // Choc Noir keeps an eye on him
+    drawNoir(ctx, 712, 592, 124, -1, 0, Math.sin(now / 260) * 0.04);
+
+    // Dough Vinci with the sponge on a long handle
+    var vx = putz.vx, face = clean ? 1 : putz.face;
+    shadow(vx, 592, 34);
+    drawSideVinci(ctx, vx, 594, 128, face, putz.walking ? now / 55 : 0);
+    if (!clean) {
+      var busy = now - putz.scrubAt < 220;
+      var tx = sp.x + (busy ? Math.sin(now / 30) * 8 : 0), ty = sp.y + (busy ? Math.cos(now / 30) * 3 : 0);
+      var hx = vx + face * 24, hy = 594 - 58;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty + 14); ctx.stroke();
+      ctx.strokeStyle = "#C98B4D"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty + 14); ctx.stroke();
+      ctx.save(); ctx.translate(tx, ty); ctx.rotate(busy ? Math.sin(now / 40) * 0.15 : 0);
+      ctx.fillStyle = "#3A1D12"; roundRect(ctx, -30, -20, 60, 40, 11); ctx.fill();
+      ctx.fillStyle = "#3FA64B"; roundRect(ctx, -26, -16, 52, 11, 5); ctx.fill();              // the green scrubbing side
+      ctx.fillStyle = "#F7C52B"; roundRect(ctx, -26, -4, 52, 20, 6); ctx.fill();
+      ctx.fillStyle = "#D9A22B"; [[-15, 4], [-3, 9], [9, 3], [18, 10]].forEach(function (d) { ctx.beginPath(); ctx.arc(d[0], d[1], 2.4, 0, Math.PI * 2); ctx.fill(); });
+      ctx.restore();
+    }
+
+    // soap bubbles
+    putz.foam = putz.foam.filter(function (f) { return now - f.t0 < f.life; });
+    putz.foam.forEach(function (f) {
+      var a = (now - f.t0) / f.life, x = f.x + f.vx * a, y = f.y + f.vy * a, r = f.r * (0.7 + 0.5 * a);
+      ctx.globalAlpha = 1 - a * a;
+      ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.strokeStyle = "rgba(90,150,200,0.9)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.25, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // what they say
+    if (!clean) {
+      if (since < 3800) bubble(ctx, "Jetzt wird geputzt!", 680, 446, 19, "#FDE3DF");
+      else if (now - putz.scrubAt > 5000) bubble(ctx, "Na? Da ist noch Farbe!", 680, 446, 17, "#FDE3DF");
+    } else {
+      var t = now - putz.doneAt;
+      if (t < 3200) bubble(ctx, "Blitzblank!", vx + 10, 438, 19, "#FBE6AE");
+      if (t > 1200) bubble(ctx, "Na also. Ich hab dich im Auge!", 680, 446, 16, "#FDE3DF");
+    }
+
+    // how many are left, and how it works
+    var chip = clean ? "Alles sauber!" : fleckText(putz.splats.filter(function (s) { return s.dirt > 0; }).length);
+    ctx.fillStyle = "rgba(20,8,10,0.75)"; roundRect(ctx, 14, 14, 160, 40, 12); ctx.fill();
+    label(ctx, chip, 94, 35, 17, clean ? "#B8F07A" : "#FFF6E1", "400");
+    var help = clean ? (touch ? ["Knopf", "antippen"] : ["← → wählen", "Leertaste: los"])
+      : (touch ? ["Mit dem Finger", "über die Farbe reiben"] : ["Pfeile: Schwamm", "Leertaste: schrubben"]);
+    ctx.fillStyle = "rgba(20,8,10,0.75)"; roundRect(ctx, 626, 14, 160, 56, 12); ctx.fill();
+    label(ctx, help[0], 706, 32, 13.5, "#FFF6E1");
+    label(ctx, help[1], 706, 52, 13.5, "#FFF6E1");
+  }
+
   /* ---------- the game ---------- */
 
   function hits() { return spots.filter(function (s) { return s.done; }).length; }
@@ -996,8 +1125,6 @@
   function show(what) {                               // which controls are visible beside the picture
     $("gehen").hidden = what !== "walk";
     $("malen").hidden = what !== "paint";
-    $("schluss").hidden = what !== "over";
-    if (what === "over") setFull(false);              // so the buttons beside the picture can be reached
     showFullButton();
   }
 
@@ -1010,7 +1137,7 @@
   var standShown = "";
 
   function showFullButton() {
-    $("vollbild-an").hidden = !(T && T.touch) || full || phase === "start" || phase === "over";
+    $("vollbild-an").hidden = !(T && T.touch) || full || phase === "start";
   }
   function setFull(on) {
     full = !!on && !!T && T.touch;
@@ -1037,12 +1164,15 @@
     if (phase === "walk") T.zeige({ pfeile: "lr", leer: nearest() === null ? "Leertaste" : "Bild wählen" });
     else if (phase === "paint") T.zeige({ pfeile: "alle", leer: "Kraft" });
     else if (phase === "cut") T.zeige({ leer: "Weiter" });
+    else if (phase === "putzen") T.zeige({ pfeile: "alle", leer: "Schrubben" });
+    else if (phase === "over") T.zeige({ pfeile: "lr", leer: "Los" });
     else T.aus();
   }
   /* The numbers from beside the picture, as one line in the glass strip. */
   function showStand() {
     if (!full) return;
     var html = "Saal <b>" + (level + 1) + "</b> · Meisterwerke <b>" + level + "</b>";
+    if (putz && phase === "putzen") html += " · " + fleckText(putz.splats.filter(function (s) { return s.dirt > 0; }).length);
     if (phase === "paint") {
       var left = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000));
       html += " · Zeit <b" + (left <= 10 ? ' class="is-knapp"' : "") + ">" + left + "</b> · Treffer <b>" + hits() + " / " + spots.length + "</b>";
@@ -1100,7 +1230,7 @@
   /* Into the museum: walk and pick a painting. */
   function enterMuseum() {
     phase = "walk";
-    chosen = null; cut = null; held = {}; blob = null; drag = null; charging = null; signed = 0;
+    chosen = null; cut = null; held = {}; blob = null; drag = null; charging = null; signed = 0; putz = null;
     level = firstHall; setHall();
     walker = { x: 170, dir: 1, moving: false };
     hallAt = performance.now();
@@ -1195,21 +1325,116 @@
     $("werke").textContent = String(level);
   }
 
-  /* Time is up: Choc Noir has him. It ends with the bucket and the sponge. */
+  /* Time is up: Choc Noir has him, and he has to clean up before he may play again. */
   function lose() {
     if (phase !== "paint") return;
     say("Oh nein, Choc Noir ist da!");
     music.stop(); music.sting(false);
-    play("caught", 2600, function () {
-      phase = "over";
-      caught = true;
-      show("over");
-      var done = hits(), all = spots.length;
-      say("Erwischt in Saal " + (level + 1) + "! " + done + " von " + all + " Kreisen geschafft. " +
-        (level === 0 ? "Noch kein Meisterwerk fertig." : level === 1 ? "1 Meisterwerk ist fertig geworden." : level + " Meisterwerke sind fertig geworden.") +
-        " Jetzt muss Dough Vinci putzen.");
-      $("nochmal-2").focus({ preventScroll: true });
+    play("caught", 2600, startCleaning);
+  }
+
+  function startCleaning() {
+    var seed = Math.random() * 100, first = Math.floor(Math.random() * DIRT.length);
+    phase = "putzen";
+    caught = true;
+    held = {}; drag = null; charging = null; blob = null;
+    putz = {
+      lines: ["Saal " + (level + 1) + " · " + hits() + " von " + spots.length + " Kreisen",
+        level === 0 ? "Noch kein Meisterwerk fertig." : level === 1 ? "1 Meisterwerk ist fertig." : level + " Meisterwerke sind fertig."],
+      splats: MESS.map(function (m, i) {
+        return { x: m[0] + (rnd(seed + i) - 0.5) * 8, y: m[1] + (rnd(seed + i * 2.7) - 0.5) * 8, r: m[2], wide: m[3],
+          hex: DIRT[(first + i * 2) % DIRT.length], seed: seed + i * 13.7, dirt: 1, rubbed: -1e9 };
+      }),
+      sponge: { x: 400, y: 400 }, vx: 300, face: 1, walking: false,
+      foam: [], scrubAt: -1e9, soundAt: 0, spaceAt: 0, rub: null, doneAt: 0, sel: 0, t0: performance.now()
+    };
+    show("none");
+    say(T && T.touch
+      ? "Choc Noir: «Jetzt wird geputzt!» Reib mit dem Finger über die Farbe, bis alle " + MESS.length + " Flecken weg sind."
+      : "Choc Noir: «Jetzt wird geputzt!» Die Knöpfe sind voller Farbe. Mach alle " + MESS.length + " Flecken weg, dann darfst du nochmal. Pfeile bewegen den Schwamm, die Leertaste schrubbt.");
+    canvas.focus({ preventScroll: true });
+  }
+
+  function dirtLeft() { return putz.splats.filter(function (s) { return s.dirt > 0; }).length; }
+
+  /* Scrub where the sponge is. amount = how much of a splat comes off;
+     quiet = it comes from holding or rubbing (fewer sounds and bubbles, no telling off). */
+  function scrub(amount, quiet) {
+    if (phase !== "putzen") return;
+    var now = performance.now(), sp = putz.sponge, best = null, bestD = Infinity;
+    putz.splats.forEach(function (s) {
+      var d = Math.hypot((sp.x - s.x) / s.wide, sp.y - s.y);
+      if (s.dirt > 0 && d < s.r * (0.55 + 0.45 * s.dirt) + 26 && d < bestD) { best = s; bestD = d; }
     });
+    putz.scrubAt = now;
+    if (!best) {
+      if (!quiet) say("Hier ist es schon sauber. Fahr mit dem Schwamm zu einem Fleck!");
+      return;
+    }
+    best.dirt = Math.max(0, best.dirt - amount);
+    best.rubbed = now;
+    if (!quiet || now - putz.soundAt > 170) {
+      putz.soundAt = now;
+      music.fx("schrubb");
+      foam(sp.x, sp.y, quiet ? 2 : 5);
+    }
+    if (best.dirt > 0.02) return;
+    best.dirt = 0;
+    foam(best.x, best.y, 12);
+    music.fx("pling");
+    var left = dirtLeft();
+    if (left) say(left === 1 ? "Super! Nur noch 1 Fleck." : "Ein Fleck ist weg! Noch " + left + ".");
+    else allClean();
+  }
+
+  function foam(x, y, n) {
+    for (var i = 0; i < n; i++) {
+      putz.foam.push({ x: x + (Math.random() - 0.5) * 44, y: y + (Math.random() - 0.5) * 28, r: 4 + Math.random() * 9,
+        vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 50, t0: performance.now(), life: 700 + Math.random() * 800 });
+    }
+    if (putz.foam.length > 160) putz.foam.splice(0, putz.foam.length - 160);
+  }
+
+  function allClean() {
+    phase = "over";
+    held = {};
+    putz.doneAt = performance.now();
+    putz.sel = 0;
+    EXITS.forEach(function (b) { foam(b.x + b.w / 2, b.y + b.h / 2, 10); });
+    music.fx("fertig");
+    say("Blitzblank! " + putz.lines[0] + ". " + putz.lines[1] + " " +
+      (T && T.touch ? "Tipp auf «Nochmal ins Museum»." : "Leertaste: nochmal ins Museum. Mit ← → wählst du den anderen Knopf."));
+  }
+
+  /* Which button on the card is at point p (-1: none). */
+  function exitAt(p) {
+    for (var i = 0; i < EXITS.length; i++) {
+      var b = EXITS[i];
+      if (p.x > b.x - 8 && p.x < b.x + b.w + 8 && p.y > b.y - 8 && p.y < b.y + b.h + 8) return i;
+    }
+    return -1;
+  }
+
+  /* Press a button on the card, only once everything is clean. */
+  function leave(i) {
+    if (phase !== "over" || !putz || performance.now() - putz.doneAt < 600) return;
+    if (i === 0) enterMuseum();
+    else window.location.href = "../index.html#cookies";
+  }
+
+  /* Dough Vinci walks along so that he can reach the sponge; when it is clean he goes back to the bucket. */
+  function moveVinci(dt) {
+    var target;
+    if (phase === "over") target = 168;
+    else {
+      var sx = putz.sponge.x;
+      if (sx > 440) putz.face = 1; else if (sx < 360) putz.face = -1;
+      target = sx - putz.face * 78;
+    }
+    target = Math.max(60, Math.min(740, target));
+    var d = target - putz.vx, step = 400 * dt;
+    putz.walking = Math.abs(d) > 3;
+    putz.vx += Math.abs(d) <= step ? d : step * (d > 0 ? 1 : -1);
   }
 
   function tick() {
@@ -1245,13 +1470,25 @@
       if (now >= endsAt) lose();
     }
 
+    if (phase === "putzen") {
+      // held arrow keys move the sponge; the held space bar keeps scrubbing
+      var mx = (held.right ? 1 : 0) - (held.left ? 1 : 0), my = (held.down ? 1 : 0) - (held.up ? 1 : 0);
+      if (mx || my) {
+        var k = SPONGE_SPEED * dt / (mx && my ? Math.SQRT2 : 1);
+        putz.sponge.x = Math.max(50, Math.min(750, putz.sponge.x + mx * k));
+        putz.sponge.y = Math.max(40, Math.min(450, putz.sponge.y + my * k));
+      }
+      if (held.space && now - putz.spaceAt > 280) scrub(SCRUB_HELD * dt, true);
+    }
+    if (putz && (phase === "putzen" || phase === "over")) moveVinci(dt);
+
     if (phase === "cut" && cut && now - cut.t0 >= cut.dur) endCut(false);
     showKeys(); showStand();
 
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (phase === "cut" && cut) drawCut(now);
-    else if (phase === "over") drawCaught(now, 2);
+    else if (putz && (phase === "putzen" || phase === "over")) drawPutzen(now);
     else if (phase === "start" || phase === "walk") drawMuseum(now);
     else drawStudio(now);
   }
@@ -1280,6 +1517,16 @@
     if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
     var p = point(event);
     if (phase === "cut") { endCut(true); return; }
+    if (phase === "putzen") {                        // the sponge goes where the finger is, and rubbing cleans
+      putz.sponge = spongeAt(p); putz.rub = p;
+      scrub(SCRUB * 0.4, true);
+      return;
+    }
+    if (phase === "over") {
+      var b = exitAt(p);
+      if (b !== -1) { putz.sel = b; leave(b); }
+      return;
+    }
     if (phase === "walk") {
       // a tap on the painting he stands at picks it; otherwise hold left or right to walk
       var near = nearest(), cam = Math.max(0, Math.min(WORLD - W, walker.x - W / 2));
@@ -1294,10 +1541,21 @@
       drag = p; aim.power = 0;
     }
   });
+  function spongeAt(p) { return { x: Math.max(50, Math.min(750, p.x)), y: Math.max(40, Math.min(450, p.y)) }; }
   canvas.addEventListener("pointermove", function (event) {
     if (drag && phase === "paint") pull(event);
+    if (phase === "putzen" && putz.rub) {
+      var p = point(event), moved = Math.hypot(p.x - putz.rub.x, p.y - putz.rub.y);
+      putz.sponge = spongeAt(p); putz.rub = p;
+      if (moved > 0.5) scrub(moved / RUB, true);
+    }
+    if (phase === "over" && event.pointerType === "mouse") {   // the mouse marks the button it is over
+      var b = exitAt(point(event));
+      if (b !== -1) putz.sel = b;
+    }
   });
   function release(event) {
+    if (putz) putz.rub = null;
     if (phase === "walk") { held.left = held.right = false; return; }
     if (!drag) return;
     var moved = Math.hypot(drag.x - point(event).x, drag.y - point(event).y);
@@ -1306,13 +1564,31 @@
     else if (phase === "paint") say("Drücken, gedrückt halten, nach hinten ziehen und dann loslassen.");
   }
   canvas.addEventListener("pointerup", release);
-  canvas.addEventListener("pointercancel", function () { drag = null; held.left = held.right = false; });
+  canvas.addEventListener("pointercancel", function () { drag = null; held.left = held.right = false; if (putz) putz.rub = null; });
 
   /* Keyboard: the arrow keys and the space bar, nothing else. */
   var KEYS = { ArrowLeft: "left", ArrowRight: "right" };
+  var ARROWS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
   function isSpace(event) { return event.key === " " || event.key === "Spacebar" || event.code === "Space"; }
 
+  /* While cleaning: arrows move the sponge, space scrubs. Clean: arrows pick a button, space presses it. */
+  function cleanKey(event) {
+    var name = ARROWS[event.key];
+    if (name) {
+      event.preventDefault();
+      if (phase === "putzen") held[name] = true;
+      else if (!event.repeat) putz.sel = name === "left" || name === "up" ? 0 : 1;
+      return;
+    }
+    if (!isSpace(event)) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (phase === "putzen") { held.space = true; putz.spaceAt = performance.now(); scrub(SCRUB); }
+    else leave(putz.sel);
+  }
+
   document.addEventListener("keydown", function (event) {
+    if (putz && (phase === "putzen" || phase === "over")) { cleanKey(event); return; }
     if (phase !== "walk" && phase !== "paint" && phase !== "cut") return;
     var name = KEYS[event.key];
     if (name) { held[name] = true; event.preventDefault(); return; }
@@ -1339,10 +1615,11 @@
     }
   });
   document.addEventListener("keyup", function (event) {
-    var name = KEYS[event.key];
+    var name = ARROWS[event.key];
     if (name) held[name] = false;
     if (!isSpace(event)) return;
-    if (phase === "walk" || phase === "paint" || phase === "cut") event.preventDefault();   // so a focused button is not pressed
+    held.space = false;
+    if (phase !== "start") event.preventDefault();   // so a focused button is not pressed
     if (charging !== null) {                                   // let go: throw
       aim.power = Math.min(1, (performance.now() - charging) / CHARGE);
       charging = null;
@@ -1356,12 +1633,12 @@
     var t = event.target;
     if (t.closest("#vollbild-aus")) { fullWanted = false; setFull(false); return; }
     if (t.closest("#vollbild-an")) { fullWanted = true; setFull(true); canvas.focus({ preventScroll: true }); return; }
-    if (t.closest("#los") || t.closest("#nochmal-2")) enterMuseum();
+    if (t.closest("#los")) enterMuseum();
   });
 
   /* For automatic tests only: dough-vinci.html?probe=1 lets a test script look inside. */
   if (/[?&]probe=1/.test(window.location.search)) {
-    window.__spiel = function () { return { phase: phase, spots: spots, aim: aim, pot: pot, potSel: potSel, level: level, walker: walker, near: nearest(), blob: blob, full: full }; };
+    window.__spiel = function () { return { phase: phase, spots: spots, aim: aim, pot: pot, potSel: potSel, level: level, walker: walker, near: nearest(), blob: blob, full: full, putz: putz }; };
   }
 
   show("none");

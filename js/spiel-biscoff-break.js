@@ -5,7 +5,9 @@
 
    Keys: ← → choose a wheel (or a switch or a button), space bar or ↓ turns
    it clockwise, ↑ turns it back. Tap a wheel: right half clockwise, left
-   half the other way.
+   half the other way. On a touch screen there are no glass buttons: a tap
+   beside the wheels turns the glowing wheel (right side ↻, left side ↺).
+   On an upright screen the picture is tall (560 wide), see relayout().
 
    For trying things out:
      ?level=2-4   start in this level      ?welt=3   start in this world
@@ -18,7 +20,11 @@
 
   var BB = window.BB;
   var T = window.DarlingsTasten || null;
-  var W = 800, H = 600, SCALE = 2;
+  /* Wide screens: 800 × 600, the machine on the left, Biscoff on the right.
+     Upright screens (phones): 560 wide, the machine fills the width, the
+     level card above it, the buttons and Biscoff below. MX/MY is where the
+     machine (always 560 × 600 inside) is drawn. */
+  var W = 800, H = 600, SCALE = 2, HOCH = false, MX = 0, MY = 0;
   var canvas = document.getElementById("wand");
   var ctx = canvas.getContext("2d");
   var stage = document.querySelector(".spiel__stage");
@@ -65,6 +71,9 @@
     if (g.kopf) g.pic = img("../images/spiel/sh/" + g.kopf + "-kopf.webp");
     if (g.bilder) g.pics = g.bilder.map(function (b) { return img("../images/spiel/sh/" + b + ".webp"); });
   });
+  /* the cookies one can play with in a duel (each looks different in the machine) */
+  var KEKSE = ["golden-standard", "biscoff-break", "choc-noir", "dough-vinci", "charming-churro", "the-sweetheart"];
+  function charOf(id) { for (var i = 0; i < GEGNER.length; i++) if (GEGNER[i].id === id) return GEGNER[i]; return GEGNER[0]; }
 
   /* ---------- saved progress ---------- */
   var SAVE_KEY = "darlings-biscoff-v1";
@@ -213,7 +222,7 @@
     if (AUTO) autoPlay();
   }
   function restartLevel() {
-    if (mode === "duel") { startDuel(duel.gegner, duel.board); return; }
+    if (mode === "duel") { startDuel(duel.gegner, duel.board, duel.chars); return; }
     startLevel(levelIndex);
     speak("Alles auf Anfang. Neue Runde, neues Glück!", 0, 3500);
   }
@@ -350,21 +359,78 @@
   }
 
   /* ---------- duels ---------- */
-  function startDuel(g, boardIndex) {
+  function defaultChars(g) {
+    var mine = (save.keks && save.keks[0]) || "golden-standard";
+    if (g && mine === g.id) mine = KEKSE[0] === g.id ? KEKSE[1] : KEKSE[0];
+    var other = g ? g.id : (save.keks && save.keks[1] && save.keks[1] !== mine ? save.keks[1] : (mine === "choc-noir" ? "golden-standard" : "choc-noir"));
+    return [mine, other];
+  }
+  function startDuel(g, boardIndex, chars) {
     var board = boardIndex != null ? boardIndex : Math.floor(Math.random() * BB.DUELS.length);
     mode = "duel";
     L = BB.prepare(BB.DUELS[board]);
     layout = computeLayout();
     var st = BB.steps(L, BB.initial(L), { t: "start" });
     S = BB.clone(st.from);
-    duel = { board: board, gegner: g, turn: 0, human: [!AUTO, !g && !AUTO], movesLeft: 40, over: false, thinking: false };
+    chars = chars || defaultChars(g);
+    duel = { board: board, gegner: g, chars: chars, turn: 0, human: [!AUTO, !g && !AUTO], movesLeft: 40, over: false, thinking: false };
     history = []; movesUsed = 0; boxOf = {}; hintMove = null; queued = null; sel = 0;
     runAnim(st, true);
     hideLayers();
     buildButtons();
     playView(true);
     if (g) speak(g.text.start, 0, 5000);
-    else speak("Freundschaftsduell! Spieler 1 hat die Biscoff-Kekse ▲, Spieler 2 die Schoko-Kekse ●. Wer zuerst alle drei unten hat, gewinnt.", 1, 7000);
+    else speak("Freundschaftsduell! Spieler 1 spielt " + charOf(chars[0]).name + ", Spieler 2 " + charOf(chars[1]).name +
+      ". Wer zuerst alle drei Kekse unten hat, gewinnt.", 1, 7000);
+  }
+
+  /* before a duel: each player picks a cookie (← → and space, or tap) */
+  var wahl = null;            // { g, step, chars }
+  function chooseChars(g) {
+    wahl = { g: g, step: 0, chars: defaultChars(g) };
+    showWahl();
+  }
+  function showWahl() {
+    var g = wahl.g, box = $("wahl-liste"), taken = wahl.step === 1 ? wahl.chars[0] : (g ? g.id : null);
+    $("wahl-titel").textContent = g ? "Welcher Keks bist du?" : "Spieler " + (wahl.step + 1) + ": Welcher Keks bist du?";
+    $("wahl-text").textContent = g ? "Du spielst gegen " + g.name + ". Deine Kekse haben einen blauen Rand."
+      : wahl.step === 0 ? "Die Kekse von Spieler 1 haben einen blauen Rand." : "Die Kekse von Spieler 2 haben einen roten, gestrichelten Rand.";
+    box.textContent = "";
+    var pre = wahl.chars[wahl.step];
+    if (pre === taken) pre = null;
+    KEKSE.forEach(function (id) {
+      var c = charOf(id), b = document.createElement("button");
+      b.type = "button"; b.className = "bb__keks";
+      b.disabled = id === taken;
+      if (id === pre) b.setAttribute("data-erst", "");
+      var pic = document.createElement("img");
+      pic.src = "../images/" + id + ".webp"; pic.alt = ""; pic.className = "bb__keksbild";
+      b.appendChild(pic);
+      var name = document.createElement("b"); name.textContent = c.name; b.appendChild(name);
+      var cv = document.createElement("canvas"); cv.width = 84; cv.height = 84; cv.className = "bb__stein";
+      paintPiece(cv, id, wahl.g ? 0 : wahl.step);
+      b.appendChild(cv);
+      if (id === taken) { var s = document.createElement("small"); s.textContent = g ? "Gegner" : "Spieler 1"; b.appendChild(s); }
+      b.setAttribute("aria-label", c.name + (id === taken ? ", schon vergeben" : ""));
+      b.onclick = function () { pickChar(id); };
+      box.appendChild(b);
+    });
+    showLayer("wahl");
+  }
+  function pickChar(id) {
+    wahl.chars[wahl.step] = id;
+    if (!wahl.g && wahl.step === 0) {
+      if (wahl.chars[1] === id) wahl.chars[1] = id === "choc-noir" ? "golden-standard" : "choc-noir";
+      wahl.step = 1; showWahl(); return;
+    }
+    save.keks = wahl.chars.slice(); store();
+    startDuel(wahl.g, null, wahl.chars.slice());
+  }
+  function paintPiece(cv, id, own) {
+    var keep = ctx, c2 = cv.getContext("2d");
+    ctx = c2;
+    try { c2.translate(cv.width / 2, cv.height / 2 - 1); drawPiece(id, cv.width * 0.34, 3, own); }
+    finally { ctx = keep; }
   }
   function owned(p) { var n = 0; L.items.forEach(function (it) { if (it.own === p) n++; }); return n; }
   function scored(St, p) { var n = 0; L.items.forEach(function (it, i) { if (it.own === p && St.done[i]) n++; }); return n; }
@@ -410,13 +476,13 @@
       else if (end === 1) { t = g.name + " hat gewonnen."; speak(g.text.sieg, 1, 8000); SFX.nope(); }
       else { t = "Unentschieden!"; speak("Unentschieden! Das gibt es auch.", 2, 6000); }
     } else {
-      t = end === "remis" ? "Unentschieden!" : "Spieler " + (end + 1) + " hat gewonnen!";
+      t = end === "remis" ? "Unentschieden!" : "Spieler " + (end + 1) + " (" + charOf(duel.chars[end]).name + ") hat gewonnen!";
       SFX.win();
     }
     $("duell-titel").textContent = t;
     podium(end);
     var a = scored(S, 0), b = scored(S, 1);
-    $("duell-text").textContent = (g ? "Du " + a + " : " + b + " " + g.name : "Spieler 1 " + a + " : " + b + " Spieler 2") +
+    $("duell-text").textContent = (g ? "Du " + a + " : " + b + " " + g.name : charOf(duel.chars[0]).name + " " + a + " : " + b + " " + charOf(duel.chars[1]).name) +
       (g && end === 0 ? ". Im DARLINGS-Cup hast du jetzt " + cupCount() + " von " + GEGNER.length + " Freunden besiegt." : ".");
     showLayer("duell-ende");
   }
@@ -434,7 +500,7 @@
     }
   }
   function podium(end) {
-    var me = { kopf: "biscoff-break" }, other = duel.gegner || { kopf: "biscoff-break" };
+    var me = charOf(duel.chars[0]), other = duel.gegner || charOf(duel.chars[1]);
     var first = null, second = null, third = null;
     if (end === 0) { first = me; second = other; }
     else if (end === 1) { first = other; second = me; }
@@ -520,6 +586,14 @@
   function buildButtons() {
     BTN = [];
     var x0 = 566, y0 = 132, bw = 108, bh = 46, g = 8;
+    if (HOCH) {
+      /* one row under the machine */
+      var list = mode === "level" ? [["zurueck", "↶ Zurück", undo], ["neu", "⟲ Neu", restartLevel], ["tipp", "Tipp", hint], ["menue", "Menü", openMenu]]
+        : [["neu", "⟲ Neu", restartLevel], ["menue", "Menü", openMenu]];
+      var bw2 = (536 - (list.length - 1) * 10) / list.length;
+      list.forEach(function (b, k) { BTN.push({ id: b[0], label: b[1], x: 12 + k * (bw2 + 10), y: MY + 606, w: bw2, h: 52, run: b[2] }); });
+      return;
+    }
     if (mode === "level") {
       BTN.push({ id: "zurueck", label: "↶ Zurück", x: x0, y: y0, w: bw, h: bh, run: undo });
       BTN.push({ id: "neu", label: "⟲ Neu", x: x0 + bw + g, y: y0, w: bw, h: bh, run: restartLevel });
@@ -571,8 +645,129 @@
   }
   function rnd(seed) { var x = Math.sin(seed * 127.1) * 43758.5453; return x - Math.floor(x); }
 
+  /* ---------- duel cookies: every DARLING has its own shape and pattern ----------
+     Gold Standard round and golden with a rosette, Biscoff a square speculoos,
+     Choc Noir dark with a mask, Dough Vinci with a paint-splashed beanie,
+     Charming Churro a sugared churro star with a bow, Sweetheart a heart.
+     Player 1 has a solid blue rim, player 2 a dashed red one. */
+  var PIECE_COL = {
+    "golden-standard": ["#FFEFB8", "#EDC163", "#B8811F"], "biscoff-break": ["#F4BC75", "#C97B36", "#8A4A18"],
+    "choc-noir": ["#6E4029", "#3A1C10", "#1A0A04"], "dough-vinci": ["#F8D49A", "#E3A65C", "#B0702E"],
+    "charming-churro": ["#F6D79C", "#D9933F", "#9E5A1C"], "the-sweetheart": ["#FFB3BF", "#EC5E75", "#B32D44"]
+  };
+  function piecePath(id, r) {
+    ctx.beginPath();
+    var k, a;
+    if (id === "biscoff-break") {                    /* square biscuit with a scalloped edge */
+      var s = r * 0.78, n = 3, b = s / n;
+      for (k = 0; k < n; k++) ctx.arc(-s + (2 * k + 1) * b, -s, b, Math.PI, 0);
+      for (k = 0; k < n; k++) ctx.arc(s, -s + (2 * k + 1) * b, b, -Math.PI / 2, Math.PI / 2);
+      for (k = 0; k < n; k++) ctx.arc(s - (2 * k + 1) * b, s, b, 0, Math.PI);
+      for (k = 0; k < n; k++) ctx.arc(-s, s - (2 * k + 1) * b, b, Math.PI / 2, Math.PI * 1.5);
+      ctx.closePath();
+    } else if (id === "charming-churro") {           /* a churro seen from the end: a ridged star */
+      for (k = 0; k < 16; k++) { a = -Math.PI / 2 + k * Math.PI / 8; var rr2 = k % 2 ? r * 0.74 : r * 1.04; ctx[k ? "lineTo" : "moveTo"](Math.cos(a) * rr2, Math.sin(a) * rr2); }
+      ctx.closePath();
+    } else if (id === "the-sweetheart") {            /* a heart */
+      ctx.moveTo(0, r * 0.98);
+      ctx.bezierCurveTo(-r * 0.5, r * 0.62, -r * 1.12, r * 0.22, -r * 1.06, -r * 0.3);
+      ctx.bezierCurveTo(-r * 1.0, -r * 0.92, -r * 0.3, -r * 1.06, 0, -r * 0.5);
+      ctx.bezierCurveTo(r * 0.3, -r * 1.06, r * 1.0, -r * 0.92, r * 1.06, -r * 0.3);
+      ctx.bezierCurveTo(r * 1.12, r * 0.22, r * 0.5, r * 0.62, 0, r * 0.98);
+      ctx.closePath();
+    } else {
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+    }
+  }
+  function dot(x, y, s, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill(); }
+  function chips(r, seed, col, n, size) {
+    ctx.fillStyle = col;
+    for (var k = 0; k < n; k++) {
+      var a = rnd(seed + k * 3.7) * Math.PI * 2, d = r * (0.25 + 0.45 * rnd(seed * 1.3 + k * 5.1)), z = Math.max(1.2, r * size);
+      roundRect(Math.cos(a) * d - z, Math.sin(a) * d - z, z * 2, z * 2, z * 0.5); ctx.fill();
+    }
+  }
+  function drawPiece(id, r, seed, own) {
+    var c = PIECE_COL[id] || PIECE_COL["golden-standard"];
+    ctx.save();
+    ctx.save(); ctx.translate(r * 0.08, r * 0.17); piecePath(id, r); ctx.fillStyle = "rgba(40,18,8,0.3)"; ctx.fill(); ctx.restore();
+    piecePath(id, r);
+    var g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.08, 0, 0, r * 1.1);
+    g.addColorStop(0, c[0]); g.addColorStop(0.55, c[1]); g.addColorStop(1, c[2]);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.save(); piecePath(id, r); ctx.clip();
+    if (id === "golden-standard") {
+      chips(r * 0.9, seed, "#4A2614", 5, 0.12);
+      /* the blue first-place rosette */
+      ctx.fillStyle = "#1F4E9C"; ctx.beginPath(); ctx.moveTo(r * 0.3, r * 0.5); ctx.lineTo(r * 0.22, r * 1.0); ctx.lineTo(r * 0.42, r * 0.85); ctx.lineTo(r * 0.55, r * 1.0); ctx.lineTo(r * 0.52, r * 0.5); ctx.fill();
+      for (var q = 0; q < 10; q++) { var aq = q / 10 * Math.PI * 2; dot(r * 0.42 + Math.cos(aq) * r * 0.22, r * 0.3 + Math.sin(aq) * r * 0.22, r * 0.11, "#2E64C2"); }
+      dot(r * 0.42, r * 0.3, r * 0.2, "#2E64C2"); dot(r * 0.42, r * 0.3, r * 0.12, "#F4D46A");
+    } else if (id === "biscoff-break") {
+      ctx.strokeStyle = "rgba(110,50,12,0.65)"; ctx.lineWidth = Math.max(1, r * 0.08);
+      roundRect(-r * 0.56, -r * 0.56, r * 1.12, r * 1.12, r * 0.12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-r * 0.32, -r * 0.18); ctx.lineTo(r * 0.32, -r * 0.18); ctx.moveTo(-r * 0.32, r * 0.18); ctx.lineTo(r * 0.32, r * 0.18); ctx.stroke();
+      dot(-r * 0.32, -r * 0.36, r * 0.07, "rgba(110,50,12,0.65)"); dot(r * 0.32, r * 0.36, r * 0.07, "rgba(110,50,12,0.65)");
+    } else if (id === "choc-noir") {
+      chips(r * 0.95, seed, "#FFF8EA", 4, 0.09);
+      /* the black mask with two eye holes */
+      ctx.fillStyle = "#0B0402"; ctx.beginPath();
+      ctx.moveTo(-r * 1.1, -r * 0.42); ctx.quadraticCurveTo(0, -r * 0.62, r * 1.1, -r * 0.42); ctx.lineTo(r * 1.1, r * 0.02);
+      ctx.quadraticCurveTo(0, -r * 0.08, -r * 1.1, r * 0.02); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#E9C9A0";
+      ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.24, r * 0.2, r * 0.12, 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(r * 0.36, -r * 0.24, r * 0.2, r * 0.12, -0.25, 0, Math.PI * 2); ctx.fill();
+      dot(-r * 0.32, -r * 0.24, r * 0.07, "#1A0A04"); dot(r * 0.4, -r * 0.24, r * 0.07, "#1A0A04");
+    } else if (id === "dough-vinci") {
+      chips(r * 0.6, seed, "#5A3018", 3, 0.1);
+      ctx.save(); ctx.translate(0, r * 0.35); chips(r * 0.5, seed + 9, "#5A3018", 2, 0.09); ctx.restore();
+      /* paint dripping from under the beanie */
+      ctx.fillStyle = "#FF4FA0"; roundRect(-r * 0.75, -r * 0.3, r * 0.2, r * 0.55, r * 0.1); ctx.fill(); dot(-r * 0.65, r * 0.27, r * 0.12, "#FF4FA0");
+      ctx.fillStyle = "#7ED321"; roundRect(-r * 0.32, -r * 0.3, r * 0.18, r * 0.4, r * 0.09); ctx.fill(); dot(-r * 0.23, r * 0.12, r * 0.11, "#7ED321");
+      ctx.fillStyle = "#FF4FA0"; roundRect(r * 0.5, -r * 0.3, r * 0.2, r * 0.45, r * 0.1); ctx.fill(); dot(r * 0.6, r * 0.17, r * 0.12, "#FF4FA0");
+      /* the olive beanie with paint spots */
+      ctx.fillStyle = "#7D7A3A"; ctx.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 0.92);
+      ctx.fillStyle = "#62602B"; ctx.fillRect(-r * 1.2, -r * 0.5, r * 2.4, r * 0.24);
+      ctx.strokeStyle = "rgba(40,30,10,0.35)"; ctx.lineWidth = Math.max(1, r * 0.05);
+      for (var v = -4; v <= 4; v++) { ctx.beginPath(); ctx.moveTo(v * r * 0.24, -r * 0.5); ctx.lineTo(v * r * 0.24, -r * 0.26); ctx.stroke(); }
+      dot(-r * 0.35, -r * 0.8, r * 0.16, "#FFD23A"); dot(r * 0.2, -r * 0.72, r * 0.14, "#FF4FA0"); dot(r * 0.55, -r * 0.88, r * 0.1, "#2BB3A0");
+    } else if (id === "charming-churro") {
+      ctx.strokeStyle = "rgba(120,60,15,0.55)"; ctx.lineWidth = Math.max(1, r * 0.07);
+      for (var k = 0; k < 8; k++) { var ak = -Math.PI / 2 + k * Math.PI / 4; ctx.beginPath(); ctx.moveTo(Math.cos(ak) * r * 0.3, Math.sin(ak) * r * 0.3); ctx.lineTo(Math.cos(ak) * r * 0.9, Math.sin(ak) * r * 0.9); ctx.stroke(); }
+      dot(0, 0, r * 0.3, "#F6DDA8");
+      for (var z = 0; z < 12; z++) { var az = rnd(seed + z * 2.3) * Math.PI * 2, dz = r * (0.35 + 0.5 * rnd(seed + z * 4.1)); dot(Math.cos(az) * dz, Math.sin(az) * dz, Math.max(0.7, r * 0.05), "#FFFFFF"); }
+      /* the red bow */
+      ctx.fillStyle = "#D91E36";
+      ctx.beginPath(); ctx.moveTo(r * 0.45, -r * 0.55); ctx.lineTo(r * 0.08, -r * 0.82); ctx.lineTo(r * 0.12, -r * 0.3); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(r * 0.45, -r * 0.55); ctx.lineTo(r * 0.85, -r * 0.8); ctx.lineTo(r * 0.8, -r * 0.28); ctx.closePath(); ctx.fill();
+      dot(r * 0.45, -r * 0.55, r * 0.12, "#A3122A");
+    } else if (id === "the-sweetheart") {
+      for (var y2 = 0; y2 < 7; y2++) { var ay = rnd(seed + y2 * 1.9) * Math.PI * 2, dy = r * (0.2 + 0.45 * rnd(seed + y2 * 3.3)); dot(Math.cos(ay) * dy, Math.sin(ay) * dy + r * 0.1, Math.max(0.8, r * 0.07), "#FFF3E8"); }
+      ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = Math.max(1, r * 0.1); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(-r * 0.45, -r * 0.35, r * 0.3, Math.PI * 1.05, Math.PI * 1.5); ctx.stroke();
+    }
+    ctx.restore();
+    /* the rim: dark line, then the player's colour (solid blue, or dashed red) */
+    ctx.lineJoin = "round";
+    var lw = Math.max(2.2, r * 0.2);
+    piecePath(id, r);
+    ctx.strokeStyle = "#2A1208"; ctx.lineWidth = lw + 2; ctx.stroke();
+    if (own === 0 || own === 1) {
+      ctx.strokeStyle = own === 0 ? "#2F7DE1" : "#E5262B"; ctx.lineWidth = lw;
+      if (own === 1 && ctx.setLineDash) ctx.setLineDash([r * 0.38, r * 0.24]);
+      ctx.stroke();
+      if (ctx.setLineDash) ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
   function drawItem(it, x, y, r, St) {
     var I = L.items[it], c = COL[I.k] || COL.s, so = BB.SORTS[I.k];
+    if (I.own >= 0 && duel && duel.chars && mode === "duel") {
+      ctx.save(); ctx.translate(x, y);
+      drawPiece(duel.chars[I.own], r * 0.95, it * 7 + 3, I.own);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(x, y);
     ctx.fillStyle = "rgba(40,18,8,0.28)"; ctx.beginPath(); ctx.ellipse(1.5, 3, r, r * 0.92, 0, 0, Math.PI * 2); ctx.fill();
@@ -631,7 +826,7 @@
 
   var bgCache = null;
   function drawBackground() {
-    if (!bgCache) {
+    if (!bgCache || bgCache.width !== W * SCALE || bgCache.height !== H * SCALE) {
       bgCache = document.createElement("canvas"); bgCache.width = W * SCALE; bgCache.height = H * SCALE;
       var b = bgCache.getContext("2d"); b.scale(SCALE, SCALE);
       var g = b.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#5B3624"); g.addColorStop(1, "#3E2216");
@@ -639,6 +834,7 @@
       for (var y = 0; y < H; y += 40) { b.fillStyle = "rgba(0,0,0,0.12)"; b.fillRect(0, y, W, 2); }
       for (var k = 0; k < 160; k++) { b.strokeStyle = "rgba(255,220,170," + (0.03 + rnd(k) * 0.05) + ")"; b.lineWidth = 1; b.beginPath(); var yy = rnd(k * 3) * H; b.moveTo(rnd(k * 5) * W, yy); b.lineTo(rnd(k * 5) * W + 60 + rnd(k) * 120, yy + rnd(k * 7) * 4 - 2); b.stroke(); }
       /* the machine frame */
+      b.translate(MX, MY);
       b.save();
       b.shadowColor = "rgba(0,0,0,0.45)"; b.shadowBlur = 18; b.shadowOffsetY = 6;
       b.fillStyle = "#8A5A36"; rr(b, 12, 10, 536, 580, 34); b.fill();
@@ -967,111 +1163,172 @@
     if (line) lines.push(line);
     return lines;
   }
-  function drawSide(now) {
-    var x = 560, w = 230;
-    /* info card */
-    ctx.fillStyle = "#FFF6E1"; roundRect(x, 12, w, 110, 16); ctx.fill();
+  /* the level card: wide (beside the machine) or flat (above it on a phone) */
+  function drawInfo(x, y, w, h) {
+    ctx.fillStyle = "#FFF6E1"; roundRect(x, y, w, h, 16); ctx.fill();
     ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 3; ctx.stroke();
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    var flat = w > 400, fs;
     if (mode === "level") {
-      var raw = LV[levelIndex], opt = optOf(raw.id);
-      ctx.fillStyle = "#B4532A"; ctx.font = "700 12px Andika, sans-serif";
-      ctx.fillText("WELT " + raw.welt + " · LEVEL " + raw.id, x + 14, 32);
+      var raw = LV[levelIndex], opt = optOf(raw.id), rec = save.best[raw.id], two = opt + Math.max(2, Math.ceil(opt * 0.4));
+      ctx.fillStyle = "#B4532A"; ctx.font = "700 " + (flat ? 14 : 12) + "px Andika, sans-serif";
+      ctx.fillText("WELT " + raw.welt + " · LEVEL " + raw.id, x + 14, y + 20);
       ctx.fillStyle = "#3A1D12";
-      var fs = 17;
-      do { ctx.font = "400 " + fs + "px 'Bagel Fat One', sans-serif"; } while (ctx.measureText(raw.name).width > w - 28 && --fs > 11);
-      ctx.fillText(raw.name, x + 14, 54);
+      var maxName = flat ? w - 220 : w - 28;
+      fs = flat ? 23 : 17;
+      do { ctx.font = "400 " + fs + "px 'Bagel Fat One', sans-serif"; } while (ctx.measureText(raw.name).width > maxName && --fs > 11);
+      ctx.fillText(raw.name, x + 14, y + (flat ? 50 : 42));
+      if (flat) {
+        ctx.textAlign = "right";
+        ctx.font = "700 19px Andika, sans-serif"; ctx.fillText("Züge: " + movesUsed + (rec ? "  (Rekord " + rec + ")" : ""), x + w - 14, y + 24);
+        ctx.fillStyle = "#C88A10"; ctx.font = "700 16px Andika, sans-serif";
+        ctx.fillText("★★★ bei " + opt + " · ★★ bis " + two, x + w - 14, y + 50);
+        ctx.textAlign = "left";
+        return;
+      }
       ctx.font = "700 15px Andika, sans-serif";
-      ctx.fillText("Züge: " + movesUsed, x + 14, 80);
-      var rec = save.best[raw.id];
+      ctx.fillText("Züge: " + movesUsed, x + 14, y + 68);
       ctx.fillStyle = "#6A4435"; ctx.font = "700 13px Andika, sans-serif";
-      if (rec) ctx.fillText("Rekord: " + rec, x + 120, 80);
+      if (rec) ctx.fillText("Rekord: " + rec, x + 120, y + 68);
       ctx.fillStyle = "#C88A10"; ctx.font = "700 14px Andika, sans-serif";
-      ctx.fillText("★★★ bei " + opt + " Zügen", x + 14, 104);
-      var two = opt + Math.max(2, Math.ceil(opt * 0.4));
+      ctx.fillText("★★★ bei " + opt + " Zügen", x + 14, y + 92);
       ctx.fillStyle = "#6A4435"; ctx.font = "700 12px Andika, sans-serif";
-      ctx.fillText("★★ bis " + two, x + 150, 104);
+      ctx.fillText("★★ bis " + two, x + 150, y + 92);
     } else if (mode === "duel") {
       var g = duel.gegner, a = scored(S, 0), b = scored(S, 1);
-      ctx.font = "700 13px Andika, sans-serif"; ctx.fillStyle = "#B4532A";
-      ctx.fillText(g ? "DARLINGS-CUP" : "FREUNDSCHAFTSDUELL", x + 14, 32);
-      ctx.font = "700 15px Andika, sans-serif";
-      ctx.fillStyle = "#2F7DE1"; ctx.fillText((g ? "Du" : "Spieler 1") + " ▲  " + a + " / " + owned(0), x + 14, 58);
-      ctx.fillStyle = "#C8392D"; ctx.fillText((g ? g.name : "Spieler 2") + " ●  " + b + " / " + owned(1), x + 14, 80);
-      ctx.fillStyle = "#3A1D12"; ctx.font = "700 13px Andika, sans-serif";
       var who = duel.over ? "Fertig!" : duel.turn === 0 ? (g ? "Du bist dran" : "Spieler 1 ist dran") : (g ? (duel.thinking ? g.name + " überlegt …" : g.name + " ist dran") : "Spieler 2 ist dran");
+      var names = [g ? "Du" : "1: " + charOf(duel.chars[0]).name, g ? g.name : "2: " + charOf(duel.chars[1]).name];
+      var rows = flat ? [[x + 14, y + 22], [x + 14, y + 50]] : [[x + 14, y + 52], [x + 14, y + 76]];
+      ctx.font = "700 12px Andika, sans-serif"; ctx.fillStyle = "#B4532A";
+      if (!flat) ctx.fillText(g ? "DARLINGS-CUP" : "DUELL ZU ZWEIT", x + 14, y + 20);
+      [0, 1].forEach(function (p) {
+        var rx = rows[p][0], ry = rows[p][1], on = !duel.over && duel.turn === p;
+        if (on) { ctx.fillStyle = "rgba(255,214,70,0.55)"; roundRect(rx - 6, ry - 15, flat ? 290 : w - 16, 22, 8); ctx.fill(); }
+        ctx.save(); ctx.translate(rx + 9, ry - 4); drawPiece(duel.chars[p], 8.5, 3, p); ctx.restore();
+        ctx.fillStyle = p === 0 ? "#2F64B8" : "#B8302A"; ctx.font = "700 " + (flat ? 17 : 14) + "px Andika, sans-serif"; ctx.textAlign = "left";
+        ctx.fillText(names[p], rx + 24, ry);
+        ctx.textAlign = "right"; ctx.fillText(a * (1 - p) + b * p + " / " + owned(p), flat ? rx + 278 : x + w - 14, ry);
+        ctx.textAlign = "left";
+      });
+      ctx.fillStyle = "#3A1D12";
+      if (flat) {
+        ctx.textAlign = "right"; ctx.font = "700 12px Andika, sans-serif"; ctx.fillStyle = "#B4532A";
+        ctx.fillText(g ? "DARLINGS-CUP" : "FREUNDSCHAFTSDUELL", x + w - 14, y + 18);
+        ctx.fillStyle = "#3A1D12"; ctx.font = "700 16px Andika, sans-serif"; ctx.fillText(who, x + w - 14, y + 40);
+        ctx.fillStyle = "#6A4435"; ctx.font = "700 13px Andika, sans-serif"; ctx.fillText("noch " + Math.max(0, duel.movesLeft) + " Züge", x + w - 14, y + 58);
+        ctx.textAlign = "left";
+        return;
+      }
       ctx.font = (who.length > 24 ? "700 12px" : "700 13px") + " Andika, sans-serif";
-      ctx.fillText(who, x + 14, 104);
+      ctx.fillText(who, x + 14, y + 100);
       ctx.textAlign = "right"; ctx.fillStyle = "#6A4435"; ctx.font = "700 12px Andika, sans-serif";
-      ctx.fillText("noch " + Math.max(0, duel.movesLeft) + " Züge", x + w - 14, 32);
+      ctx.fillText("noch " + Math.max(0, duel.movesLeft) + " Züge", x + w - 14, y + 20);
       ctx.textAlign = "left";
     }
-    /* buttons */
+  }
+  function drawButtons() {
+    var big = HOCH;
     BTN.forEach(function (b, k) {
-      var chosen = sel === L.selectable.length + k;
+      var chosen = !T || !T.touch ? sel === L.selectable.length + k : false;
       if (chosen) { ctx.fillStyle = "rgba(255,214,70,0.7)"; roundRect(b.x - 5, b.y - 5, b.w + 10, b.h + 10, 16); ctx.fill(); }
       ctx.fillStyle = b.id === "tipp" ? "#F2B632" : "#FFF6E1"; roundRect(b.x, b.y, b.w, b.h, 13); ctx.fill();
       ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 3; ctx.stroke();
-      ctx.fillStyle = "#3A1D12"; ctx.font = "400 16px 'Bagel Fat One', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#3A1D12"; ctx.font = "400 " + (big ? 20 : 16) + "px 'Bagel Fat One', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 1);
     });
-    /* speech bubble */
-    var by = 246, bh = 140;
-    if (say.text && now < say.until + 999999) {
-      var lines = wrap(say.text, w - 30, "700 14px Andika, sans-serif");
-      bh = Math.min(170, 22 + lines.length * 19);
-      ctx.fillStyle = "#FFFFFF"; roundRect(x, by, w, bh, 16); ctx.fill();
-      ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 3; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x + 90, by + bh - 1); ctx.lineTo(x + 104, by + bh + 16); ctx.lineTo(x + 120, by + bh - 1); ctx.closePath();
-      ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(x + 88, by + bh - 4, 34, 5);
-      ctx.fillStyle = "#3A1D12"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.font = "700 14px Andika, sans-serif";
-      lines.slice(0, 8).forEach(function (l, i) { ctx.fillText(l, x + 14, by + 11 + i * 19); });
-    }
-    /* who speaks */
+  }
+  /* the speech bubble; tail "down" (to Biscoff below) or "right" (to Biscoff beside) */
+  function drawBubble(x, y, w, maxH, tail, fsz) {
+    if (!say.text) return 0;
+    var lh = Math.round(fsz * 1.36), lines = wrap(say.text, w - 30, "700 " + fsz + "px Andika, sans-serif");
+    var maxLines = Math.max(1, Math.floor((maxH - 22) / lh));
+    lines = lines.slice(0, maxLines);
+    var bh = 22 + lines.length * lh;
+    if (tail === "right") { bh = Math.max(bh, Math.min(maxH, 90)); }
+    ctx.fillStyle = "#FFFFFF"; roundRect(x, y, w, bh, 16); ctx.fill();
+    ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath();
+    if (tail === "right") { var ty = y + Math.min(bh - 24, 40); ctx.moveTo(x + w - 1, ty); ctx.lineTo(x + w + 18, ty + 10); ctx.lineTo(x + w - 1, ty + 22); }
+    else { ctx.moveTo(x + 90, y + bh - 1); ctx.lineTo(x + 104, y + bh + 16); ctx.lineTo(x + 120, y + bh - 1); }
+    ctx.closePath(); ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    if (tail === "right") ctx.fillRect(x + w - 5, ty - 2, 6, 26); else ctx.fillRect(x + 88, y + bh - 4, 34, 5);
+    ctx.fillStyle = "#3A1D12"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.font = "700 " + fsz + "px Andika, sans-serif";
+    lines.forEach(function (l, i) { ctx.fillText(l, x + 14, y + 11 + i * lh); });
+    ctx.textBaseline = "alphabetic";
+    return bh;
+  }
+  /* who speaks: Biscoff, or the friend in a duel */
+  function drawSpeaker(now, cx, fy, maxH, maxW) {
     var face = now < faceUntil ? react : 2;
-    var fy = by + bh + 14;
-    if (mode === "duel" && duel.gegner && duel.gegner.id !== "biscoff-break") {
-      drawFriend(duel.gegner, face, x + w / 2, fy, Math.min(176, H - fy - 4));
-    } else {
-      var fr = face === 0 ? 0 : face === 1 ? 1 : face === 3 ? 3 : 2;
-      var bob = Math.sin(now / 500) * 2;
-      if (mode === "level" && now < toolUntil && ready(PIC.schraubt)) {
-        var th = Math.min(210, H - fy - 2), tw = th * PIC.schraubt.naturalWidth / PIC.schraubt.naturalHeight;
-        ctx.save(); ctx.translate(x + w / 2, fy + th);
-        ctx.rotate(Math.sin(now / 160) * 0.012);
-        ctx.drawImage(PIC.schraubt, -tw / 2, -th, tw, th);
-        ctx.restore();
-      } else if (ready(PIC.figur)) {
-        var fw = PIC.figur.naturalWidth / 4, fh = PIC.figur.naturalHeight, hh = Math.min(200, H - fy - 2), ww = hh * fw / fh;
-        ctx.drawImage(PIC.figur, fr * fw, 0, fw, fh, x + w / 2 - ww / 2, fy + bob, ww, hh);
-      }
+    var other = null;
+    if (mode === "duel") {
+      if (duel.gegner) other = duel.gegner.id !== "biscoff-break" ? duel.gegner : null;
+      else other = charOf(duel.chars[duel.over ? 0 : duel.turn]);
+      if (other && other.id === "biscoff-break") other = null;
+    }
+    if (other) { drawFriend(other, face, cx, fy, maxH, maxW); return; }
+    var fr = face === 0 ? 0 : face === 1 ? 1 : face === 3 ? 3 : 2;
+    var bob = Math.sin(now / 500) * 2;
+    if (mode === "level" && now < toolUntil && ready(PIC.schraubt)) {
+      var th = Math.min(210, maxH), tw = th * PIC.schraubt.naturalWidth / PIC.schraubt.naturalHeight;
+      if (tw > maxW) { tw = maxW; th = tw * PIC.schraubt.naturalHeight / PIC.schraubt.naturalWidth; }
+      ctx.save(); ctx.translate(cx, fy + th);
+      ctx.rotate(Math.sin(now / 160) * 0.012);
+      ctx.drawImage(PIC.schraubt, -tw / 2, -th, tw, th);
+      ctx.restore();
+    } else if (ready(PIC.figur)) {
+      var fw = PIC.figur.naturalWidth / 4, fh = PIC.figur.naturalHeight, hh = Math.min(200, maxH), ww = hh * fw / fh;
+      if (ww > maxW) { ww = maxW; hh = ww * fh / fw; }
+      ctx.drawImage(PIC.figur, fr * fw, 0, fw, fh, cx - ww / 2, fy + bob, ww, hh);
     }
   }
-  function drawFriend(g, face, cx, y, h) {
+  function drawSide(now) {
+    if (HOCH) {
+      drawInfo(12, 6, 536, 64);
+      drawButtons();
+      var top = MY + 606 + 52 + 12, room = H - top - 6;
+      drawBubble(12, top, 372, room, "right", 17);
+      drawSpeaker(now, 470, top, room, 158);
+      return;
+    }
+    var x = 560, w = 230;
+    drawInfo(x, 12, w, 110);
+    drawButtons();
+    var by = 246, bh = drawBubble(x, by, w, 170, "down", 14) || 140;
+    var fy = by + bh + 14;
+    drawSpeaker(now, x + w / 2, fy, H - fy - 2, 220);
+  }
+  function drawFriend(g, face, cx, y, h, maxW) {
     var map = [0, 1, 2, 3];   // neutral, happy, thinking, worried
     var k = face === 0 ? 2 : face === 1 ? 1 : face === 3 ? 3 : 0;
+    maxW = maxW || 220;
     if (g.pic && ready(g.pic)) {
       var fw = g.pic.naturalWidth / 4, fh = g.pic.naturalHeight, ww = h * fw / fh;
-      if (ww > 220) { ww = 220; h = ww * fh / fw; }
+      if (ww > maxW) { ww = maxW; h = ww * fh / fw; }
       ctx.drawImage(g.pic, map[k] * fw, 0, fw, fh, cx - ww / 2, y, ww, h);
     } else if (g.pics) {
       var im = g.pics[[0, 1, 2, 3][k]];
-      if (ready(im)) { var w2 = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, cx - w2 / 2, y, w2, h); }
+      if (ready(im)) { var w2 = h * im.naturalWidth / im.naturalHeight; if (w2 > maxW) { w2 = maxW; h = w2 * im.naturalHeight / im.naturalWidth; } ctx.drawImage(im, cx - w2 / 2, y, w2, h); }
     }
   }
 
   function drawPlaying(now) {
     drawBackground();
     if (!L) return;
-    drawMachine(now);
+    ctx.save();
+    ctx.translate(MX, MY);
+    try {
+      drawMachine(now);
+      /* small hint how it works, for the first levels */
+      if (mode === "level" && levelIndex < 2 && movesUsed < 2 && !anim) {
+        var touchy = T && T.touch, tw = touchy ? 360 : 300;
+        ctx.fillStyle = "rgba(58,29,18,0.8)"; roundRect(46, 466, tw, 34, 10); ctx.fill();
+        ctx.fillStyle = "#FFF6E1"; ctx.font = "700 " + (touchy ? 16 : 13) + "px Andika, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(touchy ? "Rechts tippen dreht ↻   links tippen ↺" : "Leertaste dreht ↻   ↑ dreht zurück ↺", 58, 484);
+      }
+    } finally { ctx.restore(); }
     drawSide(now);
-    /* small hint how it works, for the first levels */
-    if (mode === "level" && levelIndex < 2 && movesUsed < 2 && !anim) {
-      ctx.fillStyle = "rgba(58,29,18,0.78)"; roundRect(46, 470, 300, 30, 10); ctx.fill();
-      ctx.fillStyle = "#FFF6E1"; ctx.font = "700 13px Andika, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.fillText(T && T.touch ? "Tippe rechts aufs Rad: ↻   links: ↺" : "Leertaste dreht ↻   ↑ dreht zurück ↺", 58, 486);
-    }
   }
 
   function frame() {
@@ -1104,32 +1361,47 @@
   document.addEventListener("keyup", function (e) { if (isSpace(e)) e.preventDefault(); });
 
   /* ---------- taps and clicks ---------- */
-  canvas.addEventListener("pointerdown", function (e) {
-    if (mode === "menu" || !L) return;
+  /* A tap on a wheel turns it: right half ↻, left half ↺. On a touch screen a
+     tap anywhere else turns the glowing wheel: right side of the screen ↻,
+     left side ↺. Buttons, switches and the menu are tapped directly. */
+  stage.addEventListener("pointerdown", function (e) {
+    if (mode === "menu" || !L || openLayer()) return;
+    var finger = e.pointerType === "touch" || e.pointerType === "pen" || (T && T.touch);
+    var r = canvas.getBoundingClientRect();
+    var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!inside && !finger) return;
     e.preventDefault();
-    var r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
-    for (var k = 0; k < BTN.length; k++) {
-      var b = BTN[k];
-      if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) { sel = L.selectable.length + k; b.run(); return; }
-    }
-    for (var s = 0; s < L.switches.length; s++) {
-      var c = L.chutes[L.switches[s]];
-      if (c.sx != null && Math.hypot(x - c.sx, y - c.sy) < 26) { sel = L.selectable.findIndex(function (q) { return q.t === "s" && q.i === s; }); act(1); return; }
-    }
-    for (var w = 0; w < L.wheels.length; w++) {
-      var Wh = L.wheels[w];
-      if (Math.hypot(x - Wh.x, y - Wh.y) <= Wh.r + 12) {
-        var idx = L.selectable.findIndex(function (q) { return q.t === "w" && q.i === w; });
-        if (idx < 0) { tryMove({ t: "w", w: w, d: 1 }); return; }
-        sel = idx;
-        act(x < Wh.x ? -1 : 1);
-        return;
+    if (inside) {
+      var x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+      for (var k = 0; k < BTN.length; k++) {
+        var b = BTN[k];
+        if (x >= b.x - 3 && x <= b.x + b.w + 3 && y >= b.y - 3 && y <= b.y + b.h + 3) { if (!finger) sel = L.selectable.length + k; b.run(); return; }
+      }
+      var mx = x - MX, my = y - MY;
+      for (var s = 0; s < L.switches.length; s++) {
+        var c = L.chutes[L.switches[s]];
+        if (c.sx != null && Math.hypot(mx - c.sx, my - c.sy) < 28) { sel = L.selectable.findIndex(function (q) { return q.t === "s" && q.i === s; }); act(1); return; }
+      }
+      for (var w = 0; w < L.wheels.length; w++) {
+        var Wh = L.wheels[w];
+        if (Math.hypot(mx - Wh.x, my - Wh.y) <= Wh.r + 14) {
+          var idx = L.selectable.findIndex(function (q) { return q.t === "w" && q.i === w; });
+          if (idx < 0) { tryMove({ t: "w", w: w, d: 1 }); return; }
+          sel = idx;
+          act(mx < Wh.x ? -1 : 1);
+          return;
+        }
       }
     }
+    if (!finger) return;
+    /* anywhere else: the glowing wheel turns, by the side of the screen */
+    if (!currentPart()) sel = 0;
+    if (!currentPart()) return;
+    act(e.clientX < window.innerWidth / 2 ? -1 : 1);
   });
 
   /* ---------- panels (menus) ---------- */
-  var LAYERS = ["start", "welten", "welt", "fertig", "cup", "duell-ende"];
+  var LAYERS = ["start", "welten", "welt", "fertig", "cup", "wahl", "duell-ende"];
   function openLayer() { for (var i = 0; i < LAYERS.length; i++) { var el = $(LAYERS[i]); if (el && !el.hidden) return el; } return null; }
   function hideLayers() { LAYERS.forEach(function (id) { var el = $(id); if (el) el.hidden = true; }); }
   function showLayer(id) {
@@ -1161,17 +1433,28 @@
   }
 
   /* full screen with glass buttons while playing on a phone or tablet */
+  /* Full screen while playing on a phone or tablet. No glass buttons here:
+     the wheels and the buttons in the picture are tapped directly. */
   function playView(on) {
     if (!T || !T.touch) return;
-    if (on) {
-      T.voll(stage, true);
-      /* only ← → on the left, so the boxes at the bottom stay visible; ↺ sits with the space bar */
-      T.zeige({ pfeile: "lr", leer: "Drehen ↻", extra: [{ key: "ArrowUp", code: "ArrowUp", keyCode: 38, label: "↺", name: "Zurückdrehen (Pfeil nach oben)" }] });
-    } else {
-      T.aus();
-      T.voll(stage, false);
-    }
+    T.aus();
+    T.voll(stage, !!on);
   }
+  /* upright screen: a tall picture with the machine across the whole width */
+  function relayout() {
+    var vw = window.innerWidth || 800, vh = window.innerHeight || 600, hoch = vh > vw * 1.05;
+    var nw = hoch ? 560 : 800, nh = hoch ? Math.round(Math.max(880, Math.min(1080, 560 * vh / vw))) : 600;
+    if (nw === W && nh === H) return;
+    W = nw; H = nh; HOCH = hoch; MX = 0; MY = hoch ? 74 : 0;
+    canvas.width = W * SCALE; canvas.height = H * SCALE;
+    stage.style.setProperty("--bb-ratio", (W / H).toFixed(4));
+    stage.classList.toggle("bb__stage--hoch", hoch);
+    if (L && mode !== "menu") buildButtons();
+    if (T && T.touch && stage.classList.contains("tasten-voll")) T.voll(stage, true);
+    step();
+  }
+  window.addEventListener("resize", relayout);
+  window.addEventListener("orientationchange", function () { window.setTimeout(relayout, 300); });
   function openMenu() {
     if (anim) { S = anim.st.S; anim = null; }
     queued = null;
@@ -1224,7 +1507,7 @@
       var src = g.kopf ? "../images/spiel/sh/" + g.kopf + "-kopf.webp" : "../images/spiel/sh/" + g.bilder[0] + ".webp";
       b.innerHTML = "<span class='bb__kopf" + (g.kopf ? "" : " bb__kopf--ganz") + "' style=\"background-image:url('" + src + "')\"></span><span><b>" + g.name +
         "</b><small>" + (open ? g.rang : "Zuerst " + GEGNER[i - 1].name + " besiegen") + "</small></span><span class='bb__haken'>" + (save.cup[g.id] ? "✓" : "") + "</span>";
-      b.onclick = function () { startDuel(g); };
+      b.onclick = function () { chooseChars(g); };
       box.appendChild(b);
     });
     $("cup-stand").textContent = cupCount() === GEGNER.length ? "Du hast den DARLINGS-Cup gewonnen! Alle Freunde besiegt." : "Besiegt: " + cupCount() + " von " + GEGNER.length;
@@ -1241,10 +1524,14 @@
   });
   $("fertig-weiter").onclick = nextLevel;
   $("fertig-nochmal").onclick = function () { startLevel(levelIndex); };
-  $("freund").onclick = function () { startDuel(null); };
-  $("duell-nochmal").onclick = function () { startDuel(duel.gegner, duel.board); };
+  $("freund").onclick = function () { chooseChars(null); };
+  $("duell-nochmal").onclick = function () { startDuel(duel.gegner, duel.board, duel.chars); };
+  $("wahl-zurueck").onclick = function () {
+    if (wahl && !wahl.g && wahl.step === 1) { wahl.step = 0; showWahl(); return; }
+    if (wahl && wahl.g) { buildCup(); showLayer("cup"); return; }
+    mode = "menu"; refreshStart(); showLayer("start");
+  };
 
-  window.addEventListener("resize", function () { /* the shared helper sizes the canvas */ });
 
   /* ---------- test hook ---------- */
   if (param("probe") === "1") {
@@ -1258,6 +1545,7 @@
 
   /* ---------- start ---------- */
   canvas.width = W * SCALE; canvas.height = H * SCALE;
+  relayout();
   window.requestAnimationFrame(frame);
   refreshStart();
   var startAt = param("level"), welt = param("welt"), du = param("duell");

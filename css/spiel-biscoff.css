@@ -5,7 +5,9 @@
 .biscoff { background: #2B1A12; }
 
 /* the machine is 4:3 and never taller than the screen */
-.bb__stage { width: min(100%, calc((100vh - 150px) * 4 / 3), 1100px); background: #3E2216; }
+.bb__stage { width: min(100%, calc((100vh - 150px) * var(--bb-ratio, 1.3333)), 1100px); background: #3E2216; }
+/* on a phone the picture fills the screen, centred (no glass strip in this game) */
+.bb__stage.tasten-voll { justify-content: center !important; background: #3E2216; touch-action: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .bb__panel { gap: 10px; }
@@ -92,3 +94,17 @@
 .bb__platz--1 { left: 50.6%; bottom: 66%; width: 9%; z-index: 2; }
 .bb__platz--2 { left: 45%; bottom: 64%; width: 7.5%; }
 .bb__platz--3 { left: 56%; bottom: 64%; width: 7.5%; }
+
+/* ---------- choosing a cookie for a duel ---------- */
+.bb__wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bb__keks {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 6px; cursor: pointer;
+  background: var(--white); border: 3px solid var(--choc); border-radius: 16px; font: inherit; color: var(--choc);
+}
+.bb__keks:not(:disabled):hover { background: var(--butter); }
+.bb__keks:disabled { opacity: 0.4; cursor: default; }
+.bb__keksbild { width: auto; height: clamp(70px, 15vw, 110px); object-fit: contain; }
+.bb__keks b { font-family: var(--font-display); font-weight: 400; font-size: clamp(0.85rem, 2.6vw, 1.05rem); line-height: 1.1; text-align: center; }
+.bb__stein { position: absolute; top: 4px; right: 4px; width: clamp(30px, 7vw, 42px); height: auto; }
+.bb__keks small { font-size: 0.8rem; font-weight: 700; color: var(--choc-soft); }
+@media (max-width: 420px) { .bb__wahl { gap: 6px; } .bb__keks { padding: 6px 3px 4px; } }

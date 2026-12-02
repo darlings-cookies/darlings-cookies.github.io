@@ -62,7 +62,9 @@ puts a button under its description. The games live in `spiele/`, with
 the circles to hit) at the top of the file. Each finished painting leads to the
 next hall (`HALLS`) with bigger paintings and more, smaller circles. Adding
 `?zeit=20` to the game's address plays with 20 seconds and `?saal=3` starts in
-hall 3, for trying things out.
+hall 3, for trying things out. If Choc Noir catches him, the buttons for
+another round are covered in paint: Dough Vinci has to scrub it all off first
+(arrow keys move the sponge, space scrubs; on touch screens the finger rubs).
 
 Choc Noir's game «Detektiv-Akademie» (`spiele/choc-noir.html`) starts in his
 office with eight case files, a puzzle academy, a «Fall des Tages» and the
@@ -99,7 +101,12 @@ Biscoff Break's game «Alles verdreht!» (`spiele/biscoff-break.html`,
 cookie machine of turning wheels and slides: 45 levels in 7 worlds, plus duels
 against the computer or a friend. The levels, the rules and a solver that
 checks every level is solvable are in `js/spiel-biscoff-break-level.js`.
-`?level=12&alle=1` jumps to a level, for trying things out.
+`?level=12&alle=1` jumps to a level, for trying things out. On an upright
+phone the machine fills the width, and there are no glass buttons in this
+game: tap a wheel (right half ↻, left half ↺) or tap the right or left side of
+the screen to turn the glowing wheel. Before a duel each player picks one of
+the six DARLINGS, and each has its own piece shape (player 1 solid blue rim,
+player 2 dashed red rim).
 
 Controls are the same in every game: arrow keys and space bar only (plus the
 number keys 1–4 in Charming Churro's game and the task letters in Gold
