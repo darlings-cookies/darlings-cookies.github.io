@@ -136,7 +136,7 @@ window.DARLINGS_CATALOGUE = [
     image: "images/dough-vinci.webp",
     imageAlt: "Dough Vinci: ein Cookie mit farbverschmierter Mütze, Jeansjacke, Pinsel und Farbpalette.",
     description: "Ein bisschen Farbe hier, ein bisschen Chaos da – und schon ist ein Meisterwerk entstanden. Zumindest, wenn man ihn fragt. Dough Vinci denkt gerne ausserhalb der Linien, malt gelegentlich auch darüber hinaus und hält sich für das grösste künstlerische Talent. Kreativität kennt schliesslich keine Regeln. Sehr zu Choc Noirs Leidwesen.",
-    game: { url: "spiele/dough-vinci.html", label: "Spiel: Nachts im Museum" },
+    game: { url: "spiele/dough-vinci.html", label: "Spiel: The Art of Chaos" },
     draft: false,
     variety: "Oreo",
     flavor: "Bunter Oreo-Cookie",

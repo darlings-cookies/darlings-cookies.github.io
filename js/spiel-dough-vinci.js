@@ -178,6 +178,14 @@
   var hallAt = 0;                     // when he entered this hall
   var startedAt = 0, endsAt = 0, misses = 0, lastShown = -1, lastTime = 0, caught = false;
   var putz = null;                    // the cleaning after being caught (see startCleaning)
+  /* Started from the art adventure (js/spiel-dough-vinci-kern.js) instead of the museum walk:
+     { onEnde, sekunden, saal, laut, kanone, ... }, see window.DVKlassik at the end. */
+  var extern = null;
+  var STANDARD_SEKUNDEN = SECONDS;
+  /* Creative Chaos: 5 hits in a row without a miss give 10 seconds of bigger splashes. */
+  var streak = 0, chaosUntil = 0, chaosCount = 0;
+  var CHAOS_NEED = 5, CHAOS_MS = 10000;
+  function chaos(now) { return (now || performance.now()) < chaosUntil; }
 
   /* ---------- colours ---------- */
 
@@ -638,6 +646,39 @@
     label(ctx, Math.round(p * 100) + " %", mx + 108, 548, 24, "#FFF6E1", "400");
   }
 
+  /* Little rainbow stars around a point (Creative Chaos). */
+  function sparkle(x, y, now, spread) {
+    for (var i = 0; i < 6; i++) {
+      var a = now / 160 + i * 1.05, d = spread * (0.6 + 0.4 * Math.sin(now / 90 + i));
+      ctx.fillStyle = "hsl(" + ((now / 4 + i * 60) % 360) + ",95%,60%)";
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  /* The Creative Chaos meter at the top: five dots for five hits in a row, then a rainbow. */
+  function drawChaos(now) {
+    var on = chaos(now), x = 300, y = 6;
+    if (on) {                                        // a glowing rainbow frame round the painting
+      var g = ctx.createLinearGradient(PIC.x, 0, PIC.x + PIC.w, 0);
+      for (var k = 0; k <= 6; k++) g.addColorStop(k / 6, "hsl(" + ((k * 60 + now / 6) % 360) + ",95%,58%)");
+      ctx.strokeStyle = g; ctx.lineWidth = 8 + 3 * Math.sin(now / 120);
+      roundRect(ctx, PIC.x - 6, PIC.y - 6, PIC.w + 12, PIC.h + 12, 14); ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(20,8,10,0.72)"; roundRect(ctx, x, y, 200, 26, 13); ctx.fill();
+    if (on) {
+      var left = (chaosUntil - now) / CHAOS_MS;
+      var gr = ctx.createLinearGradient(x, 0, x + 200, 0);
+      ["#EE5C8F", "#F7C52B", "#3FA64B", "#2F6FDE", "#8A4BC9"].forEach(function (c, i) { gr.addColorStop(i / 4, c); });
+      ctx.fillStyle = gr; roundRect(ctx, x + 3, y + 3, 194 * left, 20, 10); ctx.fill();
+      label(ctx, "KREATIVES CHAOS!", x + 100, y + 14, 13, "#FFFFFF", "400");
+    } else {
+      label(ctx, "Chaos", x + 34, y + 14, 12.5, "#FFF6E1", "400");
+      for (var i = 0; i < CHAOS_NEED; i++) {
+        ctx.fillStyle = i < streak ? "hsl(" + (i * 60 + 320) % 360 + ",90%,60%)" : "rgba(255,246,225,0.25)";
+        ctx.beginPath(); ctx.arc(x + 82 + i * 25, y + 13, 8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
   /* Dough Vinci from behind (or half turned), standing on y. */
   function drawBackVinci(x, y, width, img) {
     if (!ready(img)) return;
@@ -685,7 +726,7 @@
     // Dough Vinci, seen from behind
     drawBackVinci(HAND.x, 598, 112, vinciBack);
 
-    if (phase === "paint") { drawPots(now); drawAim(now); }
+    if (phase === "paint") { drawPots(now); drawAim(now); drawChaos(now); }
 
     // the paint in his hand
     var colour = colourOf(potKey());
@@ -698,11 +739,12 @@
     }
     // the paint in the air
     if (blob) {
-      var t = Math.min(1, (now - blob.t0) / FLIGHT);
+      var t = Math.min(1, (now - blob.t0) / (blob.big ? FLIGHT * 0.7 : FLIGHT));
       var x = blob.from.x + (blob.to.x - blob.from.x) * t;
       var y = blob.from.y + (blob.to.y - blob.from.y) * t - Math.sin(t * Math.PI) * 46;
       ctx.fillStyle = blob.hex; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(x, y, 16 - 5 * t, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, (16 - 5 * t) * (blob.big ? 1.6 : 1), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (blob.big) sparkle(x, y, now, 26);
       if (t >= 1) land();
     }
   }
@@ -1204,24 +1246,41 @@
     if (!colour) { say("Dein Topf ist leer. Nimm zuerst eine Farbe: ↓ wählen, ↑ nehmen."); return; }
     if (aim.power < 0.06) { say("Zu schwach! Halte die Leertaste länger gedrückt."); return; }
     lastPower = aim.power;
-    blob = { from: { x: HAND.x, y: HAND.y }, to: landing(), hex: colour.hex, key: potKey(), t0: now };
+    blob = { from: { x: HAND.x, y: HAND.y }, to: landing(), hex: colour.hex, key: potKey(), t0: now, big: chaos(now) };
+    if (extern && extern.laut && aim.power > 0.86) {
+      try { var minus = extern.laut(); if (minus) { endsAt -= minus * 1000; say("Laut! Choc Noir hat etwas gehört und kommt schneller."); } } catch (err) {}
+    }
   }
 
   function land() {
     var b = blob, i, s, target = null;
     blob = null;
+    var reach = b.big ? 1.6 : extern && extern.kanone ? 1.25 : 1;
     for (i = 0; i < spots.length; i++) {
       s = spots[i];
-      if (!s.done && Math.hypot(b.to.x - s.x, b.to.y - s.y) <= s.r) { target = s; break; }
+      if (!s.done && Math.hypot(b.to.x - s.x, b.to.y - s.y) <= s.r * reach) { target = s; break; }
     }
     if (target && target.c === b.key) {
       target.done = true;
+      if (b.big) {                                     // Creative Chaos: the big splash also catches a neighbour of the same colour
+        spots.forEach(function (o) { if (!o.done && o.c === b.key && Math.hypot(o.x - b.to.x, o.y - b.to.y) < o.r + 90) o.done = true; });
+        splats.push({ x: b.to.x, y: b.to.y, r: 30, hex: b.hex, seed: splats.length * 7.3 + 2, glitter: true });
+      }
+      if (!chaos()) {
+        streak++;
+        if (streak >= CHAOS_NEED) {
+          streak = 0; chaosUntil = performance.now() + CHAOS_MS; chaosCount++;
+          music.fx("fertig");
+          say("KREATIVES CHAOS! 10 Sekunden lang grössere Kleckse!");
+        }
+      }
       showScore();
       if (hits() === spots.length) { say("Alle getroffen! Schnell noch unterschreiben!"); window.setTimeout(win, 600); }
-      else say("Treffer! Weiter so.");
+      else if (!chaos() || chaosUntil - performance.now() < CHAOS_MS - 600) say(chaos() ? "Chaos-Treffer!" : streak >= 3 ? "Treffer! Noch " + (CHAOS_NEED - streak) + " für das Kreative Chaos." : "Treffer! Weiter so.");
       return;
     }
     misses++;
+    if (!chaos()) streak = 0;
     if (b.to.x > -20 && b.to.x < W + 20 && b.to.y > -20) {
       splats.push({ x: b.to.x, y: b.to.y, r: 24, hex: b.hex, seed: splats.length * 9.1 + 4 });
     }
@@ -1295,6 +1354,7 @@
   /* All circles hit in time: look closer, «Fertig!», he signs, he escapes. */
   function win() {
     if (phase !== "paint") return;
+    grabForBook();
     music.stop(); music.sting(true);
     say("Geschafft, bevor Choc Noir da ist!");
     play("zoom", 1400, function () {
@@ -1302,10 +1362,32 @@
         say("Dough Vinci unterschreibt sein Meisterwerk.");
         play("sign", 2600, function () {
           say("Und jetzt nichts wie weg!");
-          play("escape", 6200, nextHall);
+          play("escape", 6200, extern && !extern.endlos ? function () { finish({ gewonnen: true, treffer: hits(), gesamt: spots.length, fehl: misses, chaos: chaosCount }); } : nextHall);
         });
       });
     });
+  }
+
+  /* The painted picture, small, for Dough Vinci's art book (kept in this browser). */
+  function grabForBook() {
+    try {
+      if (!chosen || !window.DVHooks || !window.DVHooks.gemalt) return;
+      var c = document.createElement("canvas"); c.width = 300; c.height = 200;
+      c.getContext("2d").drawImage(canvas, PIC.x * SCALE, PIC.y * SCALE, PIC.w * SCALE, PIC.h * SCALE, 0, 0, 300, 200);
+      window.DVHooks.gemalt(chosen.file, c.toDataURL("image/jpeg", 0.78));
+    } catch (err) { /* only a keepsake */ }
+  }
+
+  /* Back to the art adventure with the result. */
+  function finish(result) {
+    var job = extern;
+    extern = null;
+    SECONDS = STANDARD_SEKUNDEN;
+    phase = "start"; cut = null; held = {}; blob = null; drag = null; charging = null; putz = null;
+    music.stop();
+    show("none");
+    if (T) T.aus();
+    if (job && job.onEnde) job.onEnde(result || {});
   }
 
   /* Escaped: on to the next hall, where the paintings are bigger and the job is harder. */
@@ -1340,8 +1422,10 @@
     phase = "putzen";
     caught = true;
     held = {}; drag = null; charging = null; blob = null;
+    EXITS[0].text = extern ? "Nochmal versuchen" : "Nochmal ins Museum";
+    EXITS[1].text = extern ? "Zurück ins Atelier" : "Zurück zu den Cookies";
     putz = {
-      lines: ["Saal " + (level + 1) + " · " + hits() + " von " + spots.length + " Kreisen",
+      lines: extern && extern.zeilen ? extern.zeilen : extern && !extern.endlos ? ["«" + (chosen ? chosen.title : "") + "» · " + hits() + " von " + spots.length + " Kreisen", "Beim nächsten Mal klappt's!"] : ["Saal " + (level + 1) + " · " + hits() + " von " + spots.length + " Kreisen",
         level === 0 ? "Noch kein Meisterwerk fertig." : level === 1 ? "1 Meisterwerk ist fertig." : level + " Meisterwerke sind fertig."],
       splats: MESS.map(function (m, i) {
         return { x: m[0] + (rnd(seed + i) - 0.5) * 8, y: m[1] + (rnd(seed + i * 2.7) - 0.5) * 8, r: m[2], wide: m[3],
@@ -1405,7 +1489,7 @@
     EXITS.forEach(function (b) { foam(b.x + b.w / 2, b.y + b.h / 2, 10); });
     music.fx("fertig");
     say("Blitzblank! " + putz.lines[0] + ". " + putz.lines[1] + " " +
-      (T && T.touch ? "Tipp auf «Nochmal ins Museum»." : "Leertaste: nochmal ins Museum. Mit ← → wählst du den anderen Knopf."));
+      (T && T.touch ? "Tipp auf «" + EXITS[0].text + "»." : "Leertaste: «" + EXITS[0].text + "». Mit ← → wählst du den anderen Knopf."));
   }
 
   /* Which button on the card is at point p (-1: none). */
@@ -1420,6 +1504,13 @@
   /* Press a button on the card, only once everything is clean. */
   function leave(i) {
     if (phase !== "over" || !putz || performance.now() - putz.doneAt < 600) return;
+    if (extern) {
+      var job = extern;
+      if (i === 0 && job.endlos) { enterMuseum(); return; }
+      if (i === 0 && !job.nurPutzen) { DVKlassik.malen(job); return; }
+      finish({ gewonnen: false, nochmal: i === 0, treffer: hits(), gesamt: spots.length });
+      return;
+    }
     if (i === 0) enterMuseum();
     else window.location.href = "../index.html#cookies";
   }
@@ -1642,6 +1733,52 @@
   if (/[?&]probe=1/.test(window.location.search)) {
     window.__spiel = function () { return { phase: phase, spots: spots, aim: aim, pot: pot, potSel: potSel, level: level, walker: walker, near: nearest(), blob: blob, full: full, putz: putz }; };
   }
+
+  /* ---------- for the art adventure (js/spiel-dough-vinci-kern.js) ----------
+     malen(opts): straight to one painting. opts.bild = number in PAINTINGS, opts.sekunden,
+       opts.saal (how hard), opts.noir (show Choc Noir setting off first), opts.laut(): called
+       for very loud throws, opts.kanone: bigger target circles, opts.onEnde(result).
+     endlos(opts): the classic night in the museum, hall after hall.
+     putzen(opts): only the cleaning-up (caught somewhere else). opts.zeilen = two lines. */
+  window.DVKlassik = {
+    bilder: PAINTINGS,
+    malen: function (opts) {
+      extern = opts || {};
+      SECONDS = extern.sekunden || STANDARD_SEKUNDEN;
+      level = extern.saal || 0; setHall();
+      chosen = PAINTINGS[extern.bild || 0];
+      if (!chosen.img) chosen.img = picture("../images/spiel/" + chosen.file);
+      var k = PIC.w / 900;
+      spots = (level === 0 && chosen.spots ? chosen.spots : makeSpots(level)).map(function (s) {
+        return { x: PIC.x + s.x * k, y: PIC.y + s.y * k, r: s.r * k, c: s.c, done: false };
+      });
+      splats = []; pot = []; potSel = 0; misses = 0; lastShown = -1; caught = false; signed = 0; lastPower = 0;
+      streak = 0; chaosUntil = 0; chaosCount = 0; putz = null;
+      walker = { x: FIRST + Math.max(0, hall.indexOf(chosen)) * GAP, dir: 1, moving: false };
+      aim = { angle: -Math.PI / 2, power: 0 };
+      showPot(); showScore(); showLevel();
+      $("start").hidden = true;
+      setFull(fullWanted);
+      music.unlock();
+      say("«" + chosen.title + "» von " + chosen.artist + ". Choc Noir ist unterwegs …");
+      if (extern.noir) play("noir", 5200, startPainting); else startPainting();
+      canvas.focus({ preventScroll: true });
+    },
+    endlos: function (opts) { extern = opts || {}; extern.endlos = true; streak = 0; chaosUntil = 0; enterMuseum(); },
+    putzen: function (opts) {
+      extern = opts || {}; extern.nurPutzen = true;
+      spots = []; level = 0;
+      $("start").hidden = true;
+      setFull(fullWanted);
+      startCleaning();
+    },
+    phase: function () { return phase; },
+    /* for test runs only: skip a film scene, or hit every circle at once */
+    weiter: function () { if (phase === "cut") endCut(false); },
+    autoGewinn: function () { if (phase === "paint") { spots.forEach(function (s) { s.done = true; }); showScore(); win(); } },
+    autoPutzen: function () { if (phase === "putzen") { putz.splats.forEach(function (s) { s.dirt = 0; }); allClean(); putz.doneAt -= 1000; } },
+    autoAusgang: function (i) { if (phase === "over") leave(i); }
+  };
 
   show("none");
   showPot();

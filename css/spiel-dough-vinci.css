@@ -1,0 +1,27 @@
+/* =====================================================================
+   DARLINGS – «Dough Vinci – The Art of Chaos» (only for spiele/dough-vinci.html)
+   Two canvases share the stage: #kunst (the adventure) and #wand (the
+   classic museum night). The body class says which one is shown.
+   ===================================================================== */
+
+#kunst { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+#kunst:focus-visible { outline: 4px solid var(--mustard); outline-offset: -4px; }
+
+body.dv-kunst #wand { display: none; }
+body.dv-klassik #kunst { display: none; }
+
+/* the classic game's hints only while it runs; the help line and the atelier button only in the adventure */
+body.dv-klassik .dv-hilfe, body.dv-klassik #ins-atelier { display: none; }
+body.dv-kunst #stand, body.dv-kunst #gehen, body.dv-kunst #malen { display: none; }
+
+/* phone held upright, full screen: the canvas is taller than 4:3 (sized by the script) */
+body.dv-kunst .tasten-voll > canvas#kunst { aspect-ratio: auto; max-height: none; }
+
+/* In the adventure the message is drawn on the canvas itself: the glass strip only keeps
+   its ✕, floating in the corner, so the picture can use the whole screen. */
+body.dv-kunst .tasten-voll .spiel__glas {
+  position: absolute; left: 0; top: 0; width: auto; height: auto; padding: max(6px, env(safe-area-inset-top)) 6px 6px max(6px, env(safe-area-inset-left));
+  background: none; border: 0; z-index: 5;
+}
+body.dv-kunst .spiel__glas-stand, body.dv-kunst .spiel__glas-text { display: none; }
+body.dv-kunst .spiel__stage.tasten-voll { --glas-h: 0px; justify-content: center; }

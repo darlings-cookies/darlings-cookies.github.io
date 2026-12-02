@@ -81,6 +81,20 @@ hall 3, for trying things out. If Choc Noir catches him, the buttons for
 another round are covered in paint: Dough Vinci has to scrub it all off first
 (arrow keys move the sponge, space scrubs; on touch screens the finger rubs).
 
+That museum game is now part of «The Art of Chaos» (`spiele/dough-vinci.html`,
+`css/spiel-dough-vinci.css`), which starts in his atelier: an 8-chapter story
+with 77 challenges (the museum night with Choc Noir on patrol, a chase, colour
+mixing, dot painting, mirror pictures, spraying, stencils, collage, mosaic,
+sculpture, perspective, restoring, an exhibition), a colour lab with 57 colours
+to discover, free painting with download, an art book, 12 tools, commissions
+and four secret masterpieces. The museum game also has «Kreatives Chaos». The
+rest is in `js/spiel-dough-vinci-kern.js` (engine), `-farben.js`,
+`-techniken.js`, `-werkstatt.js`, `-freimalen.js`, `-museum.js`,
+`-kampagne.js` (story) and `-atelier.js`; pictures in `images/spiel/dv/`. For
+trying things out: `?kapitel=4&alle=1`, `?aufgabe=3-4&alle=1`,
+`?szene=farblabor|freimalen|kunstbuch|koffer|meisterwerke|nacht|flucht`,
+`?auto=1` plays by itself.
+
 Choc Noir's game «Detektiv-Akademie» (`spiele/choc-noir.html`) starts in his
 office with eight case files, a puzzle academy, a «Fall des Tages» and the
 timed museum chase «Auf frischer Tat» (case 001, `js/spiel-choc-noir.js`,
