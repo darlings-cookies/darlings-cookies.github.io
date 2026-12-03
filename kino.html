@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DARLINGS Kino – DARLINGS Cookies</title>
+<meta name="description" content="Kurze Filme mit den DARLINGS: Biscoff Break, Choc Noir, Dough Vinci, Charming Churro, Gold Standard und Sweetheart. Bei manchen Filmen entscheidest du, wie es weitergeht.">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/spiel.css">
+<link rel="stylesheet" href="css/kino.css">
+</head>
+<body class="spiel kino">
+
+<header class="top">
+  <div class="top__inner">
+    <a class="top__logo" href="index.html" aria-label="DARLINGS, zurück zur Startseite">
+      <img src="images/logo.webp" alt="DARLINGS" width="900" height="355">
+    </a>
+    <nav class="kino__nav" aria-label="Zurück">
+      <a class="btn btn--plain spiel__back" href="welt.html">Zur DARLINGS World</a>
+      <a class="btn btn--plain spiel__back kino__shop" href="index.html#cookies">Zum Cookie-Shop</a>
+    </nav>
+  </div>
+</header>
+
+<main class="spiel__main kino__main">
+  <div class="kino__kopf">
+    <p class="kino__leuchtschrift" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></p>
+    <h1 class="spiel__title">DARLINGS Kino</h1>
+    <p class="kino__intro">Kurze Filme mit den DARLINGS. Bei manchen entscheidest du, wie die Geschichte weitergeht.</p>
+  </div>
+
+  <div class="kino__plakate" id="plakate" aria-label="Filme"></div>
+
+  <p class="kino__hilfe">Pfeiltasten: Film wählen. Leertaste: Film starten. Oder tippe auf ein Plakat.<br>
+    Im Kino: <kbd>Leertaste</kbd> Pause, <kbd>←</kbd> Szene zurück, <kbd>→</kbd> weiter.</p>
+</main>
+
+<div class="saal" id="saal" hidden role="dialog" aria-modal="true" aria-label="Kinosaal">
+  <div class="saal__leinwand">
+    <canvas id="film" width="800" height="450" aria-label="Der Film. Leertaste: Pause. Pfeil links: Szene zurück. Pfeil rechts: weiter."></canvas>
+    <div class="saal__karte" id="karte" hidden role="group" aria-live="polite"></div>
+  </div>
+  <div class="saal__leiste">
+    <button class="saal__ctl" id="leiste-zurueck" type="button" tabindex="-1"><b aria-hidden="true">◀◀</b><span>Zurück</span></button>
+    <button class="saal__ctl saal__ctl--gross" id="leiste-pause" type="button" tabindex="-1"><b aria-hidden="true">❚❚</b><span>Pause</span></button>
+    <button class="saal__ctl" id="leiste-weiter" type="button" tabindex="-1"><b aria-hidden="true">▶▶</b><span>Vor</span></button>
+    <button class="saal__ctl" id="leiste-ton" type="button" tabindex="-1" aria-pressed="true"><b aria-hidden="true">♪</b><span>Ton an</span></button>
+    <button class="saal__ctl" id="leiste-foyer" type="button" tabindex="-1"><b aria-hidden="true">✕</b><span>Foyer</span></button>
+  </div>
+</div>
+
+<script src="js/kino-musik.js"></script>
+<script src="js/kino-filme.js"></script>
+<script src="js/kino.js"></script>
+</body>
+</html>

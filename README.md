@@ -105,6 +105,21 @@ says in which game the missing ones are; all six unlock the thank-you comic
 in the Bibliothek. Treasures found earlier on the homepage or in the town
 still count.
 
+## DARLINGS Kino
+
+`kino.html` (`css/kino.css`, `js/kino-musik.js`, `js/kino-filme.js`,
+`js/kino.js`) is a small cinema: a poster wall in the foyer and a hall that
+plays short films (about 1 to 1½ minutes) drawn on one canvas from the painted
+rooms and poses already in `images/spiel/`, with speech bubbles, curtains and
+quiet Web Audio music (switch «Ton»). Four films are interactive comics: at
+one point the child chooses how the story goes on (2 or 3 endings each). The
+films are plain data in `js/kino-filme.js` (scenes with room, figures, things,
+lines and effects). Keys: arrows choose, space starts and pauses, ← and →
+go back and skip a scene. Watched films and endings are kept under
+`darlings-kino-v1`. Test links: `kino.html?film=<id>&szene=2&t=3`, `&wahl=1`
+(the choice), `&zweig=a` (an ending), `&tempo=4` (faster), `&probe=1`
+(`window.__kino`). Linked from the menu on the homepage and from DARLINGS World.
+
 ## Mini games
 
 A character can have a mini game: `game: { url, label }` in `js/katalog.js`
