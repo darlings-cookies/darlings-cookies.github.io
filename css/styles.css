@@ -442,6 +442,17 @@ dialog::backdrop { background: rgba(58, 29, 18, 0.62); }
   margin: 0; padding: 12px 14px; text-align: center; font-weight: 700;
   background: var(--butter); border: 3px dashed var(--choc); border-radius: 16px;
 }
+.drawer__body > .drawer__closed { margin-bottom: 14px; }
+.waitlist {
+  margin-bottom: 18px; padding: 14px 16px 16px;
+  background: var(--white); border: 3px solid var(--choc); border-radius: 20px;
+}
+.waitlist__title { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.15; margin-bottom: 6px; }
+.waitlist__form, .waitlist__done { display: flex; flex-direction: column; gap: 10px; }
+.waitlist__form[hidden], .waitlist__done[hidden] { display: none; }
+.waitlist .btn { align-self: flex-start; }
+.waitlist__thanks { font-weight: 700; font-size: 1.1rem; }
+.waitlist__done .linkbtn { align-self: flex-start; }
 .drawer__actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 12px; }
 .drawer__actions .linkbtn { align-self: center; }
 

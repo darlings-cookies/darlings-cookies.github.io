@@ -520,6 +520,12 @@
         text: "Dein Browser kann den Warenkorb nicht speichern. Nach dem Neuladen der Seite ist er leer." }));
     }
 
+    // Before the sale starts, the waiting list sits at the top of the cart.
+    if (SALE_NOTICE) {
+      body.appendChild(el("p", { class: "drawer__closed", id: "verkauf-geschlossen", text: SALE_NOTICE }));
+      if (ORDER.email) body.appendChild(waitlistBox());
+    }
+
     if (!lines.length) {
       body.appendChild(el("div", { class: "empty" }, [
         el("p", { class: "empty__title", text: "Dein Warenkorb ist noch leer." }),
@@ -579,10 +585,136 @@
       text: "Abholung gratis. Lieferung innerhalb von Lufingen" + (DELIVERY_FEE ? " + " + money(DELIVERY_FEE) + "." : " gratis.") }));
     foot.appendChild(el("div", { class: "drawer__actions" }, [
       SALE_NOTICE
-        ? el("p", { class: "drawer__closed", id: "verkauf-geschlossen", text: SALE_NOTICE })
+        ? null
         : el("button", { class: "btn btn--big", type: "button", id: "bestellung-erstellen" }, ["Bestellung erstellen"]),
       el("button", { class: "linkbtn", type: "button", id: "warenkorb-leeren" }, ["Warenkorb leeren"])
     ]));
+  }
+
+  /* ---------- waiting list (only while the sale has not started) ---------- */
+
+  var WAIT_KEY = "darlings-warteliste-v1";
+  var waitBox = null;       // built once, so a half-typed address survives cart changes
+  var waitSending = false;
+
+  function waitSaved() {
+    try { return window.localStorage.getItem(WAIT_KEY) || ""; } catch (err) { return ""; }
+  }
+
+  function waitlistBox() {
+    if (waitBox) return waitBox;
+    waitBox = el("section", { class: "waitlist", "aria-labelledby": "warteliste-titel" }, [
+      el("h3", { class: "waitlist__title", id: "warteliste-titel", text: "Auf die Warteliste" }),
+      el("form", { class: "waitlist__form", id: "warteliste-formular", novalidate: true }, [
+        el("p", { text: "Lass uns deine E-Mail-Adresse da. Wir schreiben dir, sobald du bestellen kannst." }),
+        el("div", { class: "field" }, [
+          el("label", { for: "w-email", text: "Deine E-Mail-Adresse" }),
+          el("input", { id: "w-email", type: "email", inputmode: "email", autocomplete: "email", maxlength: "120" }),
+          el("p", { class: "error", id: "w-email-fehler", hidden: true })
+        ]),
+        // Trap for spam programs: people never see this field.
+        el("input", { class: "sr-only", id: "w-honig", type: "text", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" }),
+        el("button", { class: "btn", id: "warteliste-senden", type: "submit" }, ["Auf die Warteliste"]),
+        el("p", { class: "field__hint", text: "Wir brauchen deine Adresse nur dafür und geben sie niemandem weiter." }),
+        el("p", { class: "status", id: "warteliste-status", role: "status" })
+      ]),
+      el("div", { class: "waitlist__done", id: "warteliste-danke", hidden: true }, [
+        el("p", { class: "waitlist__thanks", id: "warteliste-danke-titel", tabindex: "-1", text: "Du stehst auf der Warteliste!" }),
+        el("p", { id: "warteliste-danke-text" }),
+        el("button", { class: "linkbtn", type: "button", id: "warteliste-nochmal" }, ["Eine andere Adresse eintragen"])
+      ])
+    ]);
+    waitBox.querySelector("form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      sendWaitlist();
+    });
+    showWaitDone(waitSaved());
+    return waitBox;
+  }
+
+  function showWaitDone(address) {
+    var form = waitBox.querySelector("form");
+    var done = waitBox.querySelector(".waitlist__done");
+    form.hidden = !!address;
+    done.hidden = !address;
+    if (address) {
+      done.querySelector("#warteliste-danke-text").textContent =
+        "Wir schreiben dir an " + address + ", sobald der Cookie-Verkauf beginnt.";
+    }
+  }
+
+  function setWaitStatus(kind, message) {
+    var status = waitBox.querySelector("#warteliste-status");
+    status.className = "status" + (kind ? " status--" + kind : "");
+    status.textContent = message || "";
+  }
+
+  function sendWaitlist() {
+    if (waitSending) return;
+    var input = waitBox.querySelector("#w-email");
+    var errorBox = waitBox.querySelector("#w-email-fehler");
+    var button = waitBox.querySelector("#warteliste-senden");
+    var email = input.value.trim();
+    setWaitStatus("", "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errorBox.textContent = "Bitte gib eine gültige E-Mail-Adresse ein.";
+      errorBox.hidden = false;
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "w-email-fehler");
+      input.focus();
+      return;
+    }
+    errorBox.hidden = true;
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+    if (waitBox.querySelector("#w-honig").value) return;   // filled in by a spam program
+
+    var mail = {
+      _subject: "Warteliste DARLINGS Cookies: " + email,
+      _template: "table",
+      _captcha: "false",
+      _replyto: email,
+      "Neu auf der Warteliste": email
+    };
+    var lines = cartLines();
+    if (lines.length) {
+      mail["Im Warenkorb"] = lines.map(function (line) {
+        return line.qty + " × " + line.cookie.name;
+      }).join(", ");
+    }
+
+    waitSending = true;
+    button.disabled = true;
+    button.textContent = "Wird gesendet …";
+    function finish() {
+      waitSending = false;
+      button.disabled = false;
+      button.textContent = "Auf die Warteliste";
+    }
+
+    window.fetch(SEND_URL + encodeURIComponent(ORDER.email), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(mail)
+    }).then(function (response) {
+      return response.json().then(function (answer) {
+        if (response.ok && String(answer && answer.success) === "true") return;
+        throw new Error(/activat/i.test(String(answer && answer.message)) ? "locked" : "not sent");
+      });
+    }).then(function () {
+      finish();
+      try { window.localStorage.setItem(WAIT_KEY, email); } catch (err) { /* only a convenience */ }
+      input.value = "";
+      showWaitDone(email);
+      waitBox.querySelector("#warteliste-danke-titel").focus();
+      announce("Du stehst auf der Warteliste.");
+    }).catch(function (err) {
+      finish();
+      setWaitStatus("error", (err && err.message === "locked"
+        ? "Die Warteliste ist noch nicht freigeschaltet."
+        : "Das Senden hat nicht geklappt.") +
+        " Deine Adresse ist noch NICHT bei uns. Bitte versuch es nochmals oder schreib uns an " + ORDER.email + ".");
+    });
   }
 
   function renderAll(focusSelector) {
@@ -925,6 +1057,11 @@
         cart = {}; lineErrors = {}; saveCart(); renderAll();
         $("warenkorb-titel").focus();
         announce("Der Warenkorb ist jetzt leer.");
+        return;
+      }
+      if (t.closest("#warteliste-nochmal")) {
+        showWaitDone("");
+        $("w-email").focus();
         return;
       }
       if (t.closest("#bestellung-erstellen")) { openOrder(); return; }
