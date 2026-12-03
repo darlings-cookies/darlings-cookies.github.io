@@ -250,6 +250,16 @@
     for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) have[j * cols + i] = given(i, j) ? target(i, j) : -1;
     function todo() { var n = 0; for (var j2 = 0; j2 < rows; j2++) for (var i2 = 0; i2 < cols; i2++) if (have[j2 * cols + i2] !== target(i2, j2)) n++; return n; }
     var cellsToDo = todo();
+    /* Gold Standard's café crest: keep the finished picture, his café shows it on the menu
+       (read by spiel-golden-standard-menue.js; saved with the rest when the challenge ends). */
+    function wappenMerken() {
+      try {
+        var k = 12, cv = document.createElement("canvas"); cv.width = cols * k; cv.height = rows * k;
+        var x = cv.getContext("2d");
+        for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) { var v = have[j * cols + i]; if (v >= 0) { x.fillStyle = farben[v].hex; x.fillRect(i * k, j * k, k, k); } }
+        DV.save.wappen = cv.toDataURL("image/png");
+      } catch (e) { /* the crest is a bonus, never a reason to stop */ }
+    }
     g.cx = axis === "v" ? Math.ceil(cols / 2) : Math.floor(cols / 2); g.cy = axis === "v" ? 0 : Math.ceil(rows / 2);
     function paint(i, j, erase) {
       if (fertig || given(i, j)) { DV.say("Diese Hälfte ist schon gemalt. Mal die andere Seite wie im Spiegel."); return; }
@@ -258,6 +268,7 @@
       if (v !== -1 && v !== target(i, j)) fehler++;
       if (todo() === 0) {
         fertig = true; DV.sfx("fertig"); DV.say("Perfekt gespiegelt!");
+        if (p.wappen) wappenMerken();
         window.setTimeout(function () { done(sterne(fehler, cellsToDo)); }, 1100);
       }
     }
@@ -277,7 +288,12 @@
         var c = g.cellAt(pt); if (c) { g.cx = c.i; g.cy = c.j; paint(c.i, c.j); }
       },
       draw: function (c, now) {
-        DV.room(c, "ort-modern"); c.fillStyle = "rgba(20,8,10,0.55)"; c.fillRect(0, 0, 800, 600);
+        DV.room(c, p.raum || "ort-modern", p.licht); c.fillStyle = "rgba(20,8,10,0.55)"; c.fillRect(0, 0, 800, 600);
+        // a painting partner: he paints the given half, Dough Vinci the other one
+        if (p.partner) {
+          DV.figure(c, DV.img(p.partner + "-pinsel"), 64, 548, 180, 1);
+          DV.figure(c, DV.img("dv-malt"), 706, 548, 170, -1);
+        }
         c.fillStyle = "#FBF6EA"; DV.rr(c, g.x - 10, g.y - 10, cols * cell + 20, rows * cell + 20, 12); c.fill();
         for (var j3 = 0; j3 < rows; j3++) for (var i3 = 0; i3 < cols; i3++) {
           var v = have[j3 * cols + i3], x = g.x + i3 * cell, y = g.y + j3 * cell;
@@ -492,24 +508,49 @@
   var WAENDE = {
     promenade: { bild: "../images/spiel/sh/ort-promenade.webp", name: "an der Limmat" },
     festplatz: { bild: "../images/spiel/cn/ort-festplatz.webp", name: "auf dem Festplatz" },
+    // the big festival wall at the Limmat (chapter 8): the painted wall itself is the canvas
+    festmauer: { bild: "ort-festmauer", name: "an der Festmauer", putz: "#F6DDB9", schild: "✓ Fest-Wandbild" },
     theater: { bild: "../images/spiel/sh/ort-theater.webp", name: "beim Theater" },
     cafe: { bild: "../images/spiel/gs/ort-cafe.webp", name: "im Café" },
     atelier: { bild: "../images/spiel/cn/ort-atelier.webp", name: "im Atelier" }
   };
   DV.WAENDE = WAENDE;
   var PANEL = { x: 150, y: 50, w: 500, h: 400 };
-  function drawWall(c, wand, light) {
-    DV.room(c, WAENDE[wand || "promenade"].bild, light);
-    c.fillStyle = "rgba(20,8,10,0.28)"; c.fillRect(0, 0, 800, 600);
-    // the wall that may be painted: plaster with a sign
-    c.fillStyle = "rgba(20,8,10,0.35)"; DV.rr(c, PANEL.x - 4, PANEL.y + 8, PANEL.w + 8, PANEL.h, 10); c.fill();
-    c.fillStyle = "#EFE4D0"; DV.rr(c, PANEL.x, PANEL.y, PANEL.w, PANEL.h, 8); c.fill();
-    c.strokeStyle = "#B8A584"; c.lineWidth = 1;
-    for (var y = PANEL.y + 40; y < PANEL.y + PANEL.h; y += 40) { c.beginPath(); c.moveTo(PANEL.x, y); c.lineTo(PANEL.x + PANEL.w, y); c.stroke(); }
-    c.fillStyle = "#3FA64B"; DV.rr(c, PANEL.x + PANEL.w - 150, PANEL.y - 16, 150, 30, 15); c.fill();
-    DV.text(c, "✓ Erlaubte Wand", PANEL.x + PANEL.w - 75, PANEL.y - 1, 13, "#FFFFFF", true);
+  function drawWall(c, wand, light, helfer) {
+    var W = WAENDE[wand || "promenade"];
+    DV.room(c, W.bild, light);
+    if (W.putz) {
+      // the festival wall: fresh plaster in the wall's own colour, so it looks like part of the painting
+      c.fillStyle = "rgba(20,8,10,0.12)"; c.fillRect(0, 0, 800, 600);
+      c.fillStyle = "rgba(60,30,20,0.22)"; DV.rr(c, PANEL.x - 2, PANEL.y + 6, PANEL.w + 4, PANEL.h, 12); c.fill();
+      c.fillStyle = W.putz; DV.rr(c, PANEL.x, PANEL.y, PANEL.w, PANEL.h, 10); c.fill();
+      if (light === "abend") { c.fillStyle = "rgba(255,140,60,0.12)"; DV.rr(c, PANEL.x, PANEL.y, PANEL.w, PANEL.h, 10); c.fill(); }
+    } else {
+      c.fillStyle = "rgba(20,8,10,0.28)"; c.fillRect(0, 0, 800, 600);
+      // the wall that may be painted: plaster with a sign
+      c.fillStyle = "rgba(20,8,10,0.35)"; DV.rr(c, PANEL.x - 4, PANEL.y + 8, PANEL.w + 8, PANEL.h, 10); c.fill();
+      c.fillStyle = "#EFE4D0"; DV.rr(c, PANEL.x, PANEL.y, PANEL.w, PANEL.h, 8); c.fill();
+      c.strokeStyle = "#B8A584"; c.lineWidth = 1;
+      for (var y = PANEL.y + 40; y < PANEL.y + PANEL.h; y += 40) { c.beginPath(); c.moveTo(PANEL.x, y); c.lineTo(PANEL.x + PANEL.w, y); c.stroke(); }
+    }
+    var schild = W.schild || "✓ Erlaubte Wand", sw = Math.max(150, schild.length * 8 + 30);
+    c.fillStyle = "#3FA64B"; DV.rr(c, PANEL.x + PANEL.w - sw, PANEL.y - 16, sw, 30, 15); c.fill();
+    DV.text(c, schild, PANEL.x + PANEL.w - sw / 2, PANEL.y - 1, 13, "#FFFFFF", true);
+    drawHelfer(c, helfer);
   }
-  DV.drawWall = drawWall; DV.PANEL = PANEL;
+  /* The friends who paint along (chapter 8): they stand on the ground in front of the wall,
+     each holding a brush. who: ["gs", "bb", "sh", "cc", "cn"] */
+  function drawHelfer(c, who) {
+    if (!who || !who.length) return;
+    var n = who.length, x0 = n === 1 ? 600 : 230, gap = n === 1 ? 0 : Math.min(130, 380 / (n - 1));
+    who.forEach(function (w, i) {
+      // feet just above the message bar at the bottom, like Dough Vinci's
+      var img = DV.img(w + "-pinsel"), x = x0 + i * gap, h = w === "sh" ? 116 : 126;
+      c.fillStyle = "rgba(0,0,0,0.25)"; c.beginPath(); c.ellipse(x, 544, 36, 7, 0, 0, Math.PI * 2); c.fill();
+      DV.figure(c, img, x, 548, h, 1);
+    });
+  }
+  DV.drawWall = drawWall; DV.drawHelfer = drawHelfer; DV.PANEL = PANEL;
 
   /* ===================================================================
      SPRAY – follow the dotted outline with the spray can.
@@ -563,7 +604,7 @@
         if (type === "down" || type === "move") { nozzle.x = Math.max(PANEL.x, Math.min(PANEL.x + PANEL.w, pt.x)); nozzle.y = Math.max(PANEL.y, Math.min(PANEL.y + PANEL.h, pt.y - (DV.touch ? 40 : 0))); }
       },
       draw: function (c, now) {
-        drawWall(c, p.wand, p.licht);
+        drawWall(c, p.wand, p.licht, p.helfer);
         c.drawImage(layer, 0, 0, 800, 600);
         var strong = DV.hat("projektor");
         path.forEach(function (q, i) {
@@ -670,7 +711,7 @@
         if (type === "up" && self.drag) { if (!self.drag.moved) { plate.rot = (plate.rot + 45) % 360; DV.sfx("dreh"); } self.drag = null; }
       },
       draw: function (c, now) {
-        drawWall(c, p.wand, p.licht);
+        drawWall(c, p.wand, p.licht, p.helfer);
         c.drawImage(layer, 0, 0, 800, 600);
         // dotted places of the stencils still to do
         ziele.forEach(function (t, i) {

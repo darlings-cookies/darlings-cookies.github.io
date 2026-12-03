@@ -16,17 +16,34 @@
   var DV = window.DV, C = DV.C;
 
   /* The rooms, one screen each, from the entrance (left) onwards.
-     verstecke: hiding places (x, width, what), bild: where a painting hangs (x). */
+     verstecke: hiding places (x, width, what), bild: where a painting hangs (x).
+     deko: things standing on the floor that are drawn in front (picture, x, height);
+     a hiding place there is behind them. */
   var RAEUME = [
     { name: "Eingangshalle", bg: "ort-gang", verstecke: [{ x: 150, w: 110, was: "Bank" }, { x: 640, w: 120, was: "Pflanze" }], bild: 400, ausgang: true },
     { name: "Klassische Kunst", bg: "ort-klassik", verstecke: [{ x: 120, w: 120, was: "Bank" }, { x: 690, w: 100, was: "Pflanze" }], bild: 470 },
     { name: "Skulpturensaal", bg: "ort-skulptur", verstecke: [{ x: 110, w: 130, was: "Statue" }, { x: 560, w: 140, was: "Bank" }], bild: 340 },
     { name: "Langer Gang", bg: "ort-gang2", verstecke: [{ x: 230, w: 110, was: "Büste" }, { x: 690, w: 110, was: "Pflanze" }], bild: 480 },
     { name: "Moderne Kunst", bg: "ort-modern", verstecke: [{ x: 120, w: 140, was: "Skulptur" }, { x: 640, w: 150, was: "Polsterbank" }], bild: 420 },
-    { name: "Sonderausstellung", bg: "ort-sonder", verstecke: [{ x: 110, w: 120, was: "Vitrine" }, { x: 680, w: 120, was: "Vitrine" }], bild: 400 }
+    { name: "Sonderausstellung", bg: "ort-sonder", verstecke: [{ x: 110, w: 120, was: "Vitrine" }, { x: 680, w: 120, was: "Vitrine" }], bild: 400 },
+    // the great gallery: red walls, a chandelier, nothing to hide behind but what the museum left standing there
+    { name: "Grosse Galerie", bg: "ort-galerie", verstecke: [{ x: 160, w: 130, was: "Skulptur" }, { x: 650, w: 130, was: "Staffelei" }], bild: 400,
+      deko: [{ img: "verhuellt", x: 160, h: 200 }, { img: "staffelei", x: 650, h: 240 }] }
   ];
   DV.RAEUME = RAEUME;
   var BODEN = 560;
+
+  /* A floor thing in the same night light as the painted room (a darker copy, made once). */
+  var nachtCache = {};
+  function nachtBild(name) {
+    if (nachtCache[name]) return nachtCache[name];
+    var img = DV.img(name); if (!DV.ready(img)) return img;
+    var k = document.createElement("canvas"); k.width = img.naturalWidth; k.height = img.naturalHeight;
+    var x = k.getContext("2d"); x.drawImage(img, 0, 0);
+    x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(14,16,48,0.55)"; x.fillRect(0, 0, k.width, k.height);
+    k.naturalWidth = k.width; k.naturalHeight = k.height; k.complete = true;
+    nachtCache[name] = k; return k;
+  }
 
   /* The funny ways to talk your way out. richtig = the answer that works. */
   var BEGEGNUNGEN = [
@@ -53,6 +70,11 @@
     }
     neuerNoir();
     if (DV.PROBE && /[?&]noirhier=1/.test(window.location.search)) { noir.raum = 0; noir.x = 760; noir.dir = -1; noir.warte = 2.5; }   // test pictures only
+    if (DV.PROBE) {                                                    // test pictures only: start in room n, hidden
+      var mR = /[?&]raum=(\d)/.exec(window.location.search);
+      if (mR && RAEUME[+mR[1]]) { raum = +mR[1]; dv.x = 300; noir.raum = raum; noir.x = 700; noir.warte = 99; }
+      if (/[?&]versteckt=1/.test(window.location.search)) { dv.x = RAEUME[raum].verstecke[0].x; dv.versteckt = true; }
+    }
     function zielIn(r) { for (var i = 0; i < ziele.length; i++) if (ziele[i].raum === r && !ziele[i].fertig) return ziele[i]; return null; }
     function offen() { return ziele.filter(function (z) { return !z.fertig; }).length; }
     function inSeinemLicht() {
@@ -202,6 +224,12 @@
           DV.fit(c, DV.img("pinsel-fein"), R.bild + 70, 116 + bob, 30, 60);
           if (Math.abs(dv.x - R.bild) < 90 && !dv.versteckt) DV.outline(c, DV.touch ? "Bild antippen: malen" : "Leertaste: malen", R.bild, 300, 18, "#FFE14A");
         }
+        // things standing on the floor (the gallery): in the same night light as the room;
+        // like the painted benches elsewhere, he crouches in their shadow when hiding
+        (R.deko || []).forEach(function (d) {
+          c.fillStyle = "rgba(0,0,0,0.3)"; c.beginPath(); c.ellipse(d.x, BODEN + 6, d.h * 0.32, 9, 0, 0, Math.PI * 2); c.fill();
+          DV.figure(c, nachtBild(d.img), d.x, BODEN + 10, d.h, 1);
+        });
         // hiding places
         R.verstecke.forEach(function (v) {
           var near = Math.abs(dv.x - v.x) < v.w / 2 + 20;
@@ -232,12 +260,13 @@
         // Dough Vinci
         c.fillStyle = "rgba(0,0,0,0.3)"; c.beginPath(); c.ellipse(dv.x, BODEN + 4, 38, 8, 0, 0, Math.PI * 2); c.fill();
         if (dv.versteckt) {
-          DV.figure(c, DV.img("dv-schleicht"), dv.x, BODEN + 4, 120, dv.dir, 0.45);
-          DV.text(c, "versteckt", dv.x, BODEN - 130, 14, "#9FF3F6", true);
+          // crouching behind his palette, quite see-through: Choc Noir does not notice him
+          DV.figure(c, DV.img("dv-versteckt"), dv.x, BODEN + 4, 130, dv.dir, 0.6);
+          DV.text(c, "versteckt", dv.x, BODEN - 140, 14, "#9FF3F6", true);
         } else DV.figure(c, DV.img(dv.geht ? (Math.floor(now / 300) % 2 ? "dv-schleicht" : "dv-geht") : "dv-steht"), dv.x, BODEN + 6 - (dv.geht ? Math.abs(Math.sin(now / 160)) * 3 : 0), 170, dv.dir);
         // the little map
-        var mx = 470, my = 14;
-        c.fillStyle = "rgba(20,8,10,0.7)"; DV.rr(c, mx, my, 316, 44, 12); c.fill();
+        var mw = 16 + RAEUME.length * 50, mx = 786 - mw, my = 14;
+        c.fillStyle = "rgba(20,8,10,0.7)"; DV.rr(c, mx, my, mw, 44, 12); c.fill();
         RAEUME.forEach(function (r2, i) {
           var x = mx + 12 + i * 50;
           c.fillStyle = i === raum ? "#FFE14A" : "rgba(255,246,225,0.3)"; DV.rr(c, x, my + 10, 42, 24, 6); c.fill();
@@ -323,7 +352,7 @@
         var ex = laenge - cam; if (ex < 900) { c.fillStyle = "#3FA64B"; DV.rr(c, ex, BODEN - 230, 90, 236, 10); c.fill(); DV.text(c, "AUSGANG", ex + 45, BODEN - 200, 14, "#FFFFFF", true); }
         var vx = 220, h = duck > 0 ? 110 : 160;
         c.fillStyle = "rgba(0,0,0,0.3)"; c.beginPath(); c.ellipse(vx, BODEN + 4, 34, 8, 0, 0, Math.PI * 2); c.fill();
-        DV.figure(c, DV.img(duck > 0 ? "dv-schleicht" : "dv-geht"), vx, BODEN + 6 - y - Math.abs(Math.sin(now / 90)) * (y ? 0 : 6), h, 1);
+        DV.figure(c, DV.img(duck > 0 ? "dv-versteckt" : "dv-geht"), vx, BODEN + 6 - y - Math.abs(Math.sin(now / 90)) * (y ? 0 : 6), h, 1);
         var nx = vx - abstand;
         if (nx > -120) DV.figure(c, DV.img("cn-geht"), nx, BODEN + 6 - Math.abs(Math.sin(now / 110)) * 5, 170, 1);
         else DV.outline(c, "◀ Choc Noir", 70, 300, 18, "#FFB0A0");

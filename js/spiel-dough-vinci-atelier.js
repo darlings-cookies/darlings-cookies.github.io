@@ -373,8 +373,9 @@
   var muralCache = null;
   function mural() {
     if (muralCache) return muralCache;
-    var bg = DV.pic("../images/spiel/cn/ort-festplatz.webp"); if (!DV.ready(bg)) return null;
-    var who = ["golden-standard", "biscoff-break", "choc-noir", "dough-vinci", "charming-churro", "the-sweetheart"].map(function (n) { return DV.pic("../images/" + n + ".webp"); });
+    var bg = DV.img("ort-festmauer"); if (!DV.ready(bg)) return null;
+    // everyone who painted the festival wall, each with a brush
+    var who = ["gs-pinsel", "bb-pinsel", "cn-pinsel", "dv-jubelt", "cc-pinsel", "sh-pinsel"].map(function (n) { return DV.img(n); });
     if (who.some(function (i) { return !DV.ready(i); })) return null;
     var c = document.createElement("canvas"); c.width = 640; c.height = 640; var x = c.getContext("2d");
     var k = Math.max(640 / bg.naturalWidth, 640 / bg.naturalHeight); x.drawImage(bg, (640 - bg.naturalWidth * k) / 2, 0, bg.naturalWidth * k, bg.naturalHeight * k);
