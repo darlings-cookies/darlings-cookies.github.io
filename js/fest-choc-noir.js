@@ -32,7 +32,7 @@
       konfetti: { name: "Gestanzte Schnipsel", icon: "🎊", art: "objekt", text: "Runde Schnipsel, alle genau gleich gross. Die hat keine Hand geschnitten. Das war eine Maschine." },
       spur: { name: "Konfettispur", icon: "👣", art: "objekt", text: "Auf dem Festplatz liegt das meiste Konfetti in einer Spur. Sie kommt aus der Richtung der Werkstatt." },
       a_bb: { name: "Aussage Biscoff Break", icon: "💬", art: "aussage", text: "«Die Kanone ging einfach los. Ich habe nichts gedrückt! Ehrlich! Immer am Abend, immer mit einem PENG.»" },
-      kanone: { name: "Die Konfetti-Kanone", icon: "🎉", art: "objekt", text: "Eine Kanone mit einem grossen Ohr obendrauf. Auf dem Schild: «Lauschohr. Geht los beim allerhöchsten Ton.»" },
+      kanone: { name: "Die Konfetti-Kanone", icon: "🎉", art: "objekt", text: "Eine rosa Kanone auf zwei Rädern. Hinten ein Knopf auf einem Stängel. Auf dem Schild: «Lauschohr. Geht los beim allerhöchsten Ton.»" },
       pfeife: { name: "Biscoffs Pfeife", icon: "🎵", art: "objekt", text: "Eine Trillerpfeife. Sie macht nur ein leises Quietschen. Viel zu tief für das Lauschohr." },
       ton: { name: "Schluss: Ein sehr hoher Ton", icon: "🧠", art: "schluss", text: "Die Kanone geht nur beim allerhöchsten Ton los. Jemand hat gestern Abend fünfmal einen sehr hohen Ton gemacht. Biscoff war es nicht." },
       a_cc: { name: "Aussage Charming Churro", icon: "💬", art: "aussage", text: "«Ich habe gestern Abend mein Lied für das Finale geprobt. Es endet mit einem hohen C. Dem höchsten Ton, den ich kann!»" },
@@ -87,7 +87,7 @@
       { id: "konfetti", ort: "festplatz", x: 46, y: 80, r: 7, icon: "🎊", gr: 2.4, gibt: "konfetti", text: [["noir", 2, "Runde Schnipsel. Alle genau gleich gross."], ["noir", 0, "Die hat keine Hand geschnitten. Das war eine Maschine."]] },
       { id: "spur", ort: "festplatz", x: 86, y: 88, r: 6, icon: "👣", gr: 2, gibt: "spur", text: [["noir", 0, "Hier liegt das meiste Konfetti. Eine lange Spur. Sie kommt aus der Richtung der Werkstatt."]] },
       { id: "hut", ort: "festplatz", x: 18, y: 70, r: 5, icon: "🎩", gr: 1.6, extra: true, text: [["noir", 1, "Konfetti auf meinem Hut. Ich lasse es dort. Als Beweis."]] },
-      { id: "kanone", ort: "werkstatt", ab: 1, x: 74, y: 62, r: 8, icon: "🎉", gr: 3, gibt: "kanone", text: [["noir", 2, "Eine Kanone. Mit einem grossen Ohr obendrauf."], ["noir", 0, "Auf dem Schild steht: «Lauschohr. Geht los beim allerhöchsten Ton.»"]] },
+      { id: "kanone", ort: "werkstatt", ab: 1, x: 74, y: 64, r: 9, bild: "spiel/fest/konfetti-kanone.webp", breite: 17, gibt: "kanone", text: [["noir", 2, "Eine Kanone. Rosa und Gold, auf zwei Rädern. Hinten ein Knopf auf einem Stängel."], ["noir", 0, "Auf dem Schild steht: «Lauschohr. Geht los beim allerhöchsten Ton.»"]] },
       { id: "pfeife", ort: "werkstatt", ab: 1, x: 24, y: 40, r: 6, icon: "🎵", gr: 1.8, gibt: "pfeife", text: [["noir", 0, "Biscoffs Trillerpfeife. Ich probiere sie aus."], ["erz", 0, "Quiiietsch."], ["noir", 3, "Ein leises Quietschen. Viel zu tief für ein Lauschohr."]] }
     ],
     schritte: [
@@ -96,7 +96,7 @@
       { titel: "Die Spur zur Werkstatt", ort: "werkstatt", ziel: "Die Spur führt zur Werkstatt. Frag Biscoff aus, untersuche seine Erfindung und verbinde zwei Karten an der Ermittlungswand (🧶).",
         start: [["noir", 0, "Die Spur führt zur Werkstatt. Mit der Karte komme ich hin."]],
         fertig: ["bb1", "b:kanone", "b:ton"],
-        tipp: [{ wenn: "bb1", t: "Sprich mit Biscoff." }, { wenn: "b:kanone", t: "Rechts steht etwas Grosses mit einem Ohr." }, { t: "An der Wand: Die Kanone und die Pfeife gehören zusammen." }] },
+        tipp: [{ wenn: "bb1", t: "Sprich mit Biscoff." }, { wenn: "b:kanone", t: "Rechts steht etwas Grosses, Rosa, auf zwei Rädern." }, { t: "An der Wand: Die Kanone und die Pfeife gehören zusammen." }] },
       { titel: "Der hohe Ton", ort: "theater", ziel: "Wer hat gestern Abend einen sehr hohen Ton gemacht? Geh ins Theater und frag Charming Churro nach ihrer Probe.",
         start: [["noir", 2, "Ein sehr hoher Ton. Ich kenne nur jemanden, der so hoch singen kann."]],
         fertig: ["zeit1", "b:hohesc"],

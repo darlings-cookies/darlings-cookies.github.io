@@ -3,8 +3,8 @@
    (js/darlings-gemeinsam.js), and a treasure from another friend.
 
    «Ein Fest für alle»: from chapter 1 on, a trail of confetti lies on the
-   path below the Festplatz. Following it, Sweetheart finds Biscoff Break
-   sitting alone behind the stage, sure that he has ruined the festival.
+   path below the Festplatz. At its end, in front of his workshop, Biscoff
+   Break sits alone on a crate, sure that he has ruined the festival.
    What Sweetheart says is the child's choice; together they have the
    idea that turns the accident into the finale.
 
@@ -23,9 +23,13 @@
   /* ---------- the confetti trail ---------- */
   S.DINGE.push({ id: "fest_konfetti", ort: "stadt", x: 680 * 1.1, y: 1030 * 1.1, name: "der Konfettispur folgen", rede: "fest_sh",
     bild: "konfetti", da: function (f, hat, k) { return k >= 1 && !fertig; }, neu: function () { return !fertig; } });
+  /* at the end of the trail: Biscoff, sitting sad on a crate in front of his workshop */
+  S.DINGE.push({ id: "fest_biscoff", ort: "stadt", x: 726 * 1.1, y: 1082 * 1.1, name: "mit Biscoff reden", rede: "fest_sh",
+    bild: "biscoff-kiste", bildSrc: "../images/spiel/bb/biscoff-traurig-kiste.webp", hoch: 104,
+    da: function (f, hat, k) { return k >= 1 && !fertig; } });
   S.REDEN.fest_sh = [
-    { w: "*", t: "Eine Spur aus Konfetti. Sie führt über den Platz und hinter die Festbühne." },
-    { w: "*", t: "Dort sitzt Biscoff Break. Ganz allein, auf einer umgedrehten Kiste." },
+    { w: "*", t: "Eine Spur aus Konfetti. Sie führt vom Festplatz bis zu Biscoffs Werkstatt." },
+    { w: "*", t: "Dort sitzt Biscoff Break. Ganz allein, auf einer Kiste vor der Tür." },
     { w: "bb", m: 3, t: "Oh. Hallo, Sweetheart. Ich habe das ganze Fest kaputt gemacht." },
     { w: "sh", p: "besorgt", t: "Kaputt gemacht? Was ist denn passiert?" },
     { w: "bb", m: 3, t: "Meine Konfetti-Kanone. Sie ist einfach losgegangen. Immer wieder. Jetzt ist die ganze Stadt bunt, und alle müssen putzen." },
@@ -40,7 +44,7 @@
         { w: "bb", m: 2, t: "Genial? Meine Kanone? Das hat noch nie jemand über eine meiner Erfindungen gesagt." }] },
       { t: "Sich einfach dazusetzen und zuhören.", tun: [
         { setze: { fest_sh: "zuhoeren" } },
-        { w: "*", t: "Sweetheart setzt sich neben Biscoff auf die Kiste. Er sagt nichts. Er hört einfach zu." },
+        { w: "*", t: "Sweetheart setzt sich neben Biscoff. Er sagt nichts. Er hört einfach zu." },
         { w: "bb", m: 0, t: "… Weisst du, das tut gut. Einfach, dass jemand da ist." }] }
     ] },
     { w: "sh", p: "denkt", t: "Und wenn die Kanone morgen beim Finale losgeht? Mit Absicht? Wenn alle zusammen singen?" },
