@@ -139,6 +139,7 @@
   var vinciSide = picture("../images/spiel/dough-vinci-seite.webp");
   var noir = picture("../images/spiel/choc-noir-vorn.webp");
   var noirSide = picture("../images/spiel/choc-noir-seite.webp");
+  var vinciPutzt = picture("../images/spiel/dv/dv-putzt.webp");   // scrubbing with the soapy sponge (349 x 420)
   /* The lettering for the signature: load it early so it is there when he signs. */
   if (document.fonts && document.fonts.load) document.fonts.load("400 40px 'Londrina Solid'", "DOUGH ViNCi");
 
@@ -1070,6 +1071,24 @@
 
   function fleckText(n) { return n === 1 ? "Noch 1 Fleck" : "Noch " + n + " Flecken"; }
 
+  /* The cleaning pose: where the sponge sits in the picture (share of width from the
+     middle, share of height above the feet), so that it lands on the splat. */
+  var PUTZ_H = 200, PUTZ_HAND_X = 0.277 * 349 / 420 * 200, PUTZ_HAND_Y = 0.785;
+
+  /* A wooden ladder from the floor up to his feet. */
+  function drawLadder(x, top, floor) {
+    var y0 = top - 6, rails = [x - 30, x + 30];
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 9;
+    for (var y = floor - 26; y > y0 + 10; y -= 34) { ctx.beginPath(); ctx.moveTo(rails[0], y); ctx.lineTo(rails[1], y); ctx.stroke(); }
+    ctx.strokeStyle = "#B97A3E"; ctx.lineWidth = 4.5;
+    for (y = floor - 26; y > y0 + 10; y -= 34) { ctx.beginPath(); ctx.moveTo(rails[0], y); ctx.lineTo(rails[1], y); ctx.stroke(); }
+    rails.forEach(function (rx) {
+      ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(rx, y0); ctx.lineTo(rx, floor); ctx.stroke();
+      ctx.strokeStyle = "#D9A05A"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(rx, y0); ctx.lineTo(rx, floor); ctx.stroke();
+    });
+  }
+
   function drawPutzen(now) {
     var clean = phase === "over", sp = putz.sponge, since = now - putz.t0, touch = !!(T && T.touch);
     drawMuseumWall(ctx, FLOOR, 0);
@@ -1110,24 +1129,20 @@
     // Choc Noir keeps an eye on him
     drawNoir(ctx, 712, 592, 124, -1, 0, Math.sin(now / 260) * 0.04);
 
-    // Dough Vinci with the sponge on a long handle
+    // Dough Vinci: while cleaning he holds his soapy sponge right where the paint is
+    // (standing on a ladder for the high splats); once it is clean he walks off again.
     var vx = putz.vx, face = clean ? 1 : putz.face;
     shadow(vx, 592, 34);
-    drawSideVinci(ctx, vx, 594, 128, face, putz.walking ? now / 55 : 0);
-    if (!clean) {
+    if (!clean && vinciPutzt.complete && vinciPutzt.naturalWidth) {
       var busy = now - putz.scrubAt < 220;
-      var tx = sp.x + (busy ? Math.sin(now / 30) * 8 : 0), ty = sp.y + (busy ? Math.cos(now / 30) * 3 : 0);
-      var hx = vx + face * 24, hy = 594 - 58;
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty + 14); ctx.stroke();
-      ctx.strokeStyle = "#C98B4D"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty + 14); ctx.stroke();
-      ctx.save(); ctx.translate(tx, ty); ctx.rotate(busy ? Math.sin(now / 40) * 0.15 : 0);
-      ctx.fillStyle = "#3A1D12"; roundRect(ctx, -30, -20, 60, 40, 11); ctx.fill();
-      ctx.fillStyle = "#3FA64B"; roundRect(ctx, -26, -16, 52, 11, 5); ctx.fill();              // the green scrubbing side
-      ctx.fillStyle = "#F7C52B"; roundRect(ctx, -26, -4, 52, 20, 6); ctx.fill();
-      ctx.fillStyle = "#D9A22B"; [[-15, 4], [-3, 9], [9, 3], [18, 10]].forEach(function (d) { ctx.beginPath(); ctx.arc(d[0], d[1], 2.4, 0, Math.PI * 2); ctx.fill(); });
+      var ph = PUTZ_H, pw = ph * vinciPutzt.naturalWidth / vinciPutzt.naturalHeight;
+      var feet = Math.min(594, sp.y + PUTZ_HAND_Y * ph);
+      var wx = vx + (busy ? Math.sin(now / 30) * 5 : 0), wy = feet + (busy ? Math.abs(Math.cos(now / 30)) * 2 : 0);
+      if (feet < 584) drawLadder(vx, feet, 594);
+      ctx.save(); ctx.translate(wx, wy); ctx.scale(face, 1);
+      ctx.drawImage(vinciPutzt, -pw / 2, -ph, pw, ph);
       ctx.restore();
-    }
+    } else drawSideVinci(ctx, vx, 594, 128, face, putz.walking ? now / 55 : 0);
 
     // soap bubbles
     putz.foam = putz.foam.filter(function (f) { return now - f.t0 < f.life; });
@@ -1515,17 +1530,18 @@
     else window.location.href = "../index.html#cookies";
   }
 
-  /* Dough Vinci walks along so that he can reach the sponge; when it is clean he goes back to the bucket. */
+  /* Dough Vinci walks along so that his sponge is on the paint; when it is clean he goes back to the bucket. */
   function moveVinci(dt) {
-    var target;
+    var target, fast = 400;
     if (phase === "over") target = 168;
     else {
       var sx = putz.sponge.x;
       if (sx > 440) putz.face = 1; else if (sx < 360) putz.face = -1;
-      target = sx - putz.face * 78;
+      target = sx - putz.face * PUTZ_HAND_X;
+      fast = 900;                                  // he follows the sponge closely
     }
     target = Math.max(60, Math.min(740, target));
-    var d = target - putz.vx, step = 400 * dt;
+    var d = target - putz.vx, step = fast * dt;
     putz.walking = Math.abs(d) > 3;
     putz.vx += Math.abs(d) <= step ? d : step * (d > 0 ? 1 : -1);
   }

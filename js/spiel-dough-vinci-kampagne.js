@@ -47,9 +47,9 @@
         vor: [["dv", "idee", "Der arme Kerl schreit. Vielleicht, weil sein Bild so wenig Pink hat?"]], nach: [["cn", "stirn", "So schaue ich, wenn ich seine Werke entdecke."]] },
       { id: "1-4", titel: "Die grosse Welle", t: "aktion", p: { bild: B.welle, sekunden: 90 }, gibt: "schwamm",
         vor: [["dv", "palette", "Diese Welle braucht eindeutig noch mehr Drama."]],
-        nach: [["cn", "notiz", "Notiz: Täter hinterlässt Farbspuren. Sehr viele Farbspuren."], ["dv", "jubelt", "Und ich habe einen Schwamm gefunden. Nur für den Notfall."]] },
+        nach: [["cn", "notiz", "Notiz: Täter hinterlässt Farbspuren. Sehr viele Farbspuren."], ["dv", "putzt", "Und ich habe einen Schwamm gefunden. Nur für den Notfall."]] },
       { id: "1-5", titel: "Die Patrouille", t: "nacht", p: { bilder: [B.perle], saal: 1, tempo: 0.8, start: 1 },
-        vor: [["erz", "", "Neu: Choc Noir macht jetzt Rundgänge durch alle Säle."], ["dv", "schleicht", "Wenn er kommt, verstecke ich mich. Hinter einer Statue, einer Bank, einem Vorhang …"], ["erz", "", "Geh zum Bild mit dem Pinsel-Zeichen und mal es an. Dann zurück zum Ausgang ganz links. Kommt Choc Noir mit seiner Lampe: ↓ zum Verstecken."]],
+        vor: [["erz", "", "Neu: Choc Noir macht jetzt Rundgänge durch alle Säle."], ["dv", "versteckt", "Wenn er kommt, verstecke ich mich. Hinter einer Statue, einer Bank, einem Vorhang …"], ["erz", "", "Geh zum Bild mit dem Pinsel-Zeichen und mal es an. Dann zurück zum Ausgang ganz links. Kommt Choc Noir mit seiner Lampe: ↓ zum Verstecken."]],
         nach: [["dv", "jubelt", "Er ist direkt an mir vorbeigelaufen!"], ["cn", "denkt", "Ich hätte schwören können, da war jemand …"]] },
       { id: "1-6", titel: "Ein verdächtiges Geräusch", t: "nacht", p: { bilder: [B.sonnenblumen, B.gothic], saal: 1, tempo: 0.9, laut: true },
         vor: [["erz", "", "Achtung: Ganz harte Würfe (fast volle Kraft) machen Lärm. Dann kommt Choc Noir früher."], ["cn", "funk", "Zentrale? Hier Choc Noir. Ich höre heute Nacht besonders gut."]],
@@ -171,8 +171,8 @@
     liste: [
       { id: "7-1", titel: "Bilder aufhängen", t: "ausstellung", p: { gaeste: [{ who: "gs", wunsch: "Etwas mit Gold, bitte!", tag: "gold" }, { who: "bb", wunsch: "Was Gemütliches. Wie ein Sonntag.", tag: "sonntag" }, { who: "cn", wunsch: "Etwas Nächtliches. Mit Wache.", tag: "detektiv" }], bilder: GAL.slice(0, 7) },
         vor: [["dv", "palette", "Meine erste eigene Ausstellung! Jeder Gast soll sein Lieblingsbild finden."]] },
-      { id: "7-2", titel: "Auftrag: Das Café-Wappen", t: "symmetrie", p: { muster: "krone" }, auftrag: "gs",
-        vor: [["gs", "", "Ich brauche ein Wappen für meine Speisekarte. Perfekt symmetrisch. Bitte keine Kleckse."], ["dv", "idee", "Keine Kleckse. Ich versuche es. Ehrlich."]], nach: [["gs", "", "Perfekt! Fast so ordentlich wie ich."]] },
+      { id: "7-2", titel: "Auftrag: Das Café-Wappen", t: "symmetrie", p: { muster: "krone", wappen: true }, auftrag: "gs",
+        vor: [["gs", "", "Ich brauche ein Wappen für meine Speisekarte. Perfekt symmetrisch. Bitte keine Kleckse."], ["dv", "idee", "Keine Kleckse. Ich versuche es. Ehrlich."]], nach: [["gs", "", "Perfekt! Fast so ordentlich wie ich."], ["gs", "", "Ab heute steht es auf jeder Speisekarte in meinem Café. Schau mal in meinem Spiel nach!"]] },
       { id: "7-3", titel: "Auftrag: Biscoffs Tasse", t: "spray", p: { formen: ["tasse", "herz"], farbe: "Karamell", wand: "cafe", dose: 1 }, auftrag: "bb",
         vor: [["bb", "", "Kannst du mir eine Traumtasse malen? Mit einem Herz drauf. Und vielleicht ohne Sprung."]], nach: [["bb", "", "Die ist ja noch schöner als meine echte! Die zerbreche ich nie. Wahrscheinlich."]] },
       { id: "7-4", titel: "Auftrag: Das Detektivporträt", t: "punkte", p: { bild: file("nachtwache"), cols: 20, rows: 13, farben: 3 }, auftrag: "cn",
@@ -189,21 +189,21 @@
     ] });
 
   /* ---------- 8 · Das ultimative Meisterwerk ---------- */
-  K.push({ nr: 8, titel: "Das ultimative Meisterwerk", bild: "../images/spiel/cn/ort-festplatz.webp", licht: "abend", text: "Für das DARLINGS-Fest malen alle zusammen ein riesiges Wandbild auf dem Festplatz. Jeder auf seine Art.",
+  K.push({ nr: 8, titel: "Das ultimative Meisterwerk", bild: "ort-festmauer", licht: "abend", text: "Für das DARLINGS-Fest malen alle zusammen ein riesiges Wandbild an der grossen Mauer beim Festplatz. Jeder auf seine Art.",
     liste: [
-      { id: "8-1", titel: "Die Sonne", t: "spray", p: { formen: ["sonne"], farbe: "Sonnenorange", wand: "festplatz", dose: 3 }, vor: [["gs", "", "Ich habe alles organisiert: 40 Farbtöpfe, 12 Pinsel, 3 Leitern. Alphabetisch sortiert."], ["dv", "jubelt", "Dann fangen wir mit der Sonne an!"]] },
-      { id: "8-2", titel: "Sweethearts Herzen", t: "schablone", p: { wand: "festplatz", ziele: [{ s: "herz", x: 0.3, y: 0.4, farbe: "Rot" }, { s: "herzen", x: 0.7, y: 0.42, rot: 315, farbe: "Rosa" }] }, vor: [["sh", "", "Darf ich ein Herz beitragen? Oder zwei? Oder drei?"]] },
-      { id: "8-3", titel: "Biscoffs Unfall", t: "farbe", p: { farbe: "Keksbraun" }, vor: [["bb", "", "Ups. Ich habe den Kaffee in den Farbtopf geschüttet."], ["dv", "idee", "Warte! Das ist ja ein wunderschönes Keksbraun. Misch es nochmal, genau so!"]], nach: [["bb", "", "Ich habe eine neue Technik erfunden! Die Biscoff-Methode."]] },
-      { id: "8-4", titel: "Churros Schwung", t: "spray", p: { formen: ["welle", "spirale"], farbe: "Himbeere", wand: "festplatz", licht: "abend", dose: 0 }, vor: [["cc", "", "Ein Wandbild braucht Bewegung, Darling! Wie ein Tanz!"]] },
+      { id: "8-1", titel: "Die Sonne", t: "spray", p: { formen: ["sonne"], farbe: "Sonnenorange", wand: "festmauer", dose: 3, helfer: ["gs"] }, vor: [["gs", "pinsel", "Ich habe alles organisiert: 40 Farbtöpfe, 12 Pinsel, 3 Leitern. Alphabetisch sortiert."], ["dv", "jubelt", "Dann fangen wir mit der Sonne an!"]] },
+      { id: "8-2", titel: "Sweethearts Herzen", t: "schablone", p: { wand: "festmauer", helfer: ["sh"], ziele: [{ s: "herz", x: 0.3, y: 0.4, farbe: "Rot" }, { s: "herzen", x: 0.7, y: 0.42, rot: 315, farbe: "Rosa" }] }, vor: [["sh", "pinsel", "Darf ich ein Herz beitragen? Oder zwei? Oder drei?"]] },
+      { id: "8-3", titel: "Biscoffs Unfall", t: "farbe", p: { farbe: "Keksbraun" }, vor: [["bb", "pinsel", "Ups. Ich habe den Kaffee in den Farbtopf geschüttet."], ["dv", "idee", "Warte! Das ist ja ein wunderschönes Keksbraun. Misch es nochmal, genau so!"]], nach: [["bb", "pinsel", "Ich habe eine neue Technik erfunden! Die Biscoff-Methode."]] },
+      { id: "8-4", titel: "Churros Schwung", t: "spray", p: { formen: ["welle", "spirale"], farbe: "Himbeere", wand: "festmauer", licht: "abend", dose: 0, helfer: ["cc"] }, vor: [["cc", "pinsel", "Ein Wandbild braucht Bewegung, Darling! Wie ein Tanz!"]] },
       { id: "8-5", titel: "Die Fest-Skulptur", t: "skulptur", p: { ziel: ["sockel", "wuerfel:Gold", "kugel:Himbeere", "ring:Türkis", "kegel:Orange"], extra: ["zylinder:Grün"], raum: "ort-skulptur2" }, vor: [["cn", "notiz", "Ich prüfe, ob alles sicher steht. Sicherheit geht vor."]] },
       { id: "8-6", titel: "Lampen in die Tiefe", t: "perspektive", p: { modus: "groesse", dinge: ["scheinwerfer", "staffelei", "scheinwerfer", "leiter", "staffelei"], raum: "ort-gang" } },
-      { id: "8-7", titel: "Das grosse Bild", t: "schablone", p: { wand: "festplatz", licht: "abend", ziele: [{ s: "berge", x: 0.5, y: 0.3, g: 210, farbe: "Lavendel" }, { s: "stadt", x: 0.5, y: 0.76, g: 210, farbe: "Nachtblau" }, { s: "sternschnuppe", x: 0.18, y: 0.2, farbe: "Gold" }, { s: "funkeln", x: 0.84, y: 0.2, rot: 45, farbe: "Gelb" }, { s: "herz", x: 0.2, y: 0.55, farbe: "Rot" }, { s: "smiley", x: 0.82, y: 0.55, farbe: "Orange" }] } },
-      { id: "8-8", titel: "Choc Noir malt mit", t: "symmetrie", p: { muster: "eule" },
-        vor: [["cn", "arme", "Ihr seid alle voller Farbe. Das ist … unordentlich."], ["cn", "denkt", "Gib mir einen Pinsel."], ["dv", "jubelt", "WAS?!"], ["cn", "zwinkert", "Ich male die linke Seite. Du die rechte. Genau gespiegelt. Ich kontrolliere."]],
-        nach: [["dv", "jubelt", "Choc Noir hat gemalt! Das glaubt mir keiner."], ["cn", "grummel", "Und du erzählst es auch keinem."]] },
+      { id: "8-7", titel: "Das grosse Bild", t: "schablone", p: { wand: "festmauer", licht: "abend", helfer: ["gs", "bb", "sh", "cc"], ziele: [{ s: "berge", x: 0.5, y: 0.3, g: 210, farbe: "Lavendel" }, { s: "stadt", x: 0.5, y: 0.76, g: 210, farbe: "Nachtblau" }, { s: "sternschnuppe", x: 0.18, y: 0.2, farbe: "Gold" }, { s: "funkeln", x: 0.84, y: 0.2, rot: 45, farbe: "Gelb" }, { s: "herz", x: 0.2, y: 0.55, farbe: "Rot" }, { s: "smiley", x: 0.82, y: 0.55, farbe: "Orange" }] } },
+      { id: "8-8", titel: "Choc Noir malt mit", t: "symmetrie", p: { muster: "eule", raum: "ort-festmauer", licht: "abend", partner: "cn" },
+        vor: [["cn", "arme", "Ihr seid alle voller Farbe. Das ist … unordentlich."], ["cn", "denkt", "Gib mir einen Pinsel."], ["dv", "jubelt", "WAS?!"], ["cn", "pinsel", "Ich male die linke Seite. Du die rechte. Genau gespiegelt. Ich kontrolliere."]],
+        nach: [["dv", "jubelt", "Choc Noir hat gemalt! Das glaubt mir keiner."], ["cn", "pinsel", "Und du erzählst es auch keinem."]] },
       { id: "8-9", titel: "Unser Wandbild", t: "frei", p: { thema: "Das Fest-Wandbild: Mal, was du willst. Alle Werkzeuge sind dabei!", form: "quer", min: 40, alle: true }, gibt: "meisterpinsel",
         vor: [["erz", "", "Der letzte Teil des Wandbilds gehört dir. Ganz frei."], ["dv", "palette", "Kunst heisst nicht, alles richtig zu machen. Kunst heisst, Möglichkeiten zu sehen, wo andere keine sehen."]],
-        nach: [["erz", "", "Das Wandbild ist fertig. Alle DARLINGS stehen davor: voller Farbe, müde und glücklich."], ["cn", "zwinkert", "Nicht schlecht, Dough Vinci. Gar nicht schlecht."], ["dv", "jubelt", "Für mich: der Meisterpinsel! Er malt in allen Farben des Regenbogens."]] }
+        nach: [["erz", "", "Das Wandbild ist fertig. Alle DARLINGS stehen davor: voller Farbe, müde und glücklich."], ["cn", "pinsel", "Nicht schlecht, Dough Vinci. Gar nicht schlecht."], ["dv", "jubelt", "Für mich: der Meisterpinsel! Er malt in allen Farben des Regenbogens."]] }
     ] });
 
   var ALL = [];

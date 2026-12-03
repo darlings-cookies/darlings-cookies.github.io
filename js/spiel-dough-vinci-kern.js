@@ -324,10 +324,11 @@
   var WHO = {
     dv: { name: "Dough Vinci", pic: function (pose) { return DV.img("dv-" + (pose || "steht")); } },
     cn: { name: "Choc Noir", pic: function (pose) { return DV.img("cn-" + (pose || "arme")); } },
-    gs: { name: "Gold Standard", pic: function () { return DV.pic("../images/golden-standard.webp"); } },
-    bb: { name: "Biscoff Break", pic: function () { return DV.pic("../images/biscoff-break.webp"); } },
-    cc: { name: "Charming Churro", pic: function () { return DV.pic("../images/charming-churro.webp"); } },
-    sh: { name: "The Sweetheart", pic: function () { return DV.pic("../images/the-sweetheart.webp"); } },
+    // the friends: their card picture, or with pose "pinsel" holding a brush (chapter 8)
+    gs: { name: "Gold Standard", pic: function (pose) { return pose === "pinsel" ? DV.img("gs-pinsel") : DV.pic("../images/golden-standard.webp"); } },
+    bb: { name: "Biscoff Break", pic: function (pose) { return pose === "pinsel" ? DV.img("bb-pinsel") : DV.pic("../images/biscoff-break.webp"); } },
+    cc: { name: "Charming Churro", pic: function (pose) { return pose === "pinsel" ? DV.img("cc-pinsel") : DV.pic("../images/charming-churro.webp"); } },
+    sh: { name: "Sweetheart", pic: function (pose) { return pose === "pinsel" ? DV.img("sh-pinsel") : DV.pic("../images/the-sweetheart.webp"); } },
     erz: { name: "", pic: function () { return null; } }
   };
   DV.WHO = WHO;
