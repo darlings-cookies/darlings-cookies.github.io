@@ -427,7 +427,11 @@
         einzeln("gs", "dv/gs-pinsel", "Ich habe alles organisiert: 40 Farbtöpfe. Alphabetisch sortiert.", 0.2),
         einzeln("dv", "dv/dv-sprueht", "Und ich male die grösste Wand der Stadt!", 0.5, { fx: [{ art: "spritzer", bleibt: true, t: 0.6, d: 2.5, x: 0.72, y: 0.4, n: 14, r: 0.16 }], ton: [[0.6, "spray"]] }),
         einzeln("cn", "dv/cn-pinsel", "Ich passe nur auf. Und male vielleicht ein ganz kleines bisschen mit.", 0.8),
-        einzeln("bb", "dv/bb-pinsel", "Ich bringe Kaffee. Und Farbe. Hoffentlich nicht verwechselt.", 0.3),
+        { bg: "cn/ort-werkstatt", bgx: 0.45,                  // Biscoff's surprise: the confetti cannon goes off a bit too early
+          fig: [F("bb", "bb/biscoff-kurbelt", 0.68, { h: 0.5 })],
+          dinge: [D("fest/konfetti-kanone", 0.27, 0.93, 0.44, { wackel: [[bei(1, 0), 0.7, 1]] })],
+          sag: [["bb", "Und ich baue eine Überraschung für das Finale. Psst! Noch ein bisschen kurbeln …", { t: 0.5 }],
+                ["bb", "PENG! … Ups. Das war nur die Probe.", { ton: "rums", fx: [{ art: "knall", t: 0, d: 2.6, x: 0.31, y: 0.6, n: 20, r: 0.1 }] }]] },
         einzeln("sh", "dv/sh-pinsel", "Ich male Herzen. Ganz viele Herzen.", 0.6, { fx: [{ art: "herzen", t: 0.8, d: 3, x: 0.55, y: 0.5, n: 8, r: 0.18 }] }),
         einzeln("cc", "dv/cc-pinsel", "Und ich tanze dazu, Darlings!", 0.7, { fx: [{ art: "noten", t: 0.6, d: 3, x: 0.5, y: 0.5, n: 8, r: 0.2 }] }),
         { bg: "dv/ort-festmauer", bgx: 0.45, d: 10,

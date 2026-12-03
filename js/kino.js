@@ -426,6 +426,14 @@
           c.save(); c.translate(cx + Math.sin(age * 3 + i) * 18, cy); c.rotate(age * 4 + i);
           c.fillStyle = FARBEN[i % FARBEN.length]; c.fillRect(-5, -3, 10, 6); c.restore();
         }
+      } else if (f.art === "knall") {         // a burst of confetti out of a cannon's muzzle at x, y, up and to the right
+        for (i = 0; i < n * 3; i++) {
+          born = t0 + rnd(i * 7 + fi) * 0.25; age = t - born; if (age < 0 || age > 2.6) continue;
+          var a = -0.25 - rnd(i * 3.3) * 1.05, v = r * (5 + rnd(i * 1.9) * 7);
+          var qx = x + Math.cos(a) * v * age * (1 - age * 0.18), qy = y + Math.sin(a) * v * age + r * 5 * age * age;
+          c.save(); c.globalAlpha = Math.max(0, 1 - age / 2.6); c.translate(qx, qy); c.rotate(age * 6 + i);
+          c.fillStyle = FARBEN[i % FARBEN.length]; c.fillRect(-5, -3, 10, 6); c.restore();
+        }
       } else if (f.art === "herzen" || f.art === "noten" || f.art === "zzz") {
         for (i = 0; i < n; i++) {
           born = t0 + i * d / n; age = t - born; if (age < 0 || age > 2.2) continue;

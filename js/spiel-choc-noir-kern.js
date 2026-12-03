@@ -647,7 +647,12 @@
       var gef = !!fall.st.gefunden[sp.id];
       if (gef && sp.nimmt) return;
       var e = null;
-      if (sp.icon || sp.uv) {
+      if (sp.bild) {                         // a painted thing instead of an icon (e.g. Biscoff's confetti cannon)
+        e = document.createElement("img"); e.className = "ak-ding ak-dingbild" + (gef ? " is-gefunden" : "");
+        e.src = "../images/" + sp.bild; e.alt = "";
+        e.style.left = sp.x + "%"; e.style.top = sp.y + "%"; e.style.width = (sp.breite || 10) + "cqw";
+        d.appendChild(e);
+      } else if (sp.icon || sp.uv) {
         e = el("span", "ak-ding" + (sp.uv ? " is-uvding" : "") + (gef ? " is-gefunden" : ""), sp.icon || sp.uv);
         e.style.left = sp.x + "%"; e.style.top = sp.y + "%";
         if (sp.gr) e.style.fontSize = sp.gr + "cqw";

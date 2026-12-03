@@ -421,8 +421,16 @@
     ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x + 6, y - 20); ctx.lineTo(x + 14, y - 16); ctx.stroke();
     ctx.fillStyle = farbe; ctx.beginPath(); ctx.ellipse(x, y, 7, 5, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
-  function kanone(x, y, s, now) {                    // a little confetti cannon on two wheels, with its «Lauschohr»
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  var KANONE = picture("images/spiel/fest/konfetti-kanone.webp");
+  function kanone(x, y, s, now) {                    // Biscoff's painted confetti cannon (x, y: about the middle of its wheels)
+    if (ready(KANONE)) {
+      var kh = 84 * s, kw = kh * KANONE.naturalWidth / KANONE.naturalHeight;
+      ctx.save(); ctx.translate(x, y + 28 * s); ctx.rotate(Math.sin(now / 300) * 0.015);
+      ctx.drawImage(KANONE, -kw * 0.42, -kh, kw, kh);
+      ctx.restore();
+      return;
+    }
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);   // until the picture is loaded: a drawn one
     ctx.save(); ctx.rotate(-0.55 + Math.sin(now / 300) * 0.04);
     ctx.fillStyle = "#3A1D12"; rund(-8, -16, 64, 32, 10); ctx.fill();
     ctx.fillStyle = "#4E89C9"; rund(-5, -13, 58, 26, 8); ctx.fill();

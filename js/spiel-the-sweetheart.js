@@ -564,7 +564,7 @@
       if (at && at.ort === ort) list.push({ id: id, wer: id, x: at.x, y: at.y, b: at.b || 0, sitz: at.sitz, theke: at.theke, bild: at.bild, tanzt: at.tanzt, rede: at.rede, neu: !!at.neu });
     });
     G.dinge(S.k, S.f, hat).forEach(function (d) {
-      if (d.ort === ort) list.push({ id: d.id, x: d.x, y: d.y, name: d.name, rede: d.rede, neu: !!d.neu, bild: d.bild });
+      if (d.ort === ort) list.push({ id: d.id, x: d.x, y: d.y, name: d.name, rede: d.rede, neu: !!d.neu, bild: d.bild, bildSrc: d.bildSrc, hoch: d.hoch });
     });
     return list;
   }
@@ -1039,6 +1039,14 @@
         var r1 = rnd(i * 1.7 + 3), r2 = rnd(i * 4.1 + 9), sx = t.x - 70 + r1 * 140 + Math.sin(i) * 6, sy = t.y - 14 - r2 * 90 + (r1 - 0.5) * 30;
         ctx.save(); ctx.translate(sx, sy); ctx.rotate(r1 * 6.3); ctx.fillStyle = KONFETTI[i % 6]; ctx.fillRect(-4, -2.5, 8, 5); ctx.restore();
       }
+      return;
+    }
+    if (t.bildSrc) {                                 // a painted friend in a special pose (Biscoff on his crate)
+      var p = deko(t.bild, t.bildSrc);
+      if (!ready(p)) return;
+      var sc = S.ort === "stadt" ? KLEIN : tiefe(S.ort, t.y), ph = (t.hoch || 100) * sc, pw = ph * p.naturalWidth / p.naturalHeight;
+      shadow(t.x, t.y + 2, 30 * sc);
+      ctx.drawImage(p, t.x - pw / 2, t.y - ph + 4 * sc, pw, ph);
       return;
     }
     var Gm = window.DarlingsGemeinsam, img = Gm ? Gm.schatzBild(t.bild) : null;

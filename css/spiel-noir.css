@@ -164,6 +164,8 @@ html.ak-tasten .is-fokus:not([data-zeiger]) { outline: 4px solid var(--gold) !im
   filter: drop-shadow(0 0.2cqw 0.15cqw rgba(0, 0, 0, 0.5)); pointer-events: none;
 }
 .ak-ding.is-gefunden { opacity: 0.55; }
+.ak-dingbild { height: auto; filter: drop-shadow(0 0.6cqw 0.4cqw rgba(0, 0, 0, 0.45)); }
+.ak-dingbild.is-gefunden { opacity: 1; }
 .ak-ding.is-haken { font-size: 1.6cqw; color: var(--gold); font-weight: 700; opacity: 0.8; }
 .ak-ding.is-uvding { display: none; font-family: "Londrina Solid", var(--font-display); color: #C6FF6B; text-shadow: 0 0 0.6cqw #7DFF3A, 0 0 1.4cqw #B07BFF; white-space: nowrap; }
 .ak-szene.is-uv .ak-ding.is-uvding { display: block; }

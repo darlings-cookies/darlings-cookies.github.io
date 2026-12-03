@@ -143,16 +143,24 @@
 
   /* =====================================================================
      DAS GROSSE FEST – Die Konfetti-Kanone
-     Lines: [who, face 0–3 (friendly, happy, surprised, doubtful), text, picture?]
-     who: gs bb cn dv cc sh, or erz (the storyteller).
+     Lines: [who, face 0–3 (friendly, happy, surprised, doubtful), text, picture?, more?]
+     who: gs bb cn dv cc sh, or erz (the storyteller; with a picture it is shown too).
+     more: { ort: a place below (the picture changes), kanone: true/false
+     (Biscoff's confetti cannon stands on the left), konfetti: true (it
+     starts to rain confetti), knall: true (the cannon goes off: PENG!) }
      ===================================================================== */
   var WER = { gs: "golden-standard", bb: "biscoff-break", cn: "choc-noir", dv: "dough-vinci", cc: "charming-churro", sh: "the-sweetheart" };
   var NAMEN = { gs: "Gold Standard", bb: "Biscoff Break", cn: "Choc Noir", dv: "Dough Vinci", cc: "Charming Churro", sh: "Sweetheart", erz: "" };
   var ORT = {
     werkstatt: "images/spiel/cn/ort-werkstatt.webp", theater: "images/spiel/sh/ort-theater.webp", buero: "images/spiel/cn/ort-buero.webp",
     cafe: "images/spiel/gs/ort-cafe.webp", festwand: "images/spiel/dv/ort-festmauer.webp", festplatz: "images/spiel/cn/ort-festplatz.webp",
-    backstage: "images/spiel/cc/ort-backstage.webp"
+    backstage: "images/spiel/cc/ort-backstage.webp", festnacht: "images/spiel/cn/ort-festplatz-nacht.webp"
   };
+  /* where a tall picture is cut when the scene is wide (the lanterns of the night Festplatz stay in view) */
+  var ORT_LAGE = {}; ORT_LAGE[ORT.festnacht] = "50% 30%";
+  var KANONE = "images/spiel/fest/konfetti-kanone.webp";
+  var B = { kurbelt: "images/spiel/bb/biscoff-kurbelt.webp", traurig: "images/spiel/bb/biscoff-traurig-kiste.webp",
+    singt: "images/spiel/cc/churro-singt-hoch.webp", zeigt: "images/spiel/gs/gs-zeigt.webp" };
 
   var FEST = {
     titel: "Das grosse Fest",
@@ -163,12 +171,12 @@
         wo: "Biscoff Breaks Spiel: «Welten» und dort Welt 8, «Das grosse Fest».",
         offen: "In Biscoffs Werkstatt klappert, zischt und pfeift es. Was baut er da?",
         kurz: "Biscoff hat für das Finale eine Konfetti-Kanone mit Lauschohr gebaut. Beim Sortieren der Konfetti-Kekse ist sie plötzlich losgegangen.",
-        ende: { ort: "werkstatt", konfetti: true, zeilen: [
-          ["bb", 1, "Geschafft! Alle Konfetti-Kekse sind in der Kanone. Jetzt nur noch das Lauschohr einstellen …"],
-          ["erz", 0, "Da ertönt von irgendwoher ein ganz hoher Ton. Die Kanone zittert. Und dann: PENG!"],
+        ende: { ort: "werkstatt", kanone: true, zeilen: [
+          ["bb", 1, "Geschafft! Alle Konfetti-Kekse sind in der Kanone. Jetzt nur noch das Lauschohr einstellen …", B.kurbelt],
+          ["erz", 0, "Da ertönt von irgendwoher ein ganz hoher Ton. Die Kanone zittert. Und dann: PENG!", null, { knall: true }],
           ["erz", 0, "Eine bunte Wolke schiesst durchs offene Fenster. Über die Dächer, über den Fluss, über die ganze Stadt."],
           ["bb", 2, "Oh. Oh nein. Ich habe doch gar nichts gedrückt! Und der Regler klemmt auf «RIESIG»!"],
-          ["bb", 3, "Was mache ich jetzt bloss?"]],
+          ["bb", 3, "Was mache ich jetzt bloss?", B.traurig]],
           wahl: { frage: "Was macht Biscoff jetzt?", optionen: [
             { wert: "ehrlich", t: "Er erzählt den anderen ehrlich, was passiert ist.", zeilen: [["bb", 0, "Du hast recht. Ich sage es ihnen. Auch wenn es ein bisschen peinlich ist."]] },
             { wert: "allein", t: "Er versucht zuerst, alles allein aufzuräumen.", zeilen: [["bb", 3, "Ich räume ganz schnell alles weg. Niemand merkt etwas. … Hoffentlich."]] }] },
@@ -178,7 +186,9 @@
         wo: "Charming Churros Spiel: im Startmenü «Das grosse Fest».",
         offen: "Am Abend vor dem Fest probt Charming Churro im leeren Theater. Ganz allein. Oder?",
         kurz: "Charming Churro hat ihr Lied für das Finale geprobt. Jedes Mal, wenn sie das hohe C sang, regnete es draussen Konfetti.",
-        ende: { ort: "theater", konfetti: true, zeilen: [
+        ende: { ort: "theater", zeilen: [
+          ["erz", 0, "Ganz am Schluss holt Charming Churro tief Luft. Und singt ihr hohes C, so hoch wie ein Stern.", B.singt],
+          ["erz", 0, "Draussen vor dem Fenster: PENG! Bunte Schnipsel wirbeln durch die Nacht.", B.singt, { konfetti: true }],
           ["cc", 2, "Schon wieder! Jedes Mal, wenn ich mein hohes C singe, regnet es draussen Konfetti. Fünfmal schon!"],
           ["cc", 1, "Ich weiss nicht, woher es kommt. Vielleicht applaudiert mir die ganze Stadt?"],
           ["cc", 3, "Weisst du was? Mein Lampenfieber ist plötzlich weg."]],
@@ -209,7 +219,7 @@
           wahl: { frage: "Wie räumt Gold Standard auf?", optionen: [
             { wert: "allein", t: "Ganz allein. Wie immer.", zeilen: [["gs", 0, "Ein perfektes Café führe ich allein. Fegen, servieren, polieren. Alles im Griff!"]] },
             { wert: "team", t: "Er bittet Sweetheart und Biscoff um Hilfe.", zeilen: [["gs", 3, "Hilfe annehmen ist auch eine Art, perfekt zu sein. Glaube ich."]] }] },
-          nach: [["gs", 0, "So geht es: Zu einem Konfetti-Haufen laufen und F drücken. Und dazwischen die Gäste bedienen."]] },
+          nach: [["gs", 0, "So geht es: Zu einem Konfetti-Haufen laufen und F drücken. Und dazwischen die Gäste bedienen.", B.zeigt]] },
         ende: { ort: "cafe", zeilen: [
           ["gs", 1, "Sauber! Und alle Gäste sind satt."],
           ["gs", 0, "Das Konfetti habe ich natürlich nach Farben sortiert. Rot, Gelb, Blau, Grün und Gold. In fünf Gläser. Mit Etiketten."],
@@ -231,7 +241,7 @@
       { id: "sh", wer: "the-sweetheart", titel: "Ein Fest für alle", ort: "festplatz",
         wo: "Sweethearts Spiel: In der Stadt liegt Konfetti auf dem Weg. Folg der Spur!",
         offen: "Auf dem Weg zum Festplatz liegt eine Spur aus Konfetti. Wohin führt sie?",
-        kurz: "Sweetheart hat Biscoff hinter der Bühne gefunden. Er hat ihm zugehört, und zusammen hatten sie eine Idee: Die Kanone gehört ins Finale. Mit Absicht."
+        kurz: "Sweetheart hat Biscoff vor seiner Werkstatt gefunden. Er hat ihm zugehört, und zusammen hatten sie eine Idee: Die Kanone gehört ins Finale. Mit Absicht."
       }
     ]
   };
@@ -274,7 +284,7 @@
     });
   }
   function szeneVon(t, s) {
-    return { ober: FEST.titel + " · Teil " + t.nr + " von " + FEST.teile.length, titel: t.titel, bild: ORT[s.ort] || ORT.festplatz, konfetti: !!s.konfetti,
+    return { ober: FEST.titel + " · Teil " + t.nr + " von " + FEST.teile.length, titel: t.titel, bild: ORT[s.ort] || ORT.festplatz, konfetti: !!s.konfetti, kanone: !!s.kanone,
       zeilen: s.zeilen, wahl: s.wahl, nach: s.nach, knopf: s === t.start ? "Los geht's!" : "Weiter" };
   }
 
@@ -299,19 +309,26 @@
     var w = festStand().wahl, e = festEnding(w), kanone = w.cn !== "sicher";
     var mitte = { herz: "In der Mitte: ein riesiges Herz.", alle: "In der Mitte: wir alle, Hand in Hand.", kanone: "In der Mitte: die Kanone. Mit Knall." }[w.dv] || "In der Mitte: alle Farben der Stadt.";
     var P = "images/spiel/dv/";
+    /* It starts on the Festplatz at night (with the cannon, if it may come), moves to the
+       festival wall for Dough Vinci's picture, back to the Festplatz for the high C, and ends
+       at the wall in the confetti rain. */
     var zeilen = [
       ["erz", 0, "Der Abend des grossen DARLINGS-Fests. Lichterketten leuchten über dem Festplatz in Zürich."],
-      ["gs", 1, w.gs === "team" ? "Konfetti-Kekse für alle! Zusammen mit Sweetheart und Biscoff gebacken. Zu dritt ging es viel schneller." : "Konfetti-Kekse für alle! Jede Streusel von mir persönlich gesetzt.", P + "gs-pinsel.webp"],
-      ["dv", 1, "Und hier, die Festwand: mein Konfetti-Bild! " + mitte, P + "dv-jubelt.webp"],
+      ["gs", 1, w.gs === "team" ? "Konfetti-Kekse für alle! Zusammen mit Sweetheart und Biscoff gebacken. Zu dritt ging es viel schneller." : "Konfetti-Kekse für alle! Jede Streusel von mir persönlich gesetzt.", B.zeigt],
+      ["dv", 1, "Und hier, die Festwand: mein Konfetti-Bild! " + mitte, P + "dv-jubelt.webp", { ort: "festwand" }],
       ["bb", w.bb === "ehrlich" ? 1 : 3, w.bb === "ehrlich" ? "Ich habe allen gesagt, dass es meine Kanone war. Und niemand war böse. Im Gegenteil!" : "Ich wollte alles allein aufräumen. Aber Sweetheart hat mich gefunden. Zum Glück.", P + "bb-pinsel.webp"],
-      ["sh", 1, w.sh === "genial" ? "Biscoff, deine Kanone ist genial. Heute sehen es alle." : w.sh === "zuhoeren" ? "Manchmal muss man nichts Grosses sagen. Zuhören reicht schon." : "Fehler passieren. Darum räumen Freunde zusammen auf.", P + "sh-pinsel.webp"],
-      ["cn", 0, kanone ? "Die Kanone steht bereit. Ich bewache sie. Plan A: PENG." : "Die Kanone bleibt in der Werkstatt. Dafür hat jeder eine Handvoll Konfetti.", P + "cn-pinsel.webp"],
-      ["cc", 1, w.cc === "leise" ? "Und jetzt singen wir alle zusammen. Den letzten Ton singt die ganze Stadt!" : "Und jetzt, Darlings … mein hohes C!", P + "cc-pinsel.webp"],
-      ["erz", 0, kanone ? "Ein Ton, so hoch wie ein Stern. Die Kanone hört ihn. PENG!" : "Ein Ton, so hoch wie ein Stern. Alle werfen ihr Konfetti in die Luft."],
-      ["erz", 0, "Bunter Regen fällt auf den Festplatz, auf das Konfetti-Bild und auf sechs sehr glückliche DARLINGS."],
-      ["cn", 1, "Fall gelöst. Niemand war schuld. Und alle waren dabei."]
+      ["sh", 1, w.sh === "genial" ? "Biscoff, deine Kanone ist genial. Heute sehen es alle." : w.sh === "zuhoeren" ? "Manchmal muss man nichts Grosses sagen. Zuhören reicht schon." : "Fehler passieren. Darum räumen Freunde zusammen auf.", P + "sh-pinsel.webp"]
     ];
-    szene({ ober: FEST.titel + " · Das Finale", titel: FEST.untertitel, bild: ORT.festwand, konfetti: true, gross: true, zeilen: zeilen, wandbild: wandbild(w.dv),
+    if (kanone) zeilen.push(["cn", 0, "Die Kanone steht bereit. Ich bewache sie. Plan A: PENG.", P + "cn-pinsel.webp"]);
+    else zeilen.push(["bb", 3, "Meine Kanone bleibt heute in der Werkstatt. Ein bisschen schade ist es schon …", B.traurig],
+      ["cn", 0, "Dafür hat jeder eine Handvoll Konfetti. Auch du, Biscoff.", P + "cn-pinsel.webp"]);
+    zeilen.push(
+      ["cc", 1, w.cc === "leise" ? "Und jetzt singen wir alle zusammen. Den letzten Ton singt die ganze Stadt!" : "Und jetzt, Darlings … mein hohes C!", B.singt, { ort: "festnacht" }],
+      kanone ? ["erz", 0, "Ein Ton, so hoch wie ein Stern. Die Kanone hört ihn. PENG!", null, { knall: true }]
+        : ["erz", 0, "Ein Ton, so hoch wie ein Stern. Alle werfen ihr Konfetti in die Luft.", null, { konfetti: true }],
+      ["erz", 0, "Bunter Regen fällt auf den Festplatz, auf das Konfetti-Bild und auf sechs sehr glückliche DARLINGS.", null, { ort: "festwand" }],
+      ["cn", 1, "Fall gelöst. Niemand war schuld. Und alle waren dabei."]);
+    szene({ ober: FEST.titel + " · Das Finale", titel: FEST.untertitel, bild: ORT.festnacht, kanone: kanone, gross: true, zeilen: zeilen, wandbild: wandbild(w.dv),
       schluss: { titel: e.titel, text: e.text } }, function () { if (weiter) weiter(e); });
   }
 
@@ -325,12 +342,11 @@
     }
     var m = "";
     if (mitte === "herz") m = '<path d="M100 86 C68 66 60 50 68 37 C76 25 94 27 100 40 C106 27 124 25 132 37 C140 50 132 66 100 86Z" fill="#E34B5A" stroke="' + INK + '" stroke-width="2.5"/>';
-    else if (mitte === "kanone") m = '<g stroke="' + INK + '" stroke-width="2.5"><rect x="78" y="34" width="56" height="24" rx="8" fill="#4E89C9" transform="rotate(-25 106 46)"/><circle cx="90" cy="68" r="10" fill="#C98A4B"/><circle cx="116" cy="68" r="10" fill="#C98A4B"/></g>' +
-      '<path d="M146 18 l4 8 l9 1 l-7 6 l2 9 l-8 -5 l-8 5 l2 -9 l-7 -6 l9 -1Z" fill="#F2B632" stroke="' + INK + '" stroke-width="1.5"/>';
+    else if (mitte === "kanone") m = '<image href="' + BASE + KANONE + '" xlink:href="' + BASE + KANONE + '" x="66" y="8" width="70" height="84" preserveAspectRatio="xMidYMid meet"/>';
     else ["#F2B632", "#D9903A", "#5A3A2E", "#8FA24B", "#D94B3B", "#F28A3C"].forEach(function (c, k) {
       m += '<circle cx="' + (60 + k * 16) + '" cy="50" r="8" fill="' + c + '" stroke="' + INK + '" stroke-width="2"/><rect x="' + (55 + k * 16) + '" y="58" width="10" height="16" rx="4" fill="' + c + '" stroke="' + INK + '" stroke-width="2"/>';
     });
-    return '<svg viewBox="0 0 200 100" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true"><rect width="200" height="100" rx="3" fill="#FFF6E1" opacity=".55"/>' + r + m + "</svg>";
+    return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 100" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true"><rect width="200" height="100" rx="3" fill="#FFF6E1" opacity=".55"/>' + r + m + "</svg>";
   }
 
   /* =====================================================================
@@ -352,6 +368,13 @@
       ".dg-figur{position:absolute;bottom:3%;left:50%;height:80%;max-width:60%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 6px 4px rgba(0,0,0,.35));z-index:2;animation:dg-auf .35s ease both;}" +
       ".dg-figur[hidden],.dg-szene [hidden]{display:none !important}" +
       ".dg-bild.is-wand .dg-figur{left:81%;height:72%;max-width:34%;}" +
+      ".dg-ding{position:absolute;left:3%;bottom:4%;height:54%;width:auto;z-index:2;filter:drop-shadow(0 6px 4px rgba(0,0,0,.35));transform-origin:30% 90%;}" +
+      ".dg-ding.is-knall{animation:dg-wackel .5s ease;}" +
+      ".dg-bild.has-ding .dg-figur{left:66%;height:74%;max-width:52%;}" +
+      ".dg-knall{position:absolute;width:0;height:0;z-index:3;pointer-events:none;}" +
+      ".dg-knall i{position:absolute;left:-5px;top:-4px;width:10px;height:7px;border-radius:2px;animation:dg-schuss 1.6s cubic-bezier(.2,.7,.4,1) both;}" +
+      ".dg-peng{position:absolute;left:0;top:0;transform:translate(-20%,-120%);font-family:var(--font-display,'Bagel Fat One',sans-serif);font-size:clamp(1.6rem,5vw,2.8rem);line-height:1;color:#FFE14A;" +
+        "text-shadow:3px 0 0 " + INK + ",-3px 0 0 " + INK + ",0 3px 0 " + INK + ",0 -3px 0 " + INK + ",2px 2px 0 " + INK + ",-2px -2px 0 " + INK + ",2px -2px 0 " + INK + ",-2px 2px 0 " + INK + ";white-space:nowrap;animation:dg-peng 1.4s ease both;}" +
       ".dg-text{padding:14px 18px 16px;}" +
       ".dg-name{font-family:var(--font-display,'Bagel Fat One',sans-serif);font-size:1.2rem;min-height:1.2em;}" +
       ".dg-satz{margin-top:4px;font-size:clamp(1.02rem,2.4vw,1.2rem);font-weight:700;line-height:1.4;min-height:2.8em;}" +
@@ -382,7 +405,10 @@
       "@keyframes dg-auf{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}" +
       "@keyframes dg-dreh{0%{transform:scale(.2) rotate(-40deg)}60%{transform:scale(1.25) rotate(10deg)}100%{transform:scale(1) rotate(0)}}" +
       "@keyframes dg-funke{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}" +
-      "@media (prefers-reduced-motion:reduce){.dg-konfetti{display:none}.dg-figur,.dg-feier svg{animation:none}}" +
+      "@keyframes dg-wackel{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg) scale(1.04)}45%{transform:rotate(3deg)}70%{transform:rotate(-1.5deg)}}" +
+      "@keyframes dg-schuss{0%{transform:translate(0,0) rotate(0);opacity:1}50%{transform:translate(var(--dx),var(--dy)) rotate(300deg);opacity:1}100%{transform:translate(var(--fx),var(--fy)) rotate(640deg);opacity:0}}" +
+      "@keyframes dg-peng{0%{transform:translate(-20%,-120%) scale(.2) rotate(-12deg);opacity:0}25%{transform:translate(-20%,-120%) scale(1.2) rotate(-6deg);opacity:1}75%{transform:translate(-20%,-120%) scale(1) rotate(-6deg);opacity:1}100%{transform:translate(-20%,-150%) scale(1) rotate(-6deg);opacity:0}}" +
+      "@media (prefers-reduced-motion:reduce){.dg-konfetti,.dg-knall i{display:none}.dg-figur,.dg-feier svg,.dg-ding{animation:none}}" +
       "@media (max-width:520px){.dg-szene{padding:6px}.dg-karte{border-radius:18px}.dg-text{padding:10px 12px 12px}.dg-bild{height:clamp(150px,36vh,320px)}" +
         ".dg-ober{font-size:.75rem;padding:2px 10px;left:8px;top:8px}.dg-titel{left:8px;right:auto;top:38px;font-size:.92rem;padding:1px 10px}}";
     var s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
@@ -412,11 +438,58 @@
     if (offen) schliesse();
     var root = document.createElement("div"); root.className = "dg-szene"; root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true");
     var karte = document.createElement("div"); karte.className = "dg-karte"; root.appendChild(karte);
-    var bild = document.createElement("div"); bild.className = "dg-bild"; bild.style.backgroundImage = "url('" + BASE + o.bild + "')"; karte.appendChild(bild);
+    var bild = document.createElement("div"); bild.className = "dg-bild"; karte.appendChild(bild);
     if (o.ober) { var ob = document.createElement("p"); ob.className = "dg-ober"; ob.textContent = o.ober; bild.appendChild(ob); }
     if (o.titel) { var ti = document.createElement("p"); ti.className = "dg-titel"; ti.textContent = o.titel; bild.appendChild(ti); }
-    if (o.wandbild) { var wb = document.createElement("div"); wb.className = "dg-wandbild"; wb.innerHTML = o.wandbild; bild.appendChild(wb); bild.classList.add("is-wand"); }
-    if (o.konfetti) konfettiIn(bild, o.gross ? 70 : 40);
+    var wb = null;
+    if (o.wandbild) { wb = document.createElement("div"); wb.className = "dg-wandbild"; wb.innerHTML = o.wandbild; bild.appendChild(wb); }
+    /* Biscoff's confetti cannon, made only for scenes that use it */
+    var braucht = !!o.kanone;
+    (o.zeilen || []).concat(o.nach || [], o.wahl ? [].concat.apply([], o.wahl.optionen.map(function (op) { return op.zeilen || []; })) : []).forEach(function (z) {
+      if (z[4] && (z[4].kanone || z[4].knall)) braucht = true;
+    });
+    var ding = null, kanoneAn = !!o.kanone, ortJetzt = "";
+    if (braucht) { ding = document.createElement("img"); ding.className = "dg-ding"; ding.alt = "Die Konfetti-Kanone"; ding.src = BASE + KANONE; ding.hidden = true; bild.appendChild(ding); }
+    function setzeKanone() {
+      var an = !!ding && kanoneAn && ortJetzt !== ORT.festwand;     // the festival wall has no room for it
+      if (ding) ding.hidden = !an;
+      bild.classList.toggle("has-ding", an);
+    }
+    function setzeOrt(pfad) {
+      if (!pfad || pfad === ortJetzt) return;
+      ortJetzt = pfad;
+      bild.style.backgroundImage = "url('" + BASE + pfad + "')";
+      bild.style.backgroundPosition = ORT_LAGE[pfad] || "";
+      var wand = !!wb && pfad === ORT.festwand;
+      if (wb) wb.hidden = !wand;
+      bild.classList.toggle("is-wand", wand);
+      setzeKanone();
+    }
+    setzeOrt(o.bild);
+    var konfettiDa = false;
+    function konfettiAn() { if (konfettiDa) return; konfettiDa = true; konfettiIn(bild, o.gross ? 70 : 40); }
+    if (o.konfetti) konfettiAn();
+    function knall() {                     // PENG! A burst of confetti out of the muzzle, then it rains
+      kanoneAn = true; setzeKanone();
+      if (!ding || ding.hidden) { konfettiAn(); return; }
+      var w = ding.offsetWidth || ding.offsetHeight, bw = bild.clientWidth, bh = bild.clientHeight;
+      var box = document.createElement("div"); box.className = "dg-knall";
+      box.style.left = Math.round(ding.offsetLeft + w * 0.68) + "px"; box.style.top = Math.round(ding.offsetTop + ding.offsetHeight * 0.26) + "px";
+      for (var k = 0; k < 44; k++) {
+        var c = document.createElement("i"), r1 = Math.random(), r2 = Math.random();
+        var dx = (0.06 + r1 * 0.42) * bw, dy = -(0.12 + r2 * 0.5) * bh;
+        c.style.background = FARBEN[k % FARBEN.length];
+        c.style.setProperty("--dx", Math.round(dx) + "px"); c.style.setProperty("--dy", Math.round(dy) + "px");
+        c.style.setProperty("--fx", Math.round(dx * 1.25) + "px"); c.style.setProperty("--fy", Math.round(dy + bh * 0.55) + "px");
+        c.style.animationDelay = (Math.random() * 0.18).toFixed(2) + "s";
+        box.appendChild(c);
+      }
+      var peng = document.createElement("b"); peng.className = "dg-peng"; peng.textContent = "PENG!"; peng.setAttribute("aria-hidden", "true"); box.appendChild(peng);
+      bild.appendChild(box);
+      ding.classList.remove("is-knall"); void ding.offsetWidth; ding.classList.add("is-knall");
+      setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2200);
+      setTimeout(konfettiAn, 550);
+    }
     var fig = document.createElement("img"); fig.className = "dg-figur"; fig.alt = ""; fig.hidden = true; bild.appendChild(fig);
     var text = document.createElement("div"); text.className = "dg-text"; karte.appendChild(text);
     var name = document.createElement("p"); name.className = "dg-name"; text.appendChild(name);
@@ -433,9 +506,19 @@
       name.textContent = NAMEN[wer] || "";
       satz.textContent = wer === "erz" ? z[2] : "«" + z[2] + "»";
       satz.classList.toggle("is-erz", wer === "erz");
-      var src = wer === "erz" ? "" : figurVon(z);
-      if (src) { if (fig.getAttribute("src") !== src) { fig.hidden = true; fig.src = src; } fig.alt = NAMEN[wer] || ""; fig.hidden = false; fig.style.animation = "none"; void fig.offsetWidth; fig.style.animation = ""; }
+      var mehr = z[4] || {};
+      if (mehr.ort) setzeOrt(ORT[mehr.ort]);
+      if (mehr.kanone !== undefined) { kanoneAn = !!mehr.kanone; setzeKanone(); }
+      var src = wer === "erz" ? (z[3] ? BASE + z[3] : "") : figurVon(z);
+      if (src) {
+        var neu = fig.getAttribute("src") !== src;
+        if (neu) { fig.hidden = true; fig.src = src; }
+        fig.alt = NAMEN[wer] || ""; fig.hidden = false;
+        if (neu || wer !== "erz") { fig.style.animation = "none"; void fig.offsetWidth; fig.style.animation = ""; }
+      }
       else fig.hidden = true;
+      if (mehr.konfetti) konfettiAn();
+      if (mehr.knall) setTimeout(knall, 280);
     }
     function markiere(n) {
       wahlI = (n + knoepfe.length) % knoepfe.length;
