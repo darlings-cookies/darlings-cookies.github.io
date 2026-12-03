@@ -167,7 +167,7 @@
     { file: file("jatte"), titel: "Sonntag", tags: ["sonntag", "ruhe", "punkte"] },
     { file: file("schrei"), titel: "Der Schrei", tags: ["drama", "gefuehl"] }
   ];
-  K.push({ nr: 7, titel: "Die grosse Vernissage", bild: "ort-modern", licht: "abend", text: "Dough Vinci darf seine eigene Ausstellung machen. Und alle DARLINGS wollen ein Bild von ihm.",
+  K.push({ nr: 7, titel: "Die grosse Vernissage", bild: "ort-bankett", licht: "abend", text: "Dough Vinci darf seine eigene Ausstellung machen. Und alle DARLINGS wollen ein Bild von ihm.",
     liste: [
       { id: "7-1", titel: "Bilder aufhängen", t: "ausstellung", p: { gaeste: [{ who: "gs", wunsch: "Etwas mit Gold, bitte!", tag: "gold" }, { who: "bb", wunsch: "Was Gemütliches. Wie ein Sonntag.", tag: "sonntag" }, { who: "cn", wunsch: "Etwas Nächtliches. Mit Wache.", tag: "detektiv" }], bilder: GAL.slice(0, 7) },
         vor: [["dv", "palette", "Meine erste eigene Ausstellung! Jeder Gast soll sein Lieblingsbild finden."]] },
@@ -181,9 +181,9 @@
         vor: [["sh", "", "Ich möchte Charming Churro etwas schenken. Ein Bild. Aber ich kann nicht so gut malen …"], ["dv", "palette", "Du sagst mir, was du fühlst. Ich male es. Und du malst mit!"]], nach: [["sh", "", "Sie wird es lieben!"]] },
       { id: "7-6", titel: "Auftrag: Das Theaterplakat", t: "schablone", p: { wand: "theater", ziele: [{ s: "stern", x: 0.5, y: 0.3, g: 170, farbe: "Gold" }, { s: "herzen", x: 0.25, y: 0.62, farbe: "Himbeere" }, { s: "funkeln", x: 0.76, y: 0.62, farbe: "Türkis" }, { s: "blitz", x: 0.8, y: 0.25, rot: 45, farbe: "Orange" }] }, auftrag: "cc",
         vor: [["cc", "", "Darling! Mein neues Stück braucht ein Plakat. Knallig! Funkelnd! Wie ich!"]], nach: [["cc", "", "Fabelhaft! Die ganze Stadt wird kommen!"]] },
-      { id: "7-7", titel: "Mehr Gäste", t: "ausstellung", p: { gaeste: [{ who: "sh", wunsch: "Etwas über die Liebe …", tag: "liebe" }, { who: "cc", wunsch: "Drama, Darling! Viel Drama!", tag: "drama" }, { who: "bb", wunsch: "Blumen! Ich mag Blumen.", tag: "blumen" }, { who: "cn", wunsch: "Etwas Blaues. Und Nächtliches.", tag: "nacht" }], bilder: GAL } },
+      { id: "7-7", titel: "Mehr Gäste", t: "ausstellung", p: { gaeste: [{ who: "sh", wunsch: "Etwas über die Liebe …", tag: "liebe" }, { who: "cc", wunsch: "Drama, Darling! Viel Drama!", tag: "drama" }, { who: "bb", wunsch: "Blumen! Ich mag Blumen.", tag: "blumen" }, { who: "cn", wunsch: "Etwas Blaues. Und Nächtliches.", tag: "nacht" }], bilder: GAL, raum: "ort-bankett" } },
       { id: "7-8", titel: "Mein Selbstporträt", t: "frei", p: { thema: "Mal ein Selbstporträt von Dough Vinci. Oder von dir!", form: "hoch", min: 30 } },
-      { id: "7-9", titel: "Alle sind da", t: "ausstellung", p: { gaeste: [{ who: "gs", wunsch: "Gold. Immer Gold.", tag: "gold" }, { who: "bb", wunsch: "Wasser, so schön ruhig.", tag: "ruhe" }, { who: "cn", wunsch: "Ein Detektivbild!", tag: "detektiv" }, { who: "sh", wunsch: "Ganz viele Blumen.", tag: "blumen" }, { who: "cc", wunsch: "Ein Bild voller Gefühl!", tag: "gefuehl" }], bilder: GAL } },
+      { id: "7-9", titel: "Alle sind da", t: "ausstellung", p: { gaeste: [{ who: "gs", wunsch: "Gold. Immer Gold.", tag: "gold" }, { who: "bb", wunsch: "Wasser, so schön ruhig.", tag: "ruhe" }, { who: "cn", wunsch: "Ein Detektivbild!", tag: "detektiv" }, { who: "sh", wunsch: "Ganz viele Blumen.", tag: "blumen" }, { who: "cc", wunsch: "Ein Bild voller Gefühl!", tag: "gefuehl" }], bilder: GAL, raum: "ort-bankett" } },
       { id: "7-10", titel: "Live-Painting", t: "aktion", p: { bild: B.kuss, sekunden: 90, saal: 2, noir: false },
         vor: [["erz", "", "Zum Schluss der Vernissage: Dough Vinci malt live. Alle schauen zu. Sogar Choc Noir. Er klatscht. Ein bisschen."]], nach: [["cn", "zwinkert", "Ich gebe zu: Das war gut."]] }
     ] });
