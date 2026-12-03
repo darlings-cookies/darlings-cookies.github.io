@@ -1,7 +1,8 @@
 /* =====================================================================
    DARLINGS World – the cards that open over the town
    (a building, the library, the Abenteuerpass, the quiz, choosing a
-   figure and the surprise for finding all six treasures).
+   figure, «Das grosse Fest» and the surprise for finding all six
+   treasures).
    Arrow keys move between the buttons, the space bar presses one;
    everything can also be tapped.
    ===================================================================== */
@@ -106,8 +107,16 @@
       t.appendChild(el("p", "welt__stand", fortschrittText(f, W.fortschritt())));
       kopfzeile.appendChild(t);
       box.appendChild(kopfzeile);
+      var teil = G ? G.FEST.teile.filter(function (x) { return x.wer === f.id; })[0] : null;
+      if (teil) {
+        var fest = el("p", "welt__festzeile" + (G.festFertig(teil.id) ? " is-da" : ""));
+        fest.appendChild(el("b", "", G.FEST.titel + ", Teil " + teil.nr + ": «" + teil.titel + "» "));
+        fest.appendChild(document.createTextNode(G.festFertig(teil.id) ? "✓ erlebt." : "wartet in diesem Spiel."));
+        box.appendChild(fest);
+      }
       var reihe = el("div", "welt__knoepfe");
       reihe.appendChild(link("Spiel starten", f.spiel, function () { W.merkeSpiel(f.id); }, "is-start"));
+      if (G && f.id === "the-sweetheart") reihe.appendChild(knopf(G.FEST.titel, festKarte, "btn--plain"));
       zurueck(reihe);
       box.appendChild(reihe);
     });
@@ -120,9 +129,11 @@
       box.appendChild(titel("Die Bibliothek", "Hier steht alles über dich und die DARLINGS."));
       var reihe = el("div", "welt__knoepfe welt__knoepfe--senkrecht");
       reihe.appendChild(knopf("Mein Abenteuerpass", pass, "is-start"));
+      if (G) reihe.appendChild(knopf(G.FEST.titel, festKarte));
       reihe.appendChild(knopf("Welcher DARLING steckt in dir?", function () { quiz(0, null); }));
       reihe.appendChild(knopf("Figur wählen", figurWahl));
       if (W.gefunden().length === W.SCHAETZE.length) reihe.appendChild(knopf("Die Überraschung", ueberraschung));
+      if (G && G.festStand().alle) reihe.appendChild(knopf("Das Fest-Finale", finale));
       zurueck(reihe);
       box.appendChild(reihe);
     });
@@ -161,13 +172,14 @@
         reihe.appendChild(li);
       });
       schatz.appendChild(reihe);
-      box.appendChild(schatz);
-      if (hat.indexOf("pinsel") === -1) {
-        var p = el("button", "schatz welt__pinsel"); p.type = "button";
-        p.innerHTML = W.schatzIcon("pinsel"); p.setAttribute("aria-label", "Etwas Verstecktes: Vincis Pinsel");
-        p.addEventListener("click", function () { if (W.finde("pinsel")) { pass(); if (W.gefunden().length === W.SCHAETZE.length) setTimeout(ueberraschung, 900); } });
-        schatz.appendChild(p);
+      var fehlt = W.SCHAETZE.filter(function (s) { return hat.indexOf(s.id) === -1; });
+      if (fehlt.length) {
+        schatz.appendChild(el("p", "welt__klein", "Jeder Schatz hat sich im Spiel eines anderen DARLINGS versteckt. Schau genau hin!"));
+        var wo = el("ul", "welt__schatzwo");
+        fehlt.forEach(function (s) { if (s.spiel) wo.appendChild(el("li", "", s.name + ": irgendwo in " + s.spiel + ".")); });
+        schatz.appendChild(wo);
       }
+      box.appendChild(schatz);
 
       box.appendChild(el("p", "welt__motto-lang", "Jeder hat seine Stärken. Jeder hat seine Eigenheiten. Und genau diese machen ihn zu einem DARLING."));
       box.appendChild(el("p", "welt__klein", "Dein Pass bleibt nur auf diesem Gerät. Es gibt keine Rangliste."));
@@ -287,6 +299,45 @@
     });
   }
 
+  /* ---------- «Das grosse Fest» ---------- */
+  var G = window.DarlingsGemeinsam || null;
+  function festKarte() {
+    if (!G) return;
+    var F = G.FEST, st = G.festStand();
+    oeffne(function (box) {
+      box.className = "welt__karte welt__karte--fest";
+      box.appendChild(titel(F.titel + ": " + F.untertitel, "Teil " + st.n + " von " + F.teile.length + " erlebt"));
+      box.appendChild(el("p", "welt__festtext", F.text));
+      var liste = el("ol", "welt__festliste");
+      F.teile.forEach(function (t) {
+        var da = st.fertig.indexOf(t.id) !== -1, f = W.figur(t.wer);
+        var li = el("li", "welt__festteil" + (da ? " is-da" : ""));
+        li.style.setProperty("--farbe", f ? f.farbe : "#F2B632");
+        li.appendChild(kopf(t.wer));
+        var d = el("div", "welt__festteil-text");
+        d.appendChild(el("strong", "", t.nr + ". " + t.titel + (da ? " ✓" : "")));
+        d.appendChild(el("span", "", da ? t.kurz : t.offen));
+        if (!da) d.appendChild(el("small", "", "Wo? " + t.wo));
+        li.appendChild(d);
+        if (!da && f) li.appendChild(link("Hin!", f.spiel, function () { W.merkeSpiel(f.id); }, "btn--plain welt__festlos"));
+        liste.appendChild(li);
+      });
+      box.appendChild(liste);
+      box.appendChild(el("p", "welt__klein", st.alle ? "Alle sechs Teile sind erlebt. Das Fest kann beginnen!" :
+        "Du kannst die Teile in jeder Reihenfolge spielen. Jeder erzählt etwas, das die anderen nicht wissen. Auf dem Festplatz siehst du, was schon da ist."));
+      var reihe = el("div", "welt__knoepfe");
+      if (st.alle) reihe.appendChild(knopf("Das Fest beginnt!", finale, "is-start"));
+      zurueck(reihe);
+      if (!st.alle) reihe.firstChild.classList.add("is-start");
+      box.appendChild(reihe);
+    });
+  }
+  function finale() {
+    if (!G || !G.festStand().alle) return;
+    zu();
+    G.festFinale(function () { festKarte(); });
+  }
+
   /* ---------- the surprise for all six treasures ---------- */
   var COMIC = [
     ["golden-standard", "«Meine Rosette! Ich hatte sie nur kurz zum Polieren hingelegt …»"],
@@ -321,7 +372,7 @@
   }
 
   window.WeltPanels = {
-    gebaeude: gebaeude, bibliothek: bibliothek, pass: pass, quiz: function () { quiz(0, null); }, figur: figurWahl,
+    gebaeude: gebaeude, bibliothek: bibliothek, pass: pass, quiz: function () { quiz(0, null); }, figur: figurWahl, fest: festKarte, finale: finale,
     ueberraschung: ueberraschung, zu: zu, offen: offen, taste: taste,
     beiZu: function (fn) { aufZu = fn; }, beiAvatar: function (fn) { aufAvatar = fn; }
   };

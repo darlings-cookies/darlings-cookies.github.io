@@ -1,7 +1,6 @@
 /* =====================================================================
    DARLINGS – homepage part of DARLINGS World
-   «Weiterspielen», remembering which game was opened from a cookie card,
-   and two of the six hidden treasures.
+   «Weiterspielen» and remembering which game was opened from a cookie card.
    ===================================================================== */
 (function () {
   "use strict";
@@ -30,21 +29,6 @@
     W.FIGUREN.forEach(function (f) { if (href.indexOf(f.spiel) !== -1) W.merkeSpiel(f.id); });
   });
 
-  /* two treasures hide on this page */
-  function verstecke(id, wo, klasse) {
-    if (!wo || W.gefunden().indexOf(id) !== -1) return;
-    var s = W.SCHAETZE.filter(function (x) { return x.id === id; })[0];
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "schatz " + klasse;
-    b.innerHTML = W.schatzIcon(id);
-    b.setAttribute("aria-label", "Etwas Verstecktes: " + s.name);
-    b.addEventListener("click", function () {
-      W.finde(id);
-      b.classList.add("is-weg");
-      setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 600);
-    });
-    wo.appendChild(b);
-  }
-  verstecke("tasse", document.querySelector(".foot"), "schatz--fuss");
-  verstecke("rosette", document.querySelector(".howto .wrap"), "schatz--howto");
+  /* The six treasures used to hide here and in the town. Now they hide inside
+     the games (js/darlings-gemeinsam.js); whatever was found here still counts. */
 })();

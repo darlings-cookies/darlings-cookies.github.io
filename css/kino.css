@@ -1,0 +1,149 @@
+/* =====================================================================
+   DARLINGS Kino – the foyer with the posters, and the cinema hall
+   ===================================================================== */
+
+.kino .top__inner { justify-content: space-between; }
+.kino__nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 560px) { .kino__shop { display: none; } }
+
+.kino__main { max-width: 1180px; gap: 14px; padding-bottom: 40px; }
+.kino__kopf { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.kino__intro { color: var(--paper); max-width: 40em; line-height: 1.45; }
+.kino__hilfe { color: #E9D7C2; font-size: 0.9rem; line-height: 1.7; text-align: center; }
+
+/* a row of little marquee bulbs over the title */
+.kino__leuchtschrift { display: flex; gap: 12px; }
+.kino__leuchtschrift span {
+  width: 10px; height: 10px; border-radius: 50%; background: #FFE08A;
+  box-shadow: 0 0 8px 2px rgba(255, 214, 120, 0.7);
+  animation: kino-birne 1.6s ease-in-out infinite;
+}
+.kino__leuchtschrift span:nth-child(even) { animation-delay: 0.8s; }
+@keyframes kino-birne { 50% { opacity: 0.35; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .kino__leuchtschrift span { animation: none; } }
+
+/* ---------- the poster wall ---------- */
+.kino__plakate {
+  width: 100%;
+  display: grid; gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+}
+@media (max-width: 520px) { .kino__plakate { grid-template-columns: 1fr 1fr; gap: 10px; } }
+
+.plakat {
+  position: relative; display: flex; flex-direction: column; text-align: left;
+  padding: 0 0 12px; overflow: hidden; cursor: pointer;
+  background: var(--paper); color: var(--choc);
+  border: var(--line) solid var(--choc); border-radius: 18px;
+  box-shadow: 5px 6px 0 #120609;
+  font: inherit;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.plakat:hover { transform: translateY(-3px) rotate(-0.4deg); }
+.plakat:focus-visible { outline: 5px solid var(--mustard); outline-offset: 3px; transform: translateY(-3px); }
+.plakat__bild {
+  position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden;
+  background-size: cover; background-color: #3b2030;
+  border-bottom: var(--line) solid var(--choc);
+}
+.plakat__bild::after {          /* a soft spotlight */
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 85%, rgba(255, 230, 170, 0.0) 30%, rgba(30, 8, 16, 0.35) 100%);
+}
+.plakat__figur {
+  position: absolute; bottom: 3%; left: 50%; height: 82%; width: auto; max-width: 92%;
+  transform: translateX(-50%); object-fit: contain; z-index: 1;
+  filter: drop-shadow(0 4px 0 rgba(58, 29, 18, 0.35));
+}
+.plakat__figur--0:not(:only-of-type) { left: 32%; height: 76%; }
+.plakat__figur--1 { left: 72%; height: 70%; }
+.plakat__stempel {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  padding: 2px 10px; border-radius: 999px;
+  background: #2E9E4F; color: #fff; border: 2px solid var(--choc);
+  font-weight: 700; font-size: 0.78rem; transform: rotate(4deg);
+}
+.plakat__stempel--neu { background: var(--mustard); color: var(--choc); }
+.plakat__nr { margin: 10px 14px 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8A5A3C; }
+.plakat__titel { margin: 0 14px; font-family: var(--font-display); font-size: 1.3rem; line-height: 1.15; }
+.plakat__text { margin: 6px 14px 0; font-size: 0.92rem; line-height: 1.4; }
+.plakat__infos { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 14px 0; }
+.plakat__info {
+  padding: 2px 10px; white-space: nowrap;
+  background: var(--butter); border: 2px solid var(--choc); border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700;
+}
+@media (max-width: 520px) {
+  .plakat { padding-bottom: 10px; border-radius: 14px; }
+  .plakat__titel { font-size: 1.02rem; margin: 0 9px; }
+  .plakat__nr { margin: 8px 9px 0; }
+  .plakat__text { display: none; }
+  .plakat__infos { margin: 6px 9px 0; gap: 4px; }
+  .plakat__info { font-size: 0.7rem; padding: 1px 7px; }
+  .plakat__info--wahl { white-space: normal; }
+}
+
+/* ---------- the cinema hall: the whole screen ---------- */
+html.kino-offen, html.kino-offen body { overflow: hidden; }
+.saal {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column;
+  background: #14080C;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+.saal[hidden] { display: none; }
+.saal__leinwand { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+#film { display: block; width: 100%; height: 100%; touch-action: manipulation; cursor: pointer; user-select: none; -webkit-user-select: none; }
+
+.saal__leiste {
+  flex: none; display: flex; justify-content: center; gap: clamp(4px, 2vw, 14px);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(#5A0E1C, #3A0812); border-top: 3px solid #E6B547;
+}
+.saal__ctl {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-width: 56px; min-height: 48px; padding: 4px 10px;
+  background: rgba(255, 246, 225, 0.1); color: var(--paper);
+  border: 2px solid rgba(230, 181, 71, 0.7); border-radius: 14px;
+  font: 700 0.78rem/1.1 var(--font-body); cursor: pointer;
+}
+.saal__ctl b { font-size: 1.05rem; line-height: 1.1; }
+.saal__ctl--gross { min-width: 74px; background: #E6B547; color: var(--choc); border-color: var(--choc); }
+.saal__ctl:hover { background: rgba(255, 246, 225, 0.22); }
+.saal__ctl--gross:hover { background: #F2C45E; }
+.saal__ctl[aria-pressed="false"] { opacity: 0.7; }
+
+/* the cards over the film: a choice, the pause menu, the end */
+.saal__karte {
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  width: min(94%, 640px); max-height: calc(100% - 24px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px;
+  background: var(--paper); color: var(--choc);
+  border: var(--line) solid var(--choc); border-radius: 20px; box-shadow: 5px 6px 0 #0A0305;
+  animation: kino-karte 0.25s ease-out;
+}
+.saal__karte[hidden] { display: none; }
+.saal__karte--pause, .saal__karte--ende { top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(92%, 440px); }
+@keyframes kino-karte { from { opacity: 0; } }
+.saal__frage { font-family: var(--font-display); font-size: clamp(1.1rem, 3.8vw, 1.45rem); line-height: 1.2; text-align: center; }
+.saal__enden { display: block; margin-top: 4px; font-family: var(--font-body); font-weight: 700; font-size: 0.9rem; }
+.saal__knoepfe { display: flex; flex-direction: column; gap: 8px; }
+.saal__karte--wahl .saal__knoepfe { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.saal__knopf {
+  min-height: 48px; padding: 8px 14px;
+  background: var(--white); color: var(--choc);
+  border: 3px solid var(--choc); border-radius: 14px; box-shadow: 0 4px 0 var(--choc);
+  font: 700 1rem/1.25 var(--font-body); cursor: pointer; text-align: center;
+}
+.saal__knopf--haupt { background: var(--butter); }
+.saal__knopf.is-wahl { background: var(--mustard); outline: 3px solid var(--choc); outline-offset: 2px; }
+.saal__knopf:focus-visible { outline: 3px solid var(--choc); outline-offset: 2px; }
+.saal__knopf:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--choc); }
+
+@media (max-height: 520px) {
+  .saal__leiste { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  .saal__ctl { min-height: 40px; flex-direction: row; gap: 6px; }
+  .saal__karte { padding: 10px 12px 12px; gap: 6px; }
+  .saal__knopf { min-height: 40px; padding: 5px 10px; }
+}
+@media (max-width: 420px) { .saal__ctl { min-width: 0; flex: 1 1 0; padding: 4px 4px; } }

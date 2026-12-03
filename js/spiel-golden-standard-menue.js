@@ -83,6 +83,7 @@
       cap.textContent = D.DISHES[id] ? D.DISHES[id].name : id;
       fig.appendChild(cv); fig.appendChild(cap); m.appendChild(fig);
     });
+    wappenAufKarte(m);
     $("schicht-neu").hidden = !s.neu; $("schicht-neu").textContent = s.neu ? "Neu: " + s.neu : "";
     // the team
     var slots = C.slotsFor(s), avail = slots ? C.teamFor(s) : [];
@@ -93,6 +94,62 @@
     $("schicht-einrichten").hidden = !(s.story || s.traum);
     show("schicht");
     try { $("schicht-los").focus({ preventScroll: true }); } catch (e) {}
+  }
+  /* ---------- the café crest, painted in Dough Vinci's game ----------
+     In «The Art of Chaos» (chapter 7, «Auftrag: Das Café-Wappen») Dough Vinci paints a
+     crest for this menu. Once that is done, it heads the menu on every shift card.
+     The picture is the one the child finished there (saved as wappen); older saves
+     only know that it is done, then the same crown is drawn from its pattern. */
+  var WAPPEN_KRONE = ["y...yy...y", "yy..yy..yy", "yyy.yy.yyy", "yyyyyyyyyy", "yryyybyyry", "yyyyyyyyyy", "oooooooooo"];
+  var WAPPEN_FARBEN = { y: "#FFDB21", r: "#E3211F", b: "#2161BF", o: "#F29A1F" };
+  var wappenBild = null;
+  function dvWappen() {
+    try {
+      var s = JSON.parse(window.localStorage.getItem("darlings-dough-vinci-kunst-v1") || "null");
+      if (!s || !((s.done && s.done["7-2"] > 0) || (s.auftraege && s.auftraege.gs))) return null;
+      return { bild: typeof s.wappen === "string" && s.wappen.indexOf("data:image/") === 0 ? s.wappen : null };
+    } catch (e) { return null; }
+  }
+  function drawWappen(cv, w) {
+    var x = cv.getContext("2d"), W = cv.width, H = cv.height;
+    x.clearRect(0, 0, W, H);
+    // the shield: Gold Standard's blue with a golden rim
+    function shield(inset) {
+      x.beginPath(); x.moveTo(W * 0.1 + inset, H * 0.06 + inset); x.lineTo(W * 0.9 - inset, H * 0.06 + inset);
+      x.lineTo(W * 0.9 - inset, H * 0.5); x.quadraticCurveTo(W * 0.88 - inset, H * 0.82 - inset, W * 0.5, H * 0.96 - inset);
+      x.quadraticCurveTo(W * 0.12 + inset, H * 0.82 - inset, W * 0.1 + inset, H * 0.5); x.closePath();
+    }
+    shield(0); x.fillStyle = "#3A1D12"; x.fill();
+    shield(3); x.fillStyle = "#E8B52E"; x.fill();
+    shield(8); x.fillStyle = "#1F3F8F"; x.fill();
+    var bw = W * 0.56, bx = (W - bw) / 2, by = H * 0.2;
+    if (w.bild && wappenBild && wappenBild.complete && wappenBild.naturalWidth) {
+      var bh = bw * wappenBild.naturalHeight / wappenBild.naturalWidth;
+      x.imageSmoothingEnabled = false; x.drawImage(wappenBild, bx, by, bw, bh); x.imageSmoothingEnabled = true;
+    } else {
+      var cell = bw / WAPPEN_KRONE[0].length;
+      WAPPEN_KRONE.forEach(function (row, j) {
+        for (var i = 0; i < row.length; i++) { var f = WAPPEN_FARBEN[row.charAt(i)]; if (f) { x.fillStyle = f; x.fillRect(bx + i * cell, by + j * cell, cell + 0.5, cell + 0.5); } }
+      });
+    }
+    // a tiny paint splash in the corner: his signature
+    x.fillStyle = "#EE5C8F"; x.beginPath(); x.arc(W * 0.7, H * 0.74, W * 0.035, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(W * 0.75, H * 0.7, W * 0.018, 0, Math.PI * 2); x.fill();
+  }
+  function wappenAufKarte(m) {
+    var old = $("schicht-wappen-text"); if (old) old.remove();
+    var w = dvWappen(); if (!w) return;
+    var fig = document.createElement("figure"), cv = document.createElement("canvas"), cap = document.createElement("figcaption");
+    fig.className = "golden__wappen"; cv.width = 96; cv.height = 96;
+    cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Das Café-Wappen von Dough Vinci");
+    cap.textContent = "Café-Wappen";
+    fig.appendChild(cv); fig.appendChild(cap); m.insertBefore(fig, m.firstChild);
+    if (w.bild && !wappenBild) { wappenBild = new Image(); wappenBild.src = w.bild; }
+    drawWappen(cv, w);
+    if (w.bild && wappenBild && !wappenBild.complete) wappenBild.onload = function () { drawWappen(cv, w); };
+    var p = document.createElement("p"); p.id = "schicht-wappen-text"; p.className = "golden__klein";
+    p.textContent = "Gold Standard: «Unser Wappen hat Dough Vinci gemalt. Perfekt symmetrisch! Und fast keine Kleckse.»";
+    m.parentNode.insertBefore(p, m.nextSibling);
   }
   function fillTeam(s, avail, slots) {
     $("team-titel").textContent = "Dein Team für heute (" + picked.length + " von " + slots + ")";

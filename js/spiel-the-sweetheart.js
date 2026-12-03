@@ -564,7 +564,7 @@
       if (at && at.ort === ort) list.push({ id: id, wer: id, x: at.x, y: at.y, b: at.b || 0, sitz: at.sitz, theke: at.theke, bild: at.bild, tanzt: at.tanzt, rede: at.rede, neu: !!at.neu });
     });
     G.dinge(S.k, S.f, hat).forEach(function (d) {
-      if (d.ort === ort) list.push({ id: d.id, x: d.x, y: d.y, name: d.name, rede: d.rede, neu: !!d.neu });
+      if (d.ort === ort) list.push({ id: d.id, x: d.x, y: d.y, name: d.name, rede: d.rede, neu: !!d.neu, bild: d.bild });
     });
     return list;
   }
@@ -704,6 +704,7 @@
       if (s.buch) { wait = "fenster"; $("dialog").hidden = true; zeigeBuch(true); return; }
       if (s.kompliment) { zeigeKompliment(); return; }
       if (s.ende) { zeigeEnde(); return; }
+      if (typeof s.tun === "function") { s.tun(S.f, hat); continue; }   // a step that does something (js/fest-the-sweetheart.js)
     }
     schluss();
   }
@@ -1028,6 +1029,22 @@
     ctx.fillStyle = "#F2B632"; ctx.beginPath(); ctx.arc(x, y + b, 12, 0, Math.PI * 2); ctx.fill();
     text("!", x, y + b + 1, 18, INK, true);
   }
+  /* A thing with a picture on the ground (js/fest-the-sweetheart.js): a trail of confetti,
+     or one of the six treasures (js/darlings-gemeinsam.js). */
+  var KONFETTI = ["#E53B6E", "#F2B632", "#3D6FD1", "#3FA64B", "#8E5BD0", "#F07A2E"];
+  function drawDing(t, now) {
+    var i;
+    if (t.bild === "konfetti") {
+      for (i = 0; i < 46; i++) {
+        var r1 = rnd(i * 1.7 + 3), r2 = rnd(i * 4.1 + 9), sx = t.x - 70 + r1 * 140 + Math.sin(i) * 6, sy = t.y - 14 - r2 * 90 + (r1 - 0.5) * 30;
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(r1 * 6.3); ctx.fillStyle = KONFETTI[i % 6]; ctx.fillRect(-4, -2.5, 8, 5); ctx.restore();
+      }
+      return;
+    }
+    var Gm = window.DarlingsGemeinsam, img = Gm ? Gm.schatzBild(t.bild) : null;
+    if (img && ready(img)) { ctx.save(); ctx.translate(t.x, t.y - 16); ctx.rotate(-0.25 + Math.sin(now / 800) * 0.06); ctx.drawImage(img, -15, -15, 30, 30); ctx.restore(); }
+    if (Math.floor(now / 650) % 4 === 0) { ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(t.x + 11, t.y - 30, 3.5, 0, Math.PI * 2); ctx.fill(); }
+  }
   function schildchen(label, x, y) {
     ctx.font = "700 15px Andika, Verdana, sans-serif";
     var lw = ctx.measureText(label).width + 22, lx = Math.max(cam.x + lw / 2 + 6, Math.min(cam.x + W - lw / 2 - 6, x));
@@ -1048,7 +1065,10 @@
     ctx.save(); ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
     o.boden(now, f);
     var draws = o.props(now, f).slice();
-    list.forEach(function (t) { if (t.wer) draws.push({ y: t.theke ? t.y - 30 : t.y, draw: function () { drawPerson(t, now); } }); });
+    list.forEach(function (t) {
+      if (t.wer) draws.push({ y: t.theke ? t.y - 30 : t.y, draw: function () { drawPerson(t, now); } });
+      else if (t.bild) draws.push({ y: t.y, draw: function () { drawDing(t, now); } });
+    });
     draws.push({ y: S.y, draw: function () { drawSweetheart(now); } });
     draws.sort(function (a, b) { return a.y - b.y; });
     draws.forEach(function (d) { d.draw(); });

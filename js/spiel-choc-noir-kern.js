@@ -120,6 +120,7 @@
     speicherTimer = setTimeout(function () { try { window.localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }, 150);
   }
   laden();
+  N.faelle.forEach(function (f) { if (f.immerOffen) save.offen[f.id] = true; });   // Akte FEST (js/fest-choc-noir.js)
   if (opt("alle") === "1") {
     ["001", "002", "003", "004", "005", "006", "007", "008"].forEach(function (k) { save.offen[k] = true; });
     WERKZEUGE.forEach(function (w) { if (save.werkzeuge.indexOf(w.id) < 0) save.werkzeuge.push(w.id); });
@@ -966,6 +967,7 @@
       gibWerkzeug(def.ende.werkzeug);
       fall.st.fertig = true; speichern();
       abschluss(def, neu);
+      if (def.fest && window.DarlingsGemeinsam) window.DarlingsGemeinsam.festEnde(def.fest);   // «Das grosse Fest» (js/darlings-gemeinsam.js)
     });
   }
   function abschluss(def, neu) {
@@ -1436,7 +1438,7 @@
   else if (opt("akademie") === "1") zeigeAkademie();
   else if (akte === "1") { save.offen["001"] = true; oeffneMuseum("akte"); }
   else if (akte) {
-    var def = N.faelle.filter(function (f) { return Number(f.id) === Number(akte); })[0];
+    var def = N.faelle.filter(function (f) { return f.id === akte || Number(f.id) === Number(akte); })[0];   // also ?akte=FEST
     if (def) {
       if (AUTO && opt("abschnitt") === null) { delete save.faelle[def.id]; }
       (def.vorWerkzeuge || []).forEach(function (w) { if (!hat(w)) save.werkzeuge.push(w); });

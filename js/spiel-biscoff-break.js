@@ -85,7 +85,7 @@
   var LV = BB.LEVELS;
   var TUNED = window.BB_TUNED || {};
   function optOf(id) { return TUNED[id] ? TUNED[id].opt : 0; }
-  function unlocked(i) { return ALLE || i === 0 || (save.stars[LV[i - 1].id] || 0) > 0; }
+  function unlocked(i) { return ALLE || i === 0 || (save.stars[LV[i - 1].id] || 0) > 0 || (!!LV[i].fest && (save.stars[LV[0].id] || 0) > 0); }   // «Das grosse Fest» (js/fest-biscoff-break.js) opens after the first level
   function worldOf(n) { for (var i = 0; i < BB.WORLDS.length; i++) if (BB.WORLDS[i].id === n) return BB.WORLDS[i]; return BB.WORLDS[0]; }
 
   /* ---------- sound ---------- */
@@ -326,6 +326,7 @@
     $("fertig-weiter").hidden = levelIndex >= LV.length - 1;
     $("fertig-ende").hidden = levelIndex < LV.length - 1;
     showLayer("fertig");
+    if (raw.fest && window.DarlingsGemeinsam) window.DarlingsGemeinsam.festEnde("bb", function () { showLayer("fertig"); });
     if (AUTO) window.setTimeout(function () { if (levelIndex < LV.length - 1 && !$("fertig").hidden) nextLevel(); }, 1400);
   }
   function nextLevel() {
