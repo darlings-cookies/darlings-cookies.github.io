@@ -564,7 +564,7 @@
       if (at && at.ort === ort) list.push({ id: id, wer: id, x: at.x, y: at.y, b: at.b || 0, sitz: at.sitz, theke: at.theke, bild: at.bild, tanzt: at.tanzt, rede: at.rede, neu: !!at.neu });
     });
     G.dinge(S.k, S.f, hat).forEach(function (d) {
-      if (d.ort === ort) list.push({ id: d.id, x: d.x, y: d.y, name: d.name, rede: d.rede, neu: !!d.neu });
+      if (d.ort === ort) list.push({ id: d.id, x: d.x, y: d.y, name: d.name, rede: d.rede, neu: !!d.neu, bild: d.bild });
     });
     return list;
   }
