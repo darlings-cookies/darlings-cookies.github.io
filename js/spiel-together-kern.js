@@ -84,7 +84,7 @@
     gs: { id: "golden-standard", name: "Gold Standard", farbe: "#F2B632", strip: "spiel/sh/golden-standard-figur.webp", fw: 278,
       kopf: "spiel/sh/golden-standard-kopf.webp", kw: 257,
       fm: { froh: 0, spricht: 1, lacht: 2, traurig: 3, denkt: 3 }, km: { froh: 0, lacht: 1, traurig: 2, denkt: 3, spricht: 0 },
-      aktion: "spiel/gs/gs-notiz.webp", kann: "organisiert und verteilt Aufgaben", stark: "plant alles", faehig: "organisieren",
+      aktion: "spiel/gs/gs-zeigt.webp", kann: "organisiert und verteilt Aufgaben", stark: "plant alles", faehig: "organisieren",
       gabe: "Organisieren" },
     dv: { id: "dough-vinci", name: "Dough Vinci", farbe: "#8FA24B", strip: "spiel/sh/dough-vinci-figur.webp", fw: 266,
       kopf: "spiel/sh/dough-vinci-kopf.webp", kw: 248,
@@ -99,12 +99,12 @@
     bb: { id: "biscoff-break", name: "Biscoff Break", farbe: "#D9903A", strip: "spiel/sh/biscoff-break-figur.webp", fw: 286,
       kopf: "spiel/sh/biscoff-break-kopf.webp", kw: 286,
       fm: { froh: 0, spricht: 1, lacht: 2, traurig: 3, denkt: 3 }, km: { froh: 0, lacht: 1, denkt: 2, traurig: 3, spricht: 0 },
-      aktion: "spiel/bb/biscoff-schraubt.webp", kann: "baut aus allem eine Erfindung", stark: "baut und tüftelt", faehig: "erfinden",
+      aktion: "spiel/bb/biscoff-kurbelt.webp", kann: "baut aus allem eine Erfindung", stark: "baut und tüftelt", faehig: "erfinden",
       gabe: "Erfinden" },
     sh: { id: "the-sweetheart", name: "Sweetheart", farbe: "#F28A3C",
       posen: { froh: "spiel/sh/steht.webp", lacht: "spiel/sh/jubelt.webp", denkt: "spiel/sh/denkt.webp", traurig: "spiel/sh/besorgt.webp",
         spricht: "spiel/sh/spricht.webp", hoert: "spiel/sh/hoert-zu.webp" },
-      aktion: "spiel/sh/hoert-zu.webp", kann: "versteht, was andere fühlen", stark: "hört zu und tröstet", faehig: "verstehen",
+      aktion: "spiel/sh/hoert-zu-bank.webp", kann: "versteht, was andere fühlen", stark: "hört zu und tröstet", faehig: "verstehen",
       gabe: "Verstehen" },
     cc: { id: "charming-churro", name: "Charming Churro", farbe: "#D94B3B", strip: "spiel/sh/charming-churro-figur.webp", fw: 220,
       kopf: "spiel/sh/charming-churro-kopf.webp", kw: 287,
@@ -202,9 +202,11 @@
     if (!TG.ok(img)) return false;
     var k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
     var dw = img.naturalWidth * k, dh = img.naturalHeight * k;
+    var ix = x + (w - dw) / 2, iy = y + (h - dh) * (fy == null ? 0.5 : fy);
     c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
-    c.drawImage(img, x + (w - dw) / 2, y + (h - dh) * (fy == null ? 0.5 : fy), dw, dh);
+    c.drawImage(img, ix, iy, dw, dh);
     c.restore();
+    TG.RB = { x: ix, y: iy, w: dw, h: dh };
     return true;
   };
   TG.contain = function (c, img, x, y, w, h) {
@@ -217,10 +219,67 @@
   /* a painted room filling the picture; evening and night are colour layers (no filters: Safari) */
   TG.raum = function (c, pfad, licht, fy) {
     var img = TG.bild(pfad);
-    if (!TG.cover(c, img, 0, 0, V.w, V.h, fy == null ? 0.6 : fy)) { c.fillStyle = "#5A3324"; c.fillRect(0, 0, V.w, V.h); }
+    if (!TG.cover(c, img, 0, 0, V.w, V.h, fy == null ? 0.6 : fy)) { c.fillStyle = "#5A3324"; c.fillRect(0, 0, V.w, V.h); TG.RB = null; }
+    else if (TG.SCHADEN[pfad] && !TG.heil) TG.SCHADEN[pfad](c);
     TG.licht(c, licht);
   };
+  /* a point of the room picture (0 to 1 across the painting) on the screen */
+  TG.bildPunkt = function (fx, fy) {
+    var r = TG.RB || { x: 0, y: 0, w: V.w, h: V.h };
+    return { x: r.x + fx * r.w, y: r.y + fy * r.h, s: r.w / 1448 };
+  };
+
+  /* storm damage, painted over a room until the place is saved */
+  TG.heil = false;
+  TG.SCHADEN = {
+    // the footbridge: a barrier with a sign across the bridge, two planks gone
+    "spiel/sh/ort-steg-fluss.webp": function (c) {
+      var s = TG.bildPunkt(0, 0).s;
+      c.save();
+      c.lineJoin = "round";
+      // two planks the storm tore off, floating in the stream
+      [[0.635, 0.635, 0.35], [0.8, 0.915, -0.25]].forEach(function (l) {
+        var p = TG.bildPunkt(l[0], l[1]);
+        c.save(); c.translate(p.x, p.y); c.rotate(l[2]);
+        c.fillStyle = "rgba(20,60,90,0.35)"; TG.rr(c, -62 * s, -4 * s, 124 * s, 26 * s, 8 * s); c.fill();
+        c.fillStyle = "#B5743A"; TG.rr(c, -60 * s, -12 * s, 120 * s, 24 * s, 5 * s); c.fill();
+        c.lineWidth = 3 * s; c.strokeStyle = TG.INK; c.stroke();
+        c.strokeStyle = "rgba(58,29,18,0.5)"; c.lineWidth = 2 * s;
+        c.beginPath(); c.moveTo(-48 * s, -3 * s); c.lineTo(30 * s, -3 * s); c.moveTo(-30 * s, 4 * s); c.lineTo(46 * s, 4 * s); c.stroke();
+        c.restore();
+      });
+      // a striped barrier in front of the bridge, with a sign on top
+      var e = TG.bildPunkt(0.405, 0.635), bw = 170 * s, bh = 30 * s, by = e.y - 70 * s;
+      c.fillStyle = "#FFFFFF"; c.strokeStyle = TG.INK; c.lineWidth = 3 * s;
+      [-1, 1].forEach(function (d) {
+        c.beginPath(); c.moveTo(e.x + d * bw * 0.36, by + bh); c.lineTo(e.x + d * bw * 0.44, e.y); c.lineTo(e.x + d * bw * 0.36 + d * 8 * s, e.y); c.lineTo(e.x + d * bw * 0.3, by + bh); c.closePath();
+        c.fillStyle = "#8A5A3A"; c.fill(); c.stroke();
+      });
+      c.save();
+      TG.rr(c, e.x - bw / 2, by, bw, bh, 5 * s); c.fillStyle = "#FFFFFF"; c.fill(); c.clip();
+      c.strokeStyle = "#E34B5A"; c.lineWidth = 14 * s;
+      for (var k = -2; k < 10; k++) { var xx = e.x - bw / 2 + k * 30 * s; c.beginPath(); c.moveTo(xx, by + bh + 4 * s); c.lineTo(xx + 34 * s, by - 4 * s); c.stroke(); }
+      c.restore();
+      TG.rr(c, e.x - bw / 2, by, bw, bh, 5 * s); c.lineWidth = 3 * s; c.strokeStyle = TG.INK; c.stroke();
+      var sw = 150 * s, sh = 42 * s, sy = by - sh - 6 * s;
+      c.fillStyle = TG.INK; c.fillRect(e.x - 3 * s, sy + sh, 6 * s, 8 * s);
+      TG.karte(c, e.x - sw / 2, sy, sw, sh, { fill: "#FFE14A", r: 9 * s, lw: 3 * s, schatten: false });
+      TG.txt(c, "Gesperrt!", e.x, sy + 7 * s, 25 * s, TG.INK, "center", true);
+      c.restore();
+    }
+  };
+
+  /* how many lanterns already shine at the Lichterabend (0 to 6) */
+  TG.lampen = 0;
   TG.licht = function (c, licht) {
+    if (licht === "fest") {
+      // the night Festplatz: dark while the lights are out, brighter with every step
+      var dunkel = 0.7 * (1 - Math.min(6, TG.lampen) / 6);
+      if (dunkel > 0.01) {
+        c.fillStyle = "rgba(10,10,36," + dunkel + ")"; c.fillRect(0, 0, V.w, V.h);
+      }
+      return;
+    }
     if (licht === "abend") {
       c.fillStyle = "rgba(255,140,60,0.16)"; c.fillRect(0, 0, V.w, V.h);
       var g = c.createLinearGradient(0, 0, 0, V.h); g.addColorStop(0, "rgba(40,20,60,0.38)"); g.addColorStop(1, "rgba(40,20,60,0.12)");

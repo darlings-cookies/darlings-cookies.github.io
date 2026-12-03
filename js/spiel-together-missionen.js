@@ -19,7 +19,7 @@
   TG.MISSIONEN = [
     /* ---------------------------------------------------------------- 1 */
     {
-      id: "steg", titel: "Der kaputte Steg", ort: "An der Limmat", raum: "spiel/sh/ort-promenade.webp", karte: [141, 337],
+      id: "steg", titel: "Der kaputte Steg", ort: "An der Limmat", raum: "spiel/sh/ort-steg-fluss.webp", karte: [141, 337],
       problem: "Der Sturm hat Bretter aus dem kleinen Holzsteg über die Limmat gerissen. Ohne Steg kommt heute niemand vom Markt zum Festplatz.",
       wege: {
         gs: {
@@ -53,12 +53,14 @@
           kurz: "findet einen vergessenen Uferweg mit Trittsteinen.",
           cfg: {
             intro: "Leuchte mit der Lampe herum (Pfeiltasten). Wo es glitzert, liegt eine Spur. Drück dort die Leertaste.",
+            bild: true,     // the spots sit on the painting: bench, path, bridge pier, stepping stones
             spuren: [
-              { x: 0.18, y: 0.78, ding: "fuss", t: "Nasse Fussspuren. Jemand ist hier über Steine gegangen. Aber wo?" },
-              { x: 0.58, y: 0.46, ding: "zettel", t: "Ein alter Stadtplan: «Uferweg mit Trittsteinen, unter der Brücke.»" },
-              { x: 0.86, y: 0.72, ding: "schluessel", t: "Ein rostiger Schlüssel. Er passt sicher zu einem Tor am Ufer." }
+              { x: 0.23, y: 0.84, ding: "fuss", t: "Nasse Fussspuren. Jemand ist hier über Steine gegangen. Aber wo?" },
+              { x: 0.17, y: 0.63, ding: "zettel", t: "Ein alter Stadtplan auf der Bank: «Uferweg mit Trittsteinen, gleich neben dem Steg.»" },
+              { x: 0.48, y: 0.64, ding: "feder", t: "Eine weisse Schwanenfeder am Brückenpfeiler. Die Schwäne wissen, wo das Wasser seicht ist." }
             ],
-            ziel: { x: 0.36, y: 0.9, ding: "tor", t: "Da ist es: ein kleines Tor zum vergessenen Uferweg!" },
+            zielHinweis: "Das war die letzte Spur! Sie führt zum Wasser, zu dem goldenen Leuchten. Geh hin und drück die Leertaste.",
+            ziel: { x: 0.655, y: 0.765, ding: null, t: "Da sind sie: alte Trittsteine im Bach! Das ist der vergessene Uferweg." },
             ende: "Choc Noir hat den vergessenen Uferweg entdeckt. Über die Trittsteine kommen alle trockenen Fusses ans andere Ufer."
           }
         },
@@ -162,7 +164,10 @@
               { x: 0.7, y: 0.82, ding: "fuss", t: "Winzige Pfotenspuren im Mehl. Sie führen nach hinten." },
               { x: 0.83, y: 0.36, ding: "zettel", t: "Ein Zettel an der Tür: «Keller. Sicherungskasten.»" }
             ],
-            ziel: { x: 0.5, y: 0.55, ding: "schalter", t: "Der Sicherungskasten! Ein Schalter ist heruntergesprungen. Klick, und das Licht geht an." },
+            // the last step happens down in the cellar, in the dark
+            zielRaum: "spiel/gs/ort-keller.webp",
+            zielHinweis: "Das war die letzte Spur! Ab in den dunklen Keller. Leuchte zum Sicherungskasten und drück die Leertaste.",
+            ziel: { bild: true, x: 0.737, y: 0.373, ding: null, t: "Der Sicherungskasten! Ein Schalter ist heruntergesprungen. Klick, und das Licht geht an." },
             ende: "Choc Noir hat den Sicherungskasten gefunden. Ein Klick, und der Ofen heizt wieder. Die kleine Maus bekommt ein Stück Käse und ein neues Zuhause."
           }
         },
@@ -540,7 +545,7 @@
 
   /* ---------------------------------------------------------------- the finale */
   TG.FINALE = {
-    id: "lichterabend", titel: "Der Lichterabend", ort: "Auf dem Festplatz", raum: "spiel/cn/ort-festplatz.webp", licht: "nacht", karte: [517, 815],
+    id: "lichterabend", titel: "Der Lichterabend", ort: "Auf dem Festplatz", raum: "spiel/cn/ort-festplatz-nacht.webp", licht: "fest", karte: [517, 815],
     problem: "Es wird dunkel. Gleich beginnt der Lichterabend. Aber der Sturm hat die Lichterketten heruntergerissen, und niemand weiss, wo die Laternen sind. Diesmal braucht es alle sechs.",
     schritte: [
       { wer: "cn", ruf: "Zuerst: Wo sind die Laternen? Das ist ein Fall für Choc Noir.",

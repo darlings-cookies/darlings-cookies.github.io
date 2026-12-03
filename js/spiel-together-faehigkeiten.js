@@ -47,7 +47,12 @@
     var w = Math.min(P.w - 24, 760), size = V.hoch ? 24 : 22;
     var figH = V.hoch ? 190 : 210;
     var nebeneinander = !V.hoch;
-    var textW = nebeneinander ? w - 60 - figH * 0.85 : w - 40;
+    // the DARLING «doing it»: their own action picture, or the cheering figure
+    var akt = TG.FIG[wer].aktion ? TG.bild(TG.FIG[wer].aktion) : null, ratio = 0.85;
+    if (TG.ok(akt)) ratio = akt.naturalWidth / akt.naturalHeight; else akt = null;
+    var figW = Math.min(figH * ratio, nebeneinander ? figH * 1.2 : w - 60), poseH = figW / ratio;
+    if (!akt) figW = figH * 0.85;
+    var textW = nebeneinander ? w - 60 - figW : w - 40;
     var th = TG.wrapHoehe(c, g.text, textW, size);
     var h = (nebeneinander ? Math.max(th + 86, figH + 30) : th + 86 + figH) + 70;
     var x = P.x + (P.w - w) / 2, y = Math.max(10, P.y + (P.h - h) / 2);
@@ -56,10 +61,12 @@
     TG.karte(c, x, y, w, h, { fill: "#FFF0C2", r: 26 });
     TG.titel(c, "Geschafft!", x + w / 2, y + 14, V.hoch ? 44 : 40, TG.GOLD);
     if (nebeneinander) {
-      TG.figur(c, wer, "lacht", x + 30 + figH * 0.42, y + 80 + figH, figH);
-      TG.wrap(c, g.text, x + 50 + figH * 0.85, y + 84, textW, size, TG.INK, "left");
+      if (akt) TG.pose(c, TG.FIG[wer].aktion, x + 30 + figW / 2, y + 80 + figH - (figH - poseH) / 2, poseH);
+      else TG.figur(c, wer, "lacht", x + 30 + figH * 0.42, y + 80 + figH, figH);
+      TG.wrap(c, g.text, x + 50 + figW, y + 84, textW, size, TG.INK, "left");
     } else {
-      TG.figur(c, wer, "lacht", x + w / 2, y + 70 + figH, figH);
+      if (akt) TG.pose(c, TG.FIG[wer].aktion, x + w / 2, y + 70 + figH, Math.min(figH, poseH));
+      else TG.figur(c, wer, "lacht", x + w / 2, y + 70 + figH, figH);
       TG.wrap(c, g.text, x + 20, y + 84 + figH, textW, size, TG.INK, "left");
     }
     c.restore();
@@ -100,19 +107,22 @@
     function lay() {
       var P = V.P, n = helfer.length;
       var top = oben + 12, bottom = P.y + P.h - 8;
-      var d = clamp(Math.min((P.w - 20) / n - 34, (bottom - top) * 0.3), 70, 128);
+      // on a wide screen Gold Standard himself stands on the left and points
+      var seite = (!V.hoch && P.w > 820) ? Math.min(250, P.w * 0.22) : 0;
+      var x0 = P.x + seite, bw = P.w - seite;
+      var d = clamp(Math.min((bw - 20) / n - 34, (bottom - top) * 0.3), 70, 128);
       var labelH = V.hoch ? 78 : 66;
       var hy = bottom - labelH - d / 2;
-      var xs = []; for (var j = 0; j < n; j++) xs.push(P.x + P.w * (j + 0.5) / n);
-      var cardW = Math.min(420, P.w - 30), cardH = V.hoch ? 158 : 134;
+      var xs = []; for (var j = 0; j < n; j++) xs.push(x0 + bw * (j + 0.5) / n);
+      var cardW = Math.min(420, bw - 30), cardH = V.hoch ? 158 : 134;
       var frei = hy - d / 2 - 34 - top - cardH;
       var cardY = top + Math.max(0, frei * 0.35);
-      return { xs: xs, hy: hy, d: d, cardW: cardW, cardH: cardH, cardY: cardY };
+      return { xs: xs, hy: hy, d: d, cardW: cardW, cardH: cardH, cardY: cardY, seite: seite, x0: x0, bw: bw, bottom: bottom, top: top };
     }
     function kartenX(L, f) {
       var a = Math.floor(f), b = Math.min(L.xs.length - 1, a + 1), t = f - a;
-      var x = L.xs[a] + (L.xs[b] - L.xs[a]) * t, P = V.P;
-      return clamp(x, P.x + L.cardW / 2 + 6, P.x + P.w - L.cardW / 2 - 6);
+      var x = L.xs[a] + (L.xs[b] - L.xs[a]) * t;
+      return clamp(x, L.x0 + L.cardW / 2 + 6, L.x0 + L.bw - L.cardW / 2 - 6);
     }
 
     s.info = function () { return { aufgabe: i, von: auf.length, pos: pos, fertig: !!s.geschafft }; };
@@ -157,6 +167,17 @@
       TG.raum(c, info.raum, info.licht);
       TG.schleier(c, 0.28);
       var L = lay();
+      // Gold Standard with his clipboard, pointing at the task (a little hop when a task flies off)
+      if (L.seite && !s.geschafft) {
+        var gh = Math.min(L.seite * 1.05, L.bottom - L.top - 10, 300);
+        var hopp = fliegt && fliegt.ok ? Math.sin(Math.min(1, fliegt.t / 0.45) * Math.PI) * 14 : 0;
+        TG.pose(c, "spiel/gs/gs-zeigt.webp", V.P.x + L.seite * 0.5, L.bottom - 4 - hopp, gh);
+      } else if (V.hoch && !s.geschafft) {
+        // upright: he stands in the free space between the task card and the friends
+        var fy0 = L.cardY + L.cardH + 14, fy1 = L.hy - L.d / 2 - 30, gh2 = Math.min(fy1 - fy0, 230);
+        var hopp2 = fliegt && fliegt.ok ? Math.sin(Math.min(1, fliegt.t / 0.45) * Math.PI) * 10 : 0;
+        if (gh2 > 120) TG.pose(c, "spiel/gs/gs-zeigt.webp", V.P.x + V.P.w * 0.27, fy1 - hopp2, gh2);
+      }
       // the friends
       helfer.forEach(function (wer, j) {
         var x = L.xs[j], f = TG.FIG[wer], an = j === pos && i < auf.length;
@@ -413,9 +434,17 @@
     var s = { name: "spuren", info0: info, tasten: { pfeile: "alle", leer: "Untersuchen" } };
     var gefunden = cfg.spuren.map(function () { return false; });
     var lupe = { x: -1, y: -1 }, hinweis = cfg.intro, oben = 140, phase = "suchen", blitz = 0, autoWarte = 0;
+    var raum = info.raum, wechsel = -1;     // cfg.zielRaum: the last step happens in another room
     function A() { var P = V.P, top = oben + 10; return { x: P.x + 16, y: top, w: P.w - 32, h: Math.max(160, P.y + P.h - top - 14) }; }
     function radius(a) { return clamp(Math.min(a.w, a.h) * 0.2, 70, 125); }
-    function ort(p, a) { return { x: a.x + p.x * a.w, y: a.y + p.y * a.h }; }
+    /* cfg.bild / cfg.ziel.bild: the spot is given on the painting itself (0 to 1), so it sits on the right thing */
+    function ort(p, a) {
+      if (p.bild || cfg.bild) {
+        var b = TG.bildPunkt(p.x, p.y);
+        return { x: clamp(b.x, a.x + 30, a.x + a.w - 30), y: clamp(b.y, a.y + 30, a.y + a.h - 30) };
+      }
+      return { x: a.x + p.x * a.w, y: a.y + p.y * a.h };
+    }
     function alle() { return gefunden.every(function (g) { return g; }); }
     function untersuchen() {
       var a = A(), R = radius(a);
@@ -424,7 +453,10 @@
         cfg.spuren.forEach(function (p, i) { if (gefunden[i]) return; var o = ort(p, a), d = Math.hypot(o.x - lupe.x, o.y - lupe.y); if (d < bd) { bd = d; best = i; } });
         if (best >= 0 && bd < R * 0.75) {
           gefunden[best] = true; blitz = 0.5; hinweis = cfg.spuren[best].t; TG.ton("gut");
-          if (alle()) { phase = "ziel"; hinweis += " " + (cfg.zielHinweis || "Das war die letzte Spur! Sie führt zu dem goldenen Leuchten. Geh hin und drück die Leertaste."); }
+          if (alle()) {
+            phase = "ziel"; hinweis += " " + (cfg.zielHinweis || "Das war die letzte Spur! Sie führt zu dem goldenen Leuchten. Geh hin und drück die Leertaste.");
+            if (cfg.zielRaum) wechsel = 0;
+          }
         } else { hinweis = "Hier ist nichts. Such dort, wo es glitzert."; TG.ton("tick"); }
       } else if (phase === "ziel") {
         var z = ort(cfg.ziel, a);
@@ -435,12 +467,19 @@
     s.info = function () { return { gefunden: gefunden.filter(Boolean).length, von: gefunden.length, phase: phase, fertig: !!s.geschafft }; };
     s.key = function (k, down, wieder) {
       if (geschafftKey(s, k, down)) return;
-      if (down && !wieder && k === "s" && phase !== "fertig") untersuchen();
+      if (down && !wieder && k === "s" && phase !== "fertig" && wechsel < 0) untersuchen();
     };
     s.update = function (dt) {
       geschafftUpdate(s, dt);
       var a = A();
       if (lupe.x < 0) { lupe.x = a.x + a.w / 2; lupe.y = a.y + a.h / 2; }
+      if (wechsel >= 0) {
+        // fade to the other room; the lamp starts again in the middle
+        wechsel += dt;
+        if (wechsel >= 0.45 && raum !== cfg.zielRaum) { raum = cfg.zielRaum; lupe.x = a.x + a.w / 2; lupe.y = a.y + a.h / 2; }
+        if (wechsel >= 0.9) wechsel = -1;
+        return;
+      }
       if (phase !== "fertig") bewegen(lupe, dt, 330);
       lupe.x = clamp(lupe.x, a.x, a.x + a.w); lupe.y = clamp(lupe.y, a.y, a.y + a.h);
       if (blitz > 0) blitz -= dt;
@@ -456,7 +495,8 @@
       if (steuern(lupe.x, lupe.y, ziel.x, ziel.y, 8)) { loslassen(); autoWarte -= dt; if (autoWarte <= 0) { TG.drueck("s"); autoWarte = 0.3; } }
     };
     s.draw = function (c, now) {
-      TG.raum(c, info.raum, info.licht);
+      var drinnen = raum !== info.raum;     // already in the other room
+      TG.raum(c, raum, drinnen ? (cfg.zielLicht || "") : info.licht);
       var a = A(), R = radius(a);
       if (lupe.x < 0) { lupe.x = a.x + a.w / 2; lupe.y = a.y + a.h / 2; }
       var licht = phase === "fertig" ? Math.max(0, blitz) : 1;
@@ -465,7 +505,7 @@
       g.addColorStop(0, "rgba(12,8,26,0)"); g.addColorStop(1, "rgba(12,8,26," + (0.86 * licht) + ")");
       c.fillStyle = g; c.fillRect(0, 0, V.w, V.h);
       // a faint glitter where a clue lies
-      cfg.spuren.forEach(function (p, i) {
+      if (!drinnen) cfg.spuren.forEach(function (p, i) {
         var o = ort(p, a);
         if (gefunden[i]) {
           c.save(); c.globalAlpha = 0.95;
@@ -481,18 +521,19 @@
           c.restore();
         }
       });
-      if (phase !== "suchen") {
+      if (phase !== "suchen" && wechsel < 0) {
         var z = ort(cfg.ziel, a), pul = 1 + Math.sin(now * 5) * 0.12;
         c.save(); c.globalAlpha = 0.85;
         var gg = c.createRadialGradient(z.x, z.y, 4, z.x, z.y, 70 * pul); gg.addColorStop(0, "rgba(255,225,74,0.95)"); gg.addColorStop(1, "rgba(255,225,74,0)");
         c.fillStyle = gg; c.beginPath(); c.arc(z.x, z.y, 70 * pul, 0, Math.PI * 2); c.fill(); c.restore();
-        TG.ding(c, cfg.ziel.ding, z.x, z.y, 56);
+        if (cfg.ziel.ding) TG.ding(c, cfg.ziel.ding, z.x, z.y, 56);
       }
       // the lamp's ring
-      if (phase !== "fertig") {
+      if (phase !== "fertig" && wechsel < 0) {
         c.lineWidth = 5; c.strokeStyle = "rgba(255,225,140,0.85)"; c.beginPath(); c.arc(lupe.x, lupe.y, R * 0.78, 0, Math.PI * 2); c.stroke();
         c.lineWidth = 2; c.strokeStyle = TG.INK; c.stroke();
       }
+      if (wechsel >= 0) { c.fillStyle = "rgba(12,8,26," + Math.max(0, 1 - Math.abs(wechsel - 0.45) / 0.45) + ")"; c.fillRect(0, 0, V.w, V.h); }
       if (!V.hoch && V.P.w > 700) TG.pose(c, "spiel/dv/cn-lampe.webp", V.P.x + 90, V.P.y + V.P.h - 6, 170);
       // progress chips
       var tit = "Spuren " + gefunden.filter(Boolean).length + " von " + gefunden.length;
@@ -636,8 +677,26 @@
         // the finished machine with the three parts
         var mH = Math.min(mh + (L.shelfY - L.mBot) + (P.y + P.h - L.shelfY) * 0.55, V.hoch ? 420 : 380);
         var my = L.mTop + 10, mcx = cx + shake;
-        var bild = TG.bild("spiel/bb/maschine.webp");
-        if (TG.ok(bild)) { var mw = mH * bild.naturalWidth / bild.naturalHeight; c.drawImage(bild, mcx - mw / 2, my, mw, mH); }
+        mH = Math.max(120, Math.min(mH, P.y + P.h - 60 - 46 - my));   // the name card stays above the crank bar
+        if (V.hoch) my += Math.max(0, (P.y + P.h - 60 - 46 - my - mH) * 0.45);   // upright: the machine in the middle, not at the top
+        var bild = TG.bild("spiel/bb/maschine.webp"), mw = mH;
+        if (TG.ok(bild)) mw = mH * bild.naturalWidth / bild.naturalHeight;
+        // Biscoff at the crank, left of the machine (he rocks with every turn)
+        var kb = TG.bild("spiel/bb/biscoff-kurbelt.webp");
+        var kh = 0, kw = 0, kx = 0;
+        if (TG.ok(kb)) {
+          kh = V.hoch ? Math.min(mH * 0.5, 210) : Math.min(mH * 0.72, 280); kw = kh * kb.naturalWidth / kb.naturalHeight;
+          var platz = (mcx - mw / 2) - P.x;
+          if (!V.hoch && platz < kw * 0.85) { mcx += (kw * 0.85 - platz) * 0.6; }
+          kx = V.hoch ? Math.max(P.x + kw / 2 + 4, mcx - mw / 2 - kw * 0.1) : mcx - mw / 2 - kw * 0.42;
+        }
+        if (TG.ok(bild)) c.drawImage(bild, mcx - mw / 2, my, mw, mH);
+        if (kh) {
+          var ruck = phase === "kurbeln" ? Math.sin(kurbel * 40) * 0.04 : Math.sin(laufT * 18) * 0.03;
+          c.save(); c.translate(kx, my + mH); c.rotate(ruck);
+          c.drawImage(kb, -kw / 2, -kh, kw, kh);
+          c.restore();
+        }
         slots.forEach(function (i, j) {
           var an = (j - 1) * 0.9 + (phase === "laeuft" ? laufT * 3 : 0);
           TG.karte(c, mcx + Math.sin(an) * mH * 0.52 - 40, my + mH * 0.45 - Math.cos(an) * mH * 0.38 - 40, 80, 80, { r: 40, fill: "#FFFFFF", lw: 3 });

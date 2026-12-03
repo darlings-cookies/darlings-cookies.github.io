@@ -25,25 +25,14 @@
   function alleWege() { return TG.MISSIONEN.reduce(function (n, m) { return n + anzahlWege(m.id); }, 0); }
   function merke(id, wer) { if (!TG.save.wege[id]) TG.save.wege[id] = {}; TG.save.wege[id][wer] = true; TG.speichern(); }
 
-  /* the six light strings over the Festplatz */
-  function lichter(c, an, now) {
-    for (var i = 0; i < 6; i++) {
-      var y0 = 30 + (i % 3) * 34, x0 = -20 + (i < 3 ? 0 : V.w * 0.5), x1 = x0 + V.w * 0.55, durch = 38;
-      c.strokeStyle = "rgba(30,15,10,0.85)"; c.lineWidth = 2.5;
-      c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2, y0 + durch * 2, x1, y0); c.stroke();
-      for (var j = 1; j < 12; j++) {
-        var t = j / 12, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * (x0 + x1) / 2 + t * t * x1;
-        var y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + durch * 2) + t * t * y0 + 8;
-        var farbe = ["#FFE14A", "#FF9AB8", "#9AE6FF", "#B6F08A", "#FFB45A"][(i + j) % 5];
-        if (i < an) {
-          var g = c.createRadialGradient(x, y, 1, x, y, 22);
-          g.addColorStop(0, "rgba(255,240,180,0.75)"); g.addColorStop(1, "rgba(255,240,180,0)");
-          c.fillStyle = g; c.beginPath(); c.arc(x, y, 22, 0, Math.PI * 2); c.fill();
-          c.fillStyle = farbe;
-        } else c.fillStyle = "rgba(120,110,100,0.9)";
-        c.beginPath(); c.arc(x, y, 6 + (i < an ? Math.sin(now * 3 + j) * 0.8 : 0), 0, Math.PI * 2); c.fill();
-        c.lineWidth = 1.5; c.strokeStyle = "rgba(30,15,10,0.8)"; c.stroke();
-      }
+  /* little golden sparks rising over the lit Festplatz */
+  function funken(c, now) {
+    for (var i = 0; i < 26; i++) {
+      var t = (now * 0.12 + i * 0.137) % 1, x = (i * 173.3) % V.w + Math.sin(now + i) * 14, y = V.h * (1 - t);
+      c.save(); c.globalAlpha = Math.sin(t * Math.PI) * 0.8;
+      c.fillStyle = ["#FFE14A", "#FFB45A", "#FF9AB8", "#9AE6FF"][i % 4];
+      c.beginPath(); c.arc(x, y, 3 + (i % 3), 0, Math.PI * 2); c.fill();
+      c.restore();
     }
   }
 
@@ -78,8 +67,8 @@
       if (k === "s") { TG.ton("wahl"); p[sel].f(); }
     };
     s.draw = function (c, now) {
-      TG.raum(c, "spiel/cn/ort-festplatz.webp", "abend", 0.55);
-      TG.schleier(c, 0.15);
+      TG.raum(c, "spiel/cn/ort-festplatz-nacht.webp", "", 0.55);
+      TG.schleier(c, 0.12);
       var P = V.P;
       var gross = V.hoch ? 64 : 70;
       var ty = V.hoch ? 40 : 26;
@@ -366,7 +355,7 @@
         var cx = V.hoch ? P.x + P.w / 2 : P.x + P.w * (n === 1 ? 0.5 : (i ? 0.72 : 0.28));
         var bw = V.hoch ? P.w - 40 : Math.min(n === 1 ? 640 : P.w * 0.42, 640);
         var text = m.wege[k].start, size = V.hoch ? 22 : 21;
-        var bh = TG.wrapHoehe(c, text, bw - 36, size) + 26;
+        var bh = TG.wrapHoehe(c, text, bw - 36, size) + 46;   // name line + text + margin
         var foot, by;
         if (V.hoch && n === 2) { foot = oben + 20 + (i + 1) * ((unten - oben - 20) / 2); figH = Math.min(150, (unten - oben) / 2 - bh - 30); }
         else foot = unten;
@@ -388,6 +377,7 @@
   /* play the way of player nr, then the next player or the results */
   function spiele(m, nr) {
     var k = spieler[nr], weg = m.wege[k];
+    TG.bild(FIG[k].aktion); if (weg.cfg.zielRaum) TG.bild(weg.cfg.zielRaum);
     var info = {
       wer: k, spieler: zwei() ? "Spieler " + (nr + 1) : "", raum: m.raum, licht: m.licht,
       fertig: function () {
@@ -433,7 +423,8 @@
     s.update = function (dt) { t += dt; };
     s.auto = function () { if (t > 0.7) TG.drueck("s"); };
     s.draw = function (c, now) {
-      TG.raum(c, m.raum, m.licht); TG.schleier(c, 0.5);
+      TG.heil = true; TG.raum(c, m.raum, m.licht); TG.heil = false;   // the place is saved: no more damage
+      TG.schleier(c, 0.5);
       var P = V.P;
       var oben = TG.sagBox(c, "Verschiedene Stärken. Gleich wertvolle Lösungen. So hätten die anderen DARLINGS «" + m.titel + "» gelöst:", { titel: "Wege entdeckt: " + anzahlWege(m.id) + " von 6" });
       var cs = (!V.hoch && P.w > 900) ? 2 : 1, rows = 6 / cs;
@@ -470,8 +461,8 @@
     s.update = function (dt) { t += dt; };
     s.auto = function () { if (t > 0.6) TG.drueck("s"); };
     s.draw = function (c, now) {
+      TG.lampen = 0;                      // all lights out
       TG.raum(c, f.raum, f.licht);
-      lichter(c, 0, now);
       var P = V.P;
       TG.sagBox(c, f.problem + (zwei() ? " Ihr wechselt euch ab: Spieler 1 fängt an." : " Du spielst jeden DARLING einmal."), { titel: f.titel });
       reihe(c, "froh", P.y + P.h - 84, Math.min(V.hoch ? 140 : 200, P.w / 4.2), now, false);
@@ -484,6 +475,7 @@
     var nr = i % 2;
     s.info = function () { return { schritt: i }; };
     function los() {
+      TG.bild(FIG[st.wer].aktion);
       TG.go(TG.F[FIG[st.wer].faehig](st.cfg, {
         wer: st.wer, spieler: zwei() ? "Spieler " + (nr + 1) : "", raum: f.raum, licht: f.licht,
         fertig: function () { if (i + 1 < f.schritte.length) TG.go(Schritt(i + 1)); else { TG.save.finale = true; TG.speichern(); TG.go(Ende()); } }
@@ -493,8 +485,8 @@
     s.update = function (dt) { t += dt; };
     s.auto = function () { if (t > 0.6) TG.drueck("s"); };
     s.draw = function (c, now) {
+      TG.lampen = i;                      // one more light with every step
       TG.raum(c, f.raum, f.licht);
-      lichter(c, i, now);
       var P = V.P;
       var wer = zwei() ? "Spieler " + (nr + 1) + " ist dran! " : "";
       var oben = TG.sagBox(c, wer + st.ruf, { titel: "Schritt " + (i + 1) + " von 6 · " + FIG[st.wer].name, wer: st.wer, mood: "froh" });
@@ -510,9 +502,9 @@
     s.update = function (dt) { t += dt; };
     s.auto = function () { if (t > 1.2) TG.drueck("s"); };
     s.draw = function (c, now) {
-      TG.raum(c, TG.FINALE.raum, "nacht");
-      lichter(c, 6, now);
-      c.fillStyle = "rgba(255,200,120,0.12)"; c.fillRect(0, 0, V.w, V.h);
+      TG.lampen = 6;                      // everything shines
+      TG.raum(c, TG.FINALE.raum, TG.FINALE.licht);
+      funken(c, now);
       var P = V.P;
       var oben = TG.sagBox(c, "Der Festplatz leuchtet in allen Farben. Jeder hat auf seine Art geholfen: Gold Standard mit seinem Plan, Dough Vinci mit seinen Farben, Choc Noir mit seiner Spürnase, Biscoff mit seiner verrückten Erfindung, Sweetheart mit seinem offenen Ohr und Charming Churro mit ihrem Takt.", { titel: "Der Lichterabend leuchtet!", size: V.hoch ? 22 : 21 });
       var bodenY = P.y + P.h - 160;
