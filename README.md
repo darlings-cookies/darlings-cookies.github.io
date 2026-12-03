@@ -68,6 +68,26 @@ homepage, in the town and in the pass; all six unlock a thank-you comic.
 `?probe=1` adds test helpers. The homepage shows two entry cards (shop and
 world) and «Weiterspielen».
 
+## DARLINGS Together
+
+`spiele/together.html` (`css/spiel-together.css`, `js/spiel-together*.js`) is
+one adventure for all six introduced DARLINGS: «Nach dem Sturm». Five places
+in town need help before the Lichterabend (Steg, Café, Theater, Museum,
+Bibliothek), and every DARLING can solve every problem in their own way, as a
+small game of its own (`js/spiel-together-faehigkeiten.js`): Gold Standard
+gives tasks to the right friends, Dough Vinci paints a shape until it turns
+real, Choc Noir searches with his lamp, Biscoff builds a machine from three
+parts and cranks it, Sweetheart listens and picks kind words, Charming Churro
+dances on the beat. The texts are in `js/spiel-together-missionen.js`. The
+finale needs all six, one after the other. Two players take turns at one
+keyboard or tablet: both choose a DARLING and each plays their way of the same
+problem. The «Wege-Buch» shows which of the 30 ways were found. Arrow keys
+and space only; on touch the glass buttons and full screen. Saved under
+`darlings-together-v1`. Linked from the homepage (band under the two entry
+cards) and from the World. Test: `?probe=1&mission=steg&wer=gs`,
+`?probe=1&szene=karte|wahl|buch|finale|ende`, `&modus=2`, `&auto=1&tempo=4`
+(plays itself).
+
 ## Mini games
 
 A character can have a mini game: `game: { url, label }` in `js/katalog.js`

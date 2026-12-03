@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DARLINGS Together – DARLINGS Cookies</title>
+<meta name="description" content="Ein Abenteuer für alle DARLINGS: Nach dem Sturm braucht die Stadt Hilfe. Jeder DARLING löst jedes Problem auf seine eigene Art. Allein oder zu zweit.">
+<link rel="icon" type="image/png" href="../images/favicon.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/spiel.css">
+<link rel="stylesheet" href="../css/spiel-tasten.css">
+<link rel="stylesheet" href="../css/spiel-together.css">
+</head>
+<body class="spiel together">
+
+<header class="top">
+  <div class="top__inner">
+    <a class="top__logo" href="../index.html" aria-label="DARLINGS, zurück zur Startseite">
+      <img src="../images/logo.webp" alt="DARLINGS" width="900" height="355">
+    </a>
+    <a class="btn btn--plain spiel__back" href="../welt.html">Zur DARLINGS World</a>
+  </div>
+</header>
+
+<main class="spiel__main together__main">
+  <h1 class="spiel__title" lang="en">DARLINGS Together</h1>
+
+  <div class="together__stage" id="buehne">
+    <canvas id="together" width="1200" height="750" tabindex="0"
+            aria-label="DARLINGS Together. Mit den Pfeiltasten wählst und bewegst du, mit der Leertaste bestätigst du."></canvas>
+    <button class="together__zu" id="tg-zu" type="button" aria-label="Vollbild verlassen" hidden>✕</button>
+  </div>
+
+  <p class="together__hilfe">Gespielt wird mit den <kbd>Pfeiltasten</kbd> und der <kbd>Leertaste</kbd>. Zu zweit wechselt ihr euch an der gleichen Tastatur ab.</p>
+  <div class="together__leiste">
+    <button class="btn btn--plain" id="tg-voll" type="button" hidden>Vollbild mit Tasten</button>
+    <button class="btn btn--plain" id="tg-ton" type="button">Ton aus</button>
+    <a class="btn btn--plain" href="../welt.html">Zur DARLINGS World</a>
+  </div>
+</main>
+
+<script src="../js/spiel-tasten.js"></script>
+<script src="../js/spiel-together-kern.js"></script>
+<script src="../js/spiel-together-faehigkeiten.js"></script>
+<script src="../js/spiel-together-missionen.js"></script>
+<script src="../js/spiel-together.js"></script>
+</body>
+</html>
