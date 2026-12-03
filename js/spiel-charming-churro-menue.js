@@ -324,7 +324,7 @@
   });
   document.addEventListener("keyup", function (event) { if (event.key === " " || event.code === "Space") event.preventDefault(); });
 
-  C.showLayer = showLayer; C.FILL = FILL; C.menuItems = menuItems;
+  C.showLayer = showLayer; C.FILL = FILL; C.menuItems = menuItems; C.playLevel = playLevel;   // playLevel: also for «Das grosse Fest» (js/fest-charming-churro.js)
 
   /* ---------- start ---------- */
   var q = C.query;

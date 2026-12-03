@@ -843,7 +843,7 @@
       } else if (openC.length) o.hint = "Noch " + openC.length + " Boxen für den Korb: " + openC.map(function (l) { return codeName(l.code); }).join("; ") + ".";
       else o.hint = "Der Korb ist voll!";
     } else if (st.kind === "spill") {
-      F(st.prints ? "Farbspuren aufwischen" : "Pfütze aufwischen", function () {
+      F(st.konfetti ? "Konfetti zusammenfegen" : st.prints ? "Farbspuren aufwischen" : "Pfütze aufwischen", function () {
         busyFor("mop", TM.mop, function () {
           i = spills.indexOf(st); if (i !== -1) spills.splice(i, 1);
           stat.helped++; points(30, st.x + 22, st.y, "geholfen"); rep(0.1); sfx("gut"); helperDid();
@@ -861,6 +861,12 @@
     } else if (st.kind === "kiste") {
       if (!c) E("Lieferkiste nehmen", function () { i = spills.indexOf(st); if (i !== -1) spills.splice(i, 1); carry = { t: "kiste" }; sfx("tick"); });
       else o.hint = "Für die Lieferkiste brauchst du freie Hände.";
+    } else if (st.kind === "schatz") {
+      E("Was liegt denn da?", function () {
+        i = spills.indexOf(st); if (i !== -1) spills.splice(i, 1);
+        sfx("gut"); say("Ein Pinsel? Der gehört doch Dough Vinci!");
+        if (window.DarlingsGemeinsam) window.DarlingsGemeinsam.findeSchatz(st.schatz);
+      });
     } else if (st.kind === "schild") {
       o.hint = phase === "play" ? "Das Café ist offen!" : "";
     }
@@ -1650,6 +1656,8 @@
     waveQueue.sort(function (a, b) { return a - b; });
     nextGuest = cfg.wellen ? 18 : 2.5; musicNext = 0;
     planEvents();
+    for (var kf = 0; kf < (cfg.konfetti || 0); kf++) konfettiHaufen();
+    schatzVerstecken();
     var prep = !!(cfg.story && cfg.ch >= 2) || !!opts.traum || !!opts.coop || (cfg.key && /^[bz]/.test(cfg.key));
     phase = prep ? "prep" : "play";
     show(null);
@@ -1659,8 +1667,29 @@
     if (phase === "prep") {
       say("Vorbereitung: Das Café ist noch zu. Bereite in Ruhe vor" + (bakedSorts().length ? " und backe vor" : "") + ". Zum Öffnen: Schild an der Tür (Leertaste).");
       if (cfg.neu) window.setTimeout(function () { if (phase === "prep") say(cfg.neu); }, 3500);
-    } else say(cfg.hints ? "Guten Morgen! Gleich kommen die ersten Gäste. Die gelben Tipps unten helfen dir." : "«" + cfg.name + "»: Das Café ist offen!");
+    } else say(cfg.konfetti ? "Konfetti überall! Lauf zu einem bunten Haufen und drück F zum Fegen. Und vergiss die Gäste nicht." :
+      cfg.hints ? "Guten Morgen! Gleich kommen die ersten Gäste. Die gelben Tipps unten helfen dir." : "«" + cfg.name + "»: Das Café ist offen!");
     canvas.focus({ preventScroll: true });
+  }
+  /* «Das grosse Fest» (js/fest-golden-standard.js): the café is full of confetti.
+     A heap is a kind of puddle: F sweeps it, and it costs reputation if it stays. */
+  function konfettiHaufen() {
+    var a = areas.filter(function (x) { return x.src.tables; })[0] || areas[0], x = 0, y = 0;
+    for (var k = 0; k < 60; k++) {
+      x = a.x0 + 50 + Math.random() * (a.x1 - a.x0 - 100); y = 390 + Math.random() * 170;
+      if (free(x, y) && !spills.some(function (o) { return Math.abs(o.x + o.w / 2 - x) < 70 && Math.abs(o.y + o.h / 2 - y) < 44; })) break;
+    }
+    spills.push({ kind: "spill", konfetti: true, name: "Konfetti", x: x - 24, y: y - 12, w: 48, h: 24, t: T, seed: Math.random() * 40 });
+  }
+  /* Dough Vinci's brush, one of the six treasures (js/darlings-gemeinsam.js): it lies on the
+     café floor in the corner by the wall until somebody finds it. */
+  function schatzVerstecken() {
+    var Gm = window.DarlingsGemeinsam;
+    if (!Gm || Gm.hatSchatz("pinsel") || cfg.tpl !== "cafe" || opts.coop || opts.traum || AUTO) return;
+    var a = areas[0], plaetze = [[a.x0 + 36, 572], [a.x0 + 36, 540], [a.x1 - 36, 572], [a.x0 + 80, 572]];
+    for (var k = 0; k < plaetze.length; k++) {
+      if (free(plaetze[k][0], plaetze[k][1])) { spills.push({ kind: "schatz", schatz: "pinsel", name: "Etwas Buntes", x: plaetze[k][0] - 14, y: plaetze[k][1] - 12, w: 28, h: 24, t: T }); return; }
+    }
   }
   function openCafe() {
     if (phase !== "prep") return;
@@ -2376,6 +2405,16 @@
       } else if (s.kind === "kiste") {
         if (!B.centre(ctx, ding("d-kiste"), cx, cy, 46)) box(s.x, s.y, s.w, s.h, 4, "#C98B4D");
         if (Math.floor(now / 400) % 2) { ctx.fillStyle = "#FFE14A"; star(cx + 22, s.y - 4, 7); }
+      } else if (s.kind === "schatz") {
+        var sb = window.DarlingsGemeinsam ? window.DarlingsGemeinsam.schatzBild(s.schatz) : null;
+        if (sb && sb.complete) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.6); ctx.drawImage(sb, -13, -13, 26, 26); ctx.restore(); }
+        if (Math.floor(now / 650) % 4 === 0) { ctx.fillStyle = "#FFFFFF"; star(cx + 11, cy - 11, 4); }
+      } else if (s.konfetti) {
+        for (i = 0; i < 30; i++) {
+          var r1 = rnd(s.seed + i), r2 = rnd(s.seed + i * 3.3);
+          ctx.save(); ctx.translate(cx + (r1 - 0.5) * 48 * (0.4 + r2 * 0.6), cy + (r2 - 0.5) * 22); ctx.rotate(r1 * 6.3);
+          ctx.fillStyle = ["#E53B6E", "#F2B632", "#3D6FD1", "#3FA64B", "#8E5BD0", "#F07A2E"][i % 6]; ctx.fillRect(-3.5, -2, 7, 4); ctx.restore();
+        }
       } else if (s.prints) {
         ["#E53B2E", "#2F6FDE", "#3FA64B", "#F7C52B"].forEach(function (hex, n) {
           ctx.save(); ctx.translate(cx - 24 + n * 16, cy + (n % 2 ? 5 : -5)); ctx.rotate(n % 2 ? 0.3 : -0.3);

@@ -15,10 +15,10 @@
      staerken()    the nine strengths of the Abenteuerpass
      zuletzt()     the last game opened (or null)
      merkeSpiel(id)  remember that a game is being opened
-     SCHAETZE      the six hidden treasures
+     SCHAETZE      the six treasures, hidden inside the games (js/darlings-gemeinsam.js)
      schatzIcon(id)  an <svg> string for a treasure
-     finde(id)     mark a treasure as found (returns true if it is new)
-     gefunden()    list of found treasure ids
+     gefunden()    list of found treasure ids (found in a game, or earlier in the town)
+     fest()        how far «Das grosse Fest» is (js/darlings-gemeinsam.js)
      toast(text)   a short message at the bottom of the screen
    }
    ===================================================================== */
@@ -144,6 +144,7 @@
     var s = json("darlings-sweetheart-2");
     if (s && typeof s.k === "number") p.sh = Math.max(0, Math.floor(s.k));
     p.dv = doughVinci();
+    p.fest = fest();
     return p;
   }
 
@@ -151,7 +152,7 @@
   function staerken() {
     var p = fortschritt(), w = lesen();
     var oft = Object.keys(w.besuche).some(function (k) { return w.besuche[k] >= 3; });
-    var alle = SCHAETZE.every(function (s) { return w.schaetze[s.id]; });
+    var hat = gefunden(), alle = SCHAETZE.every(function (s) { return hat.indexOf(s.id) !== -1; });
     return [
       { id: "orga", name: "Organisationstalent", wer: "golden-standard", da: p.gs > 0,
         text: "Du behältst den Überblick, auch wenn im Café alles gleichzeitig passiert.", wie: "Schliess eine Schicht in Gold Standards Café ab." },
@@ -167,15 +168,23 @@
         text: "Du traust dich, gesehen zu werden, und hast Freude daran.", wie: "Tanz einen Auftritt mit Charming Churro." },
       { id: "nochmal", name: "Nicht-Aufgeber", wer: "", da: p.cnNochmal || oft,
         text: "Nicht geklappt? Dann eben nochmal. Genau so wird man gut.", wie: "Probier etwas nochmal, auch wenn es beim ersten Mal nicht klappt." },
-      { id: "team", name: "Teamplayer", wer: "", da: p.gsTeam || p.cn007,
+      { id: "team", name: "Teamplayer", wer: "", da: p.gsTeam || p.cn007 || p.fest.wahl.gs === "team",
         text: "Zusammen schafft ihr mehr als jeder allein.", wie: "Arbeite mit einem Team im Café oder hilf Choc Noir und Dough Vinci, zusammenzuarbeiten." },
       { id: "entdecker", name: "Entdecker", wer: "", da: alle,
-        text: "Du schaust überall hin, auch in die kleinsten Ecken.", wie: "Find alle sechs versteckten Schätze auf der Website." }
+        text: "Du schaust überall hin, auch in die kleinsten Ecken.", wie: "Find alle sechs Schätze, die in den Spielen versteckt sind." }
     ];
   }
 
-  /* ---------- the six hidden treasures ---------- */
-  var SCHAETZE = [
+  /* ---------- the six treasures ----------
+     They hide inside the games now, each in another friend's game
+     (js/darlings-gemeinsam.js). Treasures found earlier in the town or on
+     the homepage are kept and still count. */
+  var G = window.DarlingsGemeinsam || null;
+  function fest() {
+    if (G) return G.festStand();
+    return { n: 0, alle: false, fertig: [], wahl: {} };
+  }
+  var SCHAETZE = G ? G.SCHAETZE : [
     { id: "rosette", name: "Golds Rosette", wer: "golden-standard" },
     { id: "tasse", name: "Biscoffs Tasse", wer: "biscoff-break" },
     { id: "lupe", name: "Noirs Lupe", wer: "choc-noir" },
@@ -205,15 +214,9 @@
   function schatzIcon(id) {
     return '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">' + (ICONS[id] || "") + "</svg>";
   }
-  function gefunden() { var w = lesen(); return SCHAETZE.filter(function (s) { return w.schaetze[s.id]; }).map(function (s) { return s.id; }); }
-  function finde(id) {
-    var w = lesen();
-    if (w.schaetze[id]) return false;
-    w.schaetze[id] = true; schreiben(w);
-    var s = SCHAETZE.filter(function (x) { return x.id === id; })[0];
-    var n = gefunden().length;
-    toast("Gefunden: " + (s ? s.name : "ein Schatz") + "! " + (n < SCHAETZE.length ? "Noch " + (SCHAETZE.length - n) + " versteckt." : "Alle sechs! In der Bibliothek der DARLINGS World wartet eine Überraschung."), id);
-    return true;
+  function gefunden() {
+    var w = lesen(), neu = G ? G.gefundenSchatz() : [];
+    return SCHAETZE.filter(function (s) { return w.schaetze[s.id] || neu.indexOf(s.id) !== -1; }).map(function (s) { return s.id; });
   }
 
   /* ---------- a short message ---------- */
@@ -235,6 +238,6 @@
     BASE: BASE, FIGUREN: FIGUREN, figur: function (id) { return NACH_ID[id] || null; },
     lesen: lesen, schreiben: schreiben, fortschritt: fortschritt, staerken: staerken,
     zuletzt: zuletzt, merkeSpiel: merkeSpiel,
-    SCHAETZE: SCHAETZE, schatzIcon: schatzIcon, finde: finde, gefunden: gefunden, toast: toast
+    SCHAETZE: SCHAETZE, schatzIcon: schatzIcon, gefunden: gefunden, fest: fest, toast: toast
   };
 })();

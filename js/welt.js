@@ -8,6 +8,8 @@
    The town shows what the games have saved: lights at the café, solved
    case files at the museum, a painting at the atelier, posters at the
    theatre, a turning gear at the workshop, hearts at the fountain.
+   «Das grosse Fest» (js/darlings-gemeinsam.js) decorates the Festplatz
+   around the fountain, one part of the story at a time.
    World coordinates are the picture's pixels.
    ===================================================================== */
 (function () {
@@ -91,16 +93,8 @@
     GANG[id] = { seite: picture("images/spiel/gs/geht-" + id + ".webp") };
   });
 
-  /* the treasures hidden in the town */
-  var SCHATZORTE = [
-    { id: "lupe", x: 212, y: 640 },        // behind the lamp post by the river
-    { id: "herz", x: 422, y: 818 },        // next to the bench
-    { id: "note", x: 1108, y: 738 }        // by the bushes behind the theatre
-  ];
-  var SCHATZBILD = {};
-  W.SCHAETZE.forEach(function (s) {
-    SCHATZBILD[s.id] = picture("data:image/svg+xml;charset=utf-8," + encodeURIComponent(W.schatzIcon(s.id).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')));
-  });
+  /* The treasures used to hide in the town. Now they hide inside the games,
+     each in another friend's game (js/darlings-gemeinsam.js). */
 
   /* a painting for the atelier (one of the public-domain paintings in Dough Vinci's game) */
   var GEMAELDE = picture("images/spiel/sonnenblumen.webp");
@@ -224,7 +218,6 @@
       if (tuerBei(held.x, held.y) === t) { betrete(t); return; }
       pfad = suche(t.sx, t.sy); ziel = t;
     } else {
-      SCHATZORTE.forEach(function (s) { if (Math.abs(p.x - s.x) < 40 && Math.abs(p.y - s.y) < 40) p = { x: s.x, y: s.y + 12 }; });
       pfad = suche(p.x, p.y); ziel = null;
     }
   });
@@ -238,16 +231,7 @@
     else setzeHinweis(TOUCH ? "Tippe auf ein Haus, und du läufst hin." : "Lauf mit den Pfeiltasten zu einem Haus.");
   }
 
-  /* ---------- treasures ---------- */
-  function schaetzePruefen() {
-    SCHATZORTE.forEach(function (s) {
-      if (welt.schaetze[s.id]) return;
-      if (Math.abs(held.x - s.x) < 34 && Math.abs(held.y - 14 - s.y) < 40) {
-        W.finde(s.id); welt = W.lesen(); funkeln(s.x, s.y);
-        if (W.gefunden().length === W.SCHAETZE.length) setTimeout(function () { tasten = {}; P.ueberraschung(); }, 1200);
-      }
-    });
-  }
+  /* ---------- sparks ---------- */
   var funken = [];
   function funkeln(x, y) { for (var i = 0; i < 14; i++) funken.push({ x: x, y: y, vx: (Math.random() - 0.5) * 220, vy: -Math.random() * 220 - 40, t: 0 }); }
 
@@ -367,13 +351,91 @@
     ctx.bezierCurveTo(x + s, y - s, x + s * 1.6, y, x, y + s);
     ctx.fill(); ctx.stroke();
   }
-  function zeichneSchaetze(now) {
-    SCHATZORTE.forEach(function (s) {
-      if (welt.schaetze[s.id] || !ready(SCHATZBILD[s.id])) return;
-      var g = 30 + Math.sin(now / 400) * 2;
-      ctx.globalAlpha = 0.9; ctx.drawImage(SCHATZBILD[s.id], s.x - g / 2, s.y - g / 2, g, g); ctx.globalAlpha = 1;
-      if (Math.sin(now / 520 + s.x) > 0.92) { ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.beginPath(); ctx.arc(s.x + 10, s.y - 12, 3, 0, Math.PI * 2); ctx.fill(); }
+  /* ---------- «Das grosse Fest» on the Festplatz around the fountain ----------
+     Every part of the story that a child has played adds something:
+     Biscoff's confetti cannon, Charming Churro's notes over the fountain,
+     Choc Noir's solved case file on the bench, Gold Standard's cookie
+     table, Dough Vinci's confetti picture and Sweetheart's garland of
+     hearts. With all six the festival begins: banner, lights, confetti. */
+  var KONFETTI_FARBEN = ["#E53B6E", "#F2B632", "#3D6FD1", "#3FA64B", "#8E5BD0", "#F07A2E"];
+  function zeichneFest(now) {
+    var st = fort.fest; if (!st || !st.n) return;
+    var da = {}; st.fertig.forEach(function (id) { da[id] = true; });
+    var i, t;
+    if (da.sh) {                                     // a garland of hearts over the Festplatz
+      ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(470, 742);
+      ctx.quadraticCurveTo(628, 800, 790, 742); ctx.stroke();
+      for (i = 1; i < 10; i++) { t = i / 10; herz(470 + 320 * t, 742 + 58 * 2 * t * (1 - t) + 8 + Math.sin(now / 500 + i) * 1.5, 7); }
+    }
+    if (da.cc) {                                     // notes float up from the heart of the fountain
+      for (i = 0; i < 4; i++) {
+        t = ((now / 2400) + i / 4) % 1;
+        ctx.globalAlpha = 1 - t; note(628 + Math.sin(i * 1.7 + now / 700) * 40, 735 - t * 110, ["#D94B3B", "#3D6FD1", "#8E5BD0", "#F2B632"][i]); ctx.globalAlpha = 1;
+      }
+    }
+    if (da.cn) {                                     // a solved case file on the bench
+      ctx.save(); ctx.translate(328, 786); ctx.rotate(-0.12);
+      ctx.fillStyle = "#3A1D12"; rund(-26, -16, 52, 32, 4); ctx.fill();
+      ctx.fillStyle = "#C98A4B"; rund(-23, -13, 46, 26, 3); ctx.fill();
+      ctx.fillStyle = "#C8392D"; ctx.font = "700 10px Andika, Verdana, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("GELÖST", 0, 1);
+      ctx.restore();
+    }
+    if (da.gs) {                                     // a table with confetti cookies
+      ctx.fillStyle = "#3A1D12"; ctx.fillRect(716, 970, 5, 26); ctx.fillRect(783, 970, 5, 26);
+      ctx.fillStyle = "#3A1D12"; rund(706, 952, 92, 30, 8); ctx.fill();
+      ctx.fillStyle = "#FFF6E1"; rund(709, 955, 86, 24, 6); ctx.fill();
+      for (i = 0; i < 4; i++) {
+        var kx = 726 + i * 18, ky = 964;
+        ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.arc(kx, ky, 8.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#E7B36A"; ctx.beginPath(); ctx.arc(kx, ky, 6.5, 0, Math.PI * 2); ctx.fill();
+        for (var k = 0; k < 4; k++) { ctx.fillStyle = KONFETTI_FARBEN[(i + k) % 6]; ctx.fillRect(kx - 4 + (k % 2) * 5, ky - 4 + Math.floor(k / 2) * 5, 2.5, 2.5); }
+      }
+    }
+    if (da.dv) {                                     // the confetti picture on its stand
+      ctx.fillStyle = "#3A1D12"; ctx.fillRect(408, 896, 5, 38); ctx.fillRect(466, 896, 5, 38);
+      rund(396, 832, 86, 70, 5); ctx.fill();
+      ctx.fillStyle = "#E2B13C"; rund(399, 835, 80, 64, 4); ctx.fill();
+      ctx.fillStyle = "#FFF6E1"; ctx.fillRect(404, 840, 70, 54);
+      for (i = 0; i < 80; i++) { ctx.fillStyle = KONFETTI_FARBEN[i % 6]; ctx.fillRect(406 + rnd(i) * 64, 842 + rnd(i + 99) * 48, 4, 3); }
+      var mitte = st.wahl.dv;
+      if (mitte === "herz") herz(439, 866, 12);
+      else if (mitte === "kanone") kanone(432, 872, 0.38, now);
+      else { for (i = 0; i < 4; i++) { ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.arc(421 + i * 12, 866, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = KONFETTI_FARBEN[i]; ctx.beginPath(); ctx.arc(421 + i * 12, 866, 3.5, 0, Math.PI * 2); ctx.fill(); } }
+    }
+    if (da.bb) kanone(842, 862, 1, now);            // Biscoff's confetti cannon
+    if (st.alle) {                                    // the festival itself: lights and a banner
+      lichterkette(470, 790, 628, 22, now);
+      plakette(628, 622, "Das grosse Fest!", "#FFE14A");
+    }
+    if (da.bb) {                                      // confetti drifting over the Festplatz
+      var n = st.alle ? 60 : 20;
+      for (i = 0; i < n; i++) {
+        var px = 430 + rnd(i * 3.1) * 420, sp = 22 + rnd(i * 7.7) * 30, py = 690 + ((now / 1000 * sp + rnd(i) * 300) % 300);
+        ctx.save(); ctx.translate(px + Math.sin(now / 600 + i) * 6, py); ctx.rotate(now / 400 + i);
+        ctx.fillStyle = KONFETTI_FARBEN[i % 6]; ctx.fillRect(-3, -2, 6, 4); ctx.restore();
+      }
+    }
+  }
+  function rnd(seed) { var v = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
+  function note(x, y, farbe) {
+    ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x + 6, y - 20); ctx.lineTo(x + 14, y - 16); ctx.stroke();
+    ctx.fillStyle = farbe; ctx.beginPath(); ctx.ellipse(x, y, 7, 5, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  function kanone(x, y, s, now) {                    // a little confetti cannon on two wheels, with its «Lauschohr»
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.save(); ctx.rotate(-0.55 + Math.sin(now / 300) * 0.04);
+    ctx.fillStyle = "#3A1D12"; rund(-8, -16, 64, 32, 10); ctx.fill();
+    ctx.fillStyle = "#4E89C9"; rund(-5, -13, 58, 26, 8); ctx.fill();
+    ctx.fillStyle = "#F2B632"; ctx.fillRect(10, -13, 7, 26); ctx.fillRect(30, -13, 7, 26);
+    ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.ellipse(54, 0, 6, 14, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    [-14, 16].forEach(function (rx) {
+      ctx.fillStyle = "#3A1D12"; ctx.beginPath(); ctx.arc(rx, 14, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#C98A4B"; ctx.beginPath(); ctx.arc(rx, 14, 9, 0, Math.PI * 2); ctx.fill();
     });
+    ctx.fillStyle = "#E7B36A"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(-8, -26, 8, 11, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
   }
 
   function blase(text) {                             // drawn in screen pixels, so it stays readable
@@ -401,7 +463,7 @@
     ctx.setTransform(skala, 0, 0, skala, -kam.x * skala, -kam.y * skala);
     if (ready(STADT)) ctx.drawImage(STADT, 0, 0, KARTE, KARTE);
     zeichneLeben(now);
-    zeichneSchaetze(now);
+    zeichneFest(now);
 
     /* friends and the walker, back to front */
     var leute = FREUNDE.filter(function (f) { return f.id !== avatar; }).map(function (f) { return { y: f.y, f: f }; });
@@ -439,7 +501,6 @@
     }
     held.geht = false;
     if (dx || dy) { held.geht = gehe(dx, dy, dt); if (held.geht) held.schritt += dt * 9; else if (pfad) { pfad = null; ziel = null; } }
-    if (held.geht) schaetzePruefen();
     zeigeHinweis();
     try { zeichne(now); } catch (e) { /* keep walking even if one picture fails */ }
   }

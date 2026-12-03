@@ -324,15 +324,19 @@
     return self;
   };
 
-  /* ---------- the commissions board ---------- */
+  /* ---------- the commissions board ----------
+     The five commissions, plus the «Fest-Auftrag» of «Das grosse Fest» and
+     a hidden treasure (both from js/fest-dough-vinci.js). */
   DV.Auftraege = function () {
-    var LIST = DV.CHALLENGES.filter(function (c) { return c.auftrag; });
+    var LIST = DV.CHALLENGES.filter(function (c) { return c.auftrag; }).concat(DV.FEST ? [DV.FEST] : []);
     var self = { name: "auftraege", title: "Aufträge", sel: 0, buttons: [] };
     self.enter = function () {
       self.buttons = LIST.map(function (c, i) {
-        var offen = DV.kapitelOffen(c.kap);
-        return { x: 40 + (i % 3) * 248, y: 96 + Math.floor(i / 3) * 214, w: 228, h: 198, c: c, off: !offen, text: "", act: function () { if (offen) DV.spiele(c, function () { DV.go(DV.Auftraege()); }); else DV.say("Diesen Auftrag gibt es ab Kapitel " + c.kap + "."); } };
+        var offen = !!c.fest || DV.kapitelOffen(c.kap);
+        return { x: 40 + (i % 3) * 248, y: 96 + Math.floor(i / 3) * 214, w: 228, h: 198, c: c, off: !offen, text: "", act: function () { if (c.fest) c.los(); else if (offen) DV.spiele(c, function () { DV.go(DV.Auftraege()); }); else DV.say("Diesen Auftrag gibt es ab Kapitel " + c.kap + "."); } };
       });
+      var schatz = DV.schatzKnopf ? DV.schatzKnopf() : null;
+      if (schatz) self.buttons.push(schatz);
       zurueckBtn(self.buttons);
       DV.say("Die anderen DARLINGS wünschen sich ein Bild von Dough Vinci. Natürlich malt er es auf seine Art.");
     };
@@ -351,12 +355,15 @@
         c.fillStyle = done ? "#E4F6D6" : b.off ? "#E2D8C8" : "#FFFDF4"; c.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
         if (on) { c.strokeStyle = "#FFE14A"; c.lineWidth = 6; c.strokeRect(-b.w / 2 - 4, -b.h / 2 - 4, b.w + 8, b.h + 8); }
         c.fillStyle = "#E5262B"; c.beginPath(); c.arc(0, -b.h / 2 + 8, 7, 0, Math.PI * 2); c.fill();
-        DV.fit(c, DV.WHO[b.c.auftrag].pic(), -b.w / 2 + 8, -b.h / 2 + 18, 80, 110);
-        DV.text(c, DV.WHO[b.c.auftrag].name, 40, -b.h / 2 + 34, 14, "#8A6A55", true);
-        DV.wrap(c, b.c.titel.replace("Auftrag: ", ""), 40, -b.h / 2 + 52, 130, 15, C.choc, "center", 18);
+        var wer = DV.WHO[b.c.auftrag || b.c.von];
+        if (b.c.fest) { c.fillStyle = "#FFE14A"; DV.rr(c, -b.w / 2 + 6, b.h / 2 - 62, b.w - 12, 24, 8); c.fill(); DV.text(c, "Das grosse Fest", 0, b.h / 2 - 50, 13, C.choc, true); }
+        DV.fit(c, wer.pic(), -b.w / 2 + 8, -b.h / 2 + 18, 80, 110);
+        DV.text(c, wer.name, 40, -b.h / 2 + 34, 14, "#8A6A55", true);
+        DV.wrap(c, b.c.titel.replace("Fest-Auftrag: ", "").replace("Auftrag: ", ""), 40, -b.h / 2 + 52, 130, 15, C.choc, "center", 18);
         DV.text(c, b.off ? "ab Kapitel " + b.c.kap : done ? "✓ erledigt" : "offen", 0, b.h / 2 - 22, 14, done ? "#3FA64B" : "#8A6A55", true);
         c.restore();
       });
+      self.buttons.forEach(function (b, i) { if (b.zeichne) b.zeichne(c, i === self.sel, now); });
       DV.drawButtons(c, self.buttons.slice(-1), self.sel === self.buttons.length - 1 ? 0 : -1, now);
     };
     return self;

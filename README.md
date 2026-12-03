@@ -63,10 +63,47 @@ posters at the theatre, gears at the workshop, hearts at the fountain); it
 only reads the games' saves and keeps its own small record under
 `darlings-welt-v1` (chosen figure, last game, hidden treasures, quiz result).
 In the Bibliothek: «Mein Abenteuerpass» (nine strengths), the quiz «Welcher
-DARLING steckt in dir?» and choosing a figure. Six treasures are hidden on the
-homepage, in the town and in the pass; all six unlock a thank-you comic.
-`?probe=1` adds test helpers. The homepage shows two entry cards (shop and
-world) and «Weiterspielen».
+DARLING steckt in dir?» and choosing a figure. `?probe=1` adds test helpers.
+The homepage shows two entry cards (shop and world) and «Weiterspielen».
+
+### Shared save, «Das grosse Fest» and the treasures
+
+`js/darlings-gemeinsam.js` is loaded by every game page and by `welt.html`.
+It keeps one shared record, `darlings-gemeinsam-v1`, with the parts of the
+festival story that are done (and what the child chose) and the treasures
+found. It also draws the story scenes over any page (arrows, space or a
+tap) and the small celebrations.
+
+**Das grosse Fest – Die Konfetti-Kanone** is one story told from six sides.
+Every game has one part (in its own small file `js/fest-<game>.js`, plus a
+few marked lines in the game itself):
+
+| Part | Game | Where | What it reveals |
+| --- | --- | --- | --- |
+| 1 Die Konfetti-Kanone | Biscoff Break | Welt 8 (opens after level 1-1) | Biscoff builds a cannon with a «Lauschohr»; it goes off on its own |
+| 2 Das hohe C | Charming Churro | start menu «Das grosse Fest» | every time she sings her high C, confetti rains outside |
+| 3 Der Konfettiregen | Choc Noir | Akte FEST in the office | the cannon hears the highest note: Churro set it off, nobody is to blame |
+| 4 Konfetti im Café | Gold Standard | «Mehr Spiele», at the top | he sweeps up (alone or with Sweetheart and Biscoff), sorts the confetti, gives it to Dough Vinci |
+| 5 Das Konfetti-Bild | Dough Vinci | atelier, «Aufträge» | he glues a picture of confetti dots onto the festival wall |
+| 6 Ein Fest für alle | Sweetheart | confetti trail below the Festplatz (from chapter 1) | Sweetheart finds Biscoff, listens, and the cannon goes into the finale on purpose |
+
+Each part ends with a choice. In DARLINGS World the Festplatz around the
+fountain fills up part by part (cannon, notes, case file, cookie table,
+confetti picture, hearts); the Festplatz house and the Bibliothek show
+«Das grosse Fest». With all six the finale plays, and its ending
+(«Das Fest der Gemeinschaft», «Das spektakuläre Fest», «Das ungewöhnliche
+Fest» or «Das kleine, feine Fest») depends on the choices.
+
+**The six treasures** hide inside the games, each in another friend's game:
+Golds Rosette next to the machine in Biscoff's «Welten», Biscoffs Tasse on
+the filing cabinet in Choc Noir's office, Noirs Lupe on the commissions board
+in Dough Vinci's atelier, Vincis Pinsel on the floor of Gold Standard's café
+(classic café shifts), Sweethearts Herz at Charming Churro's feet in her
+start menu, Churros Musiknote in the bushes behind the theatre in
+Sweetheart's town. Arrows and space reach them, a tap works too. The pass
+says in which game the missing ones are; all six unlock the thank-you comic
+in the Bibliothek. Treasures found earlier on the homepage or in the town
+still count.
 
 ## Mini games
 

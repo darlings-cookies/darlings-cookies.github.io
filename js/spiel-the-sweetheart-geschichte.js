@@ -103,7 +103,7 @@
     (kap.dinge || []).concat(DINGE).forEach(function (d) {
       if (d.da && !d.da(f, hat, k)) return;
       out.push({ id: d.id, ort: d.ort, x: d.x, y: d.y, name: typeof d.name === "function" ? d.name(f, hat, k) : d.name,
-                 rede: typeof d.rede === "function" ? d.rede(f, hat, k) : d.rede, neu: d.neu ? !!d.neu(f, hat, k) : false });
+                 rede: typeof d.rede === "function" ? d.rede(f, hat, k) : d.rede, neu: d.neu ? !!d.neu(f, hat, k) : false, bild: d.bild || "" });
     });
     return out;
   }
