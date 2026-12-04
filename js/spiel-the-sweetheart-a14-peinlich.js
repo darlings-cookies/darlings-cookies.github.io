@@ -100,6 +100,7 @@
     spiele: { klatschen: klatschen },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: BACKSTAGE, licht: "abend" },
         { leute: [{ id: "ccpuh", bild: "spiel/sh/churro-erschoepft.webp", x: 560, h: 220 }, { wer: "bb", x: 220 }, { wer: "gs", x: 700, flip: true }] }, { sx: 380 },
         { w: "*", t: "Heute ist Charming Churros grosser Abend. Ihr erstes eigenes Konzert im Theater. Der Saal ist ausverkauft." },
@@ -128,6 +129,7 @@
       ],
 
       konzert: [
+        { musik: "fest" },
         { ort: THEATER, licht: "abend" },
         { leute: [{ id: "ccbuehne", bild: "spiel/cc/churro-wirbel.webp", x: 420, y: 470, h: 230 }, { wer: "gs", x: 690, flip: true }, { wer: "bb", x: 110 }] }, { sx: 240 },
         { w: "*", t: "Das Licht geht aus. Ein Scheinwerfer. Churro singt, und der ganze Saal ist still vor Staunen." },
@@ -177,6 +179,7 @@
       ],
 
       backstage: [
+        { musik: "traurig" },
         { ort: BACKSTAGE, licht: "abend" },
         { leute: [{ id: "ccpuh", bild: "spiel/sh/churro-erschoepft.webp", x: 540, h: 220 }] }, { sx: 330 },
         { w: "*", t: "Hinter der Bühne sitzt Churro auf einer Kiste. Ihr Absatz ist abgebrochen." },
@@ -219,6 +222,7 @@
       ],
 
       klatschen: [
+        { musik: "froh" },
         { spiel: "klatschen" },
         { ort: THEATER, licht: "abend" },
         { leute: [{ id: "ccbuehne", bild: "spiel/cc/churro-knicks.webp", x: 420, y: 480, h: 220 }, { wer: "gs", x: 690, b: 1, flip: true }, { wer: "bb", x: 110 }] }, { sx: 240 },
@@ -235,6 +239,7 @@
       ],
 
       film: [
+        { musik: "spannend" },
         { ort: BUEHNE, licht: "abend" },
         { leute: [{ wer: "bb", x: 520, b: 1, flip: true }, { wer: "dv", x: 640, flip: true }, { wer: "gs", x: 740, flip: true }] }, { sx: 330 },
         { w: "*", t: "Nach dem Konzert. Alle stehen vor dem Theater." },
@@ -285,6 +290,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Derselbe Plumps, vier Mal erlebt.",
           seiten: [
@@ -299,6 +305,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tun: function (m, g) { g.peinlich = m.weg || "still"; g.peinlich_film = m.film || "geloescht"; } },
         { tagebuch: {
           text: function (m) {

@@ -179,6 +179,7 @@
     spiele: { kisten: kisten, plan: plan },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: PLATZ, licht: "tag" }, { leute: LEUTE }, { sx: 140 },
         { w: "*", t: "Heute Abend ist Laternenfest. Auf dem Festplatz stehen zehn Kisten mit Material." },
         { w: "gs", m: 1, t: function (m, g) {
@@ -221,6 +222,7 @@
       ],
 
       verteilung: [
+        { musik: "spannend" },
         { ort: PLATZ, licht: "tag" }, { leute: LEUTE }, { sx: 220 },
         { w: "sh", p: "spricht", t: "Gold Standard, ich komme nicht bis oben. Kann ich mehr Kisten haben?" },
         { w: "gs", m: 2, t: "Mehr? Aber dann hast du mehr als die anderen. Das wäre ungleich! Und ungleich ist ungerecht. Oder?" },
@@ -281,6 +283,7 @@
       ],
 
       kisten: [
+        { musik: "froh" },
         { ort: PLATZ, licht: "tag" }, { leute: LEUTE }, { sx: 220 },
         { w: "*", t: "Alle Kisten kommen in die Mitte. Jetzt wird neu verteilt." },
         { spiel: "kisten" },
@@ -294,6 +297,7 @@
       ],
 
       leiter: [
+        { musik: "spannend" },
         { ort: PLATZ, licht: "tag" },
         { leute: [{ wer: "dv", x: 520, b: 0, flip: true }, { wer: "gs", x: 330, flip: true }] }, { sx: 200 },
         { w: "*", t: "Gegen Mittag gibt es ein neues Problem: Es gibt nur EINE Leiter." },
@@ -348,6 +352,7 @@
       ],
 
       fest: [
+        { musik: "fest" },
         { ort: ABEND, licht: "tag" },
         { leute: [{ wer: "gs", x: 300 }, { wer: "cc", x: 410, b: 1 }, { wer: "dv", x: 520, flip: true }, { wer: "bb", x: 640, b: 1, flip: true }] }, { sx: 160 },
         { w: "*", t: "Am Abend leuchten die Laternen. Die Lichterkette hängt über der Bühne, ganz oben. Sweetheart hat sie selbst aufgehängt." },
@@ -358,6 +363,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Was haben die anderen gedacht?",
           seiten: [

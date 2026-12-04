@@ -195,6 +195,7 @@
     spiele: { planer: planer },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: ZIMMER, licht: "tag" }, { leute: [] }, { sx: 400 }, { pose: "traegt" },
         { w: "*", t: "Samstagmorgen in Sweethearts Zimmer. Auf dem Tisch liegt eine halbe Laterne aus rotem Papier. In Herzform." },
         { w: "sh", p: "herz", t: "Heute Abend ist Laternenabend am Fluss. Drei Stunden noch, dann ist sie fertig. Ich freue mich schon seit Tagen darauf." },
@@ -204,6 +205,7 @@
       ],
 
       bitten: [
+        { musik: "spannend" },
         { ort: FLUSS, licht: "tag" },
         { leute: [{ wer: "gs", x: 300, b: 1, flip: true }, { wer: "dv", x: 420, b: 1, flip: true }, { wer: "cc", x: 530, b: 1, flip: true }, { wer: "bb", x: 640, b: 3 }, { wer: "cn", x: 740, b: 3, flip: true }] }, { sx: 140 },
         { w: "*", t: "Vor der Tür stehen alle fünf. Wie eine Schlange vor einem sehr beliebten Café." },
@@ -233,6 +235,7 @@
       ],
 
       sagen: [
+        { musik: "spannend" },
         { ort: FLUSS, licht: "tag" },
         { leute: [{ wer: "gs", x: 300, b: 0, flip: true }, { wer: "dv", x: 420, b: 0, flip: true }, { wer: "cc", x: 530, b: 0, flip: true }, { wer: "bb", x: 640, b: 0 }, { wer: "cn", x: 740, b: 0, flip: true }] }, { sx: 140 },
         { w: "sh", p: "denkt", t: function (m) { var n = plan(m).nein.length + plan(m).teil.length; return n === 1 ? "Einem Freund muss ich absagen. Oh je." : n + " Freunden muss ich ganz oder halb absagen. Oh je."; } },
@@ -252,6 +255,7 @@
       ],
 
       tag: [
+        { musik: "froh" },
         { ort: ZIMMER, licht: "abend" }, { leute: [] }, { sx: 400 },
         { tun: function (m, g) { g.nein_laterne = laterne(m); if (!m.art) { m.art = "klar"; } } },
         { wenn: function (m) { return laterne(m); }, dann: [
@@ -268,6 +272,7 @@
       ],
 
       abend: [
+        { musik: "nacht" },
         { ort: STEG, licht: "nacht" },
         { leute: [{ wer: "gs", x: 330, b: 1 }, { wer: "cc", x: 450, b: 2, flip: true }, { wer: "bb", x: 570, b: 2 }, { wer: "cn", x: 680, b: 0, flip: true }] }, { sx: 180 },
         { w: "*", t: "Am Abend am Fluss. Überall leuchten Laternen. Sie spiegeln sich im Wasser." },
@@ -308,6 +313,7 @@
       ],
 
       klaeren: [
+        { musik: "ruhig" },
         { ort: STEG, licht: "nacht" }, { leute: [] }, { sx: 280 },
         { tun: function (m) { m.wer = erster(m); } }
       ].concat(REIHE.map(function (id) {
@@ -337,6 +343,7 @@
       ]),
 
       rueckblick: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Der gleiche Tag, mit anderen Augen.",
           seiten: [
@@ -366,6 +373,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tagebuch: {
           text: function (m) {
             var a = "Heute wollten alle gleichzeitig meine Hilfe. Und ich wollte endlich meine Herzlaterne basteln. ";

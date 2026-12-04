@@ -120,6 +120,7 @@
     spiele: { verstecken: verstecken },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: ZIMMER, licht: "tag" }, { leute: [] }, { sx: 400 }, { pose: "denkt" },
         { w: "*", t: "Choc Noir hat seinen hundertsten Fall gelöst. Hundert! Das muss gefeiert werden." },
         { w: "sh", p: "jubelt", t: "Ich mache ihm eine Überraschung. Die schönste, die es je gab." },
@@ -132,6 +133,7 @@
       ],
 
       cafe: [
+        { musik: "froh" },
         { ort: CAFE, licht: "tag" }, { leute: ALLE }, { sx: 420 },
         { w: "*", t: "Im Café wird alles vorbereitet. In einer Stunde kommt Choc Noir. Er glaubt, er sei zu einem ganz normalen Kaffee eingeladen." },
         { erkunden: {
@@ -172,6 +174,7 @@
       ],
 
       verstecken: [
+        { musik: "spannend" },
         { ort: CAFE, licht: "tag" }, { leute: ALLE }, { sx: 420 },
         { w: "cc", m: 2, t: "Er kommt! Ich sehe ihn! Er ist schon bei der Brücke!" },
         { w: "gs", m: 2, t: "Alle verstecken! Sweetheart, du verteilst die Plätze. Schnell!" },
@@ -187,6 +190,7 @@
       ],
 
       party: [
+        { musik: "spannend" },
         { ort: CAFE, licht: "tag" },
         { leute: [{ wer: "dv", x: 160 }, { wer: "bb", x: 270 }, { wer: "cn", x: 560, flip: true }, { wer: "gs", x: 660, flip: true }, { wer: "cc", x: 740, flip: true }] }, { sx: 400 },
         { w: "*", t: "«ÜBERRASCHUNG!» Pff! Konfetti fliegt. Stufe eins hat funktioniert." },
@@ -247,6 +251,7 @@
       ],
 
       abend: [
+        { musik: "nacht" },
         { ort: PROMENADE, licht: "nacht" }, { leute: [{ wer: "bb", x: 560, flip: true }] }, { sx: 300 },
         { w: "*", t: "Am Abend geht Sweetheart an der Limmat entlang. Es ist dunkel. Ziemlich dunkel." },
         { w: "*", t: "Sonst sieht man um diese Zeit irgendwo eine kleine Lampe wandern. Choc Noirs Patrouille. Heute nicht." },
@@ -258,6 +263,7 @@
       ],
 
       buero: [
+        { musik: "ruhig" },
         { ort: BUERO, licht: "abend" },
         { leute: [{ id: "cnsitzt", bild: "spiel/sh/choc-noir-sitzt.webp", x: 540, h: 170 }] }, { sx: 300 },
         { w: "*", t: function (m) { return ruhe(m) ? "Im Büro brennt nur eine kleine Lampe. Choc Noir sitzt auf dem Boden, zwischen seinen Akten." : "Im Büro sitzt Choc Noir auf dem Boden, zwischen seinen Akten."; } },
@@ -322,6 +328,7 @@
       ],
 
       nacht: [
+        { musik: "nacht" },
         { ort: PROMENADE, licht: "nacht" },
         { leute: [{ id: "cnlampe", bild: "spiel/dv/cn-lampe.webp", x: 470, h: 200, flip: true }] }, { sx: 330 },
         { w: "*", t: function (m) { return m.gut === "patrouille" ? "Spät am Abend wandert wieder eine kleine Lampe an der Limmat entlang. Diesmal sind es zwei Schatten." : "Spät am Abend wandert wieder eine kleine Lampe an der Limmat entlang. Choc Noir hat Sweetheart mitgenommen."; } },
@@ -341,6 +348,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Dieselbe Party, vier Mal erlebt.",
           seiten: [
@@ -355,6 +363,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tun: function (m, g) { g.gemeint = m.weg || "fragen"; } },
         { tagebuch: {
           text: function (m) {

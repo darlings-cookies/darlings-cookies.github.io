@@ -135,6 +135,7 @@
     spiele: { zeuge: zeuge },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: MARKT, licht: "tag" }, { leute: LEUTE_MARKT }, { sx: 130 },
         { w: "*", t: "Samstag. Flohmarkt an der Limmat. Überall Tische, Kisten und Leute, die «Nur ein Franken!» rufen." },
         { w: "*", t: "Sweetheart hat einen kleinen Tisch mit alten Bilderbüchern. Bis jetzt hat er eins verkauft. An sich selbst. Aus Versehen." },
@@ -173,6 +174,7 @@
       ],
 
       vorfall: [
+        { musik: "spannend" },
         { ort: MARKT, licht: "tag" }, { leute: LEUTE_MARKT }, { sx: 470 }, { pose: null },
         { w: "*", t: "Sweetheart steht beim Geländer und schaut aufs Wasser. Da hört er lautes Lachen." },
         { w: "*", t: "Zwei Grosse, die Sweetheart nicht kennt, stehen an Churros Tisch. Sie halten die Schleifen hoch und lachen." },
@@ -217,6 +219,7 @@
       ],
 
       allein: [
+        { musik: "spannend" },
         { sx: 600 }, { pose: "mutig" },
         { w: "sh", p: "mutig", t: "Hey! Gebt das zurück. Das gehört ihr!" },
         { w: "*", t: "Seine Stimme zittert ein bisschen. Die zwei drehen sich um." },
@@ -234,6 +237,7 @@
       ],
 
       zusammen: [
+        { musik: "spannend" },
         { sx: 400 },
         { w: "sh", p: "spricht", t: "Gold Standard, Choc Noir. Seht ihr das? Kommt ihr mit? Allein traue ich mich nicht." },
         { w: "gs", m: 2, t: "Ich … ja. Ich habe die ganze Zeit gedacht, das macht bestimmt gleich jemand anders." },
@@ -249,6 +253,7 @@
       ],
 
       erwachsene: [
+        { musik: "spannend" },
         { sx: 160 },
         { w: "*", t: "Sweetheart rennt los. Vorbei an Kisten, Tischen und einem Hund, der einen Teddy verkaufen will." },
         { w: "*", t: "Frau Brunner sitzt beim Eingang. Sie leitet den Markt und kennt alle." },
@@ -263,6 +268,7 @@
       ],
 
       ablenken: [
+        { musik: "froh" },
         { sx: 560 },
         { w: "sh", p: "spricht", t: "Hey! Da vorne bei der Brücke gibt es Gratis-Glacé! Aber nur noch zwei Minuten!" },
         { w: "*", t: "Die zwei drehen sich um. «Gratis?» Sie lassen alles fallen und rennen los." },
@@ -278,6 +284,7 @@
       ],
 
       weg: [
+        { musik: "traurig" },
         { pose: "besorgt" },
         { w: "*", t: "Sweetheart dreht sich zum Fluss. Er schaut den Enten zu. Sehr genau. Viel zu genau." },
         { w: "*", t: "Hinter ihm lachen die zwei noch eine Weile. Dann wird es ihnen langweilig und sie gehen." },
@@ -287,6 +294,7 @@
       ],
 
       spaeter: [
+        { musik: "ruhig" },
         { ort: BACKSTAGE, licht: "abend" },
         { leute: [{ id: "ccmuede", bild: "spiel/sh/churro-erschoepft.webp", x: 560, h: 230 }] }, { sx: 300 },
         { w: "*", t: "Am Abend geht Sweetheart am Theater vorbei. Hinter der Bühne sitzt Churro. Allein." },
@@ -319,6 +327,7 @@
       ],
 
       zeuge: [
+        { musik: "froh" },
         { ort: MARKT, licht: "tag" },
         { wenn: function (m) { return m.weg === "weg"; }, dann: [{ licht: "abend" }] },
         { leute: [{ wer: "cc", x: 560, b: 0, flip: true }, { wer: "cn", x: 680, b: 0, flip: true }] }, { sx: 420 },
@@ -347,6 +356,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Viele haben es gesehen. Jeder hat es anders erlebt.",
           seiten: [
@@ -362,6 +372,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { ort: MARKT, licht: "abend" },
         { leute: [{ wer: "cc", x: 520, b: 3, flip: true }, { wer: "gs", x: 630, b: 1, flip: true }, { wer: "bb", x: 730, b: 1, flip: true }] }, { sx: 380 },
         { w: "cc", m: 1, t: "Sweetheart, die rote Schleife verkaufe ich nicht mehr. Sie gehört jetzt dir. Als Erinnerung." },

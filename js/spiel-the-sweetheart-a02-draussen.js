@@ -173,6 +173,7 @@
     spiele: { murmel: murmel },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: PLATZ, licht: "tag" }, { leute: LEUTE_PLATZ }, { sx: 150 },
         { w: "*", t: "Samstagmorgen auf dem Festplatz. An der Laterne hängt ein grosses Plakat: «STADT-TURNIER! Teams aus drei oder vier. Der Sieger bekommt den Goldenen Kochlöffel.»" },
         { w: "gs", m: 1, t: "Sweetheart! Perfekt. Ich mache die Teams. Ich habe schon eine Liste. Natürlich." },
@@ -224,6 +225,7 @@
       ],
 
       entscheiden: [
+        { musik: "spannend" },
         { ort: PLATZ, licht: "tag" }, { leute: LEUTE_PLATZ }, { sx: 420 },
         { w: "gs", m: 0, t: "Also, Sweetheart? Das Turnier beginnt gleich. Bist du bei uns?" },
         { inneres: {
@@ -287,6 +289,7 @@
       ],
 
       turnier: [
+        { musik: "froh" },
         { ort: WERKSTATT, licht: "tag" },
         { leute: [] }, { sx: 140 },
         { wenn: function (m) { return m.weg === "wechseln"; }, dann: [{ leute: [{ wer: "bb", x: 300, b: 1 }] }] },
@@ -303,6 +306,7 @@
       ],
 
       ergebnis: [
+        { musik: "ruhig" },
         { ort: PLATZ, licht: "abend" },
         { leute: [{ wer: "gs", x: 360 }, { wer: "cc", x: 470, flip: true }, { wer: "dv", x: 580, flip: true }, { wer: "cn", x: 680, flip: true }] },
         { wenn: function (m) { return mitBB(m); }, dann: [{ stelle: { wer: "bb", x: 250, b: 1 } }], sonst: [{ stelle: { id: "bbzu", bild: "spiel/bb/biscoff-traurig-kiste.webp", x: 735, h: 165 } }] },
@@ -328,6 +332,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Der gleiche Morgen, vier Mal erlebt.",
           seiten: [
@@ -342,6 +347,7 @@
       ],
 
       wiedergut: [
+        { musik: "ruhig" },
         { ort: PLATZ, licht: "abend" },
         { leute: [{ id: "bbzu", bild: "spiel/bb/biscoff-traurig-kiste.webp", x: 560, h: 170 }] }, { sx: 380 },
         { w: "*", t: "Sweetheart geht zu Biscoff hinter die Bühne." },
@@ -380,6 +386,7 @@
       ],
 
       bauen: [
+        { musik: "froh" },
         { ort: WERKSTATT, licht: "abend" },
         { leute: [{ wer: "bb", x: 420, b: 1, flip: true }] }, { sx: 250 },
         { w: "*", t: "In der leeren Werkstatt bauen sie Biscoffs Bahn nach. Die Kugel rollt nach rechts, dann nach unten, dann … ZURÜCK nach links." },
@@ -394,6 +401,7 @@
       ],
 
       schluss: [
+        { musik: "fest" },
         { tagebuch: {
           text: function (m) {
             if (m.weg === "fragen") return "Heute hat Gold Standard Biscoff nicht ins Team genommen. Ich hatte Angst, aber ich habe nachgefragt, was Biscoff kann. Er hatte die beste Idee von allen. Aber das Wichtigste war: Er war dabei.";

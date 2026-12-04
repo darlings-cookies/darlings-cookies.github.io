@@ -133,6 +133,7 @@
     spiele: { kekse: kekse },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: CAFE, licht: "tag" }, { leute: [{ wer: "gs", x: 520, flip: true }] }, { sx: 320 },
         { w: "*", t: "Donnerstag im Café. Gold Standard hat einen Plan. Natürlich hat er einen Plan." },
         { w: "gs", m: 0, t: "Am Samstag ist Vorlesemorgen in der Bibliothek. Für die Kinder. Ich backe hundert Kekse. Allein schaffe ich das aber nicht." },
@@ -148,6 +149,7 @@
       ],
 
       einladung: [
+        { musik: "froh" },
         { ort: PROMENADE, licht: "tag" },
         { leute: [{ id: "ccda", bild: "spiel/cc/churro-sprung.webp", x: 600, h: 210 }, { wer: "bb", x: 160 }, { wer: "dv", x: 380 }] }, { sx: 480 },
         { w: "*", t: "Freitag. Charming Churro kommt die Promenade entlanggehüpft. Sie wedelt mit zwei Karten." },
@@ -182,6 +184,7 @@
       ],
 
       entscheiden: [
+        { musik: "spannend" },
         { ort: PROMENADE, licht: "tag" }, { leute: [{ id: "ccda", bild: "spiel/cc/churro-offen.webp", x: 600, h: 210 }] }, { sx: 420 },
         { inneres: {
           frage: "Zirkus oder Kekse?",
@@ -234,6 +237,7 @@
       ],
 
       fragen: [
+        { musik: "ruhig" },
         { ort: CAFE, licht: "abend" }, { leute: [{ wer: "gs", x: 520, flip: true }] }, { sx: 320 },
         { w: "sh", p: "entschuldigt", t: "Gold Standard, ich muss dir etwas sagen. Churro hat Karten für den Zirkus. Morgen um neun. Ich wäre so gern dabei." },
         { w: "sh", p: "entschuldigt", t: "Aber ich habe es dir versprochen. Darum frage ich dich, statt einfach wegzubleiben." },
@@ -260,6 +264,7 @@
       ],
 
       zirkus: [
+        { musik: "froh" },
         { ort: ZELT, licht: "abend" }, { leute: [{ id: "ccda", bild: "spiel/cc/churro-kusshand.webp", x: 560, h: 210 }] }, { sx: 330 },
         { w: "*", t: "Samstag, neun Uhr. Das Zelt ist voller Lichter. Hoch oben schwingen die fliegenden Zimtsterne von Trapez zu Trapez." },
         { w: "cc", m: 1, t: "Darling, schau! Sie fliegt! Ohne Netz! Na gut, mit Netz. Aber trotzdem!" },
@@ -271,6 +276,7 @@
       ],
 
       alleine: [
+        { musik: "traurig" },
         { ort: KUECHE, licht: "tag" }, { leute: [{ id: "gsallein", bild: "spiel/gs/gs-ruehren.webp", x: 540, h: 200 }] }, { sx: 280 },
         { w: "*", t: "In der Café-Küche ist alles voller Mehl. Auf dem Tisch liegen Bleche. Viele Kekse sind schwarz." },
         { w: "gs", m: 3, t: "Dreissig Kekse. Davon zwölf verbrannt. Und um vier Uhr kommen die Kinder." },
@@ -298,6 +304,7 @@
       ],
 
       backen: [
+        { musik: "froh" },
         { ort: KUECHE, licht: "tag" }, { leute: [{ wer: "gs", x: 560, flip: true }] }, { sx: 300 },
         { w: "*", t: function (m) {
           if (zirkus(m)) return "Sweetheart bindet die Schürze um. Die Kinder kommen um vier. Es ist ein Wettrennen mit dem Ofen.";
@@ -316,6 +323,7 @@
       ],
 
       bibliothek: [
+        { musik: "ruhig" },
         { ort: BIBLIOTHEK, licht: "tag" },
         { leute: [{ wer: "cn", x: 200 }, { wer: "gs", x: 560, b: 1, flip: true }] }, { sx: 380 },
         { w: "*", t: "Vier Uhr. Die Bibliothek ist voller Kinder. Die Keksdosen gehen von Hand zu Hand." },
@@ -346,6 +354,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Derselbe Samstag, drei Mal erlebt.",
           seiten: [
@@ -368,6 +377,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tun: function (m, g) { g.versprochen = m.weg || "halten"; } },
         { tagebuch: {
           text: function (m) {

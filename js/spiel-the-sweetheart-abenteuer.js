@@ -68,6 +68,12 @@
                                      mistake and its repair, never only for «the right answer».
      { tagebuch: { text: fn(m, g) → "…", auswahl: ["…", "…", "…", "…"] } }
                                      «Liebes Tagebuch …»: the child picks one or two discoveries
+     { musik: "spannend" }           the music mood from here on: "froh", "ruhig", "spannend",
+                                     "traurig", "nacht" or "fest" (crossfaded). Put one at the start
+                                     of each scene. Without one: musik in the definition, else
+                                     "nacht" at night and "froh" otherwise. The inner voice,
+                                     «Mit anderen Augen», compass and diary play "ruhig" by themselves,
+                                     a value "froh", the end "fest" (or "ruhig" after a quiet ending).
      { ende: 1 }                     the adventure is over (after the Tagebuch)
      { tun: fn(m, g) }               anything else
 
@@ -88,7 +94,8 @@
 
    Test links: ?abenteuer=<id> starts it at once, &szene=<name> at that scene,
    &abauto=1 plays it by itself (&pfad=0|1|2 picks other answers, &tempo=1..10,
-   &halt=wahl|inneres|augen|spiel|erkunden|tagebuch stops there), ?zeige=kompass|tagebuch.
+   &halt=wahl|zeile|inneres|augen|spiel|erkunden|tagebuch stops there; with zeile, &nr=3
+   stops at the third spoken line with friends on stage), ?zeige=kompass|tagebuch.
    Save: darlings-sweetheart-abenteuer-v1.
    ===================================================================== */
 (function () {
@@ -221,6 +228,7 @@
     stage.classList.toggle("ab-aktiv", !!m);
     document.body.classList.toggle("ab-modus", !!m);
     canvas.hidden = m !== "spiel";
+    if (typeof tonB !== "undefined") tonB.hidden = m !== "spiel";
     if (m !== "spiel") dlg.hidden = true;
   }
   var titelH = $("titel"), altTitel = titelH ? titelH.textContent : "";
@@ -269,6 +277,7 @@
     reihe.appendChild(knopf("Herzenskompass (" + werteZahl() + " von 16)", "", function () { zeigeKompass("hub"); }));
     reihe.appendChild(knopf("Tagebuch (" + D.tagebuch.length + ")", "", function () { zeigeTagebuchBuch("hub"); }));
     var welt = el("a", "btn btn--plain", "Zur DARLINGS World"); welt.href = "../welt.html"; reihe.appendChild(welt);
+    reihe.appendChild(tonKnopf());
     p.appendChild(reihe);
     p.appendChild(grid);
     zeige("hub");
@@ -318,7 +327,8 @@
 
   function starte(a, weiterAus) {
     A = a;
-    R = { m: {}, szene: a.start, neu: [], ort: "", licht: "tag", leute: [], sx: 140, pose: null, dir: 1 };
+    R = { m: {}, szene: a.start, neu: [], ort: "", licht: "tag", leute: [], sx: 140, pose: null, dir: 1, musik: null };
+    sicht = { k: 1, ty: 0 }; sichtZiel = { k: 1, ty: 0, frei: H }; lockerSeit = 0;
     if (weiterAus) { R.m = JSON.parse(JSON.stringify(weiterAus.m || {})); R.neu = (weiterAus.neu || []).slice(); R.szene = weiterAus.szene || a.start; }
     setzeModus("spiel"); titel("Sweetheart – " + a.titel);
     zeige(null);
@@ -352,6 +362,7 @@
         if (!optionen.length) continue;
         wahlStep = s; wahlIndex = 0; zeigeWahl(); return;
       }
+      if (s.musik !== undefined) { R.musik = STIMMUNG[s.musik] ? s.musik : null; continue; }
       if (s.setze) { for (var k in s.setze) R.m[k] = s.setze[k]; continue; }
       if (s.merke) { for (var k2 in s.merke) D.merk[k2] = s.merke[k2]; speichern(); continue; }
       if (s.wenn && (s.dann || s.sonst)) { var br = s.wenn(R.m, D.merk) ? s.dann : s.sonst; if (br && br.length) stack.push({ steps: br, i: 0 }); continue; }
@@ -424,6 +435,7 @@
     textP.textContent = val(wahlStep.frage) || "Was machst du?";
     weiterB.hidden = true;
     wahlD.innerHTML = "";
+    wahlD.classList.toggle("ab-zwei", optionen.length >= 4 && stage.clientWidth >= 720);   // long lists in two columns: a lower box
     optionen.forEach(function (o, i) {
       var b = el("button", "sh__option", val(o.t)); b.type = "button"; b.tabIndex = -1;
       b.addEventListener("click", function (e) { e.stopPropagation(); wahlIndex = i; waehle(i); });
@@ -440,6 +452,7 @@
   function waehle(i) {
     if (wait !== "wahl" || !optionen[i]) return;
     var o = optionen[i], entry = { steps: o.tun || [], i: 0 };
+    klang("wahl");
     if (wahlStep.schleife && !o.raus) entry.loop = wahlStep;
     stack.push(entry);
     weiter();
@@ -513,7 +526,7 @@
     var erstes = list.length === 1 && !schon;
     if (R.neu.indexOf(w.id) === -1) R.neu.push(w.id);
     speichern();
-    wait = "fenster"; dlg.hidden = true;
+    wait = "fenster"; dlg.hidden = true; klang("wert");
     var p = P.wert; p.innerHTML = "";
     p.appendChild(el("p", "sh__ober", erstes ? "Neu im Herzenskompass" : "Herzenskompass"));
     var c = el("canvas", "ab-kompassklein"); c.width = 280; c.height = 280; p.appendChild(c);
@@ -646,6 +659,7 @@
     r.appendChild(knopf("Herzenskompass", "", function () { zeigeKompass("spiel"); }));
     r.appendChild(knopf("Tagebuch", "", function () { zeigeTagebuchBuch("spiel"); }));
     r.appendChild(knopf("Zu Sweethearts Abenteuern", "btn--plain", zeigeHub));
+    r.appendChild(tonKnopf());
     p.appendChild(r);
     p.appendChild(el("p", "ab-klein", "Das Spiel merkt sich den Anfang dieser Szene."));
     zeige("pause");
@@ -692,6 +706,7 @@
       fertig: function (result) {
         if (spiel !== name) return;
         R.m["spiel_" + name] = result === undefined ? true : result;
+        klang("geschafft");
         spiel = null; spielDef = null; erk = erkPause; erkPause = null;
         canvas.focus({ preventScroll: true });
         weiter();
@@ -764,11 +779,71 @@
   }
   var BODEN = 556;
   function sprecher() { return linie && wait === "zeile" ? linie.w : null; }
+
+  /* ---------- the words never hide the friends ----------
+     The dialogue box lies over the picture (at the bottom on a computer, at the top on a
+     touch screen held sideways). While it is open, the scene moves so that everyone is
+     fully visible next to it: first it slides up a little (only sky and ceiling go out
+     of view), and if that is not enough it also gets smaller, with a dim copy of the room
+     at the sides. It follows the tallest box of a conversation and only relaxes when the
+     box has been smaller for a while, so it does not jump with every line. */
+  var sicht = { k: 1, ty: 0 }, sichtZiel = { k: 1, ty: 0, frei: H }, lockerSeit = 0;
+  var PAN = 120;                                   // how far the room may slide up (picture pixels)
+  function figurenOben() {
+    var top = BODEN - 150;
+    R.leute.forEach(function (p) {
+      if (p.male || (!p.wer && !p.bild)) return;
+      top = Math.min(top, (p.y || BODEN) - (p.h || (p.bild ? 220 : 180)));
+    });
+    return top;
+  }
+  function freiBereich() {                          // the part of the picture the box leaves free (picture pixels)
+    if (dlg.hidden || spiel) return null;
+    var cr = canvas.getBoundingClientRect(), dr = dlg.getBoundingClientRect();
+    if (!cr.height || !dr.height) return null;
+    var oben = (dr.top - cr.top) / cr.height * H, unten = (dr.bottom - cr.top) / cr.height * H;
+    if (oben >= H - 2 || unten <= 2) return null;  // the box lies under or above the picture: nothing hidden
+    if (oben > H * 0.25) return { vt: 0, vb: oben - 10 };
+    return { vt: unten + 10, vb: H };
+  }
+  function berechneSicht(f) {
+    if (!f) return { k: 1, ty: 0, frei: H };
+    var yA = figurenOben() - 14, yB = BODEN + 16, k, ty;
+    if (yA >= f.vt && yB <= f.vb) return { k: 1, ty: 0, frei: f.vb - f.vt };
+    if (f.vt === 0) {                               // box below: slide up, then shrink around the top middle
+      k = Math.min(1, (f.vb + PAN) / yB);
+      ty = Math.max(-PAN, f.vb - yB * k);
+      if (yA * k + ty < 4) { k = Math.min(k, (f.vb - 4) / (yB - yA)); ty = f.vb - yB * k; }
+    } else {                                        // box above: slide down, shrink if needed
+      k = Math.min(1, (H - f.vt) / (yB - yA));
+      ty = Math.min(H - yB * k, f.vt - yA * k);
+    }
+    return { k: Math.max(0.42, k), ty: ty, frei: f.vb - f.vt };
+  }
+  function folgeSicht(now, dt) {
+    var f = freiBereich(), z = berechneSicht(f);
+    if (z.frei < sichtZiel.frei - 1 || !f) { sichtZiel = z; lockerSeit = 0; }  // a taller box (or none): follow at once
+    else if (z.frei > sichtZiel.frei + 1) {         // a smaller box: wait a moment before relaxing
+      if (!lockerSeit) lockerSeit = now;
+      if (now - lockerSeit > 1800) { sichtZiel = z; lockerSeit = 0; }
+    } else lockerSeit = 0;
+    var a = Math.min(1, dt * (sichtZiel.k < sicht.k || sichtZiel.ty < sicht.ty ? 7 : 3.5));
+    sicht.k += (sichtZiel.k - sicht.k) * a; sicht.ty += (sichtZiel.ty - sicht.ty) * a;
+    if (Math.abs(sicht.k - sichtZiel.k) < 0.002) sicht.k = sichtZiel.k;
+    if (Math.abs(sicht.ty - sichtZiel.ty) < 0.3) sicht.ty = sichtZiel.ty;
+  }
   function render(now) {
     ctx.setTransform(SC, 0, 0, SC, 0, 0);
     if (spiel && spielDef && spielDef.zeichne) {
       try { spielDef.zeichne(api, now); } catch (err) { fehler("Spiel " + spiel + ": " + err.message); }
     } else {
+      var bewegt = sicht.k < 0.999 || Math.abs(sicht.ty) > 0.5;
+      if (bewegt) {                                  // the dim room behind, then the scene moved and shrunk
+        raum(R.ort, R.licht);
+        ctx.fillStyle = "rgba(42, 20, 32, 0.55)"; ctx.fillRect(0, 0, W, H);
+        ctx.setTransform(SC * sicht.k, 0, 0, SC * sicht.k, SC * W / 2 * (1 - sicht.k), SC * sicht.ty);
+        if (sicht.k < 0.999) { ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 18 * SC; ctx.fillStyle = "#2A1420"; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+      }
       raum(R.ort, R.licht);
       var draws = [];
       R.leute.forEach(function (p) {
@@ -791,13 +866,15 @@
         punkte().forEach(function (p) {
           if (!R.m["_v_" + p.id] || (p.neu && p.neu(R.m, D.merk))) mark(p.x, (p.markY || 330), now);
         });
-        if (near) {
+        if (near) {                                  // the label sits above the heads, never on a face
           var label = (T.touch ? "Los: " : "Leertaste: ") + val(near.name);
           ctx.font = "700 17px Andika, Verdana, sans-serif";
           var lw = ctx.measureText(label).width + 26, lx = Math.max(lw / 2 + 8, Math.min(W - lw / 2 - 8, near.x));
-          box(lx - lw / 2, 354, lw, 34, 14, "#FFF6E1", 3); text(label, lx, 372, 17, INK);
+          var ly = Math.max(64, Math.min((near.markY || 330) - 58, figurenOben() - 44));
+          box(lx - lw / 2, ly, lw, 34, 14, "#FFF6E1", 3); text(label, lx, ly + 18, 17, INK);
         }
       }
+      ctx.setTransform(SC, 0, 0, SC, 0, 0);
     }
     if (hinweisT && performance.now() < hinweisBis) {
       ctx.font = "700 16px Andika, Verdana, sans-serif";
@@ -809,12 +886,120 @@
   }
 
   /* =====================================================================
+     Music: gentle tunes made on the spot (Web Audio), one per mood
+     ===================================================================== */
+  /* A mood is four chords played as a quiet broken chord over a soft bass, in the
+     family of the festival story's tune. The adventure sets it with { musik: "…" }
+     (or musik: "…" in its definition as the default); windows set their own:
+     inner voice, «Mit anderen Augen», compass and diary are «ruhig», the end is «fest». */
+  var STIMMUNG = {
+    froh: { takt: 0.36, typ: "triangle", bass: 0.075, mel: 0.03, muster: [0, 2, 1, 3, 2, 1, 3, 2],
+      chords: [[261.63, 329.63, 392, 523.25], [220, 261.63, 329.63, 440], [174.61, 220, 261.63, 349.23], [196, 246.94, 293.66, 392]] },
+    ruhig: { takt: 0.62, typ: "sine", bass: 0.065, mel: 0.026, muster: [0, 2, 3, null, 2, null, 1, null],
+      chords: [[174.61, 220, 261.63, 329.63], [233.08, 293.66, 349.23, 440], [196, 246.94, 293.66, 349.23], [174.61, 220, 261.63, 392]] },
+    spannend: { takt: 0.46, typ: "sine", bass: 0.07, mel: 0.024, muster: [0, null, 3, null, 1, null, 2, 3], puls: true,
+      chords: [[220, 261.63, 329.63, 493.88], [220, 246.94, 329.63, 440], [174.61, 220, 261.63, 329.63], [164.81, 207.65, 246.94, 329.63]] },
+    traurig: { takt: 0.6, typ: "sine", bass: 0.065, mel: 0.025, muster: [0, 2, 1, 3, null, 2, 1, null],
+      chords: [[146.83, 174.61, 220, 293.66], [116.54, 146.83, 174.61, 233.08], [174.61, 220, 261.63, 349.23], [130.81, 164.81, 196, 261.63]] },
+    nacht: { takt: 0.64, typ: "sine", bass: 0.065, mel: 0.024, muster: [0, 2, 1, 3, 2, 1, 3, 2], funkeln: true,
+      chords: [[220, 261.63, 329.63, 440], [174.61, 220, 261.63, 349.23], [146.83, 174.61, 220, 293.66], [164.81, 207.65, 246.94, 329.63]] },
+    fest: { takt: 0.28, typ: "triangle", bass: 0.08, mel: 0.032, muster: [0, 1, 2, 3, 2, 1, 2, 3], hupf: true,
+      chords: [[196, 246.94, 293.66, 392], [261.63, 329.63, 392, 523.25], [293.66, 369.99, 440, 587.33], [196, 246.94, 293.66, 392]] }
+  };
+  AB.STIMMUNGEN = Object.keys(STIMMUNG);
+  var ac = null, master = null, duck = null, stimmen = [], duckSoll = 1;
+  var tonAn = D.ton !== false;
+  function weckeTon() {
+    try {
+      if (!ac) {
+        var Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return;
+        ac = new Ctor();
+        master = ac.createGain(); master.gain.value = tonAn ? 0.5 : 0; master.connect(ac.destination);
+        duck = ac.createGain(); duck.gain.value = 1; duck.connect(master);
+      }
+      if (ac.state !== "running" && ac.resume) ac.resume();
+    } catch (err) { ac = null; }
+  }
+  ["pointerdown", "touchend", "keydown"].forEach(function (n) { document.addEventListener(n, weckeTon, true); });
+  function ton(f, at, len, typ, vol, out) {
+    if (!ac || !(f > 0) || !isFinite(at) || !(len > 0) || !(vol > 0)) return;
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = typ; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    o.connect(g); g.connect(out || duck); o.start(at); o.stop(at + len + 0.05);
+  }
+  function sollStimmung() {
+    if (modus === "hub") return offen === "hub" || offen === "karte" || offen === "kompass" || offen === "buch" ? "ruhig" : null;
+    if (modus !== "spiel" || !A || !R) return null;
+    if (offen === "inneres" || offen === "augen" || offen === "tagebuch" || offen === "kompass" || offen === "buch" || offen === "pause") return "ruhig";
+    if (offen === "wert") return "froh";
+    if (offen === "ende") return R.neu.length ? "fest" : "ruhig";
+    return R.musik || A.musik || (R.licht === "nacht" ? "nacht" : "froh");
+  }
+  function musikTakt() {
+    if (!ac || ac.state !== "running") return;
+    var t = ac.currentTime, soll = tonAn ? sollStimmung() : null;
+    var jetzt = stimmen.filter(function (v) { return !v.ende; })[0];
+    if ((jetzt ? jetzt.name : null) !== soll) {           // crossfade to the new mood
+      if (jetzt) { jetzt.ende = t + 2.2; jetzt.g.gain.cancelScheduledValues(t); jetzt.g.gain.setValueAtTime(jetzt.g.gain.value, t); jetzt.g.gain.setTargetAtTime(0.0001, t, 0.55); }
+      if (soll) {
+        var g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.setTargetAtTime(1, t + 0.05, 0.7); g.connect(duck);
+        stimmen.push({ name: soll, g: g, next: t + 0.15, step: 0, ende: 0 });
+      }
+    }
+    stimmen = stimmen.filter(function (v) { if (v.ende && v.ende < t) { try { v.g.disconnect(); } catch (err) {} return false; } return true; });
+    stimmen.forEach(function (v) { if (!v.ende || v.next < v.ende) spiele(v, t); });
+    var leise = modus === "spiel" && (wait === "zeile" || wait === "wahl") && !offen ? 0.62 : 1;   // softer under the words
+    if (leise !== duckSoll) { duckSoll = leise; duck.gain.setTargetAtTime(leise, t, 0.5); }
+  }
+  function spiele(v, t) {
+    var S = STIMMUNG[v.name];
+    if (v.next < t - 1) v.next = t + 0.05;
+    while (v.next < t + 0.25) {
+      var ch = S.chords[Math.floor(v.step / 8) % 4], n = v.step % 8, i = S.muster[n];
+      if (n === 0) ton(ch[0] / 2, v.next, S.takt * 7, "sine", S.bass, v.g);
+      if (S.hupf && n === 4) ton(ch[2] / 2, v.next, S.takt * 2.5, "sine", S.bass * 0.7, v.g);
+      if (S.puls && n % 2 === 0) ton(ch[0] / 4, v.next, S.takt * 1.2, "sine", S.bass * 0.55, v.g);
+      if (i !== null && i !== undefined) ton(ch[i], v.next, S.takt * 2.4, S.typ, S.mel, v.g);
+      if (S.funkeln && n === 5 && Math.floor(v.step / 8) % 2 === 0) ton(ch[3] * 2, v.next, 1.8, "sine", S.mel * 0.55, v.g);
+      v.next += S.takt; v.step++;
+    }
+  }
+  /* small signals: a choice, a solved challenge, a new value in the compass */
+  function klang(art) {
+    if (!ac || ac.state !== "running" || !tonAn) return;
+    var t = ac.currentTime + 0.02;
+    try {
+      if (art === "wahl") { ton(523.25, t, 0.12, "triangle", 0.05, master); ton(659.25, t + 0.07, 0.16, "triangle", 0.05, master); }
+      else if (art === "geschafft") [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { ton(f, t + i * 0.11, 0.5, "triangle", 0.07, master); });
+      else if (art === "wert") [392, 523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { ton(f, t + i * 0.13, 0.7, "sine", 0.07, master); });
+    } catch (err) {}
+  }
+  function setzeTon(an) {
+    tonAn = an; D.ton = an; speichern();
+    if (master) master.gain.setTargetAtTime(an ? 0.5 : 0, ac.currentTime, 0.15);
+    tonText();
+  }
+  var tonB = el("button", "sh__hud ab-ton"); tonB.type = "button"; tonB.tabIndex = -1; tonB.hidden = true;
+  tonB.addEventListener("click", function (e) { e.stopPropagation(); weckeTon(); setzeTon(!tonAn); canvas.focus({ preventScroll: true }); });
+  stage.appendChild(tonB);
+  function tonText() { tonB.textContent = tonAn ? "♪ Ton: an" : "♪ Ton: aus"; Array.prototype.forEach.call(document.querySelectorAll(".ab-tontext"), function (b) { b.textContent = tonAn ? "Ton: an" : "Ton: aus"; }); }
+  tonText();
+  AB.musikStand = function () {                    // for testing: what is playing
+    var v = stimmen.filter(function (x) { return !x.ende; })[0];
+    return { an: tonAn, audio: ac ? ac.state : "keins", stimmung: v ? v.name : null, soll: sollStimmung(), leise: duckSoll };
+  };
+  function tonKnopf() { var b = knopf(tonAn ? "Ton: an" : "Ton: aus", "btn--plain ab-tontext", function () { weckeTon(); setzeTon(!tonAn); }); return b; }
+
+  /* =====================================================================
      The loop and the keys
      ===================================================================== */
   var last = 0;
   function tick(now) {
     window.requestAnimationFrame(tick);
     var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+    try { musikTakt(); } catch (err4) {}
     if (modus !== "spiel" || !A) return;
     if (wait === "laufen" && !offen) {
       var dx = (held.right ? 1 : 0) - (held.left ? 1 : 0);
@@ -822,6 +1007,7 @@
       if (dx) { R.dir = dx; R.sx = Math.max(40, Math.min(760, R.sx + dx * 260 * dt)); }
     }
     if (AUTO) { try { bot(now); } catch (err) { fehler(err.message); } }
+    try { folgeSicht(now, dt); } catch (err3) {}
     try { render(now); } catch (err2) { if (window.console) window.console.error(err2); }
   }
   window.requestAnimationFrame(tick);
@@ -888,7 +1074,7 @@
      ?abauto=1: an adventure plays by itself (for testing)
      ===================================================================== */
   function tempo() { return Math.max(1, Math.min(10, Number(query("tempo")) || 6)); }
-  var botWait = 0, botLog = [], botDone = false, wahlNr = 0;
+  var botWait = 0, botLog = [], botDone = false, wahlNr = 0, zeilenZahl = 0;
   var HALT = query("halt"), PFAD = query("pfad") || "0";
   function bericht(kopf) {
     if (botDone) return; botDone = true;
@@ -901,7 +1087,8 @@
     if (botDone || now < botWait) return;
     botWait = now + 380 / tempo();
     if (HALT && ((HALT === "wahl" && wait === "wahl") || (HALT === "inneres" && offen === "inneres") || (HALT === "augen" && offen === "augen") ||
-        (HALT === "spiel" && spiel) || (HALT === "erkunden" && wait === "laufen") || (HALT === "tagebuch" && offen === "tagebuch") || (HALT === "wert" && offen === "wert"))) { botDone = true; return; }
+        (HALT === "spiel" && spiel) || (HALT === "erkunden" && wait === "laufen") ||
+        (HALT === "zeile" && wait === "zeile" && linie && linie.w !== "*" && R.leute.length && ++zeilenZahl > Number(query("nr") || 1)) || (HALT === "tagebuch" && offen === "tagebuch") || (HALT === "wert" && offen === "wert"))) { botDone = true; return; }
     if (offen === "inneres") { Array.prototype.forEach.call(P.inneres.querySelectorAll(".ab-gedanke"), function (b) { b.click(); }); knoepfe().slice(-1)[0].click(); return; }
     if (offen === "tagebuch") { P.tagebuch.querySelector(".ab-entdeckung").click(); knoepfe().slice(-1)[0].click(); return; }
     if (offen === "ende") { return; }

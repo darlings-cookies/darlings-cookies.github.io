@@ -121,6 +121,7 @@
     spiele: { retten: retten },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: ATELIER, licht: "tag" }, { leute: [] }, { sx: 120 },
         { w: "*", t: "Sweetheart klopft am Atelier. Keine Antwort. An der Tür hängt ein Zettel:" },
         { w: "*", t: "«Bin gleich zurück! Hole Farbe. NICHTS ANFASSEN!!! (Vor allem nicht das Meisterwerk.) – D. V.»" },
@@ -150,6 +151,7 @@
       ],
 
       unfall: [
+        { musik: "spannend" },
         { ort: ATELIER, licht: "tag" }, { sx: 420 }, { pose: "besorgt" },
         { w: "*", t: "Es ist ganz still im Atelier. Niemand hat es gesehen." },
         { inneres: {
@@ -187,6 +189,7 @@
       ],
 
       putzen: [
+        { musik: "spannend" },
         { ort: ATELIER, licht: "tag" }, { sx: 430 },
         { w: "*", t: "Sweetheart nimmt einen Lappen und reibt. Und reibt. Aus dem blauen Fleck wird ein blau-grüner Wirbel." },
         { w: "sh", p: "verwirrt", t: "Jetzt ist der Mond grün. Das ist … schlimmer." },
@@ -195,6 +198,7 @@
       ],
 
       rat: [
+        { musik: "ruhig" },
         { ort: "spiel/cn/ort-museum.webp", licht: "tag" }, { leute: [{ wer: "cn", x: 520, flip: true }] }, { sx: 300 },
         { w: "*", t: "Sweetheart rennt zum Museum. Choc Noir macht gerade seine Runde." },
         { w: "sh", p: "besorgt", t: "Choc Noir, ich habe etwas Schlimmes gemacht. Aus Versehen. Und keiner hat es gesehen." },
@@ -207,6 +211,7 @@
       ],
 
       beschuldigt: [
+        { musik: "spannend" },
         { ort: ATELIER, licht: "tag" },
         { leute: [{ wer: "dv", x: 470, b: 0, flip: true }] },
         { wenn: function (m) { return m.weg === "gehen"; }, dann: [{ sx: 120 }, { w: "*", t: "Eine Stunde später. Aus dem Atelier hört man es bis auf die Strasse." }], sonst: [{ sx: 300 }] },
@@ -248,6 +253,7 @@
       ],
 
       abend: [
+        { musik: "traurig" },
         { ort: PROMENADE, licht: "abend" },
         { leute: [{ id: "bbkiste", bild: "spiel/bb/biscoff-traurig-kiste.webp", x: 560, h: 170 }] }, { sx: 330 },
         { w: "*", t: "Am Abend sitzt Biscoff allein an der Limmat. Sweetheart sieht ihn von weitem." },
@@ -275,6 +281,7 @@
       ],
 
       nacht: [
+        { musik: "nacht" },
         { ort: "spiel/sh/ort-zimmer.webp", licht: "nacht" }, { leute: [] }, { sx: 400 }, { pose: "besorgt" },
         { w: "*", t: "In der Nacht kann Sweetheart nicht schlafen. Er denkt an den grünen Mond. Und an Biscoff auf seiner Kiste." },
         { w: "sh", p: "besorgt", t: "Es hat keiner gesehen. Und trotzdem weiss ich es. Ich." },
@@ -292,6 +299,7 @@
       ],
 
       gestehen: [
+        { musik: "ruhig" },
         { ort: ATELIER, licht: "tag" },
         { leute: [{ wer: "dv", x: 480, b: 0, flip: true }] }, { sx: 300 },
         { wenn: function (m) { return m.mitCN; }, dann: [{ stelle: { wer: "cn", x: 140 } }] },
@@ -332,6 +340,7 @@
       ],
 
       retten: [
+        { musik: "froh" },
         { ort: RESTAURIERUNG, licht: "tag" }, { leute: [{ wer: "dv", x: 520, flip: true }] }, { sx: 260 },
         { w: "dv", m: 1, t: "In der Restaurierwerkstatt im Museum retten sie sonst die alten Meister. Heute retten wir mich." },
         { spiel: "retten" },
@@ -344,6 +353,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Was ging in den anderen vor?",
           seiten: [
@@ -357,6 +367,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tagebuch: {
           text: function (m, g) {
             if (g.nichtich === "nie" || m.weg === "nie") return "Heute ist mir im Atelier ein Farbtopf umgekippt. Keiner hat es gesehen, und Biscoff wurde beschuldigt. Ich habe nichts gesagt. Das Geheimnis liegt jetzt wie ein Stein in meinem Bauch. Vielleicht finde ich morgen den Mut.";

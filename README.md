@@ -226,8 +226,18 @@ Decisions are remembered across adventures (in any order, always with a
 fallback). How to add an adventure is written at the top of
 `js/spiel-the-sweetheart-abenteuer.js`: one new file plus one `<script>` line.
 Saved under `darlings-sweetheart-abenteuer-v1`. Test links:
-`?abenteuer=draussen&abauto=1&pfad=0..4` (plays itself), `&halt=wahl|inneres|spiel|…`,
+`?abenteuer=draussen&abauto=1&pfad=0..4` (plays itself), `&halt=wahl|zeile|inneres|spiel|…`,
 `?zeige=kompass`.
+
+While the dialogue box is open, the scene slides up (and if needed gets a
+little smaller, with a dim copy of the room at the sides) so the box never
+hides anyone; long choice lists show in two columns. The adventures have
+their own quiet music, made on the spot with Web Audio: six moods (froh,
+ruhig, spannend, traurig, nacht, fest), set per scene with `{ musik: "…" }`,
+crossfaded, softer under the words; the inner voice, «Mit anderen Augen»,
+compass and diary play «ruhig», the end «fest». «♪ Ton: an/aus» sits on the
+picture (and in the pause window and the book), remembered in the save. The
+festival story (Kapitel 1) keeps its own tune.
 
 More adventures (one line each; their shared memory flags are listed at the top of each file):
 - Kapitel 5 «Alle haben gelacht» (`-a05-gelacht.js`): a caricature of Choc Noir on the festival wall gets more and more personal; challenge: for each joke, guess when it tipped and see how Choc Noir felt.

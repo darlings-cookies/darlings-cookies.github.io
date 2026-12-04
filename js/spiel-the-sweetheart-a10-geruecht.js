@@ -148,6 +148,7 @@
     spiele: { kette: kette },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: FLUSS, licht: "tag" }, { leute: [{ wer: "cn", x: 330, b: 3, flip: true }] }, { sx: 180 },
         { w: "*", t: "Früh am Morgen am Fluss. Choc Noir taucht neben Sweetheart auf. Lautlos, wie immer." },
         { w: "cn", m: 1, t: "Psst. Sweetheart. Ein Hinweis. Streng geheim." },
@@ -180,6 +181,7 @@
       ],
 
       cafe: [
+        { musik: "froh" },
         { ort: CAFE, licht: "tag" }, { leute: [{ wer: "gs", x: 520, b: 0, flip: true }] }, { sx: 260 },
         { wenn: function (m) { return m.selbst; }, dann: [
           { w: "sh", p: "spricht", t: "Gold Standard! Churro findet dein Programm langweilig. Und sie will beim Fest nicht tanzen!" },
@@ -202,6 +204,7 @@
       ],
 
       suche: [
+        { musik: "spannend" },
         { ort: FLUSS, licht: "tag" },
         { leute: [{ wer: "dv", x: 250, b: 0 }, { wer: "bb", x: 450, b: 0 }, { wer: "cc", x: 670, b: 1, flip: true }, { wer: "cn", x: 90, b: 3 }] }, { sx: 160 },
         { w: "*", t: "Sweetheart geht die Kette zurück. Choc Noir folgt ihm. «Ich ermittle mit», sagt er. «Gegen mich selbst. Spannend.»" },
@@ -256,6 +259,7 @@
       ],
 
       kette: [
+        { musik: "froh" },
         { ort: FLUSS, licht: "tag" }, { sx: 400 },
         { w: "sh", p: "denkt", t: "Jetzt habe ich alle Stücke. Ich lege die Flüsterkette nach. Glied für Glied." },
         { spiel: "kette" },
@@ -265,6 +269,7 @@
       ],
 
       entscheiden: [
+        { musik: "spannend" },
         { ort: CAFE, licht: "tag" }, { leute: [{ wer: "gs", x: 540, b: 3, flip: true }] }, { sx: 280 },
         { w: "*", t: "Zurück im Café. Gold Standard hat das Programm neu geschrieben. Ohne Tanz." },
         { w: "gs", m: 3, t: "Sweetheart. Du warst den ganzen Morgen unterwegs. Sag mir ehrlich: Stimmt es, was alle sagen?" },
@@ -317,6 +322,7 @@
       ],
 
       abend: [
+        { musik: "traurig" },
         { ort: BUEHNE, licht: "abend" }, { leute: [{ id: "ccmuede", bild: "spiel/sh/churro-erschoepft.webp", x: 560, h: 210 }] }, { sx: 280 },
         { w: "*", t: "Am Abend, hinter der Festbühne. Churro sitzt auf einem Koffer. Ihr Tanzkleid hängt am Haken." },
         { w: "cc", m: 3, t: "Gold Standard hat meinen Tanz gestrichen. Er sagt, ich wolle ja nicht tanzen. Ich verstehe gar nichts mehr." },
@@ -354,6 +360,7 @@
       ],
 
       versoehnen: [
+        { musik: "ruhig" },
         { ort: NACHT, licht: "tag" },
         { leute: [{ wer: "gs", x: 360, b: 1 }, { wer: "cc", x: 500, b: 2, flip: true }, { wer: "bb", x: 630, b: 2 }, { wer: "dv", x: 720, b: 0, flip: true }] }, { sx: 200 },
         { w: "*", t: "Am Abend auf dem Festplatz. Gold Standard und Churro stehen sich gegenüber." },
@@ -378,6 +385,7 @@
       ],
 
       still: [
+        { musik: "traurig" },
         { ort: NACHT, licht: "tag" }, { leute: [] }, { sx: 400 },
         { w: "*", t: "Um 20 Uhr ist die Bühne leer. Die Leute fragen, wo Churros Tanz geblieben ist. Niemand weiss es so genau." },
         { w: "sh", p: "besorgt", t: "Vielleicht hätte ich noch etwas tun können. Morgen gehe ich zu Gold Standard." },
@@ -385,6 +393,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tagebuch: {
           text: function (m) {
             var a = "Heute ist ein Satz durch die ganze Stadt gewandert: Churro finde Gold Standards Programm langweilig. ";

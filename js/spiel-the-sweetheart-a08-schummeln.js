@@ -130,6 +130,7 @@
     spiele: { raetsel: raetsel },
     szenen: {
       anfang: [
+        { musik: "nacht" },
         { ort: BIB, licht: "nacht" }, { leute: TEAMS }, { sx: 200 },
         { w: "*", t: "Rätselnacht in der Bibliothek! Die Bibliothekarin erklärt die Regeln: drei Rätsel, Teams aus zwei. Wer zuerst alles richtig hat, gewinnt den Bücherwurm-Pokal." },
         { w: "*", t: "Und der Gewinner darf als Erster das neue Abenteuerbuch lesen. Das, auf das alle warten." },
@@ -150,6 +151,7 @@
       ],
 
       umschauen: [
+        { musik: "nacht" },
         { ort: BIB, licht: "nacht" }, { leute: TEAMS }, { sx: 200 },
         { w: "sh", p: "denkt", t: "Ich brauche einen Moment. Ich schaue mich kurz um." },
         { erkunden: {
@@ -174,6 +176,7 @@
       ],
 
       entscheiden: [
+        { musik: "spannend" },
         { inneres: {
           frage: "Dough Vinci hält das Lösungsblatt in der Hand.",
           gedanken: [
@@ -213,6 +216,7 @@
       ],
 
       raetseln: [
+        { musik: "froh" },
         { ort: BIB, licht: "nacht" }, { leute: [{ wer: "dv", x: 360, b: 1, flip: true }] }, { sx: 220 },
         { w: "*", t: function (m) { return m.weg === "blick" ? "Sweetheart und Dough Vinci stehen vor dem ersten Regal. Die ersten zwei Rätsel lösen sie selbst." : "Sweetheart und Dough Vinci stehen vor dem ersten Regal. Los geht's!"; } },
         { spiel: "raetsel" },
@@ -225,6 +229,7 @@
       ],
 
       ehrlich: [
+        { musik: "ruhig" },
         { ort: BIB, licht: "nacht" }, { leute: TEAMS }, { sx: 200 },
         { w: "*", t: "Biscoff und Churro sind als Erste fertig! Dann Sweetheart und Dough Vinci. Gold Standard und Choc Noir streiten noch über die Tabelle." },
         { w: "cc", m: 1, t: "Wir haben gewonnen? WIR? Biscoff!" },
@@ -243,6 +248,7 @@
       ],
 
       sieg: [
+        { musik: "spannend" },
         { ort: BIB, licht: "nacht" }, { leute: TEAMS }, { sx: 200 },
         { w: "*", t: function (m) { return m.weg === "ja" ? "Die Bibliothekarin schaut auf die Uhr. «Alles richtig! In zwei Minuten! Das ist ein Rekord!»" : "Die Bibliothekarin schaut auf das Blatt. «Alles richtig! Ganz knapp vor Biscoff und Churro!»"; } },
         { w: "*", t: "Sie gibt Sweetheart und Dough Vinci den Bücherwurm-Pokal. Und das neue Buch." },
@@ -280,6 +286,7 @@
       ],
 
       gestehen: [
+        { musik: "ruhig" },
         { ort: BIB, licht: "nacht" }, { leute: TEAMS }, { sx: 200 },
         { w: "sh", p: "entschuldigt", t: function (m) { return m.weg === "ja" ? "Wir haben auf das Lösungsblatt geschaut. Bei allen Rätseln. Der Pokal gehört Biscoff und Churro." : "Wir haben beim letzten Rätsel auf das Lösungsblatt geschaut. Der Pokal gehört Biscoff und Churro."; } },
         { w: "*", t: "Es wird ganz still in der Bibliothek. Sogar die Bücher scheinen zu lauschen." },
@@ -301,6 +308,7 @@
       ],
 
       still: [
+        { musik: "traurig" },
         { ort: PROMENADE, licht: "nacht" }, { leute: [] }, { sx: 400 },
         { w: "*", t: "Sweetheart geht mit dem Pokal nach Hause. Er stellt ihn ins Regal. Dann dreht er ihn um, damit er ihn nicht sehen muss." },
         { w: "*", t: "Das neue Buch liegt auf dem Tisch. Er liest die erste Seite dreimal. Er weiss danach immer noch nicht, was darauf steht." },
@@ -309,6 +317,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Die gleiche Rätselnacht, vier Mal erlebt.",
           seiten: [
@@ -323,6 +332,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tagebuch: {
           text: function (m) {
             var a = "Heute war Rätselnacht in der Bibliothek. Dough Vinci hat das Lösungsblatt gefunden. «Nur dieses eine Mal», hat er gesagt. ";
