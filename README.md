@@ -229,6 +229,13 @@ Saved under `darlings-sweetheart-abenteuer-v1`. Test links:
 `?abenteuer=draussen&abauto=1&pfad=0..4` (plays itself), `&halt=wahl|inneres|spiel|…`,
 `?zeige=kompass`.
 
+More adventures (one line each; their shared memory flags are listed at the top of each file):
+- Kapitel 5 «Alle haben gelacht» (`-a05-gelacht.js`): a caricature of Choc Noir on the festival wall gets more and more personal; challenge: for each joke, guess when it tipped and see how Choc Noir felt.
+- Kapitel 6 «Das bleibt unter uns» (`-a06-geheimnis.js`): four secrets in one day (a surprise party, something private, a broken magnifying glass, mean notes that need a grown-up); challenge: sneak the party things past Gold Standard.
+- Kapitel 7 «Warum immer er?» (`-a07-neid.js`): Gold Standard wins the lantern contest again; jealousy and friendship at once; challenge: fit four heart pieces into the lantern's windows.
+- Kapitel 8 «Nur dieses eine Mal» (`-a08-schummeln.js`): Dough Vinci finds the solution sheet at the library riddle night; challenge: three real riddles (colours, numbers, logic).
+A scene may also contain `{ id, x, male: fn(api, now) }` to draw something of its own (used for the chalk drawing in Kapitel 5 and the lanterns in Kapitel 7).
+
 Biscoff Break's game «Alles verdreht!» (`spiele/biscoff-break.html`,
 `js/spiel-biscoff-break.js`, `css/spiel-biscoff.css`) is a puzzle game with a
 cookie machine of turning wheels and slides: 45 levels in 7 worlds, plus duels

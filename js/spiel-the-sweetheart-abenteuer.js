@@ -37,6 +37,9 @@
      { leute: [ { wer: "gs", x: 560, b: 0, flip: true }, { id: "kiste", bild: "spiel/bb/biscoff-traurig-kiste.webp", x: 200, h: 190 } ] }
                                      who stands where (x on 0–800, b = which of the four
                                      poses of the figure strip, h = height, default 250)
+                                     { id: "wand", x: 0, male: fn(api, now, entry) } draws something of
+                                     the adventure's own (api: ctx, box, text, bild, ready, kopf, figur,
+                                     sh, rr, einzel(src,x,y,h,flip), m, g); drawn in list order
      { stelle: { wer: "bb", x: 300, b: 2 } }   change or add one figure; { weg: "bb" } removes it
      { sx: 200 }                     where Sweetheart stands; { pose: "denkt" } (null = normal)
      { w: "gs", m: 0..3, t: "…" }    a line (m = face: 0 calm, 1 happy, 2 surprised, 3 sad);
@@ -747,6 +750,12 @@
     ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(img, -w / 2, -h, w, h); ctx.restore();
   }
   function hinweis(t) { if (!t) return; hinweisT = t; hinweisBis = performance.now() + 4200; }
+  /* for { leute: [{ id, x, male: fn(api, now, entry) }] }: something drawn by the adventure itself
+     (a chalk drawing on a wall, a poster …), in the order of the list (so put it first to be behind) */
+  function malApi() {
+    return { ctx: ctx, W: W, H: H, INK: INK, m: R ? R.m : {}, g: D.merk, box: box, text: text, bild: bild, ready: ready,
+      figur: figur, sh: shFigur, kopf: kopfBild, rr: rr, einzel: einzelbild };
+  }
   function mark(x, y, now) {
     var b = Math.sin(now / 240) * 4;
     ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y + b, 15, 0, Math.PI * 2); ctx.fill();
@@ -765,7 +774,8 @@
       R.leute.forEach(function (p) {
         draws.push({ x: p.x, f: function () {
           var bob = sprecher() === p.wer ? Math.abs(Math.sin(now / 180)) * 3 : Math.sin(now / 700 + p.x) * 1.2;
-          if (p.bild) einzelbild(p.bild, p.x, (p.y || BODEN) - bob * 0.3, p.h || 220, p.flip);
+          if (p.male) { try { p.male(malApi(), now, p); } catch (err) { fehler("male: " + err.message); } }
+          else if (p.bild) einzelbild(p.bild, p.x, (p.y || BODEN) - bob * 0.3, p.h || 220, p.flip);
           else if (p.wer) figur(p.wer, p.b || 0, p.x, (p.y || BODEN) - bob, p.h || 180, p.wer === "bb" ? false : p.flip);
         } });
       });
