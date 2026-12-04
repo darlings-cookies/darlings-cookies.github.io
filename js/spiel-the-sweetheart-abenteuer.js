@@ -264,13 +264,13 @@
       b.addEventListener("click", function (e) { e.stopPropagation(); zeigeKarte(a); });
       grid.appendChild(b);
     });
-    p.appendChild(grid);
-
+    /* the buttons above the cards: with twenty cards they would sit far below */
     var reihe = el("div", "spiel__actions ab-hubknoepfe");
     reihe.appendChild(knopf("Herzenskompass (" + werteZahl() + " von 16)", "", function () { zeigeKompass("hub"); }));
     reihe.appendChild(knopf("Tagebuch (" + D.tagebuch.length + ")", "", function () { zeigeTagebuchBuch("hub"); }));
     var welt = el("a", "btn btn--plain", "Zur DARLINGS World"); welt.href = "../welt.html"; reihe.appendChild(welt);
     p.appendChild(reihe);
+    p.appendChild(grid);
     zeige("hub");
   }
   function zumFest() {                                  // Kapitel 1: hand the stage to the festival story
