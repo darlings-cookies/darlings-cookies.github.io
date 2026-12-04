@@ -1169,11 +1169,16 @@
       ctx.setTransform(SC, 0, 0, SC, 0, 0);
     }
     if (hinweisT && performance.now() < hinweisBis) {
+      /* the bar stays clear of the «Ton» button at the top right: long hints get a smaller font */
+      var frei = W - 2 * 175, hs = 16;
       ctx.font = "700 16px Andika, Verdana, sans-serif";
-      var words = hinweisT, hw = Math.min(W - 40, ctx.measureText(words).width + 32);
+      var words = hinweisT, tw = ctx.measureText(words).width;
+      if (tw + 32 > frei) hs = Math.max(12, Math.floor(16 * (frei - 32) / tw));
+      ctx.font = "700 " + hs + "px Andika, Verdana, sans-serif";
+      var hw = Math.min(frei, ctx.measureText(words).width + 32);
       ctx.globalAlpha = Math.min(1, (hinweisBis - performance.now()) / 500);
       var hy = R && R.inStadt && !spiel ? 54 : 16;          // in the town: below the place and part labels
-      box((W - hw) / 2, hy, hw, 36, 14, "#F2B632", 3); text(words, W / 2, hy + 18, 16, INK);
+      box((W - hw) / 2, hy, hw, 36, 14, "#F2B632", 3); text(words, W / 2, hy + 18, hs, INK);
       ctx.globalAlpha = 1;
     }
   }
