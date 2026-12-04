@@ -64,7 +64,10 @@ only reads the games' saves and keeps its own small record under
 `darlings-welt-v1` (chosen figure, last game, hidden treasures, quiz result).
 In the Bibliothek: «Mein Abenteuerpass» (nine strengths), the quiz «Welcher
 DARLING steckt in dir?» and choosing a figure. `?probe=1` adds test helpers.
-The homepage shows two entry cards (shop and world) and «Weiterspielen».
+The homepage shows two entry cards (shop and world) and, once a game was
+played, «Weiterspielen in der DARLINGS World». The big games (stories,
+chapters, the Fest, the treasures) open only from the World; the cookie cards
+on the homepage open the small mini games (see «Mini games»).
 
 ### Shared save, «Das grosse Fest» and the treasures
 
@@ -118,32 +121,18 @@ lines and effects). Keys: arrows choose, space starts and pauses, ← and →
 go back and skip a scene. Watched films and endings are kept under
 `darlings-kino-v1`. Test links: `kino.html?film=<id>&szene=2&t=3`, `&wahl=1`
 (the choice), `&zweig=a` (an ending), `&tempo=4` (faster), `&probe=1`
-(`window.__kino`). Linked from the menu on the homepage and from DARLINGS World.
-
-## DARLINGS Together
-
-`spiele/together.html` (`css/spiel-together.css`, `js/spiel-together*.js`) is
-one adventure for all six introduced DARLINGS: «Nach dem Sturm». Five places
-in town need help before the Lichterabend (Steg, Café, Theater, Museum,
-Bibliothek), and every DARLING can solve every problem in their own way, as a
-small game of its own (`js/spiel-together-faehigkeiten.js`): Gold Standard
-gives tasks to the right friends, Dough Vinci paints a shape until it turns
-real, Choc Noir searches with his lamp, Biscoff builds a machine from three
-parts and cranks it, Sweetheart listens and picks kind words, Charming Churro
-dances on the beat. The texts are in `js/spiel-together-missionen.js`. The
-finale needs all six, one after the other. Two players take turns at one
-keyboard or tablet: both choose a DARLING and each plays their way of the same
-problem. The «Wege-Buch» shows which of the 30 ways were found. Arrow keys
-and space only; on touch the glass buttons and full screen. Saved under
-`darlings-together-v1`. Linked from the homepage (band under the two entry
-cards) and from the World. Test: `?probe=1&mission=steg&wer=gs`,
-`?probe=1&szene=karte|wahl|buch|finale|ende`, `&modus=2`, `&auto=1&tempo=4`
-(plays itself).
+(`window.__kino`). Hidden for now: nothing links to it (the menu link on the homepage and the
+button in DARLINGS World were removed on 2026-12-04); the page still works at
+its address. To show it again, add `<a href="kino.html">Kino</a>` to the
+homepage menu and a button to the bar under the map in `welt.html`.
 
 ## Mini games
 
 A character can have a mini game: `game: { url, label }` in `js/katalog.js`
-puts a button under its description. The games live in `spiele/`, with
+puts a button under its description. The cards link to `spiele/<id>.html?mini=1`:
+with `?mini=1` each game page plays only its simple classic mini game (no
+story, chapters, Fest or treasures, and the full game's save stays
+untouched); without it, the page is the full game that DARLINGS World opens. The games live in `spiele/`, with
 `css/spiel.css` and one script per game in `js/`. Dough Vinci's game
 (`js/spiel-dough-vinci.js`) keeps its time limit, colours and paintings (with
 the circles to hit) at the top of the file. Each finished painting leads to the

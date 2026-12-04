@@ -595,20 +595,6 @@ dialog::backdrop { background: rgba(58, 29, 18, 0.62); }
 .eingang__lead { font-size: 1.1rem; margin-bottom: 8px; }
 .eingang__weiter { margin-top: 18px; display: flex; justify-content: center; }
 .eingang__weiter[hidden] { display: none; }
-/* DARLINGS Together: a wide band under the two cards */
-.eingang__band {
-  margin-top: clamp(16px, 3vw, 28px); display: flex; align-items: center; gap: 12px 22px; flex-wrap: wrap;
-  padding: 12px 22px; background: var(--butter); color: var(--choc); text-decoration: none;
-  border: var(--line) solid var(--choc); border-radius: 28px; box-shadow: var(--drop);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
-}
-.eingang__band:hover { transform: translateY(-2px) rotate(0.3deg); box-shadow: 8px 10px 0 var(--choc); }
-.eingang__band:focus-visible { outline: 4px solid var(--mustard); outline-offset: 4px; }
-.eingang__band-bild { display: flex; align-items: flex-end; flex: none; height: clamp(84px, 12vw, 120px); }
-.eingang__band-bild img { height: 100%; width: auto; margin-right: -12px; }
-.eingang__band-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 220px; }
-.eingang__band .eingang__lead { margin-bottom: 0; }
-.eingang__band .btn { margin-left: auto; }
 
 /* ---------- hidden treasures and their message (js/welt-daten.js) ---------- */
 
