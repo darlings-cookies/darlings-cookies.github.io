@@ -193,6 +193,7 @@
     spiele: { programm: programm },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: THEATER, licht: "tag" }, { leute: LEUTE }, { sx: 120 },
         { w: "*", t: "Am Theater hängt ein Plakat: «OFFENE BÜHNE am Freitag. Jede und jeder darf etwas zeigen!»" },
         { w: "*", t: "Sweetheart hat sein Heft dabei. Darin steht sein allererstes Gedicht. Er hat es noch niemandem gezeigt." },
@@ -227,6 +228,7 @@
       ],
 
       liste: [
+        { musik: "spannend" },
         { ort: BACKSTAGE, licht: "tag" }, { leute: [] }, { sx: 400 }, { pose: "sitzt" },
         { w: "*", t: "Hinter der Bühne setzt sich Sweetheart auf eine Bank und schreibt in sein Heft." },
         { w: "*", t: "Donnerstag Nachmittag: Leiter halten. Donnerstagabend: Maschine. Freitag: Garderobe. Mein Platz: zwei Minuten an Churro." },
@@ -288,6 +290,7 @@
       ],
 
       hauptprobe: [
+        { musik: "traurig" },
         { ort: BACKSTAGE, licht: "abend" }, { leute: [] }, { sx: 380 }, { pose: "sitzt" },
         { w: "*", t: "Donnerstagabend. Hauptprobe. Alle sind auf der Bühne. Sweetheart hat die Leiter gehalten und die Maschine geputzt. Jetzt sitzt er hinter dem Vorhang." },
         { w: "*", t: "Auf seinem Knie liegt das Heft. Er liest sein Gedicht ganz leise. Für niemanden." },
@@ -314,6 +317,7 @@
       ],
 
       fluss: [
+        { musik: "ruhig" },
         { ort: FLUSS, licht: "tag" }, { leute: [{ id: "cnsitzt", bild: "spiel/sh/choc-noir-sitzt.webp", x: 590, h: 200 }] }, { sx: 330 }, { pose: null },
         { w: "*", t: "Am Fluss sitzt Choc Noir auf der Mauer und beobachtet die Enten. Natürlich." },
         { w: "cn", m: 0, t: function (m) { return m.weg === "platzen" ? "Ich habe dich bis hierher rufen gehört. Die Enten auch." : "Du siehst aus wie jemand, der über etwas nachdenkt. Ich erkenne das. Ich mache das beruflich."; } },
@@ -342,6 +346,7 @@
       ],
 
       plan: [
+        { musik: "froh" },
         { ort: THEATER, licht: "tag" }, { leute: LEUTE }, { sx: 140 },
         { w: "gs", m: 1, t: "Ein neuer Plan! Mein Lieblingswort. Also: Wer hat Sweetheart um Hilfe gebeten? Das verteilen wir neu." },
         { w: "cn", m: 0, t: "Ich halte Dough Vincis Leiter. Ich bin sowieso gern weit oben. Da sieht man alles." },
@@ -355,6 +360,7 @@
       ],
 
       show: [
+        { musik: "fest" },
         { ort: BUEHNE, licht: "abend" }, { leute: [{ wer: "cc", x: 120, b: 2 }, { wer: "bb", x: 690, b: 1 }] }, { sx: 400 },
         { w: "*", t: "Freitagabend. Das Theater ist voll. Dough Vinci malt ein Bild, das zuerst wie ein Hund aussieht und am Ende wie die ganze Stadt." },
         { w: "*", t: "Nach der Pause spuckt Biscoffs Maschine Konfetti. Keine Suppe. Choc Noir zaubert eine Münze weg und findet sie nie wieder. Churro tanzt, und alle klatschen im Takt." },
@@ -397,6 +403,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Eine Woche, viele Ja. Wie haben es die anderen erlebt?",
           seiten: [
@@ -411,6 +418,7 @@
       ],
 
       schluss: [
+        { musik: "nacht" },
         { ort: THEATER, licht: "nacht" }, { leute: LEUTE }, { sx: 140 },
         { w: "cc", m: 1, t: "Sweetheart, darf ich dein Gedicht abschreiben? Ich will es in meine Garderobe hängen." },
         { w: "sh", p: "herz", t: "Ja. Und weisst du was? Dieses Ja meine ich ganz von Herzen." },

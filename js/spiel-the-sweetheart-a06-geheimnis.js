@@ -130,6 +130,7 @@
     spiele: { schleichen: schleichen },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: CAFE, licht: "tag" }, { leute: [{ wer: "cc", x: 430, b: 1, flip: true }, { wer: "dv", x: 540, b: 1, flip: true }] }, { sx: 200 },
         { w: "*", t: "Morgens im Café. Gold Standard ist in der Küche. Charming Churro und Dough Vinci winken Sweetheart aufgeregt zu sich." },
         { w: "cc", m: 1, t: "Darling! Psst! Morgen ist das Café genau ein Jahr alt. Wir machen eine Überraschungsparty für Gold Standard!" },
@@ -164,6 +165,7 @@
       ],
 
       churro: [
+        { musik: "ruhig" },
         { ort: BACKSTAGE, licht: "tag" }, { leute: [{ id: "cc", bild: "spiel/sh/churro-erschoepft.webp", x: 560, h: 190 }] }, { sx: 260 },
         { w: "*", t: "Am Mittag sucht Sweetheart Charming Churro hinter der Bühne. Sie sitzt allein vor dem Spiegel." },
         { w: "cc", m: 3, t: "Oh. Sweetheart. Ich habe dich gar nicht kommen hören." },
@@ -220,6 +222,7 @@
       ],
 
       lupe: [
+        { musik: "spannend" },
         { ort: BUERO, licht: "tag" }, { leute: [{ wer: "cn", x: 560, b: 2, flip: true }] }, { sx: 200 },
         { w: "*", t: "Am Nachmittag im Detektivbüro. Choc Noir kriecht auf dem Boden herum." },
         { w: "cn", m: 3, t: "Meine Lupe ist weg. MEINE Lupe. Ein Detektiv ohne Lupe ist wie … wie ein Detektiv ohne Lupe." },
@@ -277,6 +280,7 @@
       ],
 
       biscoff: [
+        { musik: "traurig" },
         { ort: WERKSTATT, licht: "abend" }, { leute: [{ id: "bbk", bild: "spiel/bb/biscoff-traurig-kiste.webp", x: 540, h: 180 }] }, { sx: 260 },
         { w: "*", t: "Am Abend kommt Sweetheart an Biscoffs Werkstatt vorbei. Biscoff sitzt auf einer Kiste. Er hält einen zerknitterten Zettel." },
         { w: "sh", p: "besorgt", t: "Biscoff? Was ist das für ein Zettel?" },
@@ -317,6 +321,7 @@
       ],
 
       schlimmer: [
+        { musik: "spannend" },
         { ort: WERKSTATT, licht: "tag" }, { leute: [{ id: "bbk", bild: "spiel/bb/biscoff-traurig-kiste.webp", x: 540, h: 180 }] }, { sx: 260 },
         { w: "*", t: "Am nächsten Morgen. Auf dem neuen Zettel steht: «Du gehörst nicht zu ihnen. Bleib heute zu Hause.»" },
         { w: "bb", m: 3, t: "Ich gehe nicht an die Party. Ich bleibe hier. Dann hört es vielleicht auf." },
@@ -336,6 +341,7 @@
       ],
 
       erwachsen: [
+        { musik: "ruhig" },
         { ort: BIBLIOTHEK, licht: "tag" }, { leute: [{ wer: "bb", x: 420, b: 0, flip: true }] }, { sx: 280 },
         { w: "*", t: "Wem vertraut Biscoff? Sweetheart fragt ihn das. Biscoff überlegt lange." },
         { frage: "Zu wem gehen sie?", wahl: [
@@ -354,6 +360,7 @@
       ],
 
       party: [
+        { musik: "fest" },
         { ort: CAFE, licht: "abend" },
         { leute: [{ wer: "cc", x: 300, b: 1 }, { wer: "dv", x: 400, b: 1 }, { wer: "cn", x: 500, b: 0, flip: true }, { wer: "bb", x: 600, b: 1, flip: true }] }, { sx: 170 },
         { w: "*", t: "Am Abend im Café. Das Licht ist aus. Alle sind ganz still. Die Tür geht auf." },
@@ -381,6 +388,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Vier Geheimnisse, vier Gefühle.",
           seiten: [
@@ -395,6 +403,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tagebuch: {
           text: function (m) {
             var a = "Heute hat mir fast jeder ein Geheimnis erzählt. Die Party für Gold Standard war ein schönes Geheimnis. ";

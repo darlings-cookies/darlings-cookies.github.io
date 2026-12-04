@@ -146,6 +146,7 @@
     spiele: { topf: topf },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: CAFE, licht: "tag" }, { leute: [{ wer: "gs", x: 500, b: 3, flip: true }] }, { sx: 260 },
         { w: "*", t: "Drei Tage vor dem Fest. Gold Standard sitzt im Café und starrt auf ein leeres Blatt." },
         { w: "gs", m: 3, t: "Die Bürgermeisterin will einen neuen Fest-Cookie. Einen, den es noch nie gab. Und mir fällt NICHTS ein." },
@@ -162,6 +163,7 @@
       ],
 
       probe: [
+        { musik: "froh" },
         { ort: CAFE, licht: "tag" },
         { leute: [{ wer: "gs", x: 420, b: 3, flip: true }, { wer: "cc", x: 600, b: 1, flip: true }, { wer: "dv", x: 720, b: 0, flip: true }] }, { sx: 160 },
         { w: "*", t: "Am nächsten Morgen. Gold Standard hat Mehl auf der Nase und Ringe unter den Augen." },
@@ -197,6 +199,7 @@
       ],
 
       fest: [
+        { musik: "fest" },
         { ort: PLATZ, licht: "tag" },
         { leute: [{ wer: "gs", x: 440, b: 2 }, { wer: "cc", x: 580, b: 1, flip: true }, { wer: "dv", x: 680, b: 1, flip: true }, { wer: "bb", x: 300, b: 2 }] }, { sx: 150 },
         { w: "*", t: "Am Fest. Vor Gold Standards Stand ist eine lange Schlange. Alle wollen einen Herzklopfer." },
@@ -250,6 +253,7 @@
       ],
 
       streit: [
+        { musik: "spannend" },
         { augen: {
           titel: "Der gleiche Applaus, mit anderen Augen.",
           seiten: [
@@ -278,6 +282,7 @@
       ],
 
       leise: [
+        { musik: "ruhig" },
         { ort: PLATZ, licht: "abend" }, { leute: [{ wer: "gs", x: 470, b: 0, flip: true }] }, { sx: 280 },
         { w: "*", t: "Später, als die Schlange kürzer ist. Gold Standard wischt den Tresen ab. Er wischt ihn zum dritten Mal." },
         { w: "sh", p: "spricht", t: "Gold Standard? Ich hätte mich gefreut, wenn du gesagt hättest, dass wir den Herzklopfer zusammen erfunden haben." },
@@ -290,6 +295,7 @@
       ],
 
       still: [
+        { musik: "traurig" },
         { ort: PLATZ, licht: "abend" }, { leute: [{ wer: "bb", x: 470, b: 0 }] }, { sx: 280 },
         { w: "*", t: "Am Abend hilft Sweetheart am Stand. Biscoff kommt mit seiner Tasse." },
         { w: "bb", m: 1, t: "Sweetheart! Gibst du mir einen Herzklopfer? Den genialen von Gold Standard!" },
@@ -323,6 +329,7 @@
       ],
 
       loesung: [
+        { musik: "froh" },
         { ort: NACHT, licht: "tag" },
         { leute: [{ wer: "gs", x: 420, b: 2 }, { wer: "cc", x: 560, b: 2, flip: true }, { wer: "bb", x: 680, b: 2 }] }, { sx: 220 },
         { wenn: function (m) { return !m.augen; }, dann: [
@@ -359,6 +366,7 @@
       ],
 
       stillende: [
+        { musik: "traurig" },
         { ort: NACHT, licht: "tag" }, { leute: [] }, { sx: 400 },
         { w: "*", t: "Spät am Abend. Sweetheart geht nach Hause. Auf der Rezeptkarte steht immer noch nur ein Name." },
         { w: "sh", p: "besorgt", t: "Vielleicht sage ich es ihm morgen. Und Biscoff schulde ich eine Entschuldigung." },
@@ -366,6 +374,7 @@
       ],
 
       schluss: [
+        { musik: "fest" },
         { tagebuch: {
           text: function (m) {
             var a = "Heute hat die Bürgermeisterin den Herzklopfer gelobt. Aber nur Gold Standard. Dabei haben wir ihn zusammen erfunden. ";

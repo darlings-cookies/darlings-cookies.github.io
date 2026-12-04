@@ -141,6 +141,7 @@
     spiele: { fangen: fangen },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: ZIMMER, licht: "tag" }, { leute: [{ wer: "dv", x: 620, b: 3, flip: true }] }, { sx: 300 },
         { w: "*", t: "Sweethearts Zimmer. Es klopft. Dough Vinci steht in der Tür, mit einer kleinen Blechdose in der Hand." },
         { w: "dv", m: 1, t: "Hier, deine Stifte! Danke, Kumpel! Mein Bild ist der Hammer geworden." },
@@ -175,6 +176,7 @@
       ],
 
       entscheiden: [
+        { musik: "spannend" },
         { ort: ZIMMER, licht: "tag" }, { leute: [{ wer: "dv", x: 560, b: 3, flip: true }] }, { sx: 330 },
         { w: "dv", m: 1, t: "Also? Morgen nochmal? Bitte, bitte! Mit Sorry obendrauf." },
         { inneres: {
@@ -240,6 +242,7 @@
       ],
 
       naechstertag: [
+        { musik: "spannend" },
         { ort: ZIMMER, licht: "abend" }, { leute: [{ wer: "dv", x: 600, b: 1, flip: true }] }, { sx: 330 },
         { w: "*", t: "Am nächsten Abend. Dough Vinci bringt die Dose zurück." },
         { w: "dv", m: 3, t: "Also … der blaue ist irgendwie in meinem Herzbild verschwunden. Er ist jetzt ein Teil der Kunst. Sorry, sorry, sorry!" },
@@ -252,6 +255,7 @@
       ],
 
       versteckt: [
+        { musik: "spannend" },
         { ort: ZIMMER, licht: "tag" }, { leute: [{ wer: "dv", x: 600, b: 0, flip: true }] }, { sx: 330 },
         { w: "dv", m: 0, t: "Guten Morgen! Und, hast du die Stifte gefunden?" },
         { w: "sh", p: "erroetet", t: "Ähm. Nein. Sie sind … verloren." },
@@ -280,6 +284,7 @@
       ],
 
       atelier: [
+        { musik: "ruhig" },
         { ort: ATELIER, licht: "tag" },
         { leute: [{ wer: "dv", x: 520, b: 0, flip: true }, { wer: "bb", x: 690, b: 2 }] }, { sx: 280 },
         { w: "*", t: "Dough Vincis Atelier. Überall Farbe. Und in der Ecke trinkt Biscoff Kaffee, weil er hier «den besten Stuhl der Stadt» gefunden hat." },
@@ -304,6 +309,7 @@
       ],
 
       echt: [
+        { musik: "froh" },
         { ort: ATELIER, licht: "tag" },
         { leute: [{ wer: "dv", x: 470, b: 0, flip: true }, { wer: "bb", x: 690, b: 2 }] }, { sx: 300 },
         { w: "dv", m: 0, t: "Okay. Ich versuche es. Richtig diesmal." },
@@ -347,6 +353,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Drei Mal Sorry. Wie haben es die beiden erlebt?",
           seiten: [
@@ -360,6 +367,7 @@
       ],
 
       woche: [
+        { musik: "froh" },
         { ort: TERRASSE, licht: "abend" }, { leute: [{ wer: "dv", x: 560, b: 3, flip: true }] }, { sx: 320 },
         { w: "*", t: "Eine Woche später klopft es wieder an Sweethearts Tür." },
         { w: "dv", m: 0, t: function (m) { return m.ende === "nie" ? "Hallo! Darf ich mir deinen Spitzer ausleihen? Nicht die Grosi-Stifte. Keine Sorge. Nur den Spitzer. Bis sechs Uhr." : "Hallo! Ich frage: Darf ich den grünen Stift ausleihen? Bis heute Abend um sechs. Steht schon auf meiner Hand."; } },

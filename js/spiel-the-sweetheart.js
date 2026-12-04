@@ -974,6 +974,7 @@
   };
   function musik() {
     if (!ac || ac.state !== "running" || !S) return;
+    if (document.body.classList.contains("ab-modus")) return;   // Sweethearts Abenteuer play their own music
     if (nextNote < ac.currentTime - 1) nextNote = ac.currentTime + 0.1;
     var zeit = G.KAPITEL[S.k].zeit, set = zeit === "nacht" || zeit === "abend" ? CHORDS.nacht : CHORDS.tag, takt = zeit === "nacht" ? 0.52 : S.k >= 9 ? 0.34 : 0.42;
     while (nextNote < ac.currentTime + 0.2) {

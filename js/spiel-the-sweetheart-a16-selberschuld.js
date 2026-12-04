@@ -138,6 +138,7 @@
     spiele: { plane: plane },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: CAFE, licht: "tag" }, { leute: [{ wer: "gs", x: 560, flip: true }, { wer: "bb", x: 680, flip: true }] }, { sx: 330 },
         { w: "*", t: "Diese Woche war Dough Vinci … anstrengend. Er malt am grössten Bild, das Zürich je gesehen hat. Und er ist dabei ziemlich fies." },
         { w: "gs", m: 3, t: "Er hat sich an der Kasse vorgedrängelt. «Künstler zuerst!» Vor drei Kindern." },
@@ -147,6 +148,7 @@
       ],
 
       mauer: [
+        { musik: "froh" },
         { ort: MAUER, licht: "tag" }, { leute: [{ id: "dvmalt", bild: "spiel/dv/dv-malt.webp", x: 560, h: 220 }] }, { sx: 200 },
         { w: "*", t: "Am Nachmittag kommt Sweetheart an der Festmauer vorbei. Dough Vinci malt wie ein Wirbelwind." },
         { erkunden: {
@@ -171,6 +173,7 @@
       ],
 
       gewitter: [
+        { musik: "spannend" },
         { ort: MAUER, licht: "nacht" },
         { leute: [{ wer: "dv", x: 560, b: 2, flip: true }, { wer: "gs", x: 120 }, { wer: "bb", x: 230 }] }, { sx: 360 },
         { w: "*", t: "Ein Donnerschlag. Wind reisst an den Fahnen. Die ersten Tropfen fallen." },
@@ -218,6 +221,7 @@
       ],
 
       holen: [
+        { musik: "spannend" },
         { ort: CAFE, licht: "abend" }, { leute: [{ wer: "gs", x: 560, flip: true }, { wer: "bb", x: 680, flip: true }] }, { sx: 330 },
         { w: "*", t: "Sweetheart rennt ins Café. Gold Standard trägt Stühle herein. Biscoff sitzt am Fenster und schaut demonstrativ nicht hinaus." },
         { w: "sh", p: "mutig", t: "Dough Vinci schafft die Plane nicht allein. Kommt ihr mit?" },
@@ -243,6 +247,7 @@
       ],
 
       fenster: [
+        { musik: "traurig" },
         { ort: ZIMMER, licht: "nacht" }, { leute: [] }, { sx: 400 }, { pose: "besorgt" },
         { w: "*", t: "Zu Hause schaut Sweetheart aus dem Fenster. Es blitzt. Unten an der Festmauer kämpft eine kleine bunte Mütze mit einer riesigen Plane. Allein." },
         { w: "sh", p: "besorgt", t: "Selber schuld. Hab ich gesagt." },
@@ -262,6 +267,7 @@
       ],
 
       morgen: [
+        { musik: "ruhig" },
         { ort: MAUER, licht: "tag" },
         { leute: [{ wer: "dv", x: 560, b: 0, flip: true }] }, { sx: 300 },
         { w: "*", t: "Am nächsten Morgen. Ein Teil des Wandbilds ist verlaufen. Das Grossmünster hat jetzt lange Tränen. Die Limmat ist in den Himmel geflossen." },
@@ -283,6 +289,7 @@
       ],
 
       plane: [
+        { musik: "spannend" },
         { ort: MAUER, licht: "nacht" },
         { w: "dv", m: 2, t: "Vier Ecken! Jede muss festgebunden werden. Aber nur, wenn der Wind kurz Pause macht!" },
         { spiel: "plane" },
@@ -290,6 +297,7 @@
       ],
 
       danach: [
+        { musik: "ruhig" },
         { ort: MAUER, licht: "nacht" },
         { leute: [{ wer: "dv", x: 520, b: 0, flip: true }] }, { sx: 330 },
         { wenn: function (m) { return m.weg === "holen"; }, dann: [{ stelle: { wer: "gs", x: 130 } }, { stelle: { wer: "bb", x: 680, flip: true } }] },
@@ -344,6 +352,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Dasselbe Gewitter, vier Mal erlebt.",
           seiten: [
@@ -358,6 +367,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tun: function (m, g) { g.selberschuld = m.weg === "weg" ? "spaet" : m.weg || "helfen"; g.selberschuld_vergeben = !!m.vergeben; } },
         { tagebuch: {
           text: function (m) {

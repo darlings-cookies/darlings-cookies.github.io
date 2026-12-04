@@ -150,6 +150,7 @@
     spiele: { laterne: laternenSpiel },
     szenen: {
       anfang: [
+        { musik: "ruhig" },
         { ort: ZIMMER, licht: "abend" }, { leute: [] }, { sx: 300 },
         { w: "*", t: "Seit zwei Wochen baut Sweetheart jeden Abend an seiner Laterne. Morgen ist der grosse Laternenwettbewerb der Stadt." },
         { w: "sh", p: "denkt", t: "Meine Laterne hat vier kleine Fenster. In jedem Fenster ein Stück Herz. Wenn das Licht brennt, soll an der Wand ein ganzes Herz leuchten." },
@@ -161,6 +162,7 @@
       ],
 
       platz: [
+        { musik: "froh" },
         { ort: PLATZ, licht: "tag" },
         { leute: [LATERNE_SH, { wer: "dv", x: 300, b: 1 }, { wer: "bb", x: 400, b: 1, flip: true }, GOLD, { wer: "gs", x: 600, b: 0, flip: true }, { wer: "cc", x: 700, b: 1, flip: true }] }, { sx: 210 },
         { w: "*", t: "Am nächsten Tag stehen auf dem Festplatz die Laternen aller Teilnehmer. Die Jury geht von Laterne zu Laterne." },
@@ -192,6 +194,7 @@
       ],
 
       sieger: [
+        { musik: "spannend" },
         { ort: PLATZ, licht: "tag" },
         { leute: [LATERNE_SH, { wer: "dv", x: 300, b: 1 }, { wer: "bb", x: 400, b: 1, flip: true }, GOLD, { wer: "gs", x: 600, b: 0, flip: true }, { wer: "cc", x: 700, b: 1, flip: true }] }, { sx: 210 },
         { w: "*", t: "Die Bürgermeisterin räuspert sich. «Die goldene Laterne für die schönste Laterne der Stadt geht an …»" },
@@ -253,6 +256,7 @@
       ],
 
       wiedergut: [
+        { musik: "ruhig" },
         { ort: PROMENADE, licht: "abend" }, { leute: [{ wer: "gs", x: 560, b: 3, flip: true }] }, { sx: 260 },
         { w: "*", t: "Am Abend findet Sweetheart Gold Standard an der Limmat. Die goldene Laterne steht neben ihm. Sie ist aus." },
         { frage: "Was sagt Sweetheart?", wahl: [
@@ -277,6 +281,7 @@
       ],
 
       abend: [
+        { musik: "fest" },
         { ort: NACHT, licht: "tag" },
         { leute: [{ wer: "gs", x: 560, b: 0, flip: true }] }, { sx: 180 },
         { w: "*", t: "Am Abend ist das grosse Laternenfest. Alle Laternen brennen. Gold Standard kommt zu Sweetheart." },
@@ -298,6 +303,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Ein Wettbewerb, vier Gefühle.",
           seiten: [
@@ -313,6 +319,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tagebuch: {
           text: function (m) {
             var a = "Heute war der Laternenwettbewerb. Ich habe zwei Wochen an meiner Herz-Laterne gebaut. Gold Standard hat gewonnen. Schon wieder. ";

@@ -126,6 +126,7 @@
     spiele: { zeitstrahl: zeitstrahl },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: WAND, licht: "tag" }, { leute: LEUTE }, { sx: 180 },
         { w: "*", t: "Der Morgen vor dem Fest. Die grosse Festwand ist über Nacht bunt geworden. Und laut." },
         { w: "dv", m: 3, t: "Er hat mein Bild zugeklebt! Mitten auf den Sonnenuntergang!" },
@@ -196,6 +197,7 @@
       ],
 
       ordnen: [
+        { musik: "froh" },
         { ort: WAND, licht: "tag" }, { leute: LEUTE }, { sx: 440 },
         { w: "sh", p: "denkt", t: "Jeder hat mir ein Stück erzählt. Keiner das Ganze. Ich lege die Stücke in die richtige Reihenfolge." },
         { spiel: "zeitstrahl" },
@@ -204,6 +206,7 @@
       ],
 
       entscheiden: [
+        { musik: "spannend" },
         { ort: WAND, licht: "tag" }, { leute: LEUTE }, { sx: 430 },
         { w: "dv", m: 0, t: "Also, Sweetheart? Du hast alle gefragt. Jetzt sag ihm, dass ich recht habe." },
         { w: "cn", m: 0, t: "Oder sag ihm, dass ER aufräumen muss. Das geht auch." },
@@ -269,6 +272,7 @@
       ],
 
       folgen: [
+        { musik: "spannend" },
         { ort: TERRASSE, licht: "tag" }, { leute: [{ wer: "cc", x: 560, b: 0, flip: true }] }, { sx: 300 },
         { w: "*", t: "Mittag. Sweetheart sitzt auf der Café-Terrasse. Sein Kakao wird kalt." },
         { wenn: function (m) { return m.weg === "dv"; }, dann: [
@@ -326,6 +330,7 @@
       ],
 
       besuch: [
+        { musik: "ruhig" },
         { wenn: function (m) { return andere(m) === "cn"; }, dann: [
           { ort: BUERO, licht: "tag" }, { leute: [{ wer: "cn", x: 520, b: 0, flip: true }] }, { sx: 260 },
           { w: "*", t: "Choc Noir sitzt im Büro. Vor ihm liegen zweiundvierzig handgeschriebene Programme." },
@@ -345,6 +350,7 @@
       ],
 
       loesung: [
+        { musik: "froh" },
         { ort: WAND, licht: "tag" }, { leute: [{ wer: "dv", x: 270, b: 1 }, { wer: "cn", x: 590, b: 3, flip: true }, { wer: "gs", x: 715, b: 0, flip: true }] }, { sx: 430 },
         { wenn: function (m) { return !m.augen; }, dann: [
           { augen: {
@@ -381,12 +387,14 @@
       ],
 
       abend: [
+        { musik: "nacht" },
         { ort: WAND, licht: "nacht" }, { leute: [{ wer: "dv", x: 280, b: 2 }, { wer: "cn", x: 400, b: 1, flip: true }, { wer: "cc", x: 560, b: 1 }, { wer: "gs", x: 690, b: 2, flip: true }] }, { sx: 150 },
         { w: "*", t: "Am Abend leuchten die Laternen. Oben auf der Festwand glüht der Sonnenuntergang. In der Mitte hängt das Programm, in einem goldenen Rahmen. Alle finden die Bühne." },
         { szene: "schluss" }
       ],
 
       still: [
+        { musik: "traurig" },
         { ort: WAND, licht: "nacht" }, { leute: [{ wer: "cc", x: 560, b: 0, flip: true }] }, { sx: 300 },
         { w: "*", t: "Am Abend steht Sweetheart vor der Festwand. In der Mitte ist ein grosses, graues Loch. Dough Vinci feiert im Atelier. Choc Noir im Büro. Jeder für sich." },
         { w: "cc", m: 3, t: "Schade, oder? Ein Fest mit zwei Lücken." },
@@ -395,6 +403,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tagebuch: {
           text: function (m) {
             var a = "Heute haben Dough Vinci und Choc Noir an der Festwand gestritten. Beide wollten, dass ich ihnen recht gebe. ";

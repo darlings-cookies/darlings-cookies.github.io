@@ -182,6 +182,7 @@
     spiele: { wochenplan: wochenplan },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: PLATZ, licht: "tag" }, { leute: LEUTE_PLATZ }, { sx: 120 },
         { w: "*", t: function () { return rueckblick(); } },
         { w: "*", t: "Da läutet auf dem Festplatz die Glocke. Die Bürgermeisterin steigt auf eine Kiste." },
@@ -233,6 +234,7 @@
       ],
 
       bootshaus: [
+        { musik: "froh" },
         { ort: FLUSS, licht: "tag" }, { leute: LEUTE_FLUSS }, { sx: 130 },
         { w: "*", t: "Am Fluss steht das alte Bootshaus. Die Tür klemmt, das Dach ist schief, und es riecht nach nassem Holz." },
         { w: "gs", m: 0, t: "Hier kommt die Theke hin." },
@@ -297,6 +299,7 @@
       ],
 
       abstimmen: [
+        { musik: "spannend" },
         { w: "*", t: "Alle heben die Hand. Café: Gold Standard, Churro und Biscoff. («Wegen dem Kuchen», murmelt Biscoff.)" },
         { w: "*", t: "Atelier: Dough Vinci. Leseclub: Choc Noir. Und Sweetheart stimmt für «für alle». Allein." },
         { w: "gs", m: 1, t: "Drei Stimmen! Das Café gewinnt. Demokratie!" },
@@ -318,6 +321,7 @@
       ],
 
       reparieren: [
+        { musik: "froh" },
         { ort: KELLER, licht: "tag" }, { leute: [] }, { sx: 140 },
         { w: "*", t: "Zuerst muss das Haus repariert werden. Im Keller steht das Wasser bis zu den Knöcheln. Und keiner weiss, woher es kommt." },
         { leute: [{ id: "gszeigt", bild: "spiel/gs/gs-zeigt.webp", x: 330, h: 190 }] },
@@ -359,6 +363,7 @@
       ],
 
       plan: [
+        { musik: "froh" },
         { ort: FLUSS, licht: "abend" }, { leute: LEUTE_FLUSS }, { sx: 130 },
         { w: "*", t: "Das Haus ist trocken. Jetzt kommt die schwierigste Aufgabe: Wer darf wann hinein?" },
         { w: "gs", m: 1, t: "Ich habe einen leeren Wochenplan gezeichnet. Leer! Das ist mir noch nie passiert." },
@@ -370,6 +375,7 @@
       ],
 
       einweihung: [
+        { musik: "fest" },
         { ort: FLUSS, licht: "nacht" },
         { leute: [{ wer: "gs", x: 250, b: 2 }, { wer: "dv", x: 360, b: 2 }, { wer: "cc", x: 470, b: 3, flip: true }, { wer: "bb", x: 590, b: 1 }, { wer: "cn", x: 710, b: 1, flip: true }] }, { sx: 130 },
         { w: "*", t: "Samstagabend. Am Bootshaus hängen Laternen. Auf die Tür hat Dough Vinci den Wochenplan gemalt. Er sieht aus wie ein Regenbogen mit Uhrzeiten." },
@@ -386,6 +392,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Ein Haus, sechs Freunde. Was haben sie heute erlebt?",
           seiten: [
@@ -402,6 +409,7 @@
       ],
 
       schluss: [
+        { musik: "fest" },
         { tagebuch: {
           text: function (m) {
             var a = { abstimmen: "Zuerst haben wir abgestimmt. Das Café hat gewonnen, aber fast alle waren traurig. Dann haben wir geteilt.",

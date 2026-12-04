@@ -264,3 +264,9 @@
 .ab-ich { font-weight: 700; color: #C5604F; }
 .ab-pausenknoepfe { flex-direction: column; }
 .ab-pausenknoepfe .btn { align-self: stretch; }
+
+/* Sweethearts Abenteuer: long choice lists in two columns (a lower box), and the sound button */
+.ab-dialog .sh__wahl.ab-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; }
+.ab-dialog .sh__wahl.ab-zwei .sh__option { height: 100%; }
+.ab-ton { z-index: 7; }
+.sh--voll .ab-dialog:not([hidden]) ~ .ab-ton { display: none; }

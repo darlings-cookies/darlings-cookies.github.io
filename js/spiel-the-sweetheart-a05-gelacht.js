@@ -179,6 +179,7 @@
     spiele: { witze: witze },
     szenen: {
       anfang: [
+        { musik: "froh" },
         { ort: MAUER, licht: "tag" }, { leute: [WAND, { wer: "dv", x: 470, b: 2, flip: true }] }, { sx: 130 }, { setze: { witz: 0 } },
         { w: "*", t: "Die Festmauer ist frisch gestrichen. Dough Vinci steht davor, mit Kreide in beiden Händen." },
         { w: "dv", m: 1, t: "Sweetheart! Perfektes Timing. Ich übe Karikaturen. Das ist Kunst, die übertreibt." },
@@ -217,6 +218,7 @@
       ],
 
       wand: [
+        { musik: "froh" },
         { ort: MAUER, licht: "tag" }, { leute: [WAND] }, { sx: 400 },
         { w: "*", t: "Sweetheart schaut sich die Mauer noch einmal genau an. Witz für Witz." },
         { spiel: "witze" },
@@ -225,6 +227,7 @@
       ],
 
       fragen: [
+        { musik: "ruhig" },
         { ort: MAUER, licht: "tag" }, { leute: ALLE.filter(function (p) { return p.wer !== "cn"; }) }, { sx: 160 },
         { erkunden: {
           ziel: "Sprich mit den anderen. Was haben sie gedacht?",
@@ -251,6 +254,7 @@
       ],
 
       entscheiden: [
+        { musik: "spannend" },
         { ort: MAUER, licht: "tag" }, { leute: ALLE.filter(function (p) { return p.wer !== "cn"; }) }, { sx: 300 },
         { w: "dv", m: 1, t: "Na ja. Er kommt schon wieder. Wer malt noch etwas dazu?" },
         { w: "gs", m: 0, t: "Ich hätte da noch eine Idee …" },
@@ -280,6 +284,7 @@
       ],
 
       laut: [
+        { musik: "spannend" },
         { pose: "mutig" },
         { w: "sh", p: "mutig", t: "Hört auf. Am Anfang war es lustig. Aber jetzt lacht Choc Noir nicht mehr. Er ist weggegangen." },
         { pose: null },
@@ -295,6 +300,7 @@
       ],
 
       ablenken: [
+        { musik: "froh" },
         { w: "sh", p: "spricht", t: "Hey! Wer kommt mit zum Glacestand? Ich glaube, es gibt heute Zimtglace!" },
         { w: "cc", m: 1, t: "Zimtglace? Darling, warum sagst du das nicht früher!" },
         { w: "*", t: "Alle laufen zum Glacestand. Die Kreide bleibt liegen. Für heute ist es vorbei." },
@@ -307,6 +313,7 @@
       ],
 
       dv: [
+        { musik: "ruhig" },
         { leute: [WAND, { wer: "dv", x: 520, b: 0, flip: true }] }, { sx: 400 },
         { w: "sh", p: "spricht", t: "Dough Vinci, kann ich kurz allein mit dir reden?" },
         { w: "dv", m: 2, t: "Allein? Klingt nach einem Geheimnis. Ich liebe Geheimnisse." },
@@ -321,6 +328,7 @@
       ],
 
       mitlachen: [
+        { musik: "traurig" },
         { pose: "jubelt" },
         { w: "sh", p: "jubelt", t: "Haha … ja … sehr lustig." },
         { pose: null },
@@ -335,6 +343,7 @@
       ],
 
       cn: [
+        { musik: "ruhig" },
         { wenn: function (m) { return !m.abend; }, dann: [
           { ort: BUERO, licht: "tag" }, { leute: [{ id: "cnsitzt", bild: "spiel/sh/choc-noir-sitzt.webp", x: 560, h: 150 }] }, { sx: 250 },
           { w: "*", t: "Choc Noir sitzt in seinem Büro auf dem Boden. Die Lupe liegt neben ihm. Die echte. Ganz normal gross." }
@@ -372,6 +381,7 @@
       ],
 
       plan: [
+        { musik: "ruhig" },
         { w: "sh", p: "denkt", t: "Was möchtest du, dass jetzt passiert? Es ist deine Zeichnung. Also, du bist auf der Zeichnung." },
         { w: "cn", m: 2, t: "Mich fragt jemand, was ich möchte? Das ist neu." },
         { frage: "Was schlägt Sweetheart vor?", wahl: [
@@ -394,6 +404,7 @@
       ],
 
       mauer: [
+        { musik: "froh" },
         { ort: MAUER, licht: "tag" }, { leute: ALLE.filter(function (p) { return p.wer !== "cn"; }) }, { sx: 200 },
         { stelle: { wer: "cn", x: 300, b: 0 } },
         { w: "*", t: function (m) { return m.vorschlag === "ruhe" ? "Am nächsten Tag gehen Sweetheart und Choc Noir zusammen zur Mauer. Die anderen sind schon da." : "Sweetheart und Choc Noir gehen zusammen zur Mauer. Die anderen sind noch da."; } },
@@ -422,6 +433,7 @@
       ],
 
       augen: [
+        { musik: "ruhig" },
         { augen: {
           titel: "Der gleiche Nachmittag an der Mauer, vier Mal erlebt.",
           seiten: [
@@ -439,6 +451,7 @@
       ],
 
       schluss: [
+        { musik: "froh" },
         { tagebuch: {
           text: function (m) {
             var a = "Heute hat Dough Vinci eine Karikatur von Choc Noir gemalt. Am Anfang war sie lustig. Ich habe auch gelacht. Dann haben alle noch etwas dazugemalt, und es ging nicht mehr um die Zeichnung, sondern um Choc Noir. ";
