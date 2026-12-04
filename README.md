@@ -248,6 +248,10 @@ of each file.
 - Kapitel 18 «Entschuldigung reicht nicht immer» (`-a18-entschuldigung.js`, id `entschuldigung`): Dough Vinci keeps breaking Grosi's pencils and saying sorry; boundaries and real repair; catch the four parts of a real apology. Flags `g.entschuldigung`, `g.entschuldigung_ende`, `g.entschuldigung_grenze`.
 - Kapitel 19 «Auch ich bin wichtig» (`-a19-wichtig.js`, id `wichtig`): Sweetheart says yes to everybody until his own poem has no place at the open stage; self-respect; programme puzzle. Flags `g.ichwichtig`, `g.ichwichtig_buehne`.
 - Kapitel 20 «Was wirklich zählt» (`-a20-zaehlt.js`, id `zaehlt`): the finale, playable any time; everyone wants the old boathouse; looks back on finished adventures and earlier decisions; week-plan puzzle. Flags `g.zaehlt`, `g.zaehlt_wahrheit`.
+- Kapitel 9 «Du bist doch mein Freund!» (`-a09-freund.js`, id `partei`): Dough Vinci and Choc Noir argue at the festival wall; timeline puzzle «Was ist wirklich passiert?».
+- Kapitel 10 «Das habe ich gehört …» (`-a10-geruecht.js`, id `geruecht`): a rumour about Charming Churro; puzzle «Die Flüsterkette» (what changed at each link).
+- Kapitel 11 «Meine Idee!» (`-a11-idee.js`, id `idee`): the «Herzklopfer» cookie; catching game «Der Ideen-Topf», then who gets the credit.
+- Kapitel 12 «Darf ich Nein sagen?» (`-a12-nein.js`, id `nein`): everyone needs Sweetheart on lantern day; planner «Mein Tag» (6 hours, too many wishes), then how to say no.
 
 Biscoff Break's game «Alles verdreht!» (`spiele/biscoff-break.html`,
 `js/spiel-biscoff-break.js`, `css/spiel-biscoff.css`) is a puzzle game with a
