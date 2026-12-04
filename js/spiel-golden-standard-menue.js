@@ -12,8 +12,12 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function stars(n) { return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n); }
   function coins(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "'") + " 🪙"; }
-  var PANELS = ["karte", "schicht", "werkstatt", "modi", "traum", "dekowahl", "schleifen"];
+  var PANELS = ["karte", "schicht", "werkstatt", "modi", "traum", "dekowahl", "schleifen", "kapitelende"];
   var current = null, picked = [], backFromShop = "start", lastRes = null;
+  var KAP1 = D.CHAPTERS[0];
+  /* chapter 1 «Ein perfekter Morgen» is finished once all its shifts have been played */
+  function kap1Fertig() { return KAP1.shifts.every(function (s) { return C.isDone(s.key); }); }
+  var kap1Vorher = false, kap1Neu = false;   // ?mini=1: was chapter 1 done before this shift / did this shift finish it
 
   function show(id) { C.show(id); }
 
@@ -26,6 +30,7 @@
   function roomUrl(room) { return "../images/spiel/gs/" + D.ROOMS[room].img + ".webp"; }
   function fillKarte() {
     $("karte-muenzen").textContent = coins(save.coins);
+    if (C.MINI) { fillKarteMini(); return; }
     $("grundriss").innerHTML = PLAN.map(function (p, i) {
       var open = C.chapterOpen(D.CHAPTERS[p.ch - 1]);
       return (i ? "<span class=\"golden__tuer" + (open ? "" : " is-zu") + "\" aria-hidden=\"true\"></span>" : "") +
@@ -41,10 +46,27 @@
         }).join("") + "</div></section>";
     }).join("");
   }
+  /* ?mini=1: only chapter 1, without the floor plan of the rooms still to come */
+  function fillKarteMini() {
+    $("grundriss").hidden = true;
+    var c = KAP1, done = c.shifts.filter(function (s) { return C.isDone(s.key); }).length;
+    $("kapitel-liste").innerHTML = "<section class=\"golden__kap\"><h3><span>Kapitel 1</span> " + esc(c.name) + "</h3>" +
+      "<p class=\"golden__klein\">" + esc(c.ort + " · " + done + " von " + c.shifts.length + " geschafft") + "</p>" +
+      "<div class=\"golden__schichten\">" + c.shifts.map(function (s) {
+        var so = C.shiftOpen(s), st = save.stars[s.key] || 0;
+        return "<button type=\"button\" class=\"golden__schichtBtn\" data-schicht=\"" + s.key + "\"" + (so ? "" : " disabled") + "><i>1-" + s.nr + "</i><b>" + esc(so ? s.name : "?") + "</b><small>" + (so ? stars(st) : "zu") + "</small></button>";
+      }).join("") + "</div></section>" +
+      (kap1Fertig() ? "<p class=\"golden__kapfertig\">Kapitel 1 ist geschafft! Kapitel 2 wartet in der <a href=\"../welt.html\">DARLINGS World</a>.</p>" : "");
+  }
   function nextStory() {
     var all = C.allShifts();
     for (var i = 0; i < all.length; i++) if (!C.isDone(all[i].key) && C.shiftOpen(all[i])) return all[i];
     return all[all.length - 1];
+  }
+  /* ?mini=1: the next shift of chapter 1 still to play (or the first one again) */
+  function nextKap1() {
+    for (var i = 0; i < KAP1.shifts.length; i++) if (!C.isDone(KAP1.shifts[i].key) && C.shiftOpen(KAP1.shifts[i])) return KAP1.shifts[i];
+    return KAP1.shifts[0];
   }
 
   /* ---------- the shift card ---------- */
@@ -91,7 +113,7 @@
     var last = (save.team[s.key] || save.team.last || []).filter(function (id) { return avail.some(function (t) { return t.id === id; }); });
     picked = (s.team || []).concat(last.filter(function (id) { return (s.team || []).indexOf(id) === -1; })).slice(0, slots);
     fillTeam(s, avail, slots);
-    $("schicht-einrichten").hidden = !(s.story || s.traum);
+    $("schicht-einrichten").hidden = C.MINI || !(s.story || s.traum);
     show("schicht");
     try { $("schicht-los").focus({ preventScroll: true }); } catch (e) {}
   }
@@ -328,7 +350,7 @@
     $("erg-weiter").hidden = !next || !(C.ALLE || next.story ? C.shiftOpen(next) : true) || s.traum;
     $("erg-weiter").textContent = next ? "Weiter: " + next.name : "Nächste Schicht";
     $("erg-nochmal").textContent = s.traum ? "Traumcafé wieder öffnen" : "Nochmals spielen";
-    if (C.MINI) miniResult(res);
+    if (C.MINI) miniResult(s, next);
     show("ergebnis");
     try { $("erg-titel").focus({ preventScroll: true }); } catch (e) {}
     if (C.AUTO && window.__gsAutoNext) window.__gsAutoNext(res);
@@ -339,6 +361,7 @@
     var o = extra || {};
     if (s.story && C.slotsFor(s)) { o.team = picked.slice(); save.team[s.key] = picked.slice(); save.team.last = picked.slice(); C.store(); }
     if (/^z/.test(s.key)) o.coop = true;
+    kap1Vorher = kap1Fertig();
     C.start(s, o);
   }
   function openMode(key) {
@@ -357,6 +380,7 @@
       if (id === "werkstatt") { backFromShop = "start"; fillShop(); }
       if (id === "modi") fillModi();
       if (id === "schleifen") fillRibbons();
+      if (id === "start" && C.MINI) fillStartMini();
       show(id); return;
     }
     if ((id = t.getAttribute("data-schicht"))) { openShift(C.shiftByKey(id)); return; }
@@ -376,8 +400,8 @@
     if ((id = t.getAttribute("data-traum-team"))) { k = traum.team.indexOf(id); if (k !== -1) traum.team.splice(k, 1); else { if (traum.team.length >= 3) traum.team.shift(); traum.team.push(id); } fillTraum(); refocus("[data-traum-team='" + id + "']"); return; }
     if ((id = t.getAttribute("data-dekowahl"))) { C.arrangeAddDeko(id); return; }
     if (C.MINI) {
-      if (t.id === "spielen" || t.id === "erg-nochmal") { C.start(MINI_SHIFT, {}); return; }
-      if (t.id === "aufhoeren") { C.quit(); show("start"); return; }
+      if (t.id === "spielen") { openShift(nextKap1()); return; }
+      if (t.id === "erg-weiter" && kap1Neu) { C.quit(); show("kapitelende"); try { $("kapitelende-titel").focus({ preventScroll: true }); } catch (e) {} return; }
     }
     switch (t.id) {
       case "spielen": openShift(nextStory()); return;
@@ -406,46 +430,47 @@
     C.show("dekowahl");
   }
 
-  /* ---------- ?mini=1: «Alles im Griff!», the simple mini game from the cookie card ----------
-     One classic shift in the little café, with the yellow tips. No story, chapters,
-     preparation, team, Werkstatt, Traumcafé or festival. Nothing goes into the café's
-     own save; the best score is kept on its own (js/spiel-golden-standard.js). */
-  var MINI_SHIFT = { key: "mini", name: "Alles im Griff!", text: "3 Tische: Kuchen, Kaffee, Saft und Burger.", tpl: "cafe", time: 180, tables: 3,
-    menu: ["kuchen", "kaffee", "saft", "burger"], gap: [10, 14], maxItems: 2, patience: 90, plates: 6, cups: 5, wash: 11, burn: 14, events: 1, hints: true, ziel: { art: "ruf" } };
+  /* ---------- ?mini=1: chapter 1 «Ein perfekter Morgen», from the cookie card ----------
+     The six shifts of chapter 1 exactly as in the story, on the café's real save: whatever
+     is played here carries on in the full game, which opens from DARLINGS World. No
+     Werkstatt, Traumcafé, «Mehr Spiele», ribbons, festival or treasure. When chapter 1 is
+     done, a card points to DARLINGS World, where chapter 2 waits. */
+  var START_BTNS = ["traum-knopf"], START_ZEIGE = ["werkstatt", "modi", "schleifen"];
   function miniSetup() {
-    document.title = "Gold Standard – Alles im Griff! – DARLINGS Cookies";
-    var h1 = document.querySelector(".spiel__title"); if (h1) h1.textContent = "Gold Standard – Alles im Griff!";
+    document.title = "Gold Standard – Ein perfekter Morgen – DARLINGS Cookies";
+    var h1 = document.querySelector(".spiel__title"); if (h1) h1.textContent = "Gold Standard – Ein perfekter Morgen";
     var back = document.querySelector(".spiel__back"); if (back) { back.href = "../index.html#cookies"; back.textContent = "Zurück zu den Cookies"; }
     var st = $("start");
-    st.querySelector("h2").textContent = "ALLES IM GRIFF!";
-    st.querySelector(".golden__startText > p:not(.golden__ober):not(.golden__kurz)").textContent =
-      "«Heute führe ich mein Café ganz allein. Kochen, servieren, abwaschen: alles im Griff! Hilfst du mir? Die gelben Tipps zeigen dir, was als Nächstes dran ist.»";
-    Array.prototype.forEach.call(st.querySelectorAll(".golden__knoepfe .btn"), function (b) {
-      b.hidden = !(b.id === "spielen" || b.getAttribute("data-zeige") === "hilfe");
-    });
-    $("spielen").textContent = "Spielen";
+    st.querySelector("h2").textContent = "EIN PERFEKTER MORGEN";
+    st.querySelector(".golden__startText > p:not(.golden__ober):not(.golden__kurz):not(.golden__kapfertig)").textContent =
+      "«Ein perfektes Café führe ich natürlich ganz allein. Kochen, servieren, abwaschen: alles im Griff!» Kapitel 1 der Café-Geschichte: sechs Schichten im kleinen Café. Die gelben Tipps zeigen dir am Anfang, was als Nächstes dran ist.";
+    START_BTNS.forEach(function (id) { $(id).hidden = true; });
+    START_ZEIGE.forEach(function (z) { var b = st.querySelector("[data-zeige='" + z + "']"); if (b) b.hidden = true; });
     Array.prototype.forEach.call(document.querySelectorAll("#hilfe [data-voll]"), function (n) { n.hidden = true; });
-    $("aufhoeren").textContent = "Aufhören";
-    ["erg-weiter", "erg-werkstatt", "erg-karte"].forEach(function (id) { $(id).hidden = true; });
-    var heim = document.querySelector("#ergebnis a.btn");
-    if (heim) { heim.href = "../index.html#cookies"; heim.textContent = "Zurück zu den Cookies"; }
-    var welt = document.createElement("p");
-    welt.className = "golden__klein golden__welt";
-    welt.innerHTML = "Mehr Abenteuer mit Gold Standard gibt es in der <a href=\"../welt.html\">DARLINGS World</a>.";
-    $("ergebnis").querySelector(".spiel__panel").appendChild(welt);
+    $("aufhoeren").textContent = "Zu Kapitel 1";
+    $("erg-werkstatt").hidden = true;
+    $("erg-karte").textContent = "Kapitel 1";
+    $("karte-welt").hidden = true;
+    document.querySelector("#karte h2").textContent = "Kapitel 1: Ein perfekter Morgen";
+    fillStartMini();
   }
-  function miniResult(res) {
-    $("erg-unter").textContent = "«Alles im Griff!» · " + res.stat.orders + " Bestellungen";
-    $("erg-ziel").textContent = res.goal.ok ? "✓ Der gute Ruf hält: mindestens 3 Sterne." : "✗ Knapp! Der Ruf ist unter 3 Sterne gefallen. Nochmal?";
-    $("erg-wertung").innerHTML = RATE.filter(function (r) { return r[0] !== "teamarbeit"; }).map(function (r) {
-      var v = res.ratings[r[0]];
-      return "<div><span>" + r[1] + "</span><b style=\"--wert:" + v + "%\"></b><i>" + v + " %</i></div>";
-    }).join("");
-    $("erg-zahlen").innerHTML = [["Punkte", res.score], ["Bestellungen", res.stat.orders]]
-      .map(function (z) { return "<div><b>" + z[1] + "</b>" + z[0] + "</div>"; }).join("");
-    $("erg-team").hidden = true; $("erg-zitat").hidden = true; $("erg-schleifen").innerHTML = "";
-    $("erg-weiter").hidden = true;
-    $("erg-nochmal").textContent = "Nochmal";
+  /* the start card: play on, or (once chapter 1 is done) on to DARLINGS World */
+  function fillStartMini() {
+    var fertig = kap1Fertig(), angefangen = KAP1.shifts.some(function (s) { return C.isDone(s.key); });
+    $("mini-fertig").hidden = !fertig;
+    $("mini-fertig").textContent = "Kapitel 1 ist geschafft! Kapitel 2 wartet in der DARLINGS World. Dein Fortschritt ist gespeichert.";
+    $("mini-welt").hidden = !fertig;
+    $("spielen").hidden = fertig;
+    $("spielen").textContent = angefangen ? "Weiter mit Kapitel 1" : "Spielen";
+    var g = $("geschichte-knopf");
+    g.className = "btn";
+    g.textContent = fertig ? "Kapitel 1 nochmals spielen" : "Alle Schichten von Kapitel 1";
+  }
+  function miniResult(s, next) {
+    kap1Neu = s.ch === 1 && !kap1Vorher && kap1Fertig();
+    var w = $("erg-weiter");
+    if (kap1Neu) { w.hidden = false; w.textContent = "Kapitel 1 geschafft! Weiter"; }
+    else if (!next || next.ch !== 1) w.hidden = true;
   }
   if (C.MINI) miniSetup();
   else {
@@ -454,5 +479,6 @@
   }
 
   GOLD.menue = { panels: PANELS, result: result, dekoWahl: dekoWahl, openShift: openShift, fillKarte: fillKarte };
-  try { $("spielen").focus({ preventScroll: true }); } catch (e) {}
+  var erster = $("start").querySelector(".golden__knoepfe .btn--big:not([hidden])");
+  try { if (erster) erster.focus({ preventScroll: true }); } catch (e) {}
 })();

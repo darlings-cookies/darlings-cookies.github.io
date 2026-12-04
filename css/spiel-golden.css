@@ -212,6 +212,10 @@ html.fokus-bereit .golden .tasten__extra .taste:nth-child(3) { border-color: #FF
 }
 #oeffnen-knopf { background: #FFE14A; }
 
-/* the mini game «Alles im Griff!» (?mini=1) */
-.golden__welt { margin-top: 10px; text-align: center; }
-.golden__welt a { color: var(--choc); font-weight: 700; }
+/* the cookie-card version (?mini=1): chapter 1 is done, chapter 2 waits in DARLINGS World */
+.golden__kapfertig {
+  margin: 6px 0 10px; padding: 8px 12px; border-radius: 12px;
+  background: #E2F3D8; border: 2px solid #2F6B1E; color: #23520F; font-weight: 700;
+}
+.golden__kapfertig[hidden] { display: none; }
+.golden__kapfertig a { color: #23520F; }
