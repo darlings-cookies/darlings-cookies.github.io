@@ -45,13 +45,18 @@
       <h2>ALLES VERDREHT!</h2>
       <p>«Schau mal, was ich gefunden habe! Eine uralte Keksmaschine voller Räder. Dreht man an einem, bewegt sich plötzlich etwas ganz anderes. Perfekt für mich!»</p>
       <p class="bb__kurz"><kbd>←</kbd> <kbd>→</kbd> Rad wählen, <kbd>Leertaste</kbd> dreht ↻, <kbd>↑</kbd> dreht zurück ↺. Auf dem Handy: rechts tippen ↻, links tippen ↺. Ein Keks rutscht, wenn am Ende der Rutsche ein leeres Fach wartet. Keine Uhr, und «Zurück» geht immer.</p>
-      <div class="bb__knoepfe">
-        <button class="btn btn--big" type="button" id="spielen" data-erst>Abenteuer starten</button>
-        <button class="btn" type="button" data-zeige="welten">Level wählen</button>
-        <button class="btn" type="button" data-zeige="cup">DARLINGS-Cup</button>
-        <button class="btn btn--plain" type="button" id="freund">Freundschaftsduell</button>
+      <!-- ?mini=1 (the cookie card): world 1 only, its levels right here -->
+      <div class="bb__nurmini" id="start-mini">
+        <p class="bb__klein bb__geschafft" id="start-geschafft" hidden>Welt 1 hast du schon geschafft! Dein Fortschritt ist gespeichert. Welt 2 wartet in der DARLINGS World. Du kannst die Levels hier aber jederzeit nochmal spielen.</p>
+        <p class="bb__waehl">Wähl ein Level:</p>
+        <div class="bb__levels" id="start-levels"></div>
       </div>
-      <p class="bb__klein bb__nurmini">Sechs Rätsel, eines nach dem anderen.</p>
+      <div class="bb__knoepfe">
+        <button class="btn btn--big bb__nurvoll" type="button" data-zeige="welten" data-erst>Level wählen</button>
+        <button class="btn bb__nurvoll" type="button" data-zeige="cup">DARLINGS-Cup</button>
+        <button class="btn btn--plain bb__nurvoll" type="button" id="freund">Freundschaftsduell</button>
+        <a class="btn btn--plain" id="start-welt" href="../welt.html">Zurück zur DARLINGS World</a>
+      </div>
       <p class="bb__klein" id="start-sterne"></p>
     </div>
   </div>
@@ -152,18 +157,19 @@
   </div>
 </div>
 
-<!-- the small game from the cookie card (?mini=1): the result -->
+<!-- ?mini=1 (the cookie card): world 1 is done, the story goes on in DARLINGS World -->
 <div class="spiel__layer" id="mini-ende" hidden>
   <div class="spiel__panel bb__panel spiel__panel--wide">
-    <img class="bb__fertigbild" src="../images/spiel/bb/biscoff-schraubt.webp" width="766" height="800" alt="">
-    <h2>Alle Rätsel geschafft!</h2>
-    <p class="bb__sterne" id="mini-sterne">★</p>
-    <p class="bb__zitat" id="mini-text"></p>
+    <img class="bb__fertigbild" src="../images/spiel/bb/biscoff-kurbelt.webp" width="463" height="420" alt="Biscoff Break dreht fröhlich an einer Kurbel.">
+    <h2>Welt 1 geschafft!</h2>
+    <p class="bb__sterne bb__sterne--klein" id="mini-sterne">★</p>
+    <p class="bb__zitat">«Die Keksmaschine läuft! Aber da hinten sind noch mehr Räder. Und Sorten. Und Zahnräder … Kommst du mit?»</p>
+    <p><strong>Welt 2 wartet in der DARLINGS World.</strong> Dein Fortschritt ist gespeichert: Dort geht es gleich mit Welt 2 weiter.</p>
     <div class="spiel__actions">
-      <button class="btn btn--big" type="button" id="mini-nochmal" data-erst>Nochmal</button>
+      <a class="btn btn--big" href="../welt.html" data-erst>Weiter in der DARLINGS World</a>
+      <button class="btn" type="button" data-zeige="start">Levels von Welt 1</button>
       <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den Cookies</a>
     </div>
-    <p class="bb__klein bb__mehr">Mehr Abenteuer mit Biscoff Break gibt es in der <a href="../welt.html">DARLINGS World</a>.</p>
   </div>
 </div>
 
