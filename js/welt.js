@@ -57,6 +57,7 @@
     { id: "the-sweetheart", x: 628, y: 928, hit: [480, 700, 300, 250], name: "Festplatz" },
     { id: "biscoff-break", x: 990, y: 1158, hit: [770, 870, 440, 300], name: "Werkstatt" },
     { id: "bibliothek", x: 272, y: 1158, hit: [20, 860, 470, 300], name: "Bibliothek" },
+    { id: "knobelfabrik", x: 214, y: 640, hit: [160, 520, 112, 150], name: "Knobelfabrik" },
     { id: "ausgang", x: 640, y: 1236, hit: [560, 1195, 160, 59], name: "Startseite", unten: true }
   ];
   TUEREN.forEach(function (t) {
@@ -199,6 +200,7 @@
     tasten = {}; pfad = null; ziel = null;
     if (t.id === "ausgang") { window.location.href = "index.html#cookies"; return; }
     if (t.id === "bibliothek") { P.bibliothek(); return; }
+    if (t.id === "knobelfabrik") { window.location.href = "knobelfabrik.html"; return; }
     P.gebaeude(W.figur(t.id));
   }
 
@@ -417,6 +419,29 @@
       }
     }
   }
+  /* ---------- the Knobelfabrik: a signpost beside the river walk ----------
+     (until the Knobelfabrik has its own painted house on the map) */
+  function zeichneKnobelfabrik(now) {
+    var x = 214, fuss = 668;
+    ctx.fillStyle = "rgba(40,20,10,0.25)"; ctx.beginPath(); ctx.ellipse(x, fuss, 30, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#3A1D12"; rund(x - 7, fuss - 118, 14, 122, 5); ctx.fill();
+    ctx.fillStyle = "#9A6238"; rund(x - 4, fuss - 115, 8, 116, 3); ctx.fill();
+    /* the sign: a little board with a light bulb and two puzzle pieces */
+    var sx = x - 62, sy = fuss - 168, w = 124, h = 64, wipp = Math.sin(now / 900) * 0.025;
+    ctx.save(); ctx.translate(x, sy); ctx.rotate(wipp); ctx.translate(-x, -sy);
+    ctx.fillStyle = "#3A1D12"; rund(sx - 3, sy - 3, w + 6, h + 6, 14); ctx.fill();
+    ctx.fillStyle = "#FFF6E1"; rund(sx, sy, w, h, 12); ctx.fill();
+    ctx.fillStyle = "#F2B632"; ctx.save(); rund(sx, sy, w, h, 12); ctx.clip(); ctx.fillRect(sx, sy, w, 12); ctx.restore();
+    var gx = sx + 22, gy = sy + 37, glow = 0.55 + 0.45 * Math.sin(now / 500);
+    ctx.globalAlpha = 0.35 * glow; ctx.fillStyle = "#FFE14A"; ctx.beginPath(); ctx.arc(gx, gy - 2, 17, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = "#FFE14A"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(gx, gy - 4, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#B9BEC6"; ctx.fillRect(gx - 5, gy + 5, 10, 7); ctx.strokeRect(gx - 5, gy + 5, 10, 7);
+    ctx.fillStyle = "#3A1D12"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "400 19px \"Bagel Fat One\", sans-serif"; ctx.fillText("Knobel-", sx + 78, sy + 30);
+    ctx.fillText("fabrik", sx + 78, sy + 50);
+    ctx.restore();
+  }
   function rnd(seed) { var v = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
   function note(x, y, farbe) {
     ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x + 6, y - 20); ctx.lineTo(x + 14, y - 16); ctx.stroke();
@@ -484,6 +509,7 @@
     }
     zeichneLeben(now);
     zeichneFest(now);
+    zeichneKnobelfabrik(now);
 
     /* friends and the walker, back to front */
     var leute = FREUNDE.filter(function (f) { return f.id !== avatar; }).map(function (f) { return { y: f.y, f: f }; });
@@ -500,7 +526,7 @@
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     var t = tuerBei(held.x, held.y);
-    if (t && !P.offen() && !held.geht) blase((TOUCH ? "Los: " : "Leertaste: ") + (t.id === "ausgang" ? "Startseite" : t.id === "bibliothek" ? "Bibliothek" : t.label));
+    if (t && !P.offen() && !held.geht) blase((TOUCH ? "Los: " : "Leertaste: ") + (t.id === "ausgang" ? "Startseite" : t.id === "bibliothek" ? "Bibliothek" : t.id === "knobelfabrik" ? "Knobelfabrik" : t.label));
   }
 
   /* ---------- the loop ---------- */

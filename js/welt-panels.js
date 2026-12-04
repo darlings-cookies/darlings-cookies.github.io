@@ -183,6 +183,26 @@
       }
       box.appendChild(schatz);
 
+      /* the Knobelfabrik stickers (js/knobel/katalog.js reads the Knobelfabrik save) */
+      var BK = window.KnobelKatalog;
+      if (BK) {
+        var st = BK.sticker(), da = st.filter(function (x) { return x.da; }).length;
+        var bc = el("div", "welt__schaetze welt__knobelfabrik");
+        bc.appendChild(el("p", "welt__schaetze-titel", "Knobelfabrik: Sticker " + da + " von " + st.length));
+        bc.appendChild(el("p", "welt__klein", "Für Ausprobieren, Entdecken und Wiederkommen. Kein Test, keine Punkte."));
+        var bl = el("ul", "welt__staerken");
+        st.forEach(function (s) {
+          var li = el("li", "welt__staerke" + (s.da ? " is-da" : ""));
+          if (s.wer) li.appendChild(kopf(s.wer)); else li.appendChild(el("span", "welt__kopf welt__kopf--stern", s.da ? "★" : "☆"));
+          var t = el("div", "welt__staerke-text");
+          t.appendChild(el("strong", "", s.name));
+          t.appendChild(el("span", "", s.da ? s.text : "Noch zu entdecken: " + s.wie));
+          li.appendChild(t); bl.appendChild(li);
+        });
+        bc.appendChild(bl);
+        box.appendChild(bc);
+      }
+
       box.appendChild(el("p", "welt__motto-lang", "Jeder hat seine Stärken. Jeder hat seine Eigenheiten. Und genau diese machen ihn zu einem DARLING."));
       box.appendChild(el("p", "welt__klein", "Dein Pass bleibt nur auf diesem Gerät. Es gibt keine Rangliste."));
       var k = el("div", "welt__knoepfe");
