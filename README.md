@@ -235,6 +235,15 @@ More adventures (one line each; their shared memory flags are listed at the top 
 - Kapitel 7 «Warum immer er?» (`-a07-neid.js`): Gold Standard wins the lantern contest again; jealousy and friendship at once; challenge: fit four heart pieces into the lantern's windows.
 - Kapitel 8 «Nur dieses eine Mal» (`-a08-schummeln.js`): Dough Vinci finds the solution sheet at the library riddle night; challenge: three real riddles (colours, numbers, logic).
 A scene may also contain `{ id, x, male: fn(api, now) }` to draw something of its own (used for the chalk drawing in Kapitel 5 and the lanterns in Kapitel 7).
+More adventures in the same format: Kapitel 13 «Das war nicht so gemeint»
+(`-a13-gemeint.js`: a surprise banner tells Choc Noir's secret; hide-and-seek
+challenge in the café), Kapitel 14 «Das ist peinlich!» (`-a14-peinlich.js`:
+Churro falls on stage; clap-the-beat challenge, Biscoff's film), Kapitel 15
+«Ich habe es versprochen» (`-a15-versprochen.js`: a promise to bake against the
+circus; cookie-sorting challenge), Kapitel 16 «Selber schuld?»
+(`-a16-selberschuld.js`: Dough Vinci was unfair all week and needs help in a
+thunderstorm; tie-the-tarp challenge). Their shared flags are listed at the top
+of each file.
 
 Biscoff Break's game «Alles verdreht!» (`spiele/biscoff-break.html`,
 `js/spiel-biscoff-break.js`, `css/spiel-biscoff.css`) is a puzzle game with a
