@@ -170,3 +170,97 @@
 /* the mini game of the cookie card (the-sweetheart.html?mini=1) */
 .sh__weltlink { font-weight: 700; }
 .sh__weltlink[hidden] { display: none; }
+
+/* =====================================================================
+   Sweethearts Abenteuer (js/spiel-the-sweetheart-abenteuer.js)
+   ===================================================================== */
+/* while the hub or an adventure is open, the festival story is hidden */
+.ab-aktiv > .spiel__layer:not(.ab-layer), .ab-aktiv > #dialog, .ab-aktiv > #hud, .ab-aktiv > #wand { display: none !important; }
+.ab-modus #spielfeld { display: none !important; }
+#ab-wand { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+#ab-wand[hidden] { display: none; }
+#ab-wand:focus-visible { outline: 4px solid var(--mustard); outline-offset: -4px; }
+.sh__stage.sh--voll #ab-wand { width: min(100vw, 133.334vh) !important; width: min(100vw, 133.334dvh) !important; height: auto !important; }
+.ab-dialog { z-index: 6; }
+.ab-layer { z-index: 40; }
+.ab-klein { font-size: 0.92rem; opacity: 0.85; line-height: 1.4; }
+.spiel--sh .ab-layer .btn[hidden] { display: none; }
+.ab-zumhub[hidden] { display: none; }
+
+/* the hub */
+.ab-hubpanel { width: min(100%, 1000px); gap: 12px; }
+.ab-hubkopf { display: flex; align-items: center; gap: 14px; }
+.ab-hubbild { width: clamp(70px, 12vw, 120px); height: auto; flex: none; }
+.ab-hubkopf h2 { font-size: clamp(1.3rem, 3.2vw, 1.9rem); line-height: 1.1; margin: 2px 0 6px; }
+.ab-hubkopf p:last-child { line-height: 1.45; }
+.ab-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.ab-karte {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-height: 170px;
+  padding: 10px 12px; text-align: left; cursor: pointer; color: #fff; font: inherit;
+  background-size: cover; background-position: center; border: 4px solid var(--choc); border-radius: 18px;
+  box-shadow: 0 5px 0 var(--choc); overflow: hidden;
+}
+.ab-karte::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(58, 29, 18, 0) 15%, rgba(58, 29, 18, 0.86) 70%); }
+.ab-karte > span { position: relative; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.ab-karte__nr { font-family: var(--font-display); font-size: 0.9rem; color: #FBE79A; letter-spacing: 0.03em; }
+.ab-karte__titel { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.1; }
+.ab-karte__frage { font-size: 0.88rem; font-weight: 700; line-height: 1.3; }
+.ab-karte__stand { align-self: flex-start; margin-top: 4px; padding: 1px 10px; border-radius: 999px; background: rgba(255, 246, 225, 0.92); color: var(--choc); font-size: 0.82rem; font-weight: 700; text-shadow: none !important; }
+.ab-karte:hover, .ab-karte:focus-visible, .ab-karte:focus { transform: translateY(-2px); outline: 4px solid #F2B632; outline-offset: 2px; }
+.ab-hubknoepfe { justify-content: center; }
+@media (max-width: 560px) {
+  .ab-hubkopf { flex-direction: column; text-align: center; }
+  .ab-karten { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ab-karte { min-height: 136px; padding: 8px; }
+  .ab-karte__titel { font-size: 1.02rem; }
+  .ab-karte__frage { display: none; }
+}
+
+/* the start card of an adventure */
+.ab-kartebild { width: 100%; aspect-ratio: 16 / 7; background-size: cover; background-position: center; border: 3px solid var(--choc); border-radius: 14px; }
+
+/* the inner voice */
+.ab-inneres { width: min(100%, 820px); }
+.ab-inneres h2 { line-height: 1.15; }
+.ab-gedanken { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.ab-gedanke {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; text-align: left; cursor: pointer; font: inherit; color: var(--choc);
+  background: var(--white); border: 4px solid var(--farbe); border-radius: 22px 22px 22px 6px; box-shadow: 0 4px 0 var(--farbe);
+}
+.ab-gedanke__name { font-family: var(--font-display); font-size: 1.15rem; color: var(--farbe); }
+.ab-gedanke__name::after { content: "  ▸ öffnen"; font-family: var(--font-body); font-size: 0.8rem; color: var(--choc); opacity: 0.6; }
+.ab-gedanke.ist-offen .ab-gedanke__name::after { content: ""; }
+.ab-gedanke__text { font-weight: 700; line-height: 1.35; }
+.ab-gedanke__text[hidden] { display: none; }
+.ab-gedanke.ist-offen { background: #FFF8EC; }
+.ab-schluss { padding: 8px 12px; background: var(--butter); border-radius: 12px; font-weight: 700; line-height: 1.4; }
+.ab-schluss[hidden] { display: none; }
+
+/* other eyes */
+.ab-augenkopf { width: 140px; height: 140px; }
+.ab-gedankenblase { padding: 12px 16px; background: var(--white); border: 3px solid var(--choc); border-radius: 22px; font-weight: 700; font-size: 1.08rem; line-height: 1.45; }
+
+/* the compass */
+.ab-wertpanel h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+.ab-kompassklein { width: 150px; height: 150px; }
+.ab-kompasspanel { width: min(100%, 900px); align-items: center; }
+.ab-kompassgross { width: min(70vw, 260px); height: auto; align-self: center; }
+.ab-werteliste { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.ab-wert { padding: 8px 12px; background: var(--white); border: 3px solid var(--choc); border-left: 10px solid #E2D6C2; border-radius: 14px; font-size: 0.9rem; line-height: 1.35; text-align: left; }
+.ab-wert.ist-da { border-left-color: var(--farbe); }
+.ab-wert h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; }
+.ab-wert:not(.ist-da) h3 { opacity: 0.55; }
+
+/* the diary */
+.ab-tbpanel { width: min(100%, 760px); }
+.ab-tagebuchtext { padding: 12px 16px; background: #FFFDF4; border: 3px solid var(--choc); border-radius: 6px 18px 18px 6px; border-left-width: 10px; font-style: italic; line-height: 1.55; }
+.ab-tbpanel h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.05rem; }
+.ab-entdeckungen { display: flex; flex-direction: column; gap: 6px; }
+.ab-entdeckung { padding: 8px 14px; text-align: left; cursor: pointer; font: inherit; font-weight: 700; color: var(--choc); background: var(--white); border: 3px solid var(--choc); border-radius: 14px; }
+.ab-entdeckung.ist-gewaehlt { background: #F5B7C4; box-shadow: 0 3px 0 var(--choc); }
+.ab-entdeckung.ist-gewaehlt::before { content: "♥ "; }
+.ab-eintrag { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom: 2px dashed rgba(58, 29, 18, 0.3); }
+.ab-eintrag h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; }
+.ab-ich { font-weight: 700; color: #C5604F; }
+.ab-pausenknoepfe { flex-direction: column; }
+.ab-pausenknoepfe .btn { align-self: stretch; }

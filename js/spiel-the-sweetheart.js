@@ -829,7 +829,7 @@
     S.k = n; wait = "fenster"; pose = null;
     if (kap.ort) { S.ort = kap.ort[0]; S.x = kap.ort[1]; S.y = kap.ort[2]; wasAt = null; }
     $("dialog").hidden = true;
-    $("kapitel-nr").textContent = "Kapitel " + (n < 10 ? "0" : "") + n + " · " + G.ZEIT[kap.zeit];
+    $("kapitel-nr").textContent = "Teil " + (n + 1) + " von " + G.KAPITEL.length + " · " + G.ZEIT[kap.zeit];
     $("kapitel-titel").textContent = kap.titel;
     $("kapitel-thema").textContent = kap.thema;
     $("kapitel-text").textContent = kap.text;
@@ -929,7 +929,7 @@
   function showSide() {
     if (!S) return;
     var kap = G.KAPITEL[S.k], goal = G.ziel(S.k, S.f, hat), have = pieces();
-    var chip = "Kapitel " + (S.k < 10 ? "0" : "") + S.k + " · " + kap.titel;
+    var chip = "Teil " + (S.k + 1) + " · " + kap.titel;
     ["ziel", "menu-ziel"].forEach(function (id) { $(id).textContent = goal; });
     ["kap", "menu-kap"].forEach(function (id) { $(id).textContent = chip; });
     ["herz", "menu-herz"].forEach(function (id) {
@@ -1258,6 +1258,7 @@
   /* The page as the mini game of the cookie card, or as the big story reached from DARLINGS World. */
   if (G.KARTE) {                                   // opened from the cookie card: the whole story, back to the cookies
     Array.prototype.forEach.call(document.querySelectorAll(".spiel__back, .sh__zurueck"), function (a) { a.href = "../index.html#cookies"; a.textContent = "Zurück zu den Cookies"; });
+    $("ende-welt").hidden = false; $("ende-weltknopf").hidden = false;   // at the end: more adventures in DARLINGS World
   }
 
   /* ---------- starting ---------- */

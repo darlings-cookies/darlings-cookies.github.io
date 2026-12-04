@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sweetheart – Ein Herz voller Mut – DARLINGS Cookies</title>
-<meta name="description" content="Ein Abenteuer in zehn Kapiteln: Die DARLINGS bereiten ihr grosses Fest vor, und Sweetheart steckt mittendrin. Höre zu, schau genau hin und entscheide selbst. Deine Entscheidungen verändern die Geschichte.">
+<meta name="description" content="Sweethearts Abenteuer: Das grosse Fest und Geschichten über Freundschaft, Mut und Fairness. Höre zu, schau genau hin und entscheide selbst. Deine Entscheidungen verändern die Geschichte.">
 <link rel="icon" type="image/png" href="../images/favicon.png">
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/styles.css">
@@ -58,7 +58,7 @@
             <p><strong>Reden, ansehen, hineingehen, auswählen:</strong> <kbd>Leertaste</kbd> (oder antippen). Antworten wählst du mit <kbd>↑</kbd> <kbd>↓</kbd>.</p>
             <p>Ein gelbes <strong>!</strong> zeigt, wo etwas Neues wartet. Steht niemand in der Nähe, öffnet die <kbd>Leertaste</kbd> Sweethearts Herz, Tasche und Inspirationsbuch.</p>
           </div>
-          <p id="start-dauer">Zehn Kapitel, keine Punkte, keine Uhr. Es gibt kein Richtig und kein Falsch: Deine Freunde merken sich, was du tust. Wer zuerst hinschaut und nachfragt, findet oft mehr Wege. Das Spiel speichert von selbst.</p>
+          <p id="start-dauer">Zehn Teile, keine Punkte, keine Uhr. Es gibt kein Richtig und kein Falsch: Deine Freunde merken sich, was du tust. Wer zuerst hinschaut und nachfragt, findet oft mehr Wege. Das Spiel speichert von selbst.</p>
           <p class="sh__weltlink" id="start-welt" hidden>Die ganze Geschichte mit zehn Kapiteln gibt es in der <a href="../welt.html">DARLINGS World</a>.</p>
           <p class="sh__alt" id="alt-hinweis" hidden>Die Geschichte ist seit deinem letzten Besuch viel grösser geworden. Darum beginnt sie noch einmal von vorn, mit vielen neuen Kapiteln.</p>
           <div class="spiel__actions">
@@ -141,8 +141,10 @@
           <p>Wem sagst du heute etwas Ehrliches und Freundliches? Und wer hat DIR in letzter Zeit geholfen, ohne dass du darum gebeten hast?</p>
         </div>
         <p>Wenn du nochmals spielst und anders entscheidest, wird es ein anderes Fest.</p>
+        <p class="sh__weltlink" id="ende-welt" hidden>Weitere Abenteuer mit Sweetheart warten in der DARLINGS World: Dort hat er ein ganzes Abenteuerbuch, und du wählst selbst, welches als Nächstes kommt.</p>
         <div class="spiel__actions">
           <button class="btn btn--big" id="ende-weiter" type="button">Weiter übers Fest spazieren</button>
+          <a class="btn" id="ende-weltknopf" href="../welt.html" hidden>Weitere Abenteuer in der DARLINGS World</a>
           <a class="btn btn--plain sh__zurueck" href="../welt.html">Zur DARLINGS World</a>
         </div>
       </div>
@@ -240,6 +242,11 @@
 <script src="../js/spiel-the-sweetheart-kapitel-b.js"></script>
 <script src="../js/spiel-the-sweetheart-kapitel-c.js"></script>
 <script src="../js/fest-the-sweetheart.js"></script>
+<!-- Sweethearts Abenteuer: the book of adventures (not with ?mini=1), then one file per adventure -->
+<script src="../js/spiel-the-sweetheart-abenteuer.js"></script>
+<script src="../js/spiel-the-sweetheart-a02-draussen.js"></script>
+<script src="../js/spiel-the-sweetheart-a03-nichtich.js"></script>
+<script src="../js/spiel-the-sweetheart-a04-gerecht.js"></script>
 <script src="../js/spiel-the-sweetheart.js"></script>
 </body>
 </html>

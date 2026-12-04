@@ -47,18 +47,14 @@
     { id: "biscoff-break", kurz: "bb", name: "Biscoff Break", spiel: "spiele/biscoff-break.html", titel: "Alles verdreht!",
       ort: "Werkstatt", farbe: "#D9903A", staerke: "Tüftler",
       satz: "«Ich wollte nur kurz etwas reparieren. Jetzt dreht sich alles.»" },
-    { id: "the-sweetheart", kurz: "sh", name: "Sweetheart", spiel: "spiele/the-sweetheart.html", titel: "Ein Herz voller Mut",
+    { id: "the-sweetheart", kurz: "sh", name: "Sweetheart", spiel: "spiele/the-sweetheart.html", titel: "Sweethearts Abenteuer",
       ort: "Festplatz", farbe: "#F28A3C", staerke: "Herzensheld",
       satz: "«Das Fest ist bald. Hilfst du mir, den Mut zu finden?»" }
   ];
   var NACH_ID = {};
   FIGUREN.forEach(function (f) { NACH_ID[f.id] = f; });
-  /* the game titles follow the buttons on the cookie cards (js/katalog.js), when it is loaded */
-  try {
-    (window.DARLINGS_CATALOGUE || []).forEach(function (c) {
-      if (NACH_ID[c.id] && c.game && c.game.label) NACH_ID[c.id].titel = String(c.game.label).replace(/^Spiel:\s*/, "");
-    });
-  } catch (e) {}
+  /* The cookie cards (js/katalog.js) now name the small mini games («Minispiel: …»); the World opens
+     the big games, so the titles above are kept as they are. */
 
   /* ---------- the world's own record ---------- */
   function leer() { return { v: 1, avatar: "", zuletzt: null, besuche: {}, schaetze: {}, quiz: [] }; }
@@ -143,6 +139,12 @@
     }
     var s = json("darlings-sweetheart-2");
     if (s && typeof s.k === "number") p.sh = Math.max(0, Math.floor(s.k));
+    /* Sweethearts Abenteuer: Kapitel 1 is the festival story above, the moral adventures have their own save */
+    var sa = json("darlings-sweetheart-abenteuer-v1");
+    p.shAb = (s && s.f && s.f.ende ? 1 : 0) + (sa && sa.gespielt ? anzahl(sa.gespielt) : 0);
+    p.shAlle = sa && sa.anzahl ? Number(sa.anzahl) : 0;
+    p.shWerte = sa && sa.werte ? anzahl(sa.werte, function (v) { return Array.isArray(v) && v.length > 0; }) : 0;
+    if (p.shAb > 0 && p.sh === 0) p.sh = 1;
     p.dv = doughVinci();
     p.fest = fest();
     return p;

@@ -90,7 +90,9 @@
       case "dough-vinci": return p.dv ? p.dv + (p.dv === 1 ? " Kunstwerk" : " Kunstwerke") + " im Atelier." : "Die Leinwand ist noch leer. Noch.";
       case "charming-churro": return p.cc ? p.cc + (p.cc === 1 ? " Auftritt" : " Auftritte") + " getanzt. Die Plakate hängen schon." : "Die Bühne ist frei.";
       case "biscoff-break": return p.bb ? p.bb + (p.bb === 1 ? " Maschine" : " Maschinen") + " läuft wieder. Irgendwie." : "In der Werkstatt dreht sich noch nichts.";
-      case "the-sweetheart": return p.sh ? "Kapitel " + Math.min(10, p.sh + 1) + " von 10 wartet." : "Das Fest muss noch vorbereitet werden.";
+      case "the-sweetheart":
+        if (p.shAb) return p.shAb + " von " + Math.max(p.shAb, p.shAlle || 4) + (p.shAb === 1 ? " Abenteuer" : " Abenteuern") + " erlebt" + (p.shWerte ? ", " + p.shWerte + " von 16 im Herzenskompass." : ".") + " Du wählst, welches als Nächstes kommt.";
+        return p.sh ? "Das Fest: Teil " + Math.min(10, p.sh + 1) + " von 10 wartet. Und neue Abenteuer warten in Sweethearts Buch." : "Sweethearts Abenteuerbuch: Such dir aus, wo du anfängst.";
     }
     return "";
   }

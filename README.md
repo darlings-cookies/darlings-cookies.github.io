@@ -209,6 +209,25 @@ the end looks different depending on what happened. The story text is in
 `js/spiel-the-sweetheart-geschichte.js` and `js/spiel-the-sweetheart-kapitel-a/b/c.js`.
 His poses, the others' portraits, the town map and the painted scenes are in
 `images/spiel/sh/`. `?kapitel=4` starts at a chapter, for trying things out.
+The cookie card (`?mini=1`) opens only this festival story (its ten parts are
+called «Teil 1–10»); at its end it invites to DARLINGS World.
+
+From DARLINGS World the page opens «Sweethearts Abenteuer – Was für ein Mensch
+möchte ich sein?» (`js/spiel-the-sweetheart-abenteuer.js`): a book of chapter
+cards played in any order. Kapitel 1 is the festival story above; Kapitel 2 and
+up are moral adventures about everyday school conflicts, one file each
+(`js/spiel-the-sweetheart-a02-draussen.js` «Einer bleibt draussen»,
+`-a03-nichtich.js` «Das war ich nicht!», `-a04-gerecht.js` «Gleich ist nicht
+immer gerecht»). Each has exploration, an inner-voice moment («Was geht in
+Sweetheart vor?»), a decision with several honest options, a playable
+challenge, a chance to repair, «Mit anderen Augen» and a Tagebuch entry. What
+Sweetheart experiences fills the Herzenskompass (16 values); there is no score.
+Decisions are remembered across adventures (in any order, always with a
+fallback). How to add an adventure is written at the top of
+`js/spiel-the-sweetheart-abenteuer.js`: one new file plus one `<script>` line.
+Saved under `darlings-sweetheart-abenteuer-v1`. Test links:
+`?abenteuer=draussen&abauto=1&pfad=0..4` (plays itself), `&halt=wahl|inneres|spiel|…`,
+`?zeige=kompass`.
 
 Biscoff Break's game «Alles verdreht!» (`spiele/biscoff-break.html`,
 `js/spiel-biscoff-break.js`, `css/spiel-biscoff.css`) is a puzzle game with a
