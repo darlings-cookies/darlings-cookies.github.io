@@ -260,6 +260,7 @@
   var TRAUM_TPL = [["cafe", "1"], ["backstube", "2-1"], ["terrasse", "3-1"], ["brunch", "4-1"], ["gross", "5-1"], ["jazz", "6-1"], ["vernissage", "7-1"], ["nacht", "7-2"], ["fest", "8-1"]];
   var traum = null;
   function traumOpenTpl(t) { var s = C.shiftByKey(t[1]); return C.ALLE || C.shiftOpen(s); }
+  function traumKapitel(t) { return t[1].split("-")[0]; }   // the chapter of the café story that brings this room
   function traumDishes() {
     var seen = {};
     C.allShifts().forEach(function (s) { if (C.shiftOpen(s)) s.menu.forEach(function (id) { seen[id] = true; }); });
@@ -272,7 +273,7 @@
     if (!traum.menu.length) traum.menu = ["kuchen", "kaffee"];
     $("traum-raeume").innerHTML = TRAUM_TPL.map(function (t) {
       var open = traumOpenTpl(t), on = traum.tpl === t[0], T = D.TEMPLATES[t[0]];
-      return "<button type=\"button\" class=\"golden__chip golden__chip--raum" + (on ? " is-an" : "") + "\" data-traum-tpl=\"" + t[0] + "\" aria-pressed=\"" + on + "\"" + (open ? "" : " disabled") + " style=\"background-image:url('" + roomUrl(T.areas[T.areas.length - 1].room) + "')\"><b>" + esc(open ? T.name : "?") + "</b></button>";
+      return "<button type=\"button\" class=\"golden__chip golden__chip--raum" + (on ? " is-an" : "") + "\" data-traum-tpl=\"" + t[0] + "\" aria-pressed=\"" + on + "\"" + (open ? "" : " disabled title=\"" + esc(T.name + ": noch zu. Kommt in Kapitel " + traumKapitel(t) + " der Café-Geschichte.") + "\"") + " style=\"background-image:url('" + roomUrl(T.areas[T.areas.length - 1].room) + "')\"><b>" + esc(open ? T.name : "ab Kapitel " + traumKapitel(t)) + "</b></button>";
     }).join("");
     $("traum-menu").innerHTML = dishes.map(function (id) {
       var on = traum.menu.indexOf(id) !== -1;
@@ -283,6 +284,8 @@
       var on = traum.team.indexOf(t.id) !== -1;
       return "<button type=\"button\" class=\"golden__chip golden__chip--helfer" + (on ? " is-an" : "") + "\" data-traum-team=\"" + t.id + "\" aria-pressed=\"" + on + "\"><img src=\"../images/" + t.id + ".webp\" alt=\"\" width=\"28\" height=\"28\">" + esc(t.name) + "</button>";
     }).join("") : "<p class=\"golden__klein\">Dein Team lernst du in der Café-Geschichte kennen.</p>";
+    var zu = TRAUM_TPL.filter(function (t) { return !traumOpenTpl(t); }).length;
+    $("traum-zu").hidden = !zu;
     $("traum-optionen").innerHTML = "<p class=\"golden__klein\">Im Traumcafé gibt es keine Uhr, und die Gäste warten geduldig. Feierabend machst du, wann du willst (Pause).</p>";
   }
   function traumCfg() {

@@ -118,7 +118,7 @@ window.DARLINGS_CATALOGUE = [
     image: "images/biscoff-break.webp",
     imageAlt: "Biscoff Break: ein fröhlicher Cookie, der sich am Kopf kratzt und eine übervolle blaue Tasse in der Hand hält.",
     description: "Ein kleines Chaos auf zwei Beinen, aber eines mit ganz viel Herz. Seine besten Geschichten beginnen meistens mit einem «Ups!». Er findet Freude in den unerwartetsten Momenten und macht selbst aus einem Missgeschick eine lustige Erinnerung. Mit ihm wird es garantiert nie langweilig.",
-    game: { url: "spiele/biscoff-break.html?mini=1", label: "Minispiel: Alles verdreht!" },
+    game: { url: "spiele/biscoff-break.html?mini=1", label: "Minispiel: Die Keksmaschine" },
     draft: false,
     variety: "Biscoff",
     flavor: "Biscoff Cookie mit weissen Schokoladenstücken",

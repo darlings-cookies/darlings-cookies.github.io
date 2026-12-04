@@ -219,3 +219,5 @@ html.fokus-bereit .golden .tasten__extra .taste:nth-child(3) { border-color: #FF
 }
 .golden__kapfertig[hidden] { display: none; }
 .golden__kapfertig a { color: #23520F; }
+.golden__traumzu { margin: 8px 0 2px; padding: 8px 12px; background: #FBE9B7; border: 2px dashed var(--choc); border-radius: 12px; color: var(--choc); font-size: 0.92rem; line-height: 1.4; }
+.golden__traumzu[hidden] { display: none; }
