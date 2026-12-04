@@ -1257,7 +1257,7 @@
 
   /* The page as the mini game of the cookie card, or as the big story reached from DARLINGS World. */
   if (G.KARTE) {                                   // opened from the cookie card: the whole story, back to the cookies
-    Array.prototype.forEach.call(document.querySelectorAll(".spiel__back, .sh__zurueck"), function (a) { a.href = "../index.html#cookies"; a.textContent = "Zurück zu den Cookies"; });
+    Array.prototype.forEach.call(document.querySelectorAll(".spiel__back, .sh__zurueck"), function (a) { a.href = "../index.html#cookies"; a.textContent = "Startseite"; });
     $("ende-welt").hidden = false; $("ende-weltknopf").hidden = false;   // at the end: more adventures in DARLINGS World
   }
 

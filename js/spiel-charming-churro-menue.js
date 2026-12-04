@@ -155,7 +155,7 @@
     modus = "frei"; pickSong = C.SONGS.indexOf(C.SONG[MINI_SONGS[0]]);
     document.title = "Charming Churro – Bühne frei! – DARLINGS Cookies";
     var h1 = document.querySelector(".spiel__title"); if (h1) h1.textContent = "Charming Churro – Bühne frei!";
-    var back = document.querySelector(".spiel__back"); if (back) { back.href = "../index.html#cookies"; back.textContent = "Zurück zu den Cookies"; }
+    var back = document.querySelector(".spiel__back"); if (back) { back.href = "../index.html#cookies"; back.textContent = "Startseite"; }
     var st = $("start"), h2 = st.querySelector("h2");
     h2.textContent = "BÜHNE FREI!"; h2.removeAttribute("lang");
     st.querySelector(".churro__startText > p:not(.churro__ober):not(.churro__kurz)").textContent =
@@ -174,7 +174,7 @@
     var probe2 = $("probe-2"); if (probe2) probe2.removeAttribute("data-haupt");
     // the end screen: back to the cookies, and a hint at the big game
     var knoepfe = $("ergebnis").querySelector(".churro__knoepfe");
-    var heim = document.createElement("a"); heim.className = "btn btn--plain"; heim.href = "../index.html#cookies"; heim.textContent = "Zurück zu den Cookies";
+    var heim = document.createElement("a"); heim.className = "btn btn--plain"; heim.href = "../index.html#cookies"; heim.textContent = "Startseite";
     knoepfe.appendChild(heim);
     var welt = document.createElement("p"); welt.className = "churro__klein churro__welt";
     welt.innerHTML = "Mehr Abenteuer mit Charming Churro gibt es in der <a href=\"../welt.html\">DARLINGS World</a>.";

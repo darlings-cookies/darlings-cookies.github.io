@@ -442,7 +442,7 @@
   function miniSetup() {
     document.title = "Gold Standard – Ein perfekter Morgen – DARLINGS Cookies";
     var h1 = document.querySelector(".spiel__title"); if (h1) h1.textContent = "Gold Standard – Ein perfekter Morgen";
-    var back = document.querySelector(".spiel__back"); if (back) { back.href = "../index.html#cookies"; back.textContent = "Zurück zu den Cookies"; }
+    var back = document.querySelector(".spiel__back"); if (back) { back.href = "../index.html#cookies"; back.textContent = "Startseite"; }
     var st = $("start");
     st.querySelector("h2").textContent = "EIN PERFEKTER MORGEN";
     st.querySelector(".golden__startText > p:not(.golden__ober):not(.golden__kurz):not(.golden__kapfertig)").textContent =

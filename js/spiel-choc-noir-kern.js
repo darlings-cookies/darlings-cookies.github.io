@@ -44,8 +44,8 @@
     if (MINI) {
       document.body.classList.add("cn--mini");
       document.title = "Choc Noir – Auf frischer Tat – DARLINGS Cookies";
-      if (back) { back.href = "../index.html#cookies"; back.textContent = "Zurück zu den Cookies"; }
-      if (zurueck) { zurueck.href = "../index.html#cookies"; zurueck.textContent = "Zurück zu den Cookies"; }
+      if (back) { back.href = "../index.html#cookies"; back.textContent = "Startseite"; }
+      if (zurueck) { zurueck.href = "../index.html#cookies"; zurueck.textContent = "Startseite"; }
     } else {
       if (back) { back.href = "../welt.html"; back.textContent = "Zur DARLINGS World"; }
       if (zurueck) { zurueck.href = "../welt.html"; zurueck.textContent = "Zur DARLINGS World"; }

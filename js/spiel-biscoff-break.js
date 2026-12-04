@@ -42,7 +42,7 @@
     var back = document.querySelector(".spiel__back");
     if (MINI) {
       document.body.classList.add("bb--mini");
-      if (back) { back.href = "../index.html#cookies"; back.textContent = "Zurück zu den Cookies"; }
+      if (back) { back.href = "../index.html#cookies"; back.textContent = "Startseite"; }
     } else if (back) { back.href = "../welt.html"; back.textContent = "Zur DARLINGS World"; }
   })();
 

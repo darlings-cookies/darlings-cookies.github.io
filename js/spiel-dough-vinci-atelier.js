@@ -465,7 +465,7 @@
     document.title = "Dough Vinci – " + titel + " – DARLINGS Cookies";
     var h1 = document.querySelector(".spiel__title"); if (h1) h1.textContent = "Dough Vinci – " + titel;
     var back = document.querySelector(".spiel__back");
-    if (back) { back.href = "../index.html#cookies"; back.textContent = "Zurück zu den Cookies"; }
+    if (back) { back.href = "../index.html#cookies"; back.textContent = "Startseite"; }
     var welt = document.getElementById("mini-welt"); if (welt) welt.hidden = false;
     var rekord = document.getElementById("mini-rekord"), best = 0;
     try { best = Number(window.localStorage.getItem("darlings-mini-dough-vinci-v1")) || 0; } catch (err) { /* private window */ }

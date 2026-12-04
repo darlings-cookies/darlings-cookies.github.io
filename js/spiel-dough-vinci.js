@@ -1056,7 +1056,7 @@
   }
 
   /* ---------- caught: Dough Vinci has to clean up ----------
-     A card with «Nochmal ins Museum» and «Zurück zu den Cookies» hangs on the wall, covered
+     A card with «Nochmal ins Museum» and «Startseite» hangs on the wall, covered
      with big splats of paint. The arrow keys move the sponge on its long handle, the space
      bar scrubs (one press is one scrub, holding it keeps scrubbing); on a touch screen the
      finger simply rubs over the paint. Each splat needs about three scrubs. Only when all
@@ -1064,11 +1064,11 @@
   var CARD = { x: 190, y: 34, w: 420, h: 388 };
   var EXITS = MINI ? [                                 // the buttons on the card (a third one in the mini game)
     { x: 230, y: 204, w: 340, h: 62, text: "Nochmal ins Museum", size: 26, fill: "#F2B632" },
-    { x: 230, y: 284, w: 340, h: 52, text: "Zurück zu den Cookies", size: 21, fill: "#FFFFFF" },
+    { x: 230, y: 284, w: 340, h: 52, text: "Startseite", size: 21, fill: "#FFFFFF" },
     { x: 230, y: 352, w: 340, h: 50, text: "Mehr in der DARLINGS World", size: 19, fill: "#CFE7C4" }
   ] : [
     { x: 230, y: 214, w: 340, h: 68, text: "Nochmal ins Museum", size: 27, fill: "#F2B632" },
-    { x: 230, y: 306, w: 340, h: 60, text: "Zurück zu den Cookies", size: 23, fill: "#FFFFFF" }
+    { x: 230, y: 306, w: 340, h: 60, text: "Startseite", size: 23, fill: "#FFFFFF" }
   ];
   /* The splats: x, y, size and how much wider than high (the four on the buttons hide them completely). */
   var MESS = [[322, 250, 78, 1.35], [482, 244, 76, 1.35], [318, 340, 72, 1.35], [486, 334, 74, 1.35], [400, 150, 50, 1.1]];
@@ -1447,7 +1447,7 @@
     caught = true;
     held = {}; drag = null; charging = null; blob = null;
     EXITS[0].text = extern ? "Nochmal versuchen" : "Nochmal ins Museum";
-    EXITS[1].text = extern ? "Zurück ins Atelier" : "Zurück zu den Cookies";
+    EXITS[1].text = extern ? "Zurück ins Atelier" : "Startseite";
     putz = {
       lines: extern && extern.zeilen ? extern.zeilen : extern && !extern.endlos ? ["«" + (chosen ? chosen.title : "") + "» · " + hits() + " von " + spots.length + " Kreisen", "Beim nächsten Mal klappt's!"] : ["Saal " + (level + 1) + " · " + hits() + " von " + spots.length + " Kreisen",
         (level === 0 ? "Noch kein Meisterwerk fertig." : level === 1 ? "1 Meisterwerk ist fertig." : level + " Meisterwerke sind fertig.") + (!extern && MINI ? miniRekord(level) : "")],

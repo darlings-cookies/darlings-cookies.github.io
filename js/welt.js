@@ -57,7 +57,7 @@
     { id: "the-sweetheart", x: 628, y: 928, hit: [480, 700, 300, 250], name: "Festplatz" },
     { id: "biscoff-break", x: 990, y: 1158, hit: [770, 870, 440, 300], name: "Werkstatt" },
     { id: "bibliothek", x: 272, y: 1158, hit: [20, 860, 470, 300], name: "Bibliothek" },
-    { id: "ausgang", x: 640, y: 1236, hit: [560, 1195, 160, 59], name: "Zum Cookie-Shop", unten: true }
+    { id: "ausgang", x: 640, y: 1236, hit: [560, 1195, 160, 59], name: "Startseite", unten: true }
   ];
   TUEREN.forEach(function (t) {
     t.sx = t.x; t.sy = t.unten ? t.y - 30 : t.y + 34;
@@ -500,7 +500,7 @@
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     var t = tuerBei(held.x, held.y);
-    if (t && !P.offen() && !held.geht) blase((TOUCH ? "Los: " : "Leertaste: ") + (t.id === "ausgang" ? "Cookie-Shop" : t.id === "bibliothek" ? "Bibliothek" : t.label));
+    if (t && !P.offen() && !held.geht) blase((TOUCH ? "Los: " : "Leertaste: ") + (t.id === "ausgang" ? "Startseite" : t.id === "bibliothek" ? "Bibliothek" : t.label));
   }
 
   /* ---------- the loop ---------- */
