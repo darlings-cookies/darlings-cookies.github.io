@@ -229,6 +229,20 @@ Saved under `darlings-sweetheart-abenteuer-v1`. Test links:
 `?abenteuer=draussen&abauto=1&pfad=0..4` (plays itself), `&halt=wahl|zeile|inneres|spiel|…`,
 `?zeige=kompass`.
 
+Long chapters come in ten parts like Kapitel 1 (`teile` in the adventure file):
+each part opens with a card «Teil 3 von 10 · Titel», a snapshot is saved so the
+start card can replay every part reached, and the hub card shows «Teil x von 10».
+Between and inside parts Sweetheart walks the painted town map of Kapitel 1
+(`{ stadt: … }`: doors, friends and things on the map, a heart marking where the
+story goes on, an arrow at the edge when it is out of view, signposts to the
+Bootshaus, the Zirkus and the Flohmarkt); friends can walk along behind him
+(`{ folgen: […] }`). Test: `&teil=4`. Kapitel 2 «Einer bleibt draussen» is the
+first chapter in this form (about 45 minutes): poster in town, Gold Standard's
+list, Biscoff's sketch (page-order puzzle), the decision at ten o'clock, the
+team walking through town, three stations (Schatten-Rätsel in the library,
+Murmelbahn in the workshop, Tempo-Staffel on the Festplatz), the award, a search
+for Biscoff at the boathouse when he was left out, and building his marble run.
+
 While the dialogue box is open, the scene slides up (and if needed gets a
 little smaller, with a dim copy of the room at the sides) so the box never
 hides anyone; long choice lists show in two columns. The adventures have

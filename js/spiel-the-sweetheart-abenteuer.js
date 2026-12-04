@@ -92,6 +92,50 @@
    (-kopf.webp, 4 faces), Sweetheart's poses in images/spiel/sh/ and the single poses
    in images/spiel/dv, bb, cc, gs.
 
+   ---------------------------------------------------------------------
+   LONG CHAPTERS IN TEN PARTS («Teile», like Kapitel 1)
+
+   Add to the definition:
+     teile: [ { titel: "Ein Plakat am Laternenpfahl", zeit: "Morgen", szene: "t1",
+                text: "Ein Satz, worum es in diesem Teil geht." }, … ten of them … ]
+   Each part starts at its scene (szene). When the story reaches that scene, a part card
+   «Teil 3 von 10 · Titel» opens, the game saves a snapshot (so the part can be replayed
+   from the start card later) and the hub card shows «Teil 3 von 10». zeit is shown on the
+   card and in the town («Morgen», «Mittag», «Nachmittag», «Abend», «Nacht» …).
+
+   Walking through the town (the painted map of Kapitel 1, images/spiel/sh/stadt.webp):
+     { stadt: {
+         ziel: "Geh auf den Festplatz. Gold Standard wartet.",   // hint and pause text
+         start: [640, 1180],                // optional, picture coordinates (0–1254) of the map;
+                                            // without it Sweetheart stands where he last was
+         punkte: [
+           { id: "fest", ort: "festplatz", name: "auf den Festplatz gehen", ziel: true, t: [steps] },
+                                            // a door of the town: museum, cafe, atelier, theater,
+                                            // festplatz, bibliothek, werkstatt, zimmer (his home)
+           { id: "boot", platz: "bootshaus", name: "zum Bootshaus gehen", t: [steps] },
+                                            // a signpost to a place outside the map: bootshaus
+                                            // (river bank), zirkus (east road), flohmarkt (by the
+                                            // river, top left)
+           { id: "cc", wer: "cc", at: [930, 760], b: 0, flip: true, name: "mit Charming Churro reden", t: [steps] },
+                                            // a friend standing on the map
+           { id: "plakat", bild: "spiel/sh/ab/laterne-plakat.webp", at: [600, 1060], h: 130, name: "das Plakat lesen", t: [steps] },
+                                            // a thing on the map (h = height in map pixels)
+           { id: "kiste", bild: "…", at: [520, 955], h: 70, still: true }   // only decoration
+         ],
+         fertig: fn(m, g) → steps | "szene" | null     // asked after each point, like erkunden
+     } }
+   Point ids must be unique in the whole adventure (a visit is remembered as m._v_<id>,
+   so reusing "cc" in a later part would count as already visited): use "t3cc", "t5kiste" …
+   ziel: true marks the point where the story continues (a big marker, and an arrow at the
+   edge of the picture when it is out of view). Other points not used yet get «!».
+   Doors without a point say «Jetzt nicht» and repeat the goal. A point's steps may enter
+   a room ({ ort: … }), talk, play, even explore the room with { erkunden }: when its steps
+   end (and fertig gives nothing), Sweetheart is back on the map in front of that door.
+   Every point and the doors also work with wenn: fn(m, g).
+     { folgen: ["gs", "cc"] }        these friends walk behind Sweetheart on the map ([] = nobody;
+                                     also a function (m, g) → list)
+   Test: &teil=4 starts at part 4 (with the saved snapshot if there is one).
+
    Test links: ?abenteuer=<id> starts it at once, &szene=<name> at that scene,
    &abauto=1 plays it by itself (&pfad=0|1|2 picks other answers, &tempo=1..10,
    &halt=wahl|zeile|inneres|augen|spiel|erkunden|tagebuch stops there; with zeile, &nr=3
@@ -131,6 +175,30 @@
   var WERT = {}; WERTE.forEach(function (w) { WERT[w.id] = w; });
   AB.WERTE = WERTE;
 
+  /* ---------- the town map (the same painted map and walls as Kapitel 1) ---------- */
+  var MS = 1.1, KARTE_PX = 1254, KLEIN = 0.74;
+  var TUER = {                                       // picture coordinates of the doors, and their names
+    museum: [452, 400, "Kunstmuseum"], cafe: [965, 408, "DARLINGS Café"], atelier: [405, 706, "Atelier"],
+    theater: [935, 710, "Theater"], festplatz: [628, 928, "Festplatz"], bibliothek: [272, 1158, "Bibliothek"],
+    werkstatt: [990, 1158, "Werkstatt"], zimmer: [640, 1236, "Sweethearts Zuhause", true]
+  };
+  var PLATZ = {                                      // signposts to places outside the map
+    bootshaus: [120, 800, "Bootshaus"], zirkus: [1205, 412, "Zirkus"], flohmarkt: [292, 430, "Flohmarkt"]
+  };
+  var STADTMAUERN = [
+    [0, 0, 1254, 372], [268, 0, 374, 392], [755, 0, 400, 398], [698, 330, 128, 86], [1140, 0, 114, 384],
+    [252, 500, 336, 192], [330, 440, 190, 62], [718, 455, 438, 242], [640, 470, 84, 110], [1140, 440, 114, 300],
+    [498, 772, 266, 122], [190, 745, 214, 108], [930, 752, 325, 100],
+    [15, 940, 478, 210], [140, 868, 250, 74], [470, 1000, 66, 140], [772, 944, 440, 206], [880, 878, 220, 68], [742, 1085, 56, 66], [1150, 1090, 80, 66], [714, 992, 60, 96],
+    [0, 1150, 40, 104], [1215, 880, 40, 374], [0, 372, 268, 28]
+  ].map(function (r) { return [r[0] * MS, r[1] * MS, r[2] * MS, r[3] * MS]; });
+  function stadtFrei(x, y) {
+    var i, r = 12, m = STADTMAUERN;
+    for (i = 0; i < m.length; i++) if (x + r > m[i][0] && x - r < m[i][0] + m[i][2] && y + 4 > m[i][1] && y - 10 < m[i][1] + m[i][3]) return false;
+    if (y > 395 * MS && y < 880 * MS && x < (268 - (y / MS - 395) * 0.55) * MS) return false;   // the Limmat and its railing
+    return x > 14 && x < KARTE_PX * MS - 14 && y > 14 && y < KARTE_PX * MS - 10;
+  }
+
   var NAMEN = { sh: "Sweetheart", cc: "Charming Churro", cn: "Choc Noir", bb: "Biscoff Break", dv: "Dough Vinci", gs: "Gold Standard" };
   var BILDER = { cc: "charming-churro", cn: "choc-noir", bb: "biscoff-break", dv: "dough-vinci", gs: "golden-standard" };
   var FARBE = { cc: "#F2B632", cn: "#5A3A2E", bb: "#D9903A", dv: "#8FA24B", gs: "#E3A94E", sh: "#F28A3C" };
@@ -143,11 +211,11 @@
   /* ---------- the save ---------- */
   var KEY = "darlings-sweetheart-abenteuer-v1";
   var AUTO = query("abauto") === "1";
-  function leer() { return { v: 1, werte: {}, tagebuch: [], gespielt: {}, merk: {}, laufend: null }; }
+  function leer() { return { v: 1, werte: {}, tagebuch: [], gespielt: {}, merk: {}, laufend: null, teile: {} }; }
   var D = leer();
   try {
     var raw = JSON.parse(window.localStorage.getItem(KEY) || "null");
-    if (raw && raw.v === 1) { D = raw; D.werte = D.werte || {}; D.tagebuch = D.tagebuch || []; D.gespielt = D.gespielt || {}; D.merk = D.merk || {}; }
+    if (raw && raw.v === 1) { D = raw; D.werte = D.werte || {}; D.tagebuch = D.tagebuch || []; D.gespielt = D.gespielt || {}; D.merk = D.merk || {}; D.teile = D.teile || {}; }
   } catch (err) {}
   function speichern() { if (AUTO) return; try { window.localStorage.setItem(KEY, JSON.stringify(D)); } catch (err) {} }
   AB.daten = function () { return D; };
@@ -198,6 +266,7 @@
     kompass: layer("ab-kompass", "spiel__panel--start ab-kompasspanel"),
     buch: layer("ab-buch", "spiel__panel--start ab-tbpanel"),
     ende: layer("ab-ende", "spiel__panel--wide"),
+    teil: layer("ab-teilkarte", "spiel__panel--wide ab-teilpanel"),
     pause: layer("ab-pause", "spiel__panel--wide")
   };
   var offen = null;                                     // which of my windows is open
@@ -267,7 +336,8 @@
       b.appendChild(el("span", "ab-karte__nr", "Kapitel " + a.nr));
       b.appendChild(el("span", "ab-karte__titel", a.titel));
       b.appendChild(el("span", "ab-karte__frage", a.frage));
-      var st = D.laufend && D.laufend.a === a.id ? "▸ angefangen" : D.gespielt[a.id] ? "✓ gespielt" : "Neu";
+      var lauf = D.laufend && D.laufend.a === a.id, tn = lauf && a.teile ? (D.laufend.teil || 0) : -1;
+      var st = tn >= 0 ? "▸ Teil " + (tn + 1) + " von " + a.teile.length : lauf ? "▸ angefangen" : D.gespielt[a.id] ? "✓ gespielt" : a.teile ? "Neu · " + a.teile.length + " Teile" : "Neu";
       b.appendChild(el("span", "ab-karte__stand", st));
       b.addEventListener("click", function (e) { e.stopPropagation(); zeigeKarte(a); });
       grid.appendChild(b);
@@ -312,6 +382,17 @@
     } else r.appendChild(knopf(D.gespielt[a.id] ? "Nochmals spielen" : "Los geht's", "btn--big", function () { starte(a, null); }));
     r.appendChild(knopf("Zurück", "btn--plain", zeigeHub));
     p.appendChild(r);
+    if (a.teile) {                                     // the parts reached so far can be played again
+      var stand = D.teile[a.id] || {}, liste = el("div", "ab-teile");
+      liste.appendChild(el("h3", "", "Die " + a.teile.length + " Teile"));
+      a.teile.forEach(function (t, n) {
+        var snap = stand[n], b = el("button", "ab-teil" + (snap ? "" : " ist-zu"), "Teil " + (n + 1) + " · " + t.titel); b.type = "button";
+        if (snap) b.addEventListener("click", function (e) { e.stopPropagation(); starte(a, { szene: t.szene, m: snap.m, neu: snap.neu, tx: snap.tx, ty: snap.ty, teil: n }); });
+        else { b.disabled = true; b.title = "Noch nicht erreicht"; }
+        liste.appendChild(b);
+      });
+      p.appendChild(liste);
+    }
     zeige("karte");
   }
 
@@ -327,9 +408,14 @@
 
   function starte(a, weiterAus) {
     A = a;
-    R = { m: {}, szene: a.start, neu: [], ort: "", licht: "tag", leute: [], sx: 140, pose: null, dir: 1, musik: null };
-    sicht = { k: 1, ty: 0 }; sichtZiel = { k: 1, ty: 0, frei: H }; lockerSeit = 0;
-    if (weiterAus) { R.m = JSON.parse(JSON.stringify(weiterAus.m || {})); R.neu = (weiterAus.neu || []).slice(); R.szene = weiterAus.szene || a.start; }
+    R = { m: {}, szene: a.start, neu: [], ort: "", licht: "tag", leute: [], sx: 140, pose: null, dir: 1, musik: null,
+          tx: 640 * MS, ty: 1190 * MS, inStadt: false, teil: -1, folger: [], spur: [], richtung: "vorn", flip: false };
+    sicht = { k: 1, ty: 0 }; sichtZiel = { k: 1, ty: 0, frei: H }; lockerSeit = 0; kam = null;
+    if (weiterAus) {
+      R.m = JSON.parse(JSON.stringify(weiterAus.m || {})); R.neu = (weiterAus.neu || []).slice(); R.szene = weiterAus.szene || a.start;
+      if (typeof weiterAus.tx === "number") { R.tx = weiterAus.tx; R.ty = weiterAus.ty; }
+      if (typeof weiterAus.teil === "number") R.teil = weiterAus.teil;
+    }
     setzeModus("spiel"); titel("Sweetheart – " + a.titel);
     zeige(null);
     canvas.focus({ preventScroll: true });
@@ -339,9 +425,41 @@
   function szene(name) {
     if (!A.szenen[name]) { fehler("Szene fehlt: " + name); return; }
     R.szene = name; erk = null; spiel = null;
-    D.laufend = { a: A.id, szene: name, m: R.m, neu: R.neu }; speichern();
+    var tn = teilVon(name);
+    if (tn >= 0) {                                    // a new part begins: remember a snapshot to replay it later
+      R.teil = tn; R.folger = []; R.spur = [];
+      var st = D.teile[A.id] || (D.teile[A.id] = {});
+      st[tn] = { m: JSON.parse(JSON.stringify(R.m)), neu: R.neu.slice(), tx: R.tx, ty: R.ty };
+    }
+    D.laufend = { a: A.id, szene: name, m: R.m, neu: R.neu, teil: R.teil, tx: R.tx, ty: R.ty }; speichern();
     stack = [{ steps: A.szenen[name], i: 0 }];
+    if (tn >= 0) { zeigeTeilKarte(tn); return; }
     weiter();
+  }
+  function teilVon(name) {
+    if (!A.teile) return -1;
+    for (var i = 0; i < A.teile.length; i++) if (A.teile[i].szene === name) return i;
+    return -1;
+  }
+  /* the card at the start of a part: «Teil 3 von 10 · Titel» */
+  function zeigeTeilKarte(n) {
+    var t = A.teile[n];
+    wait = "fenster"; dlg.hidden = true;
+    var steps = A.szenen[t.szene] || [];                // a part that starts in the town shows the town behind its card
+    for (var i = 0; i < steps.length; i++) {
+      if (steps[i].ort !== undefined) break;
+      if (steps[i].licht) R.licht = steps[i].licht;
+      if (steps[i].stadt) { R.inStadt = true; if (steps[i].stadt.start) { R.tx = steps[i].stadt.start[0] * MS; R.ty = steps[i].stadt.start[1] * MS; kam = null; } break; }
+    }
+    var p = P.teil; p.innerHTML = "";
+    p.appendChild(el("p", "sh__ober", "Kapitel " + A.nr + " · Teil " + (n + 1) + " von " + A.teile.length + (t.zeit ? " · " + t.zeit : "")));
+    p.appendChild(el("h2", "", t.titel));
+    var punkte = el("div", "ab-teilpunkte");
+    A.teile.forEach(function (x, i) { var d = el("span", "ab-teilpunkt" + (i < n ? " ist-fertig" : i === n ? " ist-jetzt" : "")); d.title = x.titel; punkte.appendChild(d); });
+    p.appendChild(punkte);
+    if (t.text) p.appendChild(el("p", "", val(t.text)));
+    p.appendChild(knopf(n === 0 ? "Los geht's" : "Weiter", "btn--big", function () { zeige(null); canvas.focus({ preventScroll: true }); weiter(); }));
+    zeige("teil");
   }
   function val(v) { return typeof v === "function" ? v(R.m, D.merk) : v; }
   function weiter() {
@@ -366,7 +484,9 @@
       if (s.setze) { for (var k in s.setze) R.m[k] = s.setze[k]; continue; }
       if (s.merke) { for (var k2 in s.merke) D.merk[k2] = s.merke[k2]; speichern(); continue; }
       if (s.wenn && (s.dann || s.sonst)) { var br = s.wenn(R.m, D.merk) ? s.dann : s.sonst; if (br && br.length) stack.push({ steps: br, i: 0 }); continue; }
-      if (s.ort !== undefined) { R.ort = s.ort; if (s.licht) R.licht = s.licht; continue; }
+      if (s.ort !== undefined) { R.ort = s.ort; R.inStadt = false; if (s.licht) R.licht = s.licht; continue; }
+      if (s.stadt) { startStadt(s.stadt); return; }
+      if (s.folgen) { R.folger = (val(s.folgen) || []).slice(); R.spur = []; continue; }
       if (s.licht) { R.licht = s.licht; continue; }
       if (s.leute) { R.leute = s.leute.map(function (x) { return copy(x); }); continue; }
       if (s.stelle) { stelle(s.stelle); continue; }
@@ -394,7 +514,7 @@
   /* steps are over: if Sweetheart is exploring, he walks again; otherwise the scene forgot to lead on */
   function leerlauf() {
     dlg.hidden = true; linie = null;
-    if (erk) { wait = "laufen"; touchTasten(); return; }
+    if (erk) { wait = "laufen"; if (erk.stadt) { R.inStadt = true; R.pose = null; } touchTasten(); return; }
     fehler("Szene ohne Fortsetzung: " + R.szene);
   }
   function fehler(t) { if (window.console) window.console.error("Abenteuer: " + t); if (AUTO) bericht("AUTO FEHLER " + t); }
@@ -651,8 +771,8 @@
   }
   function zeigePause() {
     var p = P.pause; p.innerHTML = "";
-    p.appendChild(el("p", "sh__ober", "Kapitel " + A.nr));
-    p.appendChild(el("h2", "", A.titel));
+    p.appendChild(el("p", "sh__ober", "Kapitel " + A.nr + (A.teile && R.teil >= 0 ? " · Teil " + (R.teil + 1) + " von " + A.teile.length : "")));
+    p.appendChild(el("h2", "", A.titel + (A.teile && R.teil >= 0 ? " – " + A.teile[R.teil].titel : "")));
     if (erk && erk.def.ziel) p.appendChild(el("p", "sh__menuziel", val(erk.def.ziel)));
     var r = el("div", "spiel__actions ab-pausenknoepfe");
     r.appendChild(knopf("Weiterspielen", "btn--big", function () { zeige(null); canvas.focus({ preventScroll: true }); }));
@@ -661,21 +781,26 @@
     r.appendChild(knopf("Zu Sweethearts Abenteuern", "btn--plain", zeigeHub));
     r.appendChild(tonKnopf());
     p.appendChild(r);
-    p.appendChild(el("p", "ab-klein", "Das Spiel merkt sich den Anfang dieser Szene."));
+    p.appendChild(el("p", "ab-klein", A.teile ? "Das Spiel merkt sich, wo du bist. Jeder erreichte Teil kann auf der Startkarte nochmals gespielt werden." : "Das Spiel merkt sich den Anfang dieser Szene."));
     zeige("pause");
   }
 
   /* ---------- exploring ---------- */
-  function startErkunden(d) { erk = { def: d }; wait = "laufen"; dlg.hidden = true; touchTasten(); hinweis(val(d.ziel)); }
-  function punkte() { return erk ? erk.def.punkte.filter(function (p) { return !p.wenn || p.wenn(R.m, D.merk); }) : []; }
+  function startErkunden(d) {
+    var neu = { def: d };
+    if (erk && erk.stadt) { neu.parent = erk; neu.rest = stack.slice(); }   // exploring a room entered from the town
+    erk = neu; wait = "laufen"; dlg.hidden = true; touchTasten(); hinweis(val(d.ziel));
+  }
+  function punkte() { return erk ? erk.def.punkte.filter(function (p) { return !p.still && (!p.wenn || p.wenn(R.m, D.merk)); }) : []; }
   function nahePunkt() {
+    if (erk && erk.stadt) return naheStadtPunkt();
     var best = null, bd = 82;
     punkte().forEach(function (p) { var d = Math.abs(p.x - R.sx); if (d < bd) { bd = d; best = p; } });
     return best;
   }
   function benutze(p) {
     if (!p || !erk) return;
-    R.m["_v_" + p.id] = (R.m["_v_" + p.id] || 0) + 1;
+    R.m["_v_" + p.id] = (R.m["_v_" + p.id] || 0) + 1; ziel = null; held = {};
     R.dir = p.x >= R.sx ? 1 : -1;
     stack = [{ steps: (p.t || []).concat([{ tun: nachPunkt }]), i: 0 }];
     weiter();
@@ -683,7 +808,172 @@
   /* after a spot: is exploring over? fertig() returns the steps (or a scene name) that carry on */
   function nachPunkt() {
     var f = erk && erk.def.fertig ? erk.def.fertig(R.m, D.merk) : null;
-    if (f) { erk = null; stack.push({ steps: typeof f === "string" ? [{ szene: f }] : f, i: 0 }); }
+    if (!f) return;
+    var weiterSteps = { steps: typeof f === "string" ? [{ szene: f }] : f, i: 0 };
+    if (erk.parent) { var par = erk.parent, rest = erk.rest; erk = par; stack = rest; stack.push(weiterSteps); return; }   // back to the town walk
+    erk = null; stack.push(weiterSteps);
+  }
+
+  /* ---------- walking through the town ---------- */
+  function startStadt(d) {
+    erk = { def: d, stadt: true };
+    if (d.start) { R.tx = d.start[0] * MS; R.ty = d.start[1] * MS; R.spur = []; }
+    if (!stadtFrei(R.tx, R.ty)) { R.tx = 640 * MS; R.ty = 1190 * MS; }
+    R.inStadt = true; R.pose = null; held = {}; ziel = null;
+    wait = "laufen"; dlg.hidden = true; linie = null; touchTasten(); hinweis(val(d.ziel));
+  }
+  /* where a point is drawn ([x, y] on the map) and where Sweetheart stands to use it */
+  function punktOrt(p) {
+    var t = p.ort ? TUER[p.ort] : p.platz ? PLATZ[p.platz] : p.at;
+    if (!t) return [0, 0];
+    return [t[0] * MS, t[1] * MS];
+  }
+  function standOrt(p) {
+    var o = punktOrt(p);
+    if (p.ort) return [o[0], o[1] + (TUER[p.ort][3] ? -40 : 30)];
+    if (p.platz) return [o[0] + (o[0] > 900 ? -30 : 30), o[1] + 18];
+    return [o[0] + (R.tx < o[0] ? -46 : 46), o[1] + 6];
+  }
+  function naheStadtPunkt() {
+    var best = null, bd = 76;
+    punkte().forEach(function (p) {
+      var o = punktOrt(p), d = Math.hypot(o[0] - R.tx, (o[1] - R.ty) * (p.ort ? 0.8 : 1) + (p.ort && !TUER[p.ort][3] ? 30 : 0));
+      if (d < bd) { bd = d; best = p; }
+    });
+    return best;
+  }
+  function naheTuer() {                              // a door without anything to do there now
+    var best = null;
+    Object.keys(TUER).forEach(function (n) {
+      var t = TUER[n], dx = R.tx - t[0] * MS, dy = R.ty - t[1] * MS - (t[3] ? -40 : 30);
+      if (Math.abs(dx) < 56 && Math.abs(dy) < 50) best = n;
+    });
+    return best;
+  }
+  var kam = null;
+  function stadtSchritt(dt) {
+    var vx = (held.right ? 1 : 0) - (held.left ? 1 : 0), vy = (held.down ? 1 : 0) - (held.up ? 1 : 0);
+    if (vx || vy) ziel = null;
+    else if (ziel && ziel.y !== undefined) {
+      var dx = ziel.x - R.tx, dy = ziel.y - R.ty, d = Math.hypot(dx, dy);
+      if (d < 8) { var z = ziel; ziel = null; if (z.then) z.then(); return; }
+      vx = dx / d; vy = dy / d;
+    }
+    R.geht = !!(vx || vy);
+    if (!R.geht) return;
+    var len = Math.hypot(vx, vy), sp = 215 * dt;
+    vx = vx / len * sp; vy = vy / len * sp;
+    if (Math.abs(vx) > Math.abs(vy)) { R.richtung = "seite"; R.flip = vx < 0; } else R.richtung = vy < 0 ? "hinten" : "vorn";
+    var ox = R.tx, oy = R.ty;
+    if (stadtFrei(R.tx + vx, R.ty)) R.tx += vx;
+    if (stadtFrei(R.tx, R.ty + vy)) R.ty += vy;
+    var moved = Math.hypot(R.tx - ox, R.ty - oy);
+    if (ziel && moved < sp * 0.3) { R.klemmt = (R.klemmt || 0) + dt; if (R.klemmt > 0.5) { var zz = ziel; ziel = null; R.klemmt = 0; if (zz.then && zz.nah) zz.then(); } } else R.klemmt = 0;
+    var letzte = R.spur[0];                          // the way behind him, for friends who walk along
+    if (!letzte || Math.hypot(letzte[0] - R.tx, letzte[1] - R.ty) > 12) { R.spur.unshift([R.tx, R.ty, R.richtung, R.flip]); if (R.spur.length > 40) R.spur.length = 40; }
+  }
+  function pfeilZiel(px, py, now) {                  // the goal is out of view: an arrow at the edge
+    var cx = W / 2, cy = H / 2, dx = px - cx, dy = py - cy, k = Math.min((W / 2 - 40) / Math.abs(dx || 1e-6), (H / 2 - 44) / Math.abs(dy || 1e-6));
+    var x = cx + dx * k, y = cy + dy * k, a = Math.atan2(dy, dx), pul = 1 + Math.sin(now / 200) * 0.08;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(pul, pul);
+    ctx.fillStyle = "#E5483B"; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-12, -16); ctx.lineTo(-4, 0); ctx.lineTo(-12, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function zielMarke(x, y, now) {                    // where the story goes on: a bouncing heart pin
+    var b = Math.abs(Math.sin(now / 260)) * 10;
+    ctx.save(); ctx.translate(x, y - b);
+    ctx.fillStyle = "#E5483B"; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, 16); ctx.bezierCurveTo(-30, -6, -16, -30, 0, -14); ctx.bezierCurveTo(16, -30, 30, -6, 0, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFF6E1"; ctx.beginPath(); ctx.arc(-8, -10, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function schild(x, y, name) {                      // a wooden signpost to a place outside the map
+    ctx.fillStyle = "#7A4A26"; ctx.fillRect(x - 4, y - 70, 8, 70);
+    ctx.font = "400 15px 'Bagel Fat One', sans-serif";
+    var w = ctx.measureText(name).width + 34;
+    box(x - w / 2, y - 98, w, 32, 6, "#C99257", 3);
+    text(name + (x > 900 ? " ▸" : " ◂"), x, y - 81, 15, INK, true);
+    shadow(x, y + 2, 14);
+  }
+  function renderStadt(now) {
+    var mw = KARTE_PX * MS, mh = KARTE_PX * MS;
+    var zx = R.tx - W / 2, zy = R.ty - H / 2 - 20, f = freiBereich();
+    if (f && f.vt === 0) zy = R.ty - (f.vb - 46);   // the words lie below: Sweetheart and whoever he talks to stay above them
+    else if (f) zy = R.ty - (f.vt + (H - f.vt) * 0.72);
+    zx = Math.max(0, Math.min(mw - W, zx)); zy = Math.max(0, Math.min(mh - H + (f ? 240 : 0), zy));
+    if (!kam) kam = { x: zx, y: zy };
+    kam.x += (zx - kam.x) * 0.14; kam.y += (zy - kam.y) * 0.14;
+    ctx.fillStyle = "#3A2430"; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate(-Math.round(kam.x), -Math.round(kam.y));
+    var karte = bild("spiel/sh/stadt.webp");
+    if (ready(karte)) ctx.drawImage(karte, 0, 0, mw, mh); else { ctx.fillStyle = "#E6CDAA"; ctx.fillRect(0, 0, mw, mh); }
+    var draws = [], alle = erk && erk.stadt ? erk.def.punkte.filter(function (p) { return !p.wenn || p.wenn(R.m, D.merk); }) : [];
+    alle.forEach(function (p) {
+      var o = punktOrt(p);
+      if (p.wer) draws.push({ y: o[1], f: function () { figur(p.wer, p.b || 0, o[0], o[1] + Math.sin(now / 700 + o[0]) * 1.2, p.h || 92, p.wer === "bb" ? false : p.flip); } });
+      else if (p.bild) draws.push({ y: o[1], f: function () { einzelbild(p.bild, o[0], o[1], p.h || 90, p.flip); } });
+      else if (p.platz) draws.push({ y: o[1], f: function () { schild(o[0], o[1], PLATZ[p.platz][2]); } });
+    });
+    Object.keys(PLATZ).forEach(function (n) {           // the signposts are always there
+      if (alle.some(function (p) { return p.platz === n; })) return;
+      var o = [PLATZ[n][0] * MS, PLATZ[n][1] * MS];
+      draws.push({ y: o[1], f: function () { schild(o[0], o[1], PLATZ[n][2]); } });
+    });
+    R.folger.forEach(function (w, i) {                  // friends who walk along behind him
+      var s = R.spur.length > 3 + i * 3 ? R.spur[3 + i * 3] : [R.tx + (i % 2 ? 1 : -1) * 58 * Math.ceil((i + 1) / 2), R.ty - 6];
+      draws.push({ y: s[1], f: function () { figur(w, 0, s[0], s[1], 84, w === "bb" ? false : s[0] > R.tx); } });
+    });
+    var gehtJetzt = R.geht && wait === "laufen" && !offen;
+    var pose = linie && wait === "zeile" && linie.w === "sh" ? (linie.p || "spricht") : wait === "wahl" ? "denkt" :
+      R.pose || (gehtJetzt ? "geht-" + R.richtung + (Math.floor(now / 170) % 2 ? "-2" : "") : wait === "zeile" ? "hoert-zu" : "steht");
+    draws.push({ y: R.ty, f: function () {
+      var bob = gehtJetzt ? Math.abs(Math.sin(now / 170 * Math.PI)) * 3 : 0;
+      shFigur(pose, R.tx, R.ty - bob, 78, pose.indexOf("geht-seite") === 0 ? R.flip : false);
+    } });
+    draws.sort(function (a, b) { return a.y - b.y; });
+    draws.forEach(function (d) { d.f(); });
+    // marks: new points «!», the goal a heart; the label for the space bar
+    var near = wait === "laufen" && !offen ? naheStadtPunkt() : null, zielP = null;
+    if (wait === "laufen" && !offen) punkte().forEach(function (p) {
+      var o = punktOrt(p), top = o[1] - (p.wer ? (p.h || 92) + 22 : p.bild ? (p.h || 90) + 18 : p.platz ? 120 : (p.ort && TUER[p.ort][3] ? 40 : 96));
+      var neu = !R.m["_v_" + p.id] || (p.neu && p.neu(R.m, D.merk));
+      if (p.ziel && neu) { zielMarke(o[0], top, now); if (!zielP) zielP = [o[0], top]; }
+      else if (neu) mark(o[0], top, now);
+    });
+    if (near) {
+      var o2 = punktOrt(near), label = (T.touch ? "Los: " : "Leertaste: ") + val(near.name || "ansehen");
+      ctx.font = "700 16px Andika, Verdana, sans-serif";
+      var lw = ctx.measureText(label).width + 24, ly = o2[1] - (near.wer ? (near.h || 92) + 62 : near.bild ? (near.h || 90) + 58 : near.platz ? 150 : 140);
+      var lx = Math.max(kam.x + lw / 2 + 8, Math.min(kam.x + W - lw / 2 - 8, o2[0]));
+      ly = Math.max(kam.y + 58, ly);
+      box(lx - lw / 2, ly, lw, 32, 12, "#FFF6E1", 3); text(label, lx, ly + 17, 16, INK);
+    } else if (wait === "laufen" && !offen) {
+      var tuer = R.spur.length > 2 ? naheTuer() : null;    // a door with nothing to do now (not at the very start)
+      if (tuer) {
+        var t = TUER[tuer], tl = t[2] + " · jetzt nicht", ty0 = Math.min(t[1] * MS - 92, R.ty - 128);
+        ctx.font = "700 15px Andika, Verdana, sans-serif";
+        var tw = ctx.measureText(tl).width + 22;
+        box(t[0] * MS - tw / 2, ty0, tw, 30, 12, "rgba(255,246,225,0.92)", 2); text(tl, t[0] * MS, ty0 + 16, 15, INK);
+      }
+    }
+    ctx.restore();
+    if (R.licht === "abend") { ctx.fillStyle = "rgba(120,50,40,0.18)"; ctx.fillRect(0, 0, W, H); }
+    if (R.licht === "nacht") { var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(20,20,60,0.5)"); g.addColorStop(1, "rgba(20,20,60,0.28)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    if (zielP) {                                         // the goal out of view: an arrow at the edge
+      var sx = zielP[0] - kam.x, sy = zielP[1] - kam.y;
+      if (sx < 10 || sx > W - 10 || sy < 10 || sy > H - 10) pfeilZiel(sx, sy, now);
+    }
+    // where we are and which part
+    ctx.font = "400 16px 'Bagel Fat One', sans-serif";
+    var name = "Stadt der DARLINGS", nw = ctx.measureText(name).width + 30;
+    box(12, 12, nw, 32, 12, "rgba(58,29,18,0.85)", 0); text(name, 12 + nw / 2, 29, 16, "#FFF6E1", true);
+    if (A.teile && R.teil >= 0) {
+      var tt = A.teile[R.teil], zt = "Teil " + (R.teil + 1) + " von " + A.teile.length + (tt.zeit ? " · " + tt.zeit : "");
+      ctx.font = "700 13px Andika, Verdana, sans-serif";
+      var zw = ctx.measureText(zt).width + 22;
+      box(18 + nw, 14, zw, 28, 12, "rgba(255,246,225,0.9)", 0); text(zt, 18 + nw + zw / 2, 29, 13, INK);
+    }
   }
 
   /* ---------- challenges ---------- */
@@ -836,6 +1126,8 @@
     ctx.setTransform(SC, 0, 0, SC, 0, 0);
     if (spiel && spielDef && spielDef.zeichne) {
       try { spielDef.zeichne(api, now); } catch (err) { fehler("Spiel " + spiel + ": " + err.message); }
+    } else if (R.inStadt) {
+      renderStadt(now);
     } else {
       var bewegt = sicht.k < 0.999 || Math.abs(sicht.ty) > 0.5;
       if (bewegt) {                                  // the dim room behind, then the scene moved and shrunk
@@ -880,7 +1172,8 @@
       ctx.font = "700 16px Andika, Verdana, sans-serif";
       var words = hinweisT, hw = Math.min(W - 40, ctx.measureText(words).width + 32);
       ctx.globalAlpha = Math.min(1, (hinweisBis - performance.now()) / 500);
-      box((W - hw) / 2, 16, hw, 36, 14, "#F2B632", 3); text(words, W / 2, 34, 16, INK);
+      var hy = R && R.inStadt && !spiel ? 54 : 16;          // in the town: below the place and part labels
+      box((W - hw) / 2, hy, hw, 36, 14, "#F2B632", 3); text(words, W / 2, hy + 18, 16, INK);
       ctx.globalAlpha = 1;
     }
   }
@@ -932,7 +1225,7 @@
   function sollStimmung() {
     if (modus === "hub") return offen === "hub" || offen === "karte" || offen === "kompass" || offen === "buch" ? "ruhig" : null;
     if (modus !== "spiel" || !A || !R) return null;
-    if (offen === "inneres" || offen === "augen" || offen === "tagebuch" || offen === "kompass" || offen === "buch" || offen === "pause") return "ruhig";
+    if (offen === "teil" || offen === "inneres" || offen === "augen" || offen === "tagebuch" || offen === "kompass" || offen === "buch" || offen === "pause") return "ruhig";
     if (offen === "wert") return "froh";
     if (offen === "ende") return R.neu.length ? "fest" : "ruhig";
     return R.musik || A.musik || (R.licht === "nacht" ? "nacht" : "froh");
@@ -1001,7 +1294,8 @@
     var dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
     try { musikTakt(); } catch (err4) {}
     if (modus !== "spiel" || !A) return;
-    if (wait === "laufen" && !offen) {
+    if (wait === "laufen" && !offen && R.inStadt) stadtSchritt(dt);
+    else if (wait === "laufen" && !offen) {
       var dx = (held.right ? 1 : 0) - (held.left ? 1 : 0);
       if (ziel !== null) { var d = ziel.x - R.sx; dx = Math.abs(d) < 6 ? 0 : d > 0 ? 1 : -1; if (!dx) { var then = ziel.then; ziel = null; if (then) then(); } }
       if (dx) { R.dir = dx; R.sx = Math.max(40, Math.min(760, R.sx + dx * 260 * dt)); }
@@ -1039,7 +1333,9 @@
       if (arrow) { held[arrow] = true; ziel = null; return; }
       if (e.repeat) return;
       var p = nahePunkt();
-      if (p) benutze(p); else zeigePause();
+      if (p) benutze(p);
+      else if (R.inStadt && naheTuer()) hinweis("Jetzt nicht. " + (val(erk.def.ziel) || ""));
+      else zeigePause();
     }
   }, true);
   window.addEventListener("keyup", function (e) {
@@ -1055,6 +1351,13 @@
     var r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     if (spiel && spielDef) { if (spielDef.tippen) spielDef.tippen(api, x, y); return; }
     if (wait === "zeile") { vor(); return; }
+    if (wait === "laufen" && R.inStadt && kam) {        // the town: walk to where the finger points
+      var wx = x + kam.x, wy = y + kam.y, treffer = null, beste = 70;
+      punkte().forEach(function (p) { var o = punktOrt(p), d = Math.hypot(o[0] - wx, o[1] - 40 - wy); if (d < beste) { beste = d; treffer = p; } });
+      if (treffer) { var so = standOrt(treffer); ziel = { x: so[0], y: so[1], nah: true, then: function () { var n2 = naheStadtPunkt(); if (n2) benutze(n2); } }; }
+      else ziel = { x: wx, y: wy };
+      return;
+    }
     if (wait === "laufen") {
       var hit = null, bd = 70;
       punkte().forEach(function (p) { var d = Math.abs(p.x - x); if (d < bd) { bd = d; hit = p; } });
@@ -1065,7 +1368,7 @@
   function touchTasten() {
     if (!T.touch || modus !== "spiel" || offen) return;
     if (spiel && spielDef) T.zeige({ pfeile: spielDef.pfeile || "alle", leer: true });
-    else if (wait === "laufen") T.zeige({ pfeile: "lr", leer: true });
+    else if (wait === "laufen") T.zeige({ pfeile: R && R.inStadt ? "alle" : "lr", leer: true });
     else if (wait === "wahl") T.zeige({ pfeile: "ud", leer: true });
     else T.zeige({ pfeile: false, leer: true });
   }
@@ -1103,9 +1406,12 @@
     }
     if (wait === "laufen") {
       var offenP = punkte().filter(function (p) { return !R.m["_v_" + p.id]; });
-      var p = offenP[0] || punkte()[0];
+      var zielO = offenP.filter(function (p) { return p.ziel; });
+      var p = R.inStadt ? (offenP.filter(function (q) { return !q.ziel; })[0] || zielO[0] || punkte().filter(function (q) { return q.ziel; })[0] || punkte()[0]) : (offenP[0] || punkte()[0]);
       if (!p) { fehler("nichts zu erkunden"); return; }
-      botLog.push("erkunden: " + p.id); R.sx = p.x - 30; benutze(p);
+      botLog.push((R.inStadt ? "stadt: " : "erkunden: ") + p.id);
+      if (R.inStadt) { var so = standOrt(p); R.tx = so[0]; R.ty = so[1]; } else R.sx = p.x - 30;
+      benutze(p);
     }
   }
 
@@ -1117,6 +1423,12 @@
     var direkt = query("abenteuer"), z = query("zeige");
     var a = LISTE.filter(function (q) { return q.id === direkt; })[0];
     if (AUTO) D = leer();
+    var tq = query("teil");
+    if (a && tq !== "" && a.teile && a.teile[Number(tq) - 1]) {
+      var tnr = Number(tq) - 1, snap = (D.teile[a.id] || {})[tnr] || {};
+      starte(a, { szene: a.teile[tnr].szene, m: snap.m || {}, neu: snap.neu, tx: snap.tx, ty: snap.ty, teil: tnr });
+      return;
+    }
     if (a) { starte(a, query("szene") ? { szene: query("szene"), m: {} } : null); return; }
     if (query("auto") || query("kapitel") !== "" || query("ort") || query("weiter")) return;   // test links of the festival story
     zeigeHub();

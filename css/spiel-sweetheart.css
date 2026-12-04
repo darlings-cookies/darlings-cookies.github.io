@@ -270,3 +270,19 @@
 .ab-dialog .sh__wahl.ab-zwei .sh__option { height: 100%; }
 .ab-ton { z-index: 7; }
 .sh--voll .ab-dialog:not([hidden]) ~ .ab-ton { display: none; }
+
+/* Sweethearts Abenteuer in ten parts: the part card and the list of parts */
+.ab-teilpanel { gap: 10px; text-align: center; align-items: center; background: linear-gradient(#FFF3C9, #FFF6E1 60%); }
+.ab-teilpanel h2 { font-size: clamp(1.6rem, 4.6vw, 2.4rem); line-height: 1.1; }
+.ab-teilpunkte { display: flex; gap: 8px; justify-content: center; margin: 2px 0 4px; }
+.ab-teilpunkt { width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--choc); background: var(--paper); }
+.ab-teilpunkt.ist-fertig { background: #E5483B; }
+.ab-teilpunkt.ist-jetzt { background: #F2B632; transform: scale(1.25); }
+.ab-teile { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.ab-teile h3 { font-size: 1.05rem; }
+.ab-teil {
+  text-align: left; padding: 6px 12px; font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+  background: var(--white); color: var(--choc); border: 3px solid var(--choc); border-radius: 12px;
+}
+.ab-teil:hover, .ab-teil:focus-visible { background: #FBE9B7; outline: none; }
+.ab-teil.ist-zu { opacity: 0.45; cursor: default; }
