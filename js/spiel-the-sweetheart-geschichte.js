@@ -278,8 +278,10 @@
     KOMPLIMENT: KOMPLIMENT, FESTE: FESTE, AUTO: AUTO, AUTOKOMP: AUTOKOMP,
     wo: wo, dinge: dinge, betreten: betreten, wache: wache, ziel: ziel, zeig: zeig, wand: wand, traegt: traegt, festArt: festArt, nah: nah, springe: springe,
     stadt: stadt, platz: platz,
-    /* the-sweetheart.html?mini=1 (the cookie card): only the prologue and chapter 1, with its own save.
-       The whole story is reached from DARLINGS World. */
-    MINI: /[?&]mini=1(?:&|$)/.test(window.location.search)
+    /* MINI = the short version (prologue and chapter 1, own save). Since 2026-12-04 the cookie card
+       opens the whole story too, so it is switched off; KARTE (?mini=1) only means «opened from the
+       cookie card»: the back links then lead to the cookies instead of DARLINGS World. */
+    MINI: false,
+    KARTE: /[?&]mini=1(?:&|$)/.test(window.location.search)
   };
 })();

@@ -172,7 +172,7 @@ window.DARLINGS_CATALOGUE = [
     image: "images/the-sweetheart.webp",
     imageAlt: "Sweetheart: ein goldener Cookie mit grossen, glänzenden Augen, Karamell und Salzflocken, der ein Herz fest an sich drückt.",
     description: "Ein Cookie, dessen Herz beinahe grösser ist als er selbst. Er sieht das Besondere in anderen, freut sich über die kleinsten Gesten im Alltag und würde am liebsten die ganze Welt einmal fest umarmen. Nur wenn Charming Churro auftaucht, wird aus dem kleinen Herzenshelden ein ziemlich verlegener Cookie.",
-    game: { url: "spiele/the-sweetheart.html?mini=1", label: "Minispiel: Ein ganz besonderer Tag" },
+    game: { url: "spiele/the-sweetheart.html?mini=1", label: "Minispiel: Ein Herz voller Mut" },
     draft: false,
     variety: "Salted Caramel",
     flavor: "Salted Caramel Cookie",

@@ -1256,15 +1256,8 @@
   window.addEventListener("pagehide", function () { if (S && !talking && !fenster) speichern(); });
 
   /* The page as the mini game of the cookie card, or as the big story reached from DARLINGS World. */
-  if (MINI) {
-    document.title = "Sweetheart – Ein ganz besonderer Tag – DARLINGS Cookies";
-    $("titel").textContent = "Sweetheart – Ein ganz besonderer Tag";
+  if (G.KARTE) {                                   // opened from the cookie card: the whole story, back to the cookies
     Array.prototype.forEach.call(document.querySelectorAll(".spiel__back, .sh__zurueck"), function (a) { a.href = "../index.html#cookies"; a.textContent = "Zurück zu den Cookies"; });
-    $("start-titel").textContent = "Ein ganz besonderer Tag";
-    $("start-text").textContent = "In drei Tagen feiern die DARLINGS ihr grosses Fest. Sweetheart besucht seine Freunde und findet heraus, was sie vorhaben. Hör gut zu, schau genau hin und entscheide selbst.";
-    $("start-dauer").textContent = "Ein kurzes Abenteuer, keine Punkte, keine Uhr. Es gibt kein Richtig und kein Falsch.";
-    $("start-welt").hidden = false;
-    $("neu-spiel").textContent = "Spielen";
   }
 
   /* ---------- starting ---------- */
