@@ -24,7 +24,7 @@
     { wer: "cc", aufgabe: "Tanzfläche", braucht: 1 },
     { wer: "dv", aufgabe: "Wandbild", braucht: 2 },
     { wer: "bb", aufgabe: "Bühne", braucht: 2 },
-    { wer: "sh", aufgabe: "Lichter ganz oben", braucht: 4 }
+    { wer: "sh", aufgabe: "Lichterkette", braucht: 4 }
   ];
   var SAGT = {
     gs: "Nimm ruhig! Ich brauche nur eine. Steht so auf meiner Liste.",
