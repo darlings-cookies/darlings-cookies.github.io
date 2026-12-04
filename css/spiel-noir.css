@@ -435,3 +435,10 @@ html.tasten-an .ak-rueck-inner { padding-bottom: 120px; }
 /* following, catching */
 .nr-beschatten, .nr-fangen { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; border-radius: 12px; border: 3px solid var(--tinte); background: #223; touch-action: none; }
 .nr-fangen { max-width: 420px; background: #F3E6C8; }
+
+/* the small game from the cookie card (?mini=1): only the museum chase */
+.cn__nurmini { display: none; }
+.cn--mini .cn__nurmini { display: block; }
+.cn--mini .cn__nurvoll, .cn--mini #start-buero, .cn--mini #ins-buero { display: none; }
+.cn__mehr { margin: 4px 0 0; font-size: 0.95rem; color: #F5E6CF; }
+.cn__mehr a { color: #FFD36B; font-weight: 700; }

@@ -19,7 +19,7 @@
     <a class="top__logo" href="../index.html" aria-label="DARLINGS, zurück zur Startseite">
       <img src="../images/logo.webp" alt="DARLINGS" width="900" height="355">
     </a>
-    <a class="btn btn--plain spiel__back" href="../index.html#cookies">Zurück zu den Cookies</a>
+    <a class="btn btn--plain spiel__back" href="../welt.html">Zur DARLINGS World</a>
   </div>
 </header>
 
@@ -51,6 +51,7 @@
         <button class="btn" type="button" data-zeige="cup">DARLINGS-Cup</button>
         <button class="btn btn--plain" type="button" id="freund">Freundschaftsduell</button>
       </div>
+      <p class="bb__klein bb__nurmini">Sechs Rätsel, eines nach dem anderen.</p>
       <p class="bb__klein" id="start-sterne"></p>
     </div>
   </div>
@@ -148,6 +149,21 @@
       <button class="btn" type="button" data-zeige="cup">DARLINGS-Cup</button>
       <button class="btn btn--plain" type="button" data-zeige="start">Menü</button>
     </div>
+  </div>
+</div>
+
+<!-- the small game from the cookie card (?mini=1): the result -->
+<div class="spiel__layer" id="mini-ende" hidden>
+  <div class="spiel__panel bb__panel spiel__panel--wide">
+    <img class="bb__fertigbild" src="../images/spiel/bb/biscoff-schraubt.webp" width="766" height="800" alt="">
+    <h2>Alle Rätsel geschafft!</h2>
+    <p class="bb__sterne" id="mini-sterne">★</p>
+    <p class="bb__zitat" id="mini-text"></p>
+    <div class="spiel__actions">
+      <button class="btn btn--big" type="button" id="mini-nochmal" data-erst>Nochmal</button>
+      <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den Cookies</a>
+    </div>
+    <p class="bb__klein bb__mehr">Mehr Abenteuer mit Biscoff Break gibt es in der <a href="../welt.html">DARLINGS World</a>.</p>
   </div>
 </div>
 

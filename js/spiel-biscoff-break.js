@@ -33,6 +33,18 @@
   function param(name) { var m = new RegExp("[?&]" + name + "=([^&]*)").exec(Q); return m ? decodeURIComponent(m[1]) : null; }
   var AUTO = param("auto") === "1";
   var ALLE = param("alle") === "1";
+  /* ?mini=1: the small game from the cookie card. Six easy puzzles of world 1,
+     one after another, then a result. No worlds, Fest, duels or Cup, and its
+     own small save, so the big game (opened from DARLINGS World) stays as it is. */
+  var MINI = param("mini") === "1";
+  (function () {
+    var back = document.querySelector(".spiel__back");
+    if (MINI) {
+      document.body.classList.add("bb--mini");
+      document.title = "Biscoff Break – Alles verdreht! – DARLINGS Cookies";
+      if (back) { back.href = "../index.html#cookies"; back.textContent = "Zurück zu den Cookies"; }
+    } else if (back) { back.href = "../welt.html"; back.textContent = "Zur DARLINGS World"; }
+  })();
 
   /* ---------- pictures ---------- */
   function img(src) { var i = new Image(); i.src = src; return i; }
@@ -76,13 +88,13 @@
   function charOf(id) { for (var i = 0; i < GEGNER.length; i++) if (GEGNER[i].id === id) return GEGNER[i]; return GEGNER[0]; }
 
   /* ---------- saved progress ---------- */
-  var SAVE_KEY = "darlings-biscoff-v1";
+  var SAVE_KEY = MINI ? "darlings-mini-biscoff-break-v1" : "darlings-biscoff-v1";
   var save = { best: {}, stars: {}, cup: {}, welt: {} };
   try { var raw = window.localStorage.getItem(SAVE_KEY); if (raw) { var p = JSON.parse(raw); if (p && p.best) save = p; } } catch (e) { /* no storage */ }
   save.cup = save.cup || {}; save.welt = save.welt || {}; save.stars = save.stars || {}; save.best = save.best || {};
   function store() { try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* no storage */ } }
 
-  var LV = BB.LEVELS;
+  var LV = MINI ? BB.LEVELS.filter(function (l) { return l.welt === 1 && !l.fest; }).slice(0, 6) : BB.LEVELS;
   var TUNED = window.BB_TUNED || {};
   function optOf(id) { return TUNED[id] ? TUNED[id].opt : 0; }
   function unlocked(i) { return ALLE || i === 0 || (save.stars[LV[i - 1].id] || 0) > 0 || (!!LV[i].fest && (save.stars[LV[0].id] || 0) > 0); }   // «Das grosse Fest» (js/fest-biscoff-break.js) opens after the first level
@@ -313,27 +325,42 @@
     var before = save.best[raw.id];
     if (!before || movesUsed < before) save.best[raw.id] = movesUsed;
     save.stars[raw.id] = Math.max(save.stars[raw.id] || 0, stars);
+    miniRun[raw.id] = Math.max(miniRun[raw.id] || 0, stars);
     store();
     SFX.win();
     speak(stars === 3 ? "Wahnsinn! Kürzer geht es nicht!" : stars === 2 ? "Geschafft! Und fast auf dem kürzesten Weg." : "Geschafft! Mit ein bisschen Chaos. Wie ich!", 3, 9000);
-    $("fertig-titel").textContent = "Level " + raw.id + " geschafft!";
+    $("fertig-titel").textContent = MINI ? "Rätsel " + (levelIndex + 1) + " von " + LV.length + " geschafft!" : "Level " + raw.id + " geschafft!";
     $("fertig-sterne").textContent = "★★★".slice(0, stars) + "☆☆☆".slice(0, 3 - stars);
     $("fertig-sterne").setAttribute("aria-label", stars + " von 3 Sternen");
     $("fertig-zuege").textContent = movesUsed;
     $("fertig-rekord").textContent = save.best[raw.id];
     var two = opt + Math.max(2, Math.ceil(opt * 0.4));
     $("fertig-ziel").textContent = "★★★ bei " + opt + " Zügen, ★★ bis " + two + " Zügen, ★ immer.";
-    $("fertig-weiter").hidden = levelIndex >= LV.length - 1;
-    $("fertig-ende").hidden = levelIndex < LV.length - 1;
+    $("fertig-weiter").hidden = !MINI && levelIndex >= LV.length - 1;
+    $("fertig-ende").hidden = MINI || levelIndex < LV.length - 1;
+    if (MINI) $("fertig-weiter").textContent = levelIndex >= LV.length - 1 ? "Zum Ergebnis" : "Nächstes Rätsel";
     showLayer("fertig");
     if (raw.fest && window.DarlingsGemeinsam) window.DarlingsGemeinsam.festEnde("bb", function () { showLayer("fertig"); });
     if (AUTO) window.setTimeout(function () { if (levelIndex < LV.length - 1 && !$("fertig").hidden) nextLevel(); }, 1400);
   }
   function nextLevel() {
     var n = levelIndex + 1;
+    if (MINI && n >= LV.length) { miniEnde(); return; }
     if (n >= LV.length) { showLayer("welten"); return; }
     if (LV[n].welt !== LV[levelIndex].welt) { showWorld(LV[n].welt, n); return; }
     startLevel(n);
+  }
+  /* the result of the small game: stars of this run */
+  var miniRun = {};
+  function miniEnde() {
+    mode = "menu";
+    var total = 0; LV.forEach(function (l) { total += miniRun[l.id] || 0; });
+    $("mini-sterne").textContent = "★ " + total + " von " + LV.length * 3;
+    $("mini-text").textContent = total === LV.length * 3 ? "«Alle Sterne! Kürzer geht es wirklich nicht. Du hast die Maschine besser durchschaut als ich!»"
+      : total >= LV.length * 2 ? "«Alle sechs Rätsel geschafft! Und fast immer auf dem kürzesten Weg. Wow!»"
+      : "«Alle sechs Rätsel geschafft! Mit ein bisschen Chaos. Genau wie ich es mag.»";
+    SFX.win();
+    showLayer("mini-ende");
   }
   function showWorld(welt, index) {
     var w = worldOf(welt);
@@ -1173,7 +1200,7 @@
     if (mode === "level") {
       var raw = LV[levelIndex], opt = optOf(raw.id), rec = save.best[raw.id], two = opt + Math.max(2, Math.ceil(opt * 0.4));
       ctx.fillStyle = "#B4532A"; ctx.font = "700 " + (flat ? 14 : 12) + "px Andika, sans-serif";
-      ctx.fillText("WELT " + raw.welt + " · LEVEL " + raw.id, x + 14, y + 20);
+      ctx.fillText(MINI ? "RÄTSEL " + (levelIndex + 1) + " VON " + LV.length : "WELT " + raw.welt + " · LEVEL " + raw.id, x + 14, y + 20);
       ctx.fillStyle = "#3A1D12";
       var maxName = flat ? w - 220 : w - 28;
       fs = flat ? 23 : 17;
@@ -1402,7 +1429,7 @@
   });
 
   /* ---------- panels (menus) ---------- */
-  var LAYERS = ["start", "welten", "welt", "fertig", "cup", "wahl", "duell-ende"];
+  var LAYERS = ["start", "welten", "welt", "fertig", "cup", "wahl", "duell-ende", "mini-ende"];
   function openLayer() { for (var i = 0; i < LAYERS.length; i++) { var el = $(LAYERS[i]); if (el && !el.hidden) return el; } return null; }
   function hideLayers() { LAYERS.forEach(function (id) { var el = $(id); if (el) el.hidden = true; }); }
   function showLayer(id) {
@@ -1463,6 +1490,13 @@
   }
 
   function refreshStart() {
+    if (MINI) {
+      $("spielen").textContent = "Spielen";
+      $("spielen").onclick = function () { miniRun = {}; startLevel(0); };
+      var sum = 0; LV.forEach(function (l) { sum += save.stars[l.id] || 0; });
+      $("start-sterne").textContent = sum ? "Deine besten Sterne: " + sum + " von " + LV.length * 3 : "";
+      return;
+    }
     var next = 0;
     for (var i = 0; i < LV.length; i++) { if (unlocked(i)) next = i; if (!save.stars[LV[i].id]) { next = i; break; } }
     if (!unlocked(next)) next = 0;
@@ -1525,6 +1559,7 @@
   });
   $("fertig-weiter").onclick = nextLevel;
   $("fertig-nochmal").onclick = function () { startLevel(levelIndex); };
+  if ($("mini-nochmal")) $("mini-nochmal").onclick = function () { miniRun = {}; startLevel(0); };
   $("freund").onclick = function () { chooseChars(null); };
   $("duell-nochmal").onclick = function () { startDuel(duel.gegner, duel.board, duel.chars); };
   $("wahl-zurueck").onclick = function () {
@@ -1549,7 +1584,7 @@
   relayout();
   window.requestAnimationFrame(frame);
   refreshStart();
-  var startAt = param("level"), welt = param("welt"), du = param("duell");
+  var startAt = param("level"), welt = MINI ? null : param("welt"), du = MINI ? null : param("duell");
   if (startAt) {
     var idx = LV.findIndex(function (l) { return l.id === startAt; });
     if (idx < 0 && /^\d+$/.test(startAt)) idx = +startAt - 1;
@@ -1565,7 +1600,7 @@
   } else {
     showLayer("start");
     /* a picture behind the start panel */
-    L = BB.prepare(LV[6]); layout = computeLayout(); S = BB.initial(L); BB.settle(L, S);
+    L = BB.prepare(LV[MINI ? LV.length - 1 : 6]); layout = computeLayout(); S = BB.initial(L); BB.settle(L, S);
     BTN = []; sel = 99;
   }
 })();

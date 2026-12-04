@@ -108,3 +108,11 @@
 .bb__stein { position: absolute; top: 4px; right: 4px; width: clamp(30px, 7vw, 42px); height: auto; }
 .bb__keks small { font-size: 0.8rem; font-weight: 700; color: var(--choc-soft); }
 @media (max-width: 420px) { .bb__wahl { gap: 6px; } .bb__keks { padding: 6px 3px 4px; } }
+
+/* the small game from the cookie card (?mini=1): no levels list, Cup or duels */
+.bb__nurmini { display: none; }
+.bb--mini .bb__nurmini { display: block; }
+.bb--mini [data-zeige="welten"], .bb--mini [data-zeige="cup"], .bb--mini #freund { display: none; }
+.bb__mehr { margin-top: 10px; }
+.bb__mehr a { color: inherit; font-weight: 700; }
+.bb__panel #mini-sterne { letter-spacing: 0; font-size: clamp(1.6rem, 4vw, 2.2rem); }
