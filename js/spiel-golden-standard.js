@@ -30,6 +30,10 @@
   var TEMPO = Math.max(1, Math.min(8, Number(query("tempo")) || 1));
   var WISH_TIME = Number(query("zeit")) || 0;
   var ALLE = query("alle") === "1";
+  /* ?mini=1: the simple mini game «Alles im Griff!» from the cookie card on the homepage.
+     One classic shift; the café's own save stays untouched (only a best score is kept). */
+  var MINI = query("mini") === "1";
+  var MINI_KEY = "darlings-mini-gs-v1";
 
   var DISHES = D.DISHES, SORT = {};
   D.SORTS.forEach(function (s) { SORT[s.id] = s; });
@@ -92,10 +96,18 @@
   var save = { best: {}, stars: {}, ribbons: {}, meals: 0, mute: false, coins: 0, earned: 0, upg: {}, upgOff: {}, deko: {}, dekoPos: {}, layout: {}, team: {}, cnt: {}, done: {}, traum: null };
   try {
     var raw = JSON.parse(window.localStorage.getItem(KEY) || "null");
-    if (raw && typeof raw === "object") Object.keys(save).forEach(function (k) { if (raw[k] !== undefined && raw[k] !== null && typeof raw[k] === typeof save[k]) save[k] = raw[k]; });
+    if (MINI) { if (raw && typeof raw.mute === "boolean") save.mute = raw.mute; }   // the mini game only borrows the sound setting
+    else if (raw && typeof raw === "object") Object.keys(save).forEach(function (k) { if (raw[k] !== undefined && raw[k] !== null && typeof raw[k] === typeof save[k]) save[k] = raw[k]; });
   } catch (err) {}
   if (ALLE && Number(query("muenzen")) > 0) save.coins = Number(query("muenzen"));
-  function store() { try { window.localStorage.setItem(KEY, JSON.stringify(save)); } catch (err) {} }
+  function store() { if (MINI) return; try { window.localStorage.setItem(KEY, JSON.stringify(save)); } catch (err) {} }
+  /* the mini game's best score, in its own small save; true when this score is a new best */
+  function miniBest(score) {
+    var best = 0;
+    try { best = Number(JSON.parse(window.localStorage.getItem(MINI_KEY) || "{}").best) || 0; } catch (err) {}
+    if (score > best) { try { window.localStorage.setItem(MINI_KEY, JSON.stringify({ best: score })); } catch (err) {} return true; }
+    return false;
+  }
   function up(id) { return !!save.upg[id] && !save.upgOff[id]; }
   function cnt(k, n) { save.cnt[k] = (save.cnt[k] || 0) + (n === undefined ? 1 : n); }
 
@@ -1685,7 +1697,7 @@
      café floor in the corner by the wall until somebody finds it. */
   function schatzVerstecken() {
     var Gm = window.DarlingsGemeinsam;
-    if (!Gm || Gm.hatSchatz("pinsel") || cfg.tpl !== "cafe" || opts.coop || opts.traum || AUTO) return;
+    if (MINI || !Gm || Gm.hatSchatz("pinsel") || cfg.tpl !== "cafe" || opts.coop || opts.traum || AUTO) return;
     var a = areas[0], plaetze = [[a.x0 + 36, 572], [a.x0 + 36, 540], [a.x1 - 36, 572], [a.x0 + 80, 572]];
     for (var k = 0; k < plaetze.length; k++) {
       if (free(plaetze[k][0], plaetze[k][1])) { spills.push({ kind: "schatz", schatz: "pinsel", name: "Etwas Buntes", x: plaetze[k][0] - 14, y: plaetze[k][1] - 12, w: 28, h: 24, t: T }); return; }
@@ -1798,7 +1810,7 @@
     give("muenzen", save.earned >= 1000);
     give("zusammen", !!opts.coop);
     give("fest", !!cfg.finale && g.ok);
-    var key = cfg.key, record = !cfg.relaxed && key && stat.score > (save.best[key] || 0);
+    var key = cfg.key, record = MINI ? miniBest(stat.score) : !cfg.relaxed && key && stat.score > (save.best[key] || 0);
     if (record) save.best[key] = stat.score;
     if (!cfg.relaxed && key) { save.stars[key] = Math.max(save.stars[key] || 0, stars); save.done[key] = true; }
     var all48 = D.CHAPTERS.every(function (c) { return c.shifts.every(function (s) { return (save.stars[s.key] || 0) >= 3; }); });
@@ -2779,7 +2791,7 @@
   }
   function slotsFor(s) { if (s.slots) return s.slots; if (!s.ch || s.ch < 2) return 0; return s.ch <= 3 ? 1 : s.ch === 4 ? 2 : 3; }
   GOLD.core = {
-    start: startShift, quit: quit, show: show, save: save, store: store, up: up, D: D, ALLE: ALLE, AUTO: AUTO,
+    start: startShift, quit: quit, show: show, save: save, store: store, up: up, D: D, ALLE: ALLE, AUTO: AUTO, MINI: MINI,
     allShifts: allShifts, shiftByKey: shiftByKey, shiftOpen: shiftOpen, chapterOpen: chapterOpen, isDone: isDone, teamOpen: teamOpen, teamFor: teamFor, slotsFor: slotsFor,
     arrange: startArrange, arrangeEnd: endArrange, arrangeAddDeko: arrangeAddDeko, arrangeRemoveDeko: arrangeRemoveDeko, arrangeReset: arrangeReset,
     phase: function () { return phase; }, cfg: function () { return cfg; }, opts: function () { return opts; }, sfx: sfx, menuKey: menuKey, codeName: codeName,

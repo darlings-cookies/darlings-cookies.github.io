@@ -129,6 +129,58 @@
     });
     $("song-start").textContent = "«" + C.SONGS[pickSong].title + "» " + (modus === "duell" ? "im Duell" : modus === "duett" ? "im Duett" : "spielen");
   };
+  /* ?mini=1: «Bühne frei!», the simple mini game from the cookie card: four songs, two levels,
+     alone. No career, Tanzbuch, studio, duel or duet (they are in the big game in DARLINGS World). */
+  var MINI_SONGS = ["erste", "swing", "chacha", "serenade"];
+  if (C.MINI) FILL.songs = function () {
+    var list = $("song-liste"); list.innerHTML = "";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-stufe]"), function (b) { var on = Number(b.getAttribute("data-stufe")) === save.stufe; b.classList.toggle("is-an", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    if (MINI_SONGS.indexOf(C.SONGS[pickSong].id) === -1) pickSong = C.SONGS.indexOf(C.SONG[MINI_SONGS[0]]);
+    MINI_SONGS.forEach(function (id, n) {
+      var s = C.SONG[id], i = C.SONGS.indexOf(s), best = save.best[s.id + "-" + save.stufe], b = el("button", "songkarte" + (i === pickSong ? " is-an" : ""));
+      b.type = "button"; b.setAttribute("data-song", String(i)); b.setAttribute("aria-pressed", i === pickSong ? "true" : "false");
+      b.appendChild(el("span", "songkarte__nr", String(n + 1)));
+      b.appendChild(el("span", "songkarte__titel", s.title));
+      b.appendChild(el("span", "songkarte__stil", s.style + " · " + s.level + " · " + seconds(s) + " Min."));
+      b.appendChild(el("span", "songkarte__best", best ? stars(best.stars) + "  Rekord: " + best.score.toLocaleString("de-CH") : "☆☆☆☆☆  noch kein Rekord"));
+      list.appendChild(b);
+    });
+    $("song-start").textContent = "«" + C.SONGS[pickSong].title + "» spielen";
+  };
+  function miniNext() {
+    var n = MINI_SONGS.indexOf(C.SONGS[pickSong].id);
+    return n >= 0 && n + 1 < MINI_SONGS.length ? C.SONGS.indexOf(C.SONG[MINI_SONGS[n + 1]]) : -1;
+  }
+  function miniSetup() {
+    modus = "frei"; pickSong = C.SONGS.indexOf(C.SONG[MINI_SONGS[0]]);
+    document.title = "Charming Churro – Bühne frei! – DARLINGS Cookies";
+    var h1 = document.querySelector(".spiel__title"); if (h1) h1.textContent = "Charming Churro – Bühne frei!";
+    var back = document.querySelector(".spiel__back"); if (back) { back.href = "../index.html#cookies"; back.textContent = "Zurück zu den Cookies"; }
+    var st = $("start"), h2 = st.querySelector("h2");
+    h2.textContent = "BÜHNE FREI!"; h2.removeAttribute("lang");
+    st.querySelector(".churro__startText > p:not(.churro__ober):not(.churro__kurz)").textContent =
+      "«Die Bühne gehört dir, Darling! Such dir einen von vier Songs aus und tanz mit mir. Es muss nicht perfekt sein, Hauptsache, wir haben Spass!»";
+    Array.prototype.forEach.call(st.querySelectorAll(".churro__knoepfe .btn"), function (b) {
+      var z = b.getAttribute("data-zeige");
+      b.hidden = !(z === "songs" || z === "hilfe" || b.id === "probe");
+      if (z === "songs") { b.textContent = "Spielen"; b.className = "btn btn--big"; b.setAttribute("data-haupt", ""); }
+    });
+    var songs = $("songs");
+    songs.querySelector("h2").textContent = "Such dir einen Song aus";
+    var vier = songs.querySelector(".churro__stufen--vier"); if (vier) vier.hidden = true;
+    $("modus-text").hidden = true;
+    var schwer = songs.querySelector("[data-stufe='2']"); if (schwer) schwer.hidden = true;
+    Array.prototype.forEach.call(songs.querySelectorAll(".churro__klein"), function (p) { if (p.id !== "modus-text") p.textContent = "Wählst du einen Song, wird er kurz angespielt."; });
+    var probe2 = $("probe-2"); if (probe2) probe2.removeAttribute("data-haupt");
+    // the end screen: back to the cookies, and a hint at the big game
+    var knoepfe = $("ergebnis").querySelector(".churro__knoepfe");
+    var heim = document.createElement("a"); heim.className = "btn btn--plain"; heim.href = "../index.html#cookies"; heim.textContent = "Zurück zu den Cookies";
+    knoepfe.appendChild(heim);
+    var welt = document.createElement("p"); welt.className = "churro__klein churro__welt";
+    welt.innerHTML = "Mehr Abenteuer mit Charming Churro gibt es in der <a href=\"../welt.html\">DARLINGS World</a>.";
+    knoepfe.parentNode.appendChild(welt);
+  }
+
   function preview(s) {
     M.unlockAudio();
     var a = M.ctx();
@@ -218,6 +270,7 @@
       else if (cfg.song.probe) { weiter = "Zur Karriere"; zurueck = "Zum Start"; }
       else if (cfg.modus === "studio") { weiter = ""; zurueck = "Zum Studio"; }
       else { var ns = C.SONGS[pickSong + 1]; weiter = ns && C.songOpen(ns) ? "Nächster Song" : ""; zurueck = "Song auswählen"; }
+      if (C.MINI) { weiter = cfg.song.probe || miniNext() < 0 ? "" : "Nächster Song"; zurueck = cfg.song.probe ? "Zum Start" : "Song auswählen"; fe.innerHTML = ""; if (!res.score) $("erg-rekord").hidden = true; }
       $("erg-weiter").hidden = !weiter; $("erg-weiter").textContent = weiter;
       $("erg-nochmal").hidden = cfg.modus === "zugabe";
       $("erg-zurueck").textContent = zurueck;
@@ -230,7 +283,8 @@
   function ergWeiter() {
     var cfg = ergebnis.cfg, l = cfg.level; C.quit();
     if (cfg.modus === "karriere" || cfg.modus === "zugabe") { var next = C.LEVEL[l.nr + 1]; if (next) { openChapterOf(next.id); playLevel(next); } else { showLayer("karriere"); } return; }
-    if (cfg.song.probe) { showLayer("karriere"); return; }
+    if (cfg.song.probe) { showLayer(C.MINI ? "start" : "karriere"); return; }
+    if (C.MINI) { var nm = miniNext(); if (nm >= 0) { pickSong = nm; playFree(); } else showLayer("songs"); return; }
     pickSong = Math.min(C.SONGS.length - 1, pickSong + 1); playFree();
   }
   function ergNochmal() {
@@ -328,7 +382,13 @@
 
   /* ---------- start ---------- */
   var q = C.query;
-  if (q("kapitel")) { kapitel = Math.max(0, Math.min(C.KAPITEL.length - 1, Number(q("kapitel")) - 1)); showLayer("karriere"); }
+  if (C.MINI) { miniSetup(); showLayer("start"); }
+  else {
+    /* the big game is reached from DARLINGS World: its way back leads there */
+    var backW = document.querySelector(".spiel__back"); if (backW) { backW.href = "../welt.html"; backW.textContent = "Zur DARLINGS World"; }
+  }
+  if (C.MINI) { /* the mini game always starts at its own start screen */ }
+  else if (q("kapitel")) { kapitel = Math.max(0, Math.min(C.KAPITEL.length - 1, Number(q("kapitel")) - 1)); showLayer("karriere"); }
   else if (q("level") && C.LVL[q("level")]) { openChapterOf(q("level")); playLevel(C.LVL[q("level")]); }
   else if (q("song") !== null) {
     var want = q("song"), d0 = Number(q("stufe"));

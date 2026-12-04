@@ -91,9 +91,14 @@
   KA.ZUEGE.forEach(function (z, i) { ZUG[z.id] = z; z.nr = i; });
 
   /* ---------- what is remembered in this browser ---------- */
-  var STORE = "darlings-churro-v1";
-  var save = { best: {}, done: {}, ach: {}, latency: 0, kar: {}, zuege: {}, heard: {}, choreos: [], geist: {}, stufe: 1 };
+  /* ?mini=1: the simple mini game «Bühne frei!» from the cookie card on the homepage.
+     It keeps its own small save (best scores), so the career's save stays untouched;
+     only the sound delay from the settings is borrowed. */
+  var MINI = query("mini") === "1";
+  var STORE = MINI ? "darlings-mini-cc-v1" : "darlings-churro-v1";
+  var save = { best: {}, done: {}, ach: {}, latency: 0, kar: {}, zuege: {}, heard: {}, choreos: [], geist: {}, stufe: MINI ? 0 : 1 };
   try {
+    if (MINI) { var full0 = JSON.parse(window.localStorage.getItem("darlings-churro-v1") || "null"); if (full0 && isFinite(full0.latency)) save.latency = Math.max(-300, Math.min(300, Number(full0.latency))); }
     var raw = JSON.parse(window.localStorage.getItem(STORE) || "null");
     if (raw && typeof raw === "object") {
       ["best", "done", "ach", "kar", "zuege", "heard", "geist"].forEach(function (k) { if (raw[k] && typeof raw[k] === "object") save[k] = raw[k]; });
@@ -643,7 +648,7 @@
   C.LANES = LANES; C.DIFFS = DIFFS; C.SPOT_SECONDS = SPOT_SECONDS; C.ACHIEVEMENTS = ACHIEVEMENTS; C.MOOD_WORDS = MOOD_WORDS;
   C.SONGS = SONGS; C.SONG = SONG; C.LVL = LVL; C.ZUG = ZUG; C.PROBE = LI.PROBE; C.ALBEN = LI.ALBEN;
   C.KAPITEL = KA.KAPITEL; C.LEVEL = KA.LEVEL; C.ZUEGE = KA.ZUEGE; C.LEUTE = KA.LEUTE;
-  C.save = save; C.store = store; C.query = query; C.AUTO = AUTO; C.ALLE = ALLE;
+  C.save = save; C.store = store; C.query = query; C.AUTO = AUTO; C.ALLE = ALLE; C.MINI = MINI;
   C.hasMove = hasMove; C.levelOpen = levelOpen; C.songOpen = songOpen; C.bestKey = bestKey;
   C.levelSong = levelSong; C.zugabeSong = zugabeSong; C.freiSong = freiSong;
   C.start = start; C.pause = pause; C.resume = resume; C.quit = quit; C.stopShow = stopShow;

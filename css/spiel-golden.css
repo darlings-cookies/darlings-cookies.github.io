@@ -211,3 +211,7 @@ html.fokus-bereit .golden .tasten__extra .taste:nth-child(3) { border-color: #FF
   .golden__schichtkopf { flex-direction: column; text-align: center; }
 }
 #oeffnen-knopf { background: #FFE14A; }
+
+/* the mini game «Alles im Griff!» (?mini=1) */
+.golden__welt { margin-top: 10px; text-align: center; }
+.golden__welt a { color: var(--choc); font-weight: 700; }

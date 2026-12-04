@@ -14,7 +14,7 @@
 (function () {
   "use strict";
   var GOLD = window.GOLD, Gm = window.DarlingsGemeinsam;
-  if (!GOLD || !GOLD.core || !GOLD.menue || !Gm) return;
+  if (!GOLD || !GOLD.core || !GOLD.menue || !Gm || GOLD.core.MINI) return;   // not in the mini game (?mini=1)
   var C = GOLD.core, D = GOLD.D;
   function $(id) { return document.getElementById(id); }
 
