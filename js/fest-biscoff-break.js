@@ -18,6 +18,7 @@
   "use strict";
   var BB = window.BB;
   if (!BB) return;
+  if (/[?&]mini=1(&|$)/.test(window.location.search)) return;   // the small game from the cookie card: no Fest, no treasure
 
   BB.WORLDS.push({ id: 8, name: "Das grosse Fest", neu: "Die Konfetti-Kanone (ein Teil von «Das grosse Fest»)",
     text: "Morgen ist das grosse DARLINGS-Fest! Ich baue eine Überraschung: eine Konfetti-Kanone mit Lauschohr. Beim höchsten Ton des Finales macht sie PENG! Aber zuerst müssen die Konfetti-Kekse in die richtigen Farbkammern." });

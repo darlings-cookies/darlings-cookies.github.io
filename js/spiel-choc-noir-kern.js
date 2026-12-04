@@ -35,6 +35,22 @@
   var AUTO = opt("auto") === "1";
   var T = window.DarlingsTasten || null;
   function $(id) { return document.getElementById(id); }
+  /* ?mini=1: the small game from the cookie card. Only the museum chase
+     «Auf frischer Tat», without the office, case files, academy or Fest, and
+     nothing is saved. The full Detektiv-Akademie is opened from DARLINGS World. */
+  var MINI = opt("mini") === "1";
+  (function () {
+    var back = document.querySelector(".spiel__back"), zurueck = $("schluss-zurueck");
+    if (MINI) {
+      document.body.classList.add("cn--mini");
+      document.title = "Choc Noir – Auf frischer Tat – DARLINGS Cookies";
+      if (back) { back.href = "../index.html#cookies"; back.textContent = "Zurück zu den Cookies"; }
+      if (zurueck) { zurueck.href = "../index.html#cookies"; zurueck.textContent = "Zurück zu den Cookies"; }
+    } else {
+      if (back) { back.href = "../welt.html"; back.textContent = "Zur DARLINGS World"; }
+      if (zurueck) { zurueck.href = "../welt.html"; zurueck.textContent = "Zur DARLINGS World"; }
+    }
+  })();
   var el = U.el;
 
   /* ---------- people and pictures ---------- */
@@ -1439,7 +1455,8 @@
   }
 
   var akte = opt("akte");
-  if (opt("tag") === "1") { var heuteFall = fallDesTages(opt("tagnr") ? Number(opt("tagnr")) : null); if (AUTO) delete save.faelle[heuteFall.id]; starteFall(heuteFall); if (AUTO) setTimeout(autoSchritt, 300); }
+  if (MINI) oeffneMuseum("jagd");
+  else if (opt("tag") === "1") { var heuteFall = fallDesTages(opt("tagnr") ? Number(opt("tagnr")) : null); if (AUTO) delete save.faelle[heuteFall.id]; starteFall(heuteFall); if (AUTO) setTimeout(autoSchritt, 300); }
   else if (opt("akademie") === "1") zeigeAkademie();
   else if (akte === "1") { save.offen["001"] = true; oeffneMuseum("akte"); }
   else if (akte) {
