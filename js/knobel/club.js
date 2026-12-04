@@ -1,5 +1,5 @@
 /* =====================================================================
-   DARLINGS Brain Club – the house you walk through (brainclub.html)
+   Knobelfabrik – the house you walk through (knobelfabrik.html)
 
    An entrance hall with six doors (one training room per DARLING), the
    board with all 36 games and the way back to DARLINGS World. In every
@@ -9,15 +9,15 @@
    buttons). All games are always open, nothing has to be unlocked.
 
    The rooms use painted rooms from the other games as placeholders until
-   the Brain Club has its own pictures.
+   the Knobelfabrik has its own pictures.
 
-   Test links: brainclub.html?raum=gold|noir|vinci|biscoff|churro|sweet
-               brainclub.html?zeige=brett|einst
-               brainclub.html?spiel=<id>… (see js/brain/kern.js)
+   Test links: knobelfabrik.html?raum=gold|noir|vinci|biscoff|churro|sweet
+               knobelfabrik.html?zeige=brett|einst
+               knobelfabrik.html?spiel=<id>… (see js/knobel/kern.js)
    ===================================================================== */
 (function () {
   "use strict";
-  var BC = window.BrainClub, K = window.BrainKatalog, T = window.DarlingsTasten || null;
+  var BC = window.Knobelfabrik, K = window.KnobelKatalog, T = window.DarlingsTasten || null;
   var canvas = document.getElementById("bc-club"), ctx = canvas.getContext("2d");
   var stage = document.getElementById("bc-buehne"), ortEl = document.getElementById("bc-ort"), hinweis = document.getElementById("bc-hinweis");
   var TOUCH = !!(T && T.touch);
@@ -284,6 +284,13 @@
     schild(x, y, w, h, "#F2B632", nah);
     schrift("← Zur Eingangshalle", x + w / 2, y + 54, 17, w - 14, CHOC, true);
   }
+  function zeichneWillkommen() {                  // the sign hanging over the six doors
+    var w = 580, h = 72, x = 600 - w / 2, y = 196;
+    ctx.strokeStyle = CHOC; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x + 70, y - 70); ctx.lineTo(x + 70, y + 4); ctx.moveTo(x + w - 70, y - 70); ctx.lineTo(x + w - 70, y + 4); ctx.stroke();
+    schild(x, y, w, h, "#F2B632", false);
+    schrift("Willkommen in der Knobelfabrik", 600, y + 43, 30, w - 30, CHOC, true);
+  }
   function zeichneHost(p) {
     if (ort.raum.host === avatar) return;
     var i = b("images/" + ort.raum.host + ".webp"); if (!bereit(i)) return;
@@ -344,7 +351,7 @@
     var dinge = ort.punkte.map(function (p) { return { y: p.y, p: p }; });
     dinge.push({ y: held.y, held: true });
     dinge.sort(function (a, c) { return a.y - c.y; });
-    if (ort === HALLE) ort.punkte.forEach(function (p) { if (p.art === "tuer") zeichneTuer(p, p === nah); });
+    if (ort === HALLE) { zeichneWillkommen(); ort.punkte.forEach(function (p) { if (p.art === "tuer") zeichneTuer(p, p === nah); }); }
     dinge.forEach(function (d) {
       if (d.held) { zeichneHeld(now); return; }
       var p = d.p;

@@ -183,12 +183,12 @@
       }
       box.appendChild(schatz);
 
-      /* the Brain Club stickers (js/brain/katalog.js reads the Brain Club save) */
-      var BK = window.BrainKatalog;
+      /* the Knobelfabrik stickers (js/knobel/katalog.js reads the Knobelfabrik save) */
+      var BK = window.KnobelKatalog;
       if (BK) {
         var st = BK.sticker(), da = st.filter(function (x) { return x.da; }).length;
-        var bc = el("div", "welt__schaetze welt__brainclub");
-        bc.appendChild(el("p", "welt__schaetze-titel", "DARLINGS Brain Club: Sticker " + da + " von " + st.length));
+        var bc = el("div", "welt__schaetze welt__knobelfabrik");
+        bc.appendChild(el("p", "welt__schaetze-titel", "Knobelfabrik: Sticker " + da + " von " + st.length));
         bc.appendChild(el("p", "welt__klein", "Für Ausprobieren, Entdecken und Wiederkommen. Kein Test, keine Punkte."));
         var bl = el("ul", "welt__staerken");
         st.forEach(function (s) {

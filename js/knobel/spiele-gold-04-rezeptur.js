@@ -1,5 +1,5 @@
 /* =====================================================================
-   Brain Club · Raum 1 (Gold Standard) · Spiel 4: «Die geheime Rezeptur»
+   Knobelfabrik · Raum 1 (Gold Standard) · Spiel 4: «Die geheime Rezeptur»
    Gold Standard zeigt Zutaten nacheinander. Das Kind legt sie danach in
    der gleichen Reihenfolge in die Schüssel (Vorwärts-Spanne, inspiriert
    von «forward span», kein Test).
@@ -8,7 +8,7 @@
    ===================================================================== */
 (function () {
   "use strict";
-  var BC = window.BrainClub;
+  var BC = window.Knobelfabrik;
   var D = "images/spiel/gs/dinge/";
   var ZUTATEN = [
     { id: "mehl", name: "Mehl", src: D + "glas-mehl.webp" },

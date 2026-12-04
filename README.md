@@ -108,11 +108,11 @@ says in which game the missing ones are; all six unlock the thank-you comic
 in the Bibliothek. Treasures found earlier on the homepage or in the town
 still count.
 
-## DARLINGS Brain Club
+## Knobelfabrik
 
-`brainclub.html` (`css/brainclub.css`, `js/brain/`) is a house of short
+`knobelfabrik.html` (`css/knobelfabrik.css`, `js/knobel/`) is a house of short
 thinking games, reached from DARLINGS World (the signpost on the left of the
-map, or the «DARLINGS Brain Club» button under the map). Inside, the child
+map, or the «Knobelfabrik» button under the map). Inside, the child
 walks through an entrance hall with six doors into six rooms, one per
 DARLING, each with six game stations:
 
@@ -141,36 +141,36 @@ Zeitdruck».
 
 Files:
 
-- `js/brain/katalog.js`: the rooms, all 36 games (id, room, number, title,
-  icon), the save key and the 17 Brain Club stickers. Also loaded by
+- `js/knobel/katalog.js`: the rooms, all 36 games (id, room, number, title,
+  icon), the save key and the 17 Knobelfabrik stickers. Also loaded by
   `welt.html`: the stickers appear in «Mein Abenteuerpass» in the
-  Bibliothek. There is no separate Brain Club pass.
-- `js/brain/kern.js`: the engine (game window, flow, difficulty, sound,
+  Bibliothek. There is no separate Knobelfabrik pass.
+- `js/knobel/kern.js`: the engine (game window, flow, difficulty, sound,
   drawing helpers). Its header documents the game-file format and the `api`.
-- `js/brain/club.js`: the walkable hall and rooms, the board, URL options.
-- `js/brain/spiele-<raum>-<nr>-<name>.js`: one file per game. Built so far:
+- `js/knobel/club.js`: the walkable hall and rooms, the board, URL options.
+- `js/knobel/spiele-<raum>-<nr>-<name>.js`: one file per game. Built so far:
   `spiele-gold-04-rezeptur.js` («Die geheime Rezeptur», remembering
   sequences) and `spiele-noir-08-nichtsoschnell.js` («Nicht so schnell!»,
   stopping in time, with an untimed variant).
 
-**Add a game:** write `js/brain/spiele-<raum>-<nr>-<name>.js` with
-`BrainClub.spiel({ id, fokus, intro, anleitung, stufen, runde, versuch,
+**Add a game:** write `js/knobel/spiele-<raum>-<nr>-<name>.js` with
+`Knobelfabrik.spiel({ id, fokus, intro, anleitung, stufen, runde, versuch,
 auswertung })` (the `id` must be one from `SPIELE` in `katalog.js`), and
-add one `<script>` line in `brainclub.html` between `kern.js` and
+add one `<script>` line in `knobelfabrik.html` between `kern.js` and
 `club.js`. The board and the room station then open it instead of «bald».
 Follow the rules in the header of `kern.js`: arrows and space only (glass
 buttons on touch), Swiss Standard German, kind feedback, shapes as well as
 colours, no claims that a game makes anyone smarter.
 
-The save is `darlings-brainclub-v1` (per game and variant: level, rounds,
+The save is `darlings-knobelfabrik-v1` (per game and variant: level, rounds,
 personal best; rooms visited, days played, stickers, settings). Nothing
 leaves the browser.
 
-Test links: `brainclub.html?spiel=rezeptur` (start a game), `&variante=ruhig`,
+Test links: `knobelfabrik.html?spiel=rezeptur` (start a game), `&variante=ruhig`,
 `&stufe=5`, `&phase=tutorial|ueben|haupt`, `&auto=1` (plays by itself,
 `&treffer=0.9`), `&tempo=4` (faster clock), `&seed=7`, `&versuche=3` (short
 main round); `?raum=gold|noir|vinci|biscoff|churro|sweet` (start in a
-room), `?zeige=brett|einst`, `?probe=1` (`window.__club`, `window.__brain`).
+room), `?zeige=brett|einst`, `?probe=1` (`window.__club`, `window.__knobel`).
 
 ## DARLINGS Kino
 

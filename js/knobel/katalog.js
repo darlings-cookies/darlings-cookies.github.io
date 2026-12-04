@@ -1,12 +1,12 @@
 /* =====================================================================
-   DARLINGS Brain Club – the list of rooms, games and stickers
-   (shared by brainclub.html and by the Abenteuerpass in welt.html)
+   Knobelfabrik – the list of rooms, games and stickers
+   (shared by knobelfabrik.html and by the Abenteuerpass in welt.html)
 
-   Only READS the Brain Club save "darlings-brainclub-v1" (written by
-   js/brain/kern.js). Nothing is sent anywhere.
+   Only READS the Knobelfabrik save "darlings-knobelfabrik-v1" (written by
+   js/knobel/kern.js). Nothing is sent anywhere.
 
-   window.BrainKatalog = {
-     KEY        "darlings-brainclub-v1"
+   window.KnobelKatalog = {
+     KEY        "darlings-knobelfabrik-v1"
      RAEUME     the six training rooms (id, host, title, colour, picture)
      SPIELE     all 36 games (id, raum, nr, titel, kurz, art, icon)
      ARTEN      the kinds of thinking a game practises (names for children)
@@ -21,7 +21,7 @@
 (function () {
   "use strict";
 
-  var KEY = "darlings-brainclub-v1";
+  var KEY = "darlings-knobelfabrik-v1";
 
   var RAEUME = [
     { id: "gold", nr: 1, host: "golden-standard", hostName: "Gold Standard", titel: "Gedächtnis & Zahlen",
@@ -50,7 +50,7 @@
     tempo: "Schnell schauen", rhythmus: "Rhythmus", woerter: "Wörter", andere: "Andere verstehen"
   };
 
-  /* All 36 games. A game is playable once its file has called BrainClub.spiel({ id: … }). */
+  /* All 36 games. A game is playable once its file has called Knobelfabrik.spiel({ id: … }). */
   var S = "images/spiel/";
   var SPIELE = [
     { id: "bestellung", raum: "gold", nr: 1, titel: "Bestellung bitte!", kurz: "Bestellungen merken", art: "merken", icon: S + "gs/dinge/d-tablett.webp" },
@@ -139,9 +139,9 @@
     var dranbleiber = Object.keys(save.nochmalSchwer || {}).length > 0;
     var liste = [
       { id: "erste", name: "Erste Runde", wer: "", da: alleRunden >= 1,
-        text: "Du hast deine erste Runde im Brain Club gespielt.", wie: "Spiel eine Runde im Brain Club." },
+        text: "Du hast deine erste Runde in der Knobelfabrik gespielt.", wie: "Spiel eine Runde in der Knobelfabrik." },
       { id: "raumreise", name: "Einmal überall", wer: "", da: raeumeBesucht >= 6,
-        text: "Du hast alle sechs Trainingsräume besucht.", wie: "Besuch alle sechs Räume im Brain Club." },
+        text: "Du hast alle sechs Trainingsräume besucht.", wie: "Besuch alle sechs Räume in der Knobelfabrik." },
       { id: "gedaechtnis", name: "Gedächtnisdetektiv", wer: "golden-standard", da: verschiedene(save, function (s) { return s.art === "merken"; }) >= 3,
         text: "Du hast drei verschiedene Merk-Spiele ausprobiert.", wie: "Probier drei verschiedene Spiele zum Merken aus." },
       { id: "zahlen", name: "Zahlenfreund", wer: "golden-standard", da: runden(save, function (s) { return s.art === "rechnen"; }) >= 3,
@@ -167,16 +167,16 @@
       { id: "sechs", name: "Sechs Räume, sechs Ideen", wer: "", da: raeumeGespielt >= 6,
         text: "In jedem Raum hast du mindestens eine Runde gespielt.", wie: "Spiel in jedem der sechs Räume eine Runde." },
       { id: "wieder", name: "Schön, dass du wieder da bist", wer: "", da: tage >= 3,
-        text: "Du warst an drei verschiedenen Tagen im Brain Club. Ganz ohne Pflicht.", wie: "Komm an drei verschiedenen Tagen vorbei, wann immer du Lust hast." },
+        text: "Du warst an drei verschiedenen Tagen in der Knobelfabrik. Ganz ohne Pflicht.", wie: "Komm an drei verschiedenen Tagen vorbei, wann immer du Lust hast." },
       { id: "neugier", name: "Neugierig", wer: "", da: entdeckt >= 10,
         text: "Zehn verschiedene Spiele entdeckt.", wie: "Entdeck zehn verschiedene Spiele." },
       { id: "alles", name: "Alleskönner? Noch lange nicht!", wer: "", da: entdeckt >= SPIELE.length,
-        text: "Alle 36 Spiele entdeckt. Und es gibt immer noch etwas zu lernen.", wie: "Entdeck alle 36 Spiele im Brain Club." }
+        text: "Alle 36 Spiele entdeckt. Und es gibt immer noch etwas zu lernen.", wie: "Entdeck alle 36 Spiele in der Knobelfabrik." }
     ];
     return liste;
   }
 
-  window.BrainKatalog = {
+  window.KnobelKatalog = {
     KEY: KEY, RAEUME: RAEUME, SPIELE: SPIELE, ARTEN: ARTEN,
     raum: function (id) { return RAUM_ID[id] || null; },
     spiel: function (id) { return NACH_ID[id] || null; },

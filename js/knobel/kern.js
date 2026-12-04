@@ -1,14 +1,14 @@
 /* =====================================================================
-   DARLINGS Brain Club – the engine (brainclub.html)
+   Knobelfabrik – the engine (knobelfabrik.html)
 
    Runs one game at a time in a full-screen window: the host's intro, a
    short interactive tutorial, a practice round that does not count, the
    main round (about 1–3 minutes), kind feedback after every task and a
    results card. It keeps one difficulty level per game (and variant) and
    changes it slowly from the child's recent answers. Everything is saved
-   in this browser only, under "darlings-brainclub-v1".
+   in this browser only, under "darlings-knobelfabrik-v1".
 
-   Brain Club rules (please keep them in every game):
+   Knobelfabrik rules (please keep them in every game):
    - Arrow keys and the space bar only (plus tapping / clicking). On touch
      screens js/spiel-tasten.js shows glass buttons that send those keys.
    - Swiss Standard German (ss, «», no ß), short sentences for ages 8–12.
@@ -20,17 +20,17 @@
 
    ---------------------------------------------------------------------
    ADDING A GAME (for the room files)
-   One file js/brain/spiele-<raum>-<nr>-<name>.js, loaded in
-   brainclub.html after js/brain/kern.js and before js/brain/club.js:
+   One file js/knobel/spiele-<raum>-<nr>-<name>.js, loaded in
+   knobelfabrik.html after js/knobel/kern.js and before js/knobel/club.js:
 
-   BrainClub.spiel({
-     id: "rezeptur",                  // the id from js/brain/katalog.js (SPIELE)
+   Knobelfabrik.spiel({
+     id: "rezeptur",                  // the id from js/knobel/katalog.js (SPIELE)
      fokus: "Reihenfolgen merken",     // neutral, what the game is about
      intro: ["«…»", "«…»"],           // 1–3 lines in the host's voice
      anleitung: ["Schau zu.", "Jetzt du: …"],   // very short, shown during the tutorial
      varianten: [{ id: "bild", name: "Mit Bildern" }, { id: "ton", name: "Mit Tönen" }],
                                       // optional; progress is saved per variant
-     stufen: BrainClub.leiter({ laenge: 2, zeigen: 1400 }, [{ laenge: 3 }, { zeigen: 1200 }, …]),
+     stufen: Knobelfabrik.leiter({ laenge: 2, zeigen: 1400 }, [{ laenge: 3 }, { zeigen: 1200 }, …]),
                                       // the difficulty ladder: each step changes ONE parameter
      runde: { versuche: 8 },          // main round: a number of tasks …
                                       // … or { sekunden: 90 } (ends after the task running then)
@@ -95,21 +95,21 @@
      api.raster(n, spalten)                  focus helper: r.i, r.bewege(key) → true if moved
      api.drin(px, py, x, y, w, h)            point in rectangle
 
-   The difficulty (BrainClub.CONFIG): every result counts with «anteil».
+   The difficulty (Knobelfabrik.CONFIG): every result counts with «anteil».
    First play: calibration (two clear results in a row move one step).
    Then a rolling window: above 85 % one step up, below 65 % one step
    down, 65–85 % stay. Never on one answer; after a change it waits for
    new results; a back-and-forth makes it wait longer. The child can
    always choose «leichter» / «schwerer» by hand.
 
-   Test links: brainclub.html?spiel=<id>[&variante=…][&stufe=N][&phase=tutorial|ueben|haupt]
+   Test links: knobelfabrik.html?spiel=<id>[&variante=…][&stufe=N][&phase=tutorial|ueben|haupt]
                [&auto=1][&treffer=0.9][&tempo=4][&seed=7][&versuche=3]
                (auto=1 plays by itself and clicks the cards; versuche=3 shortens the main round;
-               window.__brain.lauf() / .save() for checks)
+               window.__knobel.lauf() / .save() for checks)
    ===================================================================== */
 (function () {
   "use strict";
-  var K = window.BrainKatalog, T = window.DarlingsTasten || null;
+  var K = window.KnobelKatalog, T = window.DarlingsTasten || null;
   var Q = location.search;
   function q(name) { var m = new RegExp("[?&]" + name + "=([^&]*)").exec(Q); return m ? decodeURIComponent(m[1]) : ""; }
 
@@ -182,7 +182,7 @@
   var SPIELE = {};
   function spiel(def) {
     var k = K.spiel(def.id);
-    if (!k) { if (window.console) console.warn("Brain Club: unbekanntes Spiel", def.id); return; }
+    if (!k) { if (window.console) console.warn("Knobelfabrik: unbekanntes Spiel", def.id); return; }
     def.katalog = k; def.raum = K.raum(k.raum);
     if (!def.varianten || !def.varianten.length) def.varianten = [{ id: "", name: "" }];
     if (!def.stufen || !def.stufen.length) def.stufen = [{}];
@@ -834,7 +834,7 @@
     }, zu);
   }
 
-  window.BrainClub = {
+  window.Knobelfabrik = {
     CONFIG: CONFIG, spiel: spiel, leiter: leiter, spiele: SPIELE, starte: starte, stand: stand,
     save: function () { return save; }, speichern: speichern, einst: E, einstellungen: einstellungen, ui: ui, ton: ton, el: el, knopf: knopf,
     basis: function (fn, hoch) { basis = fn; basisHoch = hoch || null; },
@@ -842,5 +842,5 @@
     offen: function () { return !!lauf; },
     q: q
   };
-  if (/[?&]probe=1/.test(Q) || q("auto")) window.__brain = { lauf: function () { return lauf; }, save: function () { return save; }, config: CONFIG, anpassen: anpassen };
+  if (/[?&]probe=1/.test(Q) || q("auto")) window.__knobel = { lauf: function () { return lauf; }, save: function () { return save; }, config: CONFIG, anpassen: anpassen };
 })();

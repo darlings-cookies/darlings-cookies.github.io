@@ -1,5 +1,5 @@
 /* =====================================================================
-   Brain Club · Raum 2 (Choc Noir) · Spiel 8: «Nicht so schnell!»
+   Knobelfabrik · Raum 2 (Choc Noir) · Spiel 8: «Nicht so schnell!»
    Nachts im Museum erscheinen Gestalten im Durchgang. Nur wenn Dough
    Vinci schleicht, drückt man die Leertaste. Bei Freunden (und später bei
    Dough Vinci, der nur herumsteht) wartet man.
@@ -14,7 +14,7 @@
    ===================================================================== */
 (function () {
   "use strict";
-  var BC = window.BrainClub;
+  var BC = window.Knobelfabrik;
   var ZIEL = { id: "dv", src: "images/spiel/dv/dv-schleicht.webp", name: "Dough Vinci schleicht" };
   var FREUNDE = [
     { id: "gs", src: "images/golden-standard.webp", name: "Gold Standard" },

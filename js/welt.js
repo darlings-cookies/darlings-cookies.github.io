@@ -57,7 +57,7 @@
     { id: "the-sweetheart", x: 628, y: 928, hit: [480, 700, 300, 250], name: "Festplatz" },
     { id: "biscoff-break", x: 990, y: 1158, hit: [770, 870, 440, 300], name: "Werkstatt" },
     { id: "bibliothek", x: 272, y: 1158, hit: [20, 860, 470, 300], name: "Bibliothek" },
-    { id: "brainclub", x: 214, y: 640, hit: [160, 520, 112, 150], name: "Brain Club" },
+    { id: "knobelfabrik", x: 214, y: 640, hit: [160, 520, 112, 150], name: "Knobelfabrik" },
     { id: "ausgang", x: 640, y: 1236, hit: [560, 1195, 160, 59], name: "Startseite", unten: true }
   ];
   TUEREN.forEach(function (t) {
@@ -200,7 +200,7 @@
     tasten = {}; pfad = null; ziel = null;
     if (t.id === "ausgang") { window.location.href = "index.html#cookies"; return; }
     if (t.id === "bibliothek") { P.bibliothek(); return; }
-    if (t.id === "brainclub") { window.location.href = "brainclub.html"; return; }
+    if (t.id === "knobelfabrik") { window.location.href = "knobelfabrik.html"; return; }
     P.gebaeude(W.figur(t.id));
   }
 
@@ -419,9 +419,9 @@
       }
     }
   }
-  /* ---------- the DARLINGS Brain Club: a signpost beside the river walk ----------
-     (until the Brain Club has its own painted house on the map) */
-  function zeichneBrainClub(now) {
+  /* ---------- the Knobelfabrik: a signpost beside the river walk ----------
+     (until the Knobelfabrik has its own painted house on the map) */
+  function zeichneKnobelfabrik(now) {
     var x = 214, fuss = 668;
     ctx.fillStyle = "rgba(40,20,10,0.25)"; ctx.beginPath(); ctx.ellipse(x, fuss, 30, 7, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#3A1D12"; rund(x - 7, fuss - 118, 14, 122, 5); ctx.fill();
@@ -438,8 +438,8 @@
     ctx.beginPath(); ctx.arc(gx, gy - 4, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#B9BEC6"; ctx.fillRect(gx - 5, gy + 5, 10, 7); ctx.strokeRect(gx - 5, gy + 5, 10, 7);
     ctx.fillStyle = "#3A1D12"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = "400 19px \"Bagel Fat One\", sans-serif"; ctx.fillText("Brain", sx + 78, sy + 30);
-    ctx.fillText("Club", sx + 78, sy + 50);
+    ctx.font = "400 19px \"Bagel Fat One\", sans-serif"; ctx.fillText("Knobel-", sx + 78, sy + 30);
+    ctx.fillText("fabrik", sx + 78, sy + 50);
     ctx.restore();
   }
   function rnd(seed) { var v = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
@@ -509,7 +509,7 @@
     }
     zeichneLeben(now);
     zeichneFest(now);
-    zeichneBrainClub(now);
+    zeichneKnobelfabrik(now);
 
     /* friends and the walker, back to front */
     var leute = FREUNDE.filter(function (f) { return f.id !== avatar; }).map(function (f) { return { y: f.y, f: f }; });
@@ -526,7 +526,7 @@
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     var t = tuerBei(held.x, held.y);
-    if (t && !P.offen() && !held.geht) blase((TOUCH ? "Los: " : "Leertaste: ") + (t.id === "ausgang" ? "Startseite" : t.id === "bibliothek" ? "Bibliothek" : t.id === "brainclub" ? "DARLINGS Brain Club" : t.label));
+    if (t && !P.offen() && !held.geht) blase((TOUCH ? "Los: " : "Leertaste: ") + (t.id === "ausgang" ? "Startseite" : t.id === "bibliothek" ? "Bibliothek" : t.id === "knobelfabrik" ? "Knobelfabrik" : t.label));
   }
 
   /* ---------- the loop ---------- */
