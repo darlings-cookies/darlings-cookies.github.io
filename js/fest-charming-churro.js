@@ -13,7 +13,7 @@
 (function () {
   "use strict";
   var C = window.ChurroSpiel, G = window.DarlingsGemeinsam;
-  if (!C || !C.playLevel || !G) return;
+  if (!C || !C.playLevel || !G || C.MINI) return;   // not in the mini game (?mini=1)
   function $(id) { return document.getElementById(id); }
 
   var FEST = {

@@ -328,6 +328,7 @@
     $("erg-weiter").hidden = !next || !(C.ALLE || next.story ? C.shiftOpen(next) : true) || s.traum;
     $("erg-weiter").textContent = next ? "Weiter: " + next.name : "Nächste Schicht";
     $("erg-nochmal").textContent = s.traum ? "Traumcafé wieder öffnen" : "Nochmals spielen";
+    if (C.MINI) miniResult(res);
     show("ergebnis");
     try { $("erg-titel").focus({ preventScroll: true }); } catch (e) {}
     if (C.AUTO && window.__gsAutoNext) window.__gsAutoNext(res);
@@ -374,6 +375,10 @@
     if ((id = t.getAttribute("data-traum-menu"))) { k = traum.menu.indexOf(id); if (k !== -1) { if (traum.menu.length > 1) traum.menu.splice(k, 1); } else traum.menu.push(id); fillTraum(); refocus("[data-traum-menu='" + id + "']"); return; }
     if ((id = t.getAttribute("data-traum-team"))) { k = traum.team.indexOf(id); if (k !== -1) traum.team.splice(k, 1); else { if (traum.team.length >= 3) traum.team.shift(); traum.team.push(id); } fillTraum(); refocus("[data-traum-team='" + id + "']"); return; }
     if ((id = t.getAttribute("data-dekowahl"))) { C.arrangeAddDeko(id); return; }
+    if (C.MINI) {
+      if (t.id === "spielen" || t.id === "erg-nochmal") { C.start(MINI_SHIFT, {}); return; }
+      if (t.id === "aufhoeren") { C.quit(); show("start"); return; }
+    }
     switch (t.id) {
       case "spielen": openShift(nextStory()); return;
       case "schicht-los": start(current); return;
@@ -399,6 +404,53 @@
     $("dekowahl-liste").innerHTML = owned.map(function (d) { return "<button type=\"button\" class=\"golden__chip golden__chip--helfer\" data-dekowahl=\"" + d.id + "\">" + icon(d.bild) + esc(d.name) + "</button>"; }).join("") ||
       "<p class=\"golden__klein\">Kaufe zuerst Dekorationen in der Café-Werkstatt.</p>";
     C.show("dekowahl");
+  }
+
+  /* ---------- ?mini=1: «Alles im Griff!», the simple mini game from the cookie card ----------
+     One classic shift in the little café, with the yellow tips. No story, chapters,
+     preparation, team, Werkstatt, Traumcafé or festival. Nothing goes into the café's
+     own save; the best score is kept on its own (js/spiel-golden-standard.js). */
+  var MINI_SHIFT = { key: "mini", name: "Alles im Griff!", text: "3 Tische: Kuchen, Kaffee, Saft und Burger.", tpl: "cafe", time: 180, tables: 3,
+    menu: ["kuchen", "kaffee", "saft", "burger"], gap: [10, 14], maxItems: 2, patience: 90, plates: 6, cups: 5, wash: 11, burn: 14, events: 1, hints: true, ziel: { art: "ruf" } };
+  function miniSetup() {
+    document.title = "Gold Standard – Alles im Griff! – DARLINGS Cookies";
+    var h1 = document.querySelector(".spiel__title"); if (h1) h1.textContent = "Gold Standard – Alles im Griff!";
+    var back = document.querySelector(".spiel__back"); if (back) { back.href = "../index.html#cookies"; back.textContent = "Zurück zu den Cookies"; }
+    var st = $("start");
+    st.querySelector("h2").textContent = "ALLES IM GRIFF!";
+    st.querySelector(".golden__startText > p:not(.golden__ober):not(.golden__kurz)").textContent =
+      "«Heute führe ich mein Café ganz allein. Kochen, servieren, abwaschen: alles im Griff! Hilfst du mir? Die gelben Tipps zeigen dir, was als Nächstes dran ist.»";
+    Array.prototype.forEach.call(st.querySelectorAll(".golden__knoepfe .btn"), function (b) {
+      b.hidden = !(b.id === "spielen" || b.getAttribute("data-zeige") === "hilfe");
+    });
+    $("spielen").textContent = "Spielen";
+    Array.prototype.forEach.call(document.querySelectorAll("#hilfe [data-voll]"), function (n) { n.hidden = true; });
+    $("aufhoeren").textContent = "Aufhören";
+    ["erg-weiter", "erg-werkstatt", "erg-karte"].forEach(function (id) { $(id).hidden = true; });
+    var heim = document.querySelector("#ergebnis a.btn");
+    if (heim) { heim.href = "../index.html#cookies"; heim.textContent = "Zurück zu den Cookies"; }
+    var welt = document.createElement("p");
+    welt.className = "golden__klein golden__welt";
+    welt.innerHTML = "Mehr Abenteuer mit Gold Standard gibt es in der <a href=\"../welt.html\">DARLINGS World</a>.";
+    $("ergebnis").querySelector(".spiel__panel").appendChild(welt);
+  }
+  function miniResult(res) {
+    $("erg-unter").textContent = "«Alles im Griff!» · " + res.stat.orders + " Bestellungen";
+    $("erg-ziel").textContent = res.goal.ok ? "✓ Der gute Ruf hält: mindestens 3 Sterne." : "✗ Knapp! Der Ruf ist unter 3 Sterne gefallen. Nochmal?";
+    $("erg-wertung").innerHTML = RATE.filter(function (r) { return r[0] !== "teamarbeit"; }).map(function (r) {
+      var v = res.ratings[r[0]];
+      return "<div><span>" + r[1] + "</span><b style=\"--wert:" + v + "%\"></b><i>" + v + " %</i></div>";
+    }).join("");
+    $("erg-zahlen").innerHTML = [["Punkte", res.score], ["Bestellungen", res.stat.orders]]
+      .map(function (z) { return "<div><b>" + z[1] + "</b>" + z[0] + "</div>"; }).join("");
+    $("erg-team").hidden = true; $("erg-zitat").hidden = true; $("erg-schleifen").innerHTML = "";
+    $("erg-weiter").hidden = true;
+    $("erg-nochmal").textContent = "Nochmal";
+  }
+  if (C.MINI) miniSetup();
+  else {
+    /* the big café is reached from DARLINGS World: its way back leads there */
+    var backW = document.querySelector(".spiel__back"); if (backW) { backW.href = "../welt.html"; backW.textContent = "Zur DARLINGS World"; }
   }
 
   GOLD.menue = { panels: PANELS, result: result, dekoWahl: dekoWahl, openShift: openShift, fillKarte: fillKarte };
