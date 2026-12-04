@@ -108,6 +108,70 @@ says in which game the missing ones are; all six unlock the thank-you comic
 in the Bibliothek. Treasures found earlier on the homepage or in the town
 still count.
 
+## DARLINGS Brain Club
+
+`brainclub.html` (`css/brainclub.css`, `js/brain/`) is a house of short
+thinking games, reached from DARLINGS World (the signpost on the left of the
+map, or the «DARLINGS Brain Club» button under the map). Inside, the child
+walks through an entrance hall with six doors into six rooms, one per
+DARLING, each with six game stations:
+
+| Room | Host | Games |
+| --- | --- | --- |
+| 1 Gedächtnis & Zahlen | Gold Standard | 1–6 |
+| 2 Aufmerksamkeit & Konzentration | Choc Noir | 7–12 |
+| 3 Logik & räumliches Denken | Dough Vinci | 13–18 |
+| 4 Flexibles Denken & Planung | Biscoff Break | 19–24 |
+| 5 Tempo & Rhythmus | Charming Churro | 25–30 |
+| 6 Sprache & soziales Denken | Sweetheart | 31–36 |
+
+Games are always chosen freely: walk to a station, or open «Alle Spiele»
+(the board with all 36 games, grouped by room; games not built yet say
+«bald»). There are no set training programmes. Every game runs the same way
+in a full-screen window: the host's intro, a short tutorial, a practice
+round that does not count, the main round (about 1–3 minutes) with kind
+feedback after each task, and a results card («Nochmal», «Leichter» /
+«Schwerer», «Anderes Spiel», «Zum Raum», «Zur DARLINGS World»). Each game
+keeps its own level and changes it slowly: every step of a game's ladder
+changes one thing, and it moves only after several answers (above 85 % up,
+below 65 % down). The child sees only the level, the rounds played and a
+personal best per game, never a score about themselves. «Einstellungen»:
+sound and volume, «Weniger Bewegung», «Grosse Schrift», «Üben ohne
+Zeitdruck».
+
+Files:
+
+- `js/brain/katalog.js`: the rooms, all 36 games (id, room, number, title,
+  icon), the save key and the 17 Brain Club stickers. Also loaded by
+  `welt.html`: the stickers appear in «Mein Abenteuerpass» in the
+  Bibliothek. There is no separate Brain Club pass.
+- `js/brain/kern.js`: the engine (game window, flow, difficulty, sound,
+  drawing helpers). Its header documents the game-file format and the `api`.
+- `js/brain/club.js`: the walkable hall and rooms, the board, URL options.
+- `js/brain/spiele-<raum>-<nr>-<name>.js`: one file per game. Built so far:
+  `spiele-gold-04-rezeptur.js` («Die geheime Rezeptur», remembering
+  sequences) and `spiele-noir-08-nichtsoschnell.js` («Nicht so schnell!»,
+  stopping in time, with an untimed variant).
+
+**Add a game:** write `js/brain/spiele-<raum>-<nr>-<name>.js` with
+`BrainClub.spiel({ id, fokus, intro, anleitung, stufen, runde, versuch,
+auswertung })` (the `id` must be one from `SPIELE` in `katalog.js`), and
+add one `<script>` line in `brainclub.html` between `kern.js` and
+`club.js`. The board and the room station then open it instead of «bald».
+Follow the rules in the header of `kern.js`: arrows and space only (glass
+buttons on touch), Swiss Standard German, kind feedback, shapes as well as
+colours, no claims that a game makes anyone smarter.
+
+The save is `darlings-brainclub-v1` (per game and variant: level, rounds,
+personal best; rooms visited, days played, stickers, settings). Nothing
+leaves the browser.
+
+Test links: `brainclub.html?spiel=rezeptur` (start a game), `&variante=ruhig`,
+`&stufe=5`, `&phase=tutorial|ueben|haupt`, `&auto=1` (plays by itself,
+`&treffer=0.9`), `&tempo=4` (faster clock), `&seed=7`, `&versuche=3` (short
+main round); `?raum=gold|noir|vinci|biscoff|churro|sweet` (start in a
+room), `?zeige=brett|einst`, `?probe=1` (`window.__club`, `window.__brain`).
+
 ## DARLINGS Kino
 
 `kino.html` (`css/kino.css`, `js/kino-musik.js`, `js/kino-filme.js`,

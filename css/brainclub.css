@@ -1,0 +1,125 @@
+/* =====================================================================
+   DARLINGS Brain Club (brainclub.html): the house, the cards over it and
+   the game window
+   ===================================================================== */
+
+.bc__motto { margin-top: -6px; color: var(--paper); font-weight: 700; opacity: 0.9; text-align: center; }
+.bc__stage { height: clamp(360px, calc(100vh - 270px), 820px); }
+.welt__hudknopf[hidden] { display: none; }
+.bc__ort {
+  position: absolute; left: 10px; bottom: 10px; z-index: 4; padding: 4px 14px;
+  background: var(--choc); color: var(--paper); border-radius: 999px; font-family: var(--font-display); font-size: 1rem;
+}
+.bc__hinweis { max-width: calc(100% - 420px); }
+@media (max-width: 760px) { .bc__hinweis { top: 60px; max-width: calc(100% - 20px); } }
+.bc__notiz { color: var(--paper); opacity: 0.8; font-size: 0.9rem; text-align: center; max-width: 60ch; }
+html.bc-gross { font-size: 112%; }
+
+/* ---------- cards (board, settings, and inside the game window) ---------- */
+.bc__layer {
+  position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+  padding: 12px; background: rgba(30, 12, 20, 0.6);
+}
+.bc__layer[hidden] { display: none; }
+.bc-karte {
+  position: relative; width: min(820px, 100%); max-height: 100%; overflow: auto; -webkit-overflow-scrolling: touch;
+  padding: clamp(14px, 3vw, 26px); background: var(--paper); color: var(--choc);
+  border: var(--line) solid var(--choc); border-radius: 26px; box-shadow: 0 8px 0 var(--choc);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.bc-titel { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 3.6vw, 2.1rem); line-height: 1.1; }
+.bc-ober { font-weight: 700; color: var(--choc-soft); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.82rem; }
+.bc-klein { font-size: 0.92rem; color: var(--choc-soft); }
+.bc-sprech { font-size: 1.08rem; line-height: 1.45; }
+.bc-fokus { display: inline-block; align-self: flex-start; padding: 3px 12px; background: var(--white); border: 2px solid var(--choc); border-radius: 999px; font-weight: 700; font-size: 0.95rem; }
+.bc-zeile { font-weight: 700; font-size: 1.05rem; }
+.bc-zeile.is-neu { color: #2F6B1E; }
+.bc-knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.bc-wahl:focus-visible, .bc-wahl:focus { outline: 4px solid var(--choc); outline-offset: 3px; box-shadow: 0 0 0 9px var(--mustard); }
+.bc-chipknopf { min-height: 40px; padding: 4px 14px; font-size: 0.95rem; }
+.bc-chipknopf.is-an { background: var(--mustard); }
+.bc-hostbild, .bc-intro__bild { width: clamp(90px, 20vw, 170px); height: auto; flex: none; }
+.bc-intro { display: flex; gap: 18px; align-items: flex-start; }
+.bc-intro__text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+@media (max-width: 520px) { .bc-intro { flex-direction: column; align-items: center; text-align: center; } .bc-fokus { align-self: center; } }
+.bc-varianten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bc-stufen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; background: var(--white); border: 2px solid var(--choc); border-radius: 16px; }
+.bc-stufe b { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; }
+.bc-stufen__satz { flex-basis: 100%; }
+.bc-karte--klein { width: min(480px, 100%); align-items: center; text-align: center; }
+.bc-zwischen__bild { width: 110px; height: auto; }
+.bc-karte--erklaerung { width: min(560px, 100%); }
+.bc-neusticker { padding: 10px 14px; background: #FFF0C2; border: 3px solid var(--choc); border-radius: 16px; }
+.bc-sticker b { font-family: var(--font-display); font-weight: 400; }
+
+/* settings */
+.bc-einst { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; background: var(--white); border: 2px solid var(--choc); border-radius: 14px; }
+.bc-einst__text { display: flex; flex-direction: column; flex: 1 1 220px; line-height: 1.3; }
+
+/* the board with all games */
+.bc-karte--brett { width: min(1040px, 100%); }
+.bc-brett__raum { padding: 10px 12px 12px; border: 3px solid var(--choc); border-radius: 18px; background: linear-gradient(180deg, color-mix(in srgb, var(--farbe, #F2B632) 28%, #FFF6E1) 0, #FFF6E1 70%); }
+.bc-brett__kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+.bc-brett__titel { display: flex; flex-direction: column; flex: 1 1 200px; line-height: 1.25; }
+.bc-brett__titel b { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; }
+.bc-brett__gitter { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 860px) { .bc-brett__gitter { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .bc-brett__gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bc-kachel {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 150px; padding: 8px 6px;
+  background: var(--white); color: var(--choc); border: 3px solid var(--choc); border-radius: 16px; box-shadow: 0 4px 0 var(--choc);
+  cursor: pointer; text-align: center; font: inherit;
+}
+.bc-kachel img { width: 100%; height: 64px; object-fit: contain; }
+.bc-kachel__nr { position: absolute; top: -8px; left: -8px; width: 28px; height: 28px; display: grid; place-items: center; background: var(--choc); color: var(--paper); border-radius: 50%; font-family: var(--font-display); font-size: 0.85rem; }
+.bc-kachel__titel { font-family: var(--font-display); font-size: 0.95rem; line-height: 1.1; }
+.bc-kachel__stand { font-size: 0.8rem; font-weight: 700; color: var(--choc-soft); }
+.bc-kachel.is-bald { opacity: 0.55; cursor: default; box-shadow: none; }
+.bc-kachel:focus-visible, .bc-kachel:focus { outline: 4px solid var(--choc); outline-offset: 2px; box-shadow: 0 0 0 8px var(--mustard); }
+.bc-rundkopf {
+  width: 52px; height: 52px; flex: none; border-radius: 50%; border: 3px solid var(--choc);
+  background-color: #FFE3C4; background-repeat: no-repeat; background-size: 150% auto; background-position: 50% 12%;
+}
+
+/* ---------- the game window ---------- */
+.bc-spiel {
+  position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column;
+  background: #2A1420; color: var(--paper);
+  padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+.bc-spiel[hidden] { display: none; }
+html.bc-spielt { overflow: hidden; }
+.bc-spiel__kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 4px 8px; }
+.bc-spiel__kopf .bc-rundkopf { width: 44px; height: 44px; }
+.bc-spiel__titel { display: flex; flex-direction: column; line-height: 1.15; flex: 1 1 160px; min-width: 0; }
+.bc-spiel__titel span { font-size: 0.8rem; opacity: 0.8; font-weight: 700; }
+.bc-spiel__titel strong { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.1rem, 2.6vw, 1.5rem); }
+.bc-chip { padding: 2px 12px; background: var(--paper); color: var(--choc); border: 3px solid var(--choc); border-radius: 999px; font-weight: 700; white-space: nowrap; }
+.bc-chip[hidden] { display: none; }
+.bc-chip--phase { background: var(--mustard); }
+.bc-rund {
+  min-height: 40px; padding: 4px 14px; cursor: pointer; white-space: nowrap;
+  background: var(--paper); color: var(--choc); border: 3px solid var(--choc); border-radius: 999px; box-shadow: 0 3px 0 #000;
+  font-family: var(--font-display); font-size: 0.95rem;
+}
+.bc-spiel__buehne { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#bc-wand { display: block; border: var(--line) solid var(--choc); border-radius: 18px; background: var(--paper); box-shadow: 0 6px 0 #000; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bc-spiel__decke {
+  position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 10px;
+  background: rgba(30, 12, 20, 0.55);
+}
+.bc-spiel__decke[hidden] { display: none; }
+.bc-spiel__sag {
+  flex: none; min-height: 2.8em; margin-top: 8px; padding: 6px 14px; align-self: center; width: min(100%, 980px);
+  background: var(--paper); color: var(--choc); border: 3px solid var(--choc); border-radius: 14px; font-weight: 700; line-height: 1.35;
+}
+.bc-spiel__sag:empty { visibility: hidden; }
+html.tasten-touch .bc-spiel { padding-bottom: calc(env(safe-area-inset-bottom) + clamp(70px, 16vmin, 100px)); }
+@media (max-width: 600px) {
+  .bc-spiel__kopf { gap: 4px 6px; }
+  .bc-spiel__titel span { display: none; }
+  .bc-rund { min-height: 34px; padding: 2px 10px; font-size: 0.82rem; }
+  .bc-chip { padding: 1px 8px; font-size: 0.85rem; }
+}
+@media (max-height: 520px) { .bc-spiel__sag { display: none; } .bc-spiel__kopf { padding-bottom: 4px; } .bc-spiel__titel span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bc-kachel, .btn { transition: none; } }
