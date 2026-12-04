@@ -40,7 +40,8 @@
   var canvas = $("wand"), ctx = canvas.getContext("2d"), stage = $("buehne");
   var SCALE = canvas.width / W;
   var INK = "#3A1D12";
-  var KEY = "darlings-sweetheart-2", OLDKEY = "darlings-sweetheart-1";
+  var MINI = !!G.MINI;                 // ?mini=1: the short adventure of the cookie card (prologue and chapter 1)
+  var KEY = MINI ? "darlings-mini-sweetheart-v1" : "darlings-sweetheart-2", OLDKEY = "darlings-sweetheart-1";
   var AUTO = G.AUTO[query("auto")] ? query("auto") : "";
   var HALT = query("halt"), HALTK = query("haltk") === "" ? -1 : Number(query("haltk"));
   var TEMPO = Math.max(1, Math.min(10, Number(query("tempo")) || (AUTO ? 6 : 1)));
@@ -79,8 +80,9 @@
   var S = null;                       // the saved state
   function neu() { return { v: 2, k: 0, f: {}, tasche: [], notizen: {}, ort: "stadt", x: 640 * M, y: 1130 * M }; }
   function hat(item) { return S.tasche.indexOf(item) !== -1; }
+  var miniFertig = false;              // the mini game is over: nothing more is saved
   function speichern() {
-    if (AUTO) return;
+    if (AUTO || miniFertig) return;
     try { window.localStorage.setItem(KEY, JSON.stringify(S)); } catch (err) {}
   }
   function laden() {
@@ -90,7 +92,7 @@
     } catch (err) {}
     return null;
   }
-  function altesSpiel() { try { return !!window.localStorage.getItem(OLDKEY); } catch (err) { return false; } }
+  function altesSpiel() { if (MINI) return false; try { return !!window.localStorage.getItem(OLDKEY); } catch (err) { return false; } }
 
   /* ---------- drawing helpers ---------- */
   function rr(c, x, y, w, h, r) {
@@ -699,8 +701,8 @@
       if (s.zu) { stack = [{ steps: G.REDEN[s.zu] || [], i: 0 }]; continue; }
       if (s.geh) { S.ort = s.geh[0]; S.x = s.geh[1]; S.y = s.geh[2]; wasAt = null; continue; }
       if (s.stueck) { zeigeStueck(s); return; }
-      if (s.kapitel !== undefined) { zeigeKapitel(s.kapitel); return; }
-      if (s.spiel) { zeigeSpieltipp(s); return; }
+      if (s.kapitel !== undefined) { if (MINI && s.kapitel > 1) { zeigeMiniEnde(); return; } zeigeKapitel(s.kapitel); return; }
+      if (s.spiel) { if (MINI) continue; zeigeSpieltipp(s); return; }
       if (s.buch) { wait = "fenster"; $("dialog").hidden = true; zeigeBuch(true); return; }
       if (s.kompliment) { zeigeKompliment(); return; }
       if (s.ende) { zeigeEnde(); return; }
@@ -790,7 +792,7 @@
   }
 
   /* ---------- windows on top of the game ---------- */
-  var FENSTER = ["start", "kapitel", "stueck", "buch", "kompliment", "ende", "menu", "spieltipp"];
+  var FENSTER = ["start", "kapitel", "stueck", "buch", "kompliment", "ende", "menu", "spieltipp", "miniende"];
   var fenster = null, buchWeiter = false;
   function knoepfe() {                                 // what arrows and space can reach in the open window
     if (!fenster) return [];
@@ -905,6 +907,16 @@
     $("ende-satz").textContent = "«" + (S.f.komp_satz || "") + "»";
     showSide(); speichern();
     zeige("ende", "ende-weiter"); klang("stueck");
+  }
+  /* The end of the mini game: chapter 1 is done. Its save is cleared, so the next visit starts afresh. */
+  function zeigeMiniEnde() {
+    wait = "fenster"; $("dialog").hidden = true; stack = []; talking = false;
+    var n = pieces().length;
+    $("miniende-herz").textContent = n === 1 ? "1 von 8 Erfahrungen ist in Sweethearts Herz." : n + " von 8 Erfahrungen sind in Sweethearts Herz.";
+    miniFertig = true;
+    try { window.localStorage.removeItem(KEY); } catch (err) {}
+    $("spielfeld").hidden = true; $("hud").hidden = true;
+    zeige("miniende", "miniende-nochmal"); klang("stueck");
   }
   function zeigeMenu() {
     if (talking || fenster) return;
@@ -1236,15 +1248,28 @@
     else if (id === "komp-sagen") kompFertig(true);
     else if (id === "komp-zurueck") kompFertig(false);
     else if (id === "ende-weiter") { zeige(null); weiter(); }
+    else if (id === "miniende-nochmal") beginne(neu(), true);
     else if (id === "weiter") vor();
     if (!fenster) canvas.focus({ preventScroll: true });
   });
   $("dialog").addEventListener("pointerdown", function (e) { if (wait === "zeile" && !(e.target.closest && e.target.closest("button"))) { e.preventDefault(); vor(); } });
   window.addEventListener("pagehide", function () { if (S && !talking && !fenster) speichern(); });
 
+  /* The page as the mini game of the cookie card, or as the big story reached from DARLINGS World. */
+  if (MINI) {
+    document.title = "Sweetheart – Ein ganz besonderer Tag – DARLINGS Cookies";
+    $("titel").textContent = "Sweetheart – Ein ganz besonderer Tag";
+    Array.prototype.forEach.call(document.querySelectorAll(".spiel__back, .sh__zurueck"), function (a) { a.href = "../index.html#cookies"; a.textContent = "Zurück zu den Cookies"; });
+    $("start-titel").textContent = "Ein ganz besonderer Tag";
+    $("start-text").textContent = "In drei Tagen feiern die DARLINGS ihr grosses Fest. Sweetheart besucht seine Freunde und findet heraus, was sie vorhaben. Hör gut zu, schau genau hin und entscheide selbst.";
+    $("start-dauer").textContent = "Ein kurzes Abenteuer, keine Punkte, keine Uhr. Es gibt kein Richtig und kein Falsch.";
+    $("start-welt").hidden = false;
+    $("neu-spiel").textContent = "Spielen";
+  }
+
   /* ---------- starting ---------- */
   function beginne(state, fresh) {
-    S = state; stack = []; talking = false; wait = null; pose = null; wasAt = null;
+    S = state; stack = []; talking = false; wait = null; pose = null; wasAt = null; miniFertig = false;
     if (!frei(S.x, S.y)) {                          // a save from another map version: put him somewhere he can stand
       if (S.ort === "stadt") { S.x = 640 * M; S.y = 1000 * M; }
       else { S.x = (ORTE[S.ort].aus[0] + ORTE[S.ort].aus[1]) / 2; S.y = 556; }

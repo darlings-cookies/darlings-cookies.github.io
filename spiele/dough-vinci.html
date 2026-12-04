@@ -19,7 +19,7 @@
     <a class="top__logo" href="../index.html" aria-label="DARLINGS, zurück zur Startseite">
       <img src="../images/logo.webp" alt="DARLINGS" width="900" height="355">
     </a>
-    <a class="btn btn--plain spiel__back" href="../index.html#cookies">Zurück zu den Cookies</a>
+    <a class="btn btn--plain spiel__back" href="../welt.html">Zur DARLINGS World</a>
   </div>
 </header>
 
@@ -42,9 +42,16 @@
       <p class="spiel__glas-text" id="glas-text"></p>
     </div>
 
-    <!-- the old start panel of the museum game (not shown any more: the atelier is the start) -->
+    <!-- the title screen of the mini game (dough-vinci.html?mini=1); the big game starts in the atelier -->
     <div class="spiel__layer" id="start" hidden>
-      <div class="spiel__panel"><button class="btn btn--big" id="los" type="button">Ab ins Museum!</button></div>
+      <div class="spiel__panel spiel__panel--wide">
+        <h2>Nacht im Museum</h2>
+        <p>Dough Vinci schleicht nachts durchs Museum und «verbessert» berühmte Bilder. Triff jeden Kreis mit seiner Farbe, bevor Choc Noir kommt!</p>
+        <p class="spiel__tip"><kbd>←</kbd> <kbd>→</kbd> gehen, <kbd>Leertaste</kbd> ein Bild wählen. Beim Malen: <kbd>↓</kbd> Farbe wählen, <kbd>↑</kbd> nehmen, <kbd>←</kbd> <kbd>→</kbd> zielen, <kbd>Leertaste</kbd> halten und loslassen.</p>
+        <p class="dv-mini-rekord" id="mini-rekord" hidden></p>
+        <button class="btn btn--big" id="los" type="button">Spielen</button>
+        <p class="spiel__tip">Mehr Abenteuer mit Dough Vinci gibt es in der <a href="../welt.html">DARLINGS World</a>.</p>
+      </div>
     </div>
   </div>
 
@@ -75,6 +82,7 @@
 
     <p class="spiel__tip dv-hilfe">Gespielt wird mit den <kbd>Pfeiltasten</kbd> und der <kbd>Leertaste</kbd>, oder mit dem Finger.</p>
     <button class="btn btn--plain" id="ins-atelier" type="button">Ins Atelier</button>
+    <p class="spiel__tip" id="mini-welt" hidden>Mehr Abenteuer mit Dough Vinci gibt es in der <a href="../welt.html">DARLINGS World</a>.</p>
     <button class="btn btn--plain" id="vollbild-an" type="button" hidden>Vollbild mit Tasten</button>
   </div>
   </div>

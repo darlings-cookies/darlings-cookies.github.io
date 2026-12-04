@@ -166,3 +166,7 @@
 @media (max-width: 320px) {
   .sh__menu .sh__stuecke { grid-template-columns: 1fr; }
 }
+
+/* the mini game of the cookie card (the-sweetheart.html?mini=1) */
+.sh__weltlink { font-weight: 700; }
+.sh__weltlink[hidden] { display: none; }

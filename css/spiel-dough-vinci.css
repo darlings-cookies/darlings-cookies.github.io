@@ -25,3 +25,6 @@ body.dv-kunst .tasten-voll .spiel__glas {
 }
 body.dv-kunst .spiel__glas-stand, body.dv-kunst .spiel__glas-text { display: none; }
 body.dv-kunst .spiel__stage.tasten-voll { --glas-h: 0px; justify-content: center; }
+
+/* the mini game (dough-vinci.html?mini=1) */
+.dv-mini-rekord { font-weight: 700; }

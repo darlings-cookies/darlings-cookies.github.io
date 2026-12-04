@@ -16,7 +16,7 @@
 (function () {
   "use strict";
   var S = window.SWEETHEART_GESCHICHTE, G = window.DarlingsGemeinsam;
-  if (!S || !G) return;
+  if (!S || !G || S.MINI) return;                 // not in the mini game of the cookie card
 
   var fertig = G.festFertig("sh"), note = G.hatSchatz("note");
 

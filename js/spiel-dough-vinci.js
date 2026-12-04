@@ -18,6 +18,11 @@
   "use strict";
 
   var SECONDS = 90;
+  /* dough-vinci.html?mini=1: only the classic night in the museum, as the mini game on the
+     cookie card (no atelier, no story). The big game is reached from DARLINGS World. */
+  var MINI = /[?&]mini=1(?:&|$)/.test(window.location.search);
+  window.DV_MINI = MINI;
+  var MINI_KEY = "darlings-mini-dough-vinci-v1";      // only the best night of the mini game
   /* For trying things out: dough-vinci.html?zeit=20 plays with 20 seconds (5 to 300). */
   var wish = Number((/[?&]zeit=(\d+)/.exec(window.location.search) || [])[1]);
   if (wish >= 5 && wish <= 300) SECONDS = wish;
@@ -1057,7 +1062,11 @@
      finger simply rubs over the paint. Each splat needs about three scrubs. Only when all
      of them are gone can a button be pressed. */
   var CARD = { x: 190, y: 34, w: 420, h: 388 };
-  var EXITS = [                                        // the two buttons on the card
+  var EXITS = MINI ? [                                 // the buttons on the card (a third one in the mini game)
+    { x: 230, y: 204, w: 340, h: 62, text: "Nochmal ins Museum", size: 26, fill: "#F2B632" },
+    { x: 230, y: 284, w: 340, h: 52, text: "Zurück zu den Cookies", size: 21, fill: "#FFFFFF" },
+    { x: 230, y: 352, w: 340, h: 50, text: "Mehr in der DARLINGS World", size: 19, fill: "#CFE7C4" }
+  ] : [
     { x: 230, y: 214, w: 340, h: 68, text: "Nochmal ins Museum", size: 27, fill: "#F2B632" },
     { x: 230, y: 306, w: 340, h: 60, text: "Zurück zu den Cookies", size: 23, fill: "#FFFFFF" }
   ];
@@ -1386,7 +1395,7 @@
   /* The painted picture, small, for Dough Vinci's art book (kept in this browser). */
   function grabForBook() {
     try {
-      if (!chosen || !window.DVHooks || !window.DVHooks.gemalt) return;
+      if (MINI || !chosen || !window.DVHooks || !window.DVHooks.gemalt) return;   // the mini game keeps nothing
       var c = document.createElement("canvas"); c.width = 300; c.height = 200;
       c.getContext("2d").drawImage(canvas, PIC.x * SCALE, PIC.y * SCALE, PIC.w * SCALE, PIC.h * SCALE, 0, 0, 300, 200);
       window.DVHooks.gemalt(chosen.file, c.toDataURL("image/jpeg", 0.78));
@@ -1441,7 +1450,7 @@
     EXITS[1].text = extern ? "Zurück ins Atelier" : "Zurück zu den Cookies";
     putz = {
       lines: extern && extern.zeilen ? extern.zeilen : extern && !extern.endlos ? ["«" + (chosen ? chosen.title : "") + "» · " + hits() + " von " + spots.length + " Kreisen", "Beim nächsten Mal klappt's!"] : ["Saal " + (level + 1) + " · " + hits() + " von " + spots.length + " Kreisen",
-        level === 0 ? "Noch kein Meisterwerk fertig." : level === 1 ? "1 Meisterwerk ist fertig." : level + " Meisterwerke sind fertig."],
+        (level === 0 ? "Noch kein Meisterwerk fertig." : level === 1 ? "1 Meisterwerk ist fertig." : level + " Meisterwerke sind fertig.") + (!extern && MINI ? miniRekord(level) : "")],
       splats: MESS.map(function (m, i) {
         return { x: m[0] + (rnd(seed + i) - 0.5) * 8, y: m[1] + (rnd(seed + i * 2.7) - 0.5) * 8, r: m[2], wide: m[3],
           hex: DIRT[(first + i * 2) % DIRT.length], seed: seed + i * 13.7, dirt: 1, rubbed: -1e9 };
@@ -1454,6 +1463,17 @@
       ? "Choc Noir: «Jetzt wird geputzt!» Reib mit dem Finger über die Farbe, bis alle " + MESS.length + " Flecken weg sind."
       : "Choc Noir: «Jetzt wird geputzt!» Die Knöpfe sind voller Farbe. Mach alle " + MESS.length + " Flecken weg, dann darfst du nochmal. Pfeile bewegen den Schwamm, die Leertaste schrubbt.");
     canvas.focus({ preventScroll: true });
+  }
+
+  /* The mini game remembers only its best night (how many masterpieces before Choc Noir came). */
+  function miniRekord(n) {
+    var best = 0;
+    try { best = Number(window.localStorage.getItem(MINI_KEY)) || 0; } catch (err) { /* private window */ }
+    if (n > best) {
+      try { window.localStorage.setItem(MINI_KEY, String(n)); } catch (err) { /* only a record */ }
+      return best ? " Neuer Rekord!" : "";
+    }
+    return best ? " Rekord: " + best + "." : "";
   }
 
   function dirtLeft() { return putz.splats.filter(function (s) { return s.dirt > 0; }).length; }
@@ -1504,7 +1524,7 @@
     EXITS.forEach(function (b) { foam(b.x + b.w / 2, b.y + b.h / 2, 10); });
     music.fx("fertig");
     say("Blitzblank! " + putz.lines[0] + ". " + putz.lines[1] + " " +
-      (T && T.touch ? "Tipp auf «" + EXITS[0].text + "»." : "Leertaste: «" + EXITS[0].text + "». Mit ← → wählst du den anderen Knopf."));
+      (T && T.touch ? "Tipp auf «" + EXITS[0].text + "»." : "Leertaste: «" + EXITS[0].text + "». Mit ← → wählst du einen anderen Knopf."));
   }
 
   /* Which button on the card is at point p (-1: none). */
@@ -1527,6 +1547,7 @@
       return;
     }
     if (i === 0) enterMuseum();
+    else if (i === 2) window.location.href = "../welt.html";
     else window.location.href = "../index.html#cookies";
   }
 
@@ -1686,7 +1707,7 @@
     if (name) {
       event.preventDefault();
       if (phase === "putzen") held[name] = true;
-      else if (!event.repeat) putz.sel = name === "left" || name === "up" ? 0 : 1;
+      else if (!event.repeat) putz.sel = Math.max(0, Math.min(EXITS.length - 1, putz.sel + (name === "left" || name === "up" ? -1 : 1)));
       return;
     }
     if (!isSpace(event)) return;
@@ -1698,6 +1719,11 @@
 
   document.addEventListener("keydown", function (event) {
     if (putz && (phase === "putzen" || phase === "over")) { cleanKey(event); return; }
+    if (MINI && phase === "start" && !$("start").hidden && isSpace(event)) {   // the title screen: space starts
+      event.preventDefault();
+      if (!event.repeat) enterMuseum();
+      return;
+    }
     if (phase !== "walk" && phase !== "paint" && phase !== "cut") return;
     var name = KEYS[event.key];
     if (name) { held[name] = true; event.preventDefault(); return; }
