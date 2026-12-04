@@ -690,7 +690,7 @@
           ziel: "Die letzte Station ist auf dem Festplatz.",
           start: [990, 1205],
           punkte: [
-            { id: "t8cn", wer: "cn", at: [880, 1000], flip: true, name: "mit Choc Noir reden", wenn: function (m) { return m.weg !== "neu"; }, t: [
+            { id: "t8cn", wer: "cn", at: [840, 925], flip: true, name: "mit Choc Noir reden", wenn: function (m) { return m.weg !== "neu"; }, t: [
               { w: "cn", m: 0, t: "Zwischenstand: Es ist knapp. Sehr knapp. Ich habe es dreimal nachgerechnet." },
               { w: "cn", m: 0, t: "Und Biscoff sitzt immer noch auf seiner Kiste. Das habe ich nur einmal nachgerechnet. Es reicht auch so." }
             ] },
