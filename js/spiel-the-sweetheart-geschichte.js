@@ -277,6 +277,9 @@
     NAMEN: NAMEN, BILDER: BILDER, ZEIT: ZEIT, STUECKE: STUECKE, SACHEN: SACHEN, KAPITEL: KAPITEL, REDEN: REDEN, DINGE: DINGE, VORRANG: VORRANG,
     KOMPLIMENT: KOMPLIMENT, FESTE: FESTE, AUTO: AUTO, AUTOKOMP: AUTOKOMP,
     wo: wo, dinge: dinge, betreten: betreten, wache: wache, ziel: ziel, zeig: zeig, wand: wand, traegt: traegt, festArt: festArt, nah: nah, springe: springe,
-    stadt: stadt, platz: platz
+    stadt: stadt, platz: platz,
+    /* the-sweetheart.html?mini=1 (the cookie card): only the prologue and chapter 1, with its own save.
+       The whole story is reached from DARLINGS World. */
+    MINI: /[?&]mini=1(?:&|$)/.test(window.location.search)
   };
 })();

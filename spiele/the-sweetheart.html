@@ -19,12 +19,12 @@
     <a class="top__logo" href="../index.html" aria-label="DARLINGS, zurück zur Startseite">
       <img src="../images/logo.webp" alt="DARLINGS" width="900" height="355">
     </a>
-    <a class="btn btn--plain spiel__back" href="../index.html#cookies">Zurück zu den Cookies</a>
+    <a class="btn btn--plain spiel__back" href="../welt.html">Zur DARLINGS World</a>
   </div>
 </header>
 
 <main class="spiel__main">
-  <h1 class="spiel__title">Sweetheart – Ein Herz voller Mut</h1>
+  <h1 class="spiel__title" id="titel">Sweetheart – Ein Herz voller Mut</h1>
 
   <div class="spiel__board">
   <div class="spiel__stage sh__stage" id="buehne">
@@ -50,15 +50,16 @@
         <img class="sh__startbild" src="../images/spiel/sh/herz.webp" alt="" width="300" height="300" onerror="this.onerror=null;this.src='../images/the-sweetheart.webp'">
         <div class="sh__starttext">
           <p class="sh__ober">SWEETHEART</p>
-          <h2>Ein Herz voller Mut</h2>
-          <p>Die DARLINGS bereiten ihr grosses Fest vor. Sweetheart möchte Charming Churro dort endlich etwas Schönes sagen. Aber bis dahin geht einiges schief: Freunde streiten, ein Gerücht macht die Runde, und alle brauchen ihn gleichzeitig. Was tust du?</p>
+          <h2 id="start-titel">Ein Herz voller Mut</h2>
+          <p id="start-text">Die DARLINGS bereiten ihr grosses Fest vor. Sweetheart möchte Charming Churro dort endlich etwas Schönes sagen. Aber bis dahin geht einiges schief: Freunde streiten, ein Gerücht macht die Runde, und alle brauchen ihn gleichzeitig. Was tust du?</p>
           <div class="spiel__how">
             <h3>So spielst du</h3>
             <p><strong>Laufen:</strong> <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> (oder dorthin tippen).</p>
             <p><strong>Reden, ansehen, hineingehen, auswählen:</strong> <kbd>Leertaste</kbd> (oder antippen). Antworten wählst du mit <kbd>↑</kbd> <kbd>↓</kbd>.</p>
             <p>Ein gelbes <strong>!</strong> zeigt, wo etwas Neues wartet. Steht niemand in der Nähe, öffnet die <kbd>Leertaste</kbd> Sweethearts Herz, Tasche und Inspirationsbuch.</p>
           </div>
-          <p>Zehn Kapitel, keine Punkte, keine Uhr. Es gibt kein Richtig und kein Falsch: Deine Freunde merken sich, was du tust. Wer zuerst hinschaut und nachfragt, findet oft mehr Wege. Das Spiel speichert von selbst.</p>
+          <p id="start-dauer">Zehn Kapitel, keine Punkte, keine Uhr. Es gibt kein Richtig und kein Falsch: Deine Freunde merken sich, was du tust. Wer zuerst hinschaut und nachfragt, findet oft mehr Wege. Das Spiel speichert von selbst.</p>
+          <p class="sh__weltlink" id="start-welt" hidden>Die ganze Geschichte mit zehn Kapiteln gibt es in der <a href="../welt.html">DARLINGS World</a>.</p>
           <p class="sh__alt" id="alt-hinweis" hidden>Die Geschichte ist seit deinem letzten Besuch viel grösser geworden. Darum beginnt sie noch einmal von vorn, mit vielen neuen Kapiteln.</p>
           <div class="spiel__actions">
             <button class="btn btn--big" id="weiter-spiel" type="button" hidden>Weiterspielen</button>
@@ -142,7 +143,7 @@
         <p>Wenn du nochmals spielst und anders entscheidest, wird es ein anderes Fest.</p>
         <div class="spiel__actions">
           <button class="btn btn--big" id="ende-weiter" type="button">Weiter übers Fest spazieren</button>
-          <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den DARLINGS</a>
+          <a class="btn btn--plain sh__zurueck" href="../welt.html">Zur DARLINGS World</a>
         </div>
       </div>
     </div>
@@ -182,7 +183,23 @@
         <button class="btn btn--big" id="menu-zu" type="button">Weiterspielen</button>
         <button class="btn" id="menu-buch" type="button">Inspirationsbuch</button>
         <button class="btn btn--plain" id="menu-neu" type="button">Neu beginnen</button>
-        <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den Cookies</a>
+        <a class="btn btn--plain sh__zurueck" href="../welt.html">Zur DARLINGS World</a>
+      </div>
+    </div>
+
+    <!-- the end of the mini game (the-sweetheart.html?mini=1) -->
+    <div class="spiel__layer" id="miniende" hidden>
+      <div class="spiel__panel spiel__panel--wide">
+        <img class="sh__endbild" src="../images/spiel/sh/jubelt.webp" alt="" width="200" height="200" onerror="this.hidden=true">
+        <p class="sh__ober">Geschafft!</p>
+        <h2>Ein ganz besonderer Tag</h2>
+        <p>Sweetheart hat alle seine Freunde besucht und weiss jetzt, was sie fürs Fest vorhaben. Und er hat etwas gelernt: Ein Kompliment muss nicht riesig sein. Es muss stimmen.</p>
+        <p class="spiel__score" id="miniende-herz"></p>
+        <p class="sh__weltlink">Wie es mit dem Fest weitergeht, erlebst du in der <a href="../welt.html">DARLINGS World</a>.</p>
+        <div class="spiel__actions">
+          <button class="btn btn--big" id="miniende-nochmal" type="button">Nochmal</button>
+          <a class="btn btn--plain" href="../index.html#cookies">Zurück zu den Cookies</a>
+        </div>
       </div>
     </div>
   </div>

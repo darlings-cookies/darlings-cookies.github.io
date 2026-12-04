@@ -458,8 +458,27 @@
   };
 
   /* ---------- start ---------- */
+  /* dough-vinci.html?mini=1 (the cookie card): only the classic night in the museum.
+     The title screen is the #start panel; the atelier, story and Fest stay closed. */
+  function startMini() {
+    var titel = "Nacht im Museum";
+    document.title = "Dough Vinci – " + titel + " – DARLINGS Cookies";
+    var h1 = document.querySelector(".spiel__title"); if (h1) h1.textContent = "Dough Vinci – " + titel;
+    var back = document.querySelector(".spiel__back");
+    if (back) { back.href = "../index.html#cookies"; back.textContent = "Zurück zu den Cookies"; }
+    var welt = document.getElementById("mini-welt"); if (welt) welt.hidden = false;
+    var rekord = document.getElementById("mini-rekord"), best = 0;
+    try { best = Number(window.localStorage.getItem("darlings-mini-dough-vinci-v1")) || 0; } catch (err) { /* private window */ }
+    if (rekord && best) { rekord.textContent = "Dein Rekord: " + (best === 1 ? "1 Meisterwerk" : best + " Meisterwerke") + " in einer Nacht."; rekord.hidden = false; }
+    DV.zeigeKlassik(true);
+    document.getElementById("meldung").textContent = "Nachts im Museum. Drück die Leertaste oder «Spielen».";
+    document.getElementById("start").hidden = false;
+    var los = document.getElementById("los"); if (los) los.focus({ preventScroll: true });
+  }
+
   function start() {
     var q = window.location.search, m;
+    if (window.DV_MINI) { startMini(); return; }
     if ((m = /[?&]kapitel=(\d)/.exec(q))) { var k = DV.KAPITEL[Number(m[1]) - 1]; if (k) { if (/[?&]nur=1/.test(q)) DV.autoNur = true; DV.go(DV.Kapitel(k)); return; } }
     if ((m = /[?&]aufgabe=([0-9]-[0-9]+)/.exec(q))) { var ch = DV.challenge(m[1]); if (ch) { DV.go(DV.Atelier()); DV.spiele(ch, function () { DV.go(DV.Kapitel(DV.KAPITEL[ch.kap - 1])); }); return; } }
     if ((m = /[?&]szene=(\w+)/.exec(q))) {
