@@ -244,6 +244,10 @@ circus; cookie-sorting challenge), Kapitel 16 «Selber schuld?»
 (`-a16-selberschuld.js`: Dough Vinci was unfair all week and needs help in a
 thunderstorm; tie-the-tarp challenge). Their shared flags are listed at the top
 of each file.
+- Kapitel 17 «Ich traue mich nicht» (`-a17-trauen.js`, id `trauen`): flea market, two big strangers mock Churro's bows; civil courage and getting help; witness-card puzzle. Flags `g.mut`, `g.mut_repariert`.
+- Kapitel 18 «Entschuldigung reicht nicht immer» (`-a18-entschuldigung.js`, id `entschuldigung`): Dough Vinci keeps breaking Grosi's pencils and saying sorry; boundaries and real repair; catch the four parts of a real apology. Flags `g.entschuldigung`, `g.entschuldigung_ende`, `g.entschuldigung_grenze`.
+- Kapitel 19 «Auch ich bin wichtig» (`-a19-wichtig.js`, id `wichtig`): Sweetheart says yes to everybody until his own poem has no place at the open stage; self-respect; programme puzzle. Flags `g.ichwichtig`, `g.ichwichtig_buehne`.
+- Kapitel 20 «Was wirklich zählt» (`-a20-zaehlt.js`, id `zaehlt`): the finale, playable any time; everyone wants the old boathouse; looks back on finished adventures and earlier decisions; week-plan puzzle. Flags `g.zaehlt`, `g.zaehlt_wahrheit`.
 
 Biscoff Break's game «Alles verdreht!» (`spiele/biscoff-break.html`,
 `js/spiel-biscoff-break.js`, `css/spiel-biscoff.css`) is a puzzle game with a
