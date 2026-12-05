@@ -302,6 +302,12 @@
         if (fest) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { api.form("kreis", cx + q[0] * s * 0.36, cy + q[1] * s * 0.36, 4, "#9AA3AD", { dicke: 2 }); });
       }
       function becher(cx, cy, s, name) {
+        if (api.bereit(api.bild("images/knobel/dinge/becher.webp"))) {     // the painted cup, with a star so the goal is clear
+          api.bildMalen("images/knobel/dinge/becher.webp", cx - s * 0.42, cy - s * 0.42, s * 0.84, s * 0.8);
+          api.form("stern", cx, cy + s * 0.08, s * 0.12, "#F2B632", { dicke: 2 });
+          if (name) api.text(name, cx + s * 0.36, cy - s * 0.32, { size: 20, font: "display" });
+          return;
+        }
         ctx.fillStyle = "#8FA24B"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.moveTo(cx - s * 0.32, cy - s * 0.22); ctx.lineTo(cx + s * 0.32, cy - s * 0.22); ctx.lineTo(cx + s * 0.24, cy + s * 0.3); ctx.lineTo(cx - s * 0.24, cy + s * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#4F5D24"; ctx.beginPath(); ctx.ellipse(cx, cy - s * 0.22, s * 0.32, s * 0.08, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -339,8 +345,10 @@
             api.form("kreis", m[0], m[1], 7, "#D94B3B", { dicke: 2 });
           } else if (c.art === "start") {
             rohr(m[0], m[1], cs, bit(c.d), "#C9A06A", false);
-            ctx.fillStyle = "#4A86C5"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(m[0] - cs * 0.3, m[1] - cs * 0.3); ctx.lineTo(m[0] + cs * 0.3, m[1] - cs * 0.3); ctx.lineTo(m[0] + cs * 0.1, m[1] + cs * 0.08); ctx.lineTo(m[0] - cs * 0.1, m[1] + cs * 0.08); ctx.closePath(); ctx.fill(); ctx.stroke();
+            if (!api.bildMalen("images/knobel/dinge/trichter.webp", m[0] - cs * 0.38, m[1] - cs * 0.42, cs * 0.76, cs * 0.6)) {
+              ctx.fillStyle = "#4A86C5"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 4;
+              ctx.beginPath(); ctx.moveTo(m[0] - cs * 0.3, m[1] - cs * 0.3); ctx.lineTo(m[0] + cs * 0.3, m[1] - cs * 0.3); ctx.lineTo(m[0] + cs * 0.1, m[1] + cs * 0.08); ctx.lineTo(m[0] - cs * 0.1, m[1] + cs * 0.08); ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
             if (phase === "bauen") kugel(m[0], m[1] - cs * 0.2, cs * 0.12);
           } else if (c.art === "ziel") becher(m[0], m[1], cs, c.name);
         }
@@ -357,7 +365,7 @@
           var k = knopfPos(i), an = fokus.zone === "seite" && fokus.s === i && phase === "bauen";
           if (was === "gerade" || was === "kurve") {
             api.karte(k.x, k.y, k.w, k.h, { fill: typ === was ? "#FFF0C2" : "#FFFFFF", fokus: an, radius: 14 });
-            ctx.save(); ctx.translate(0, 0); rohr(k.x + 32, k.y + k.h / 2, 46, was === "gerade" ? 10 : 6, "#F2B632"); ctx.restore();
+            if (!api.bildMalen("images/knobel/dinge/rohr-" + (was === "gerade" ? "gerade" : "bogen") + ".webp", k.x + 8, k.y + 8, 52, k.h - 16)) { ctx.save(); rohr(k.x + 32, k.y + k.h / 2, 46, was === "gerade" ? 10 : 6, "#F2B632"); ctx.restore(); }
             api.text(NAME[was], k.x + 104, k.y + 20, { size: 18 });
             api.text("× " + inv[was], k.x + 104, k.y + 42, { size: 20, font: "display" });
             if (typ === was) api.form("stern", k.x + k.w - 14, k.y + 12, 9, "#F2B632", { dicke: 2 });

@@ -156,9 +156,17 @@
       api.zeichne(function (ctx) {
         api.hintergrund(BUERO, 0.55);
         if (modus === "passt") {
-          api.karte(refX - 120, refY - 140, 240, 300, { fill: "#FFFFFF" });
-          api.text("Vom Tatort", refX, refY - 116, { size: 22, font: "display" });
-          abdruck(api, ziel, refX, refY + 18, refR, 0);
+          /* the painted evidence card (clip on top), the print inside its window */
+          if (api.bereit(api.bild("images/knobel/dinge/beweis-rahmen.webp"))) {
+            api.rund(refX - 104, refY - 92, 208, 208, 12); ctx.fillStyle = "#FFFFFF"; ctx.fill();
+            api.bildMalen("images/knobel/dinge/beweis-rahmen.webp", refX - 128, refY - 170, 256, 318);
+            api.text("Vom Tatort", refX, refY + 128, { size: 20, font: "display" });
+            abdruck(api, ziel, refX, refY + 10, refR * 0.92, 0);
+          } else {
+            api.karte(refX - 120, refY - 140, 240, 300, { fill: "#FFFFFF" });
+            api.text("Vom Tatort", refX, refY - 116, { size: 22, font: "display" });
+            abdruck(api, ziel, refX, refY + 18, refR, 0);
+          }
           api.figur("choc-noir", 120, 590, 160, { src: "images/spiel/dv/cn-lupe.webp" });
           api.text("Welcher passt?", gx + gw / 2, 40, { size: 24, font: "display" });
         } else {

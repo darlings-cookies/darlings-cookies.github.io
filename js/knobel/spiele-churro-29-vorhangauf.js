@@ -15,8 +15,8 @@
 (function () {
   "use strict";
   var BC = window.Knobelfabrik;
-  var RAUM = "images/spiel/cc/ort-festbuehne.webp", CC = "images/spiel/cc/churro-";
-  var KNICKS = { id: "knicks", src: CC + "knicks.webp", k: 0.9, ton: 659 };
+  var RAUM = "images/knobel/orte/raum-churro.webp", CC = "images/spiel/cc/churro-";
+  var KNICKS = { id: "knicks", src: "images/knobel/figuren/cc-verbeugt.webp", k: 0.92, ton: 659 };   // the painted curtsy: the one to clap for
   var AEHNLICH = [{ id: "dip", src: CC + "dip.webp", k: 0.86, ton: 622, name: "ein Dip" }, { id: "kusshand", src: CC + "kusshand.webp", k: 0.95, ton: 698, name: "eine Kusshand" }];
   var ANDERE = [
     { id: "schritt-a", src: CC + "schritt-a.webp", k: 0.91, ton: 523 }, { id: "schritt-b", src: CC + "schritt-b.webp", k: 0.94, ton: 587 },
@@ -111,14 +111,16 @@
       var pose = zeigt ? akt.pose : STEHT, hop = api.ruhig || !zeigt ? 0 : Math.sin(Math.min(1, t / 240) * Math.PI) * 10;
       api.figur("charming-churro", 400, 470 - hop, 290 * (pose.k || 1), { src: pose.src });
       if (zeigt && akt.trommel) {                    // the drum roll
-        api.form("kreis", 170, 200, 54, "#B8323A", { dicke: 5 }); api.form("kreis", 170, 190, 44, "#FFF6E1", { dicke: 4 });
+        if (!api.bildMalen("images/knobel/dinge/trommel.webp", 112, 140, 116, 122)) { api.form("kreis", 170, 200, 54, "#B8323A", { dicke: 5 }); api.form("kreis", 170, 190, 44, "#FFF6E1", { dicke: 4 }); }
         if (!api.ruhig) for (var j = 0; j < 3; j++) api.form("stern", 120 + j * 50, 120 - ((t / 90 + j) % 2) * 8, 9, "#F2B632", { dicke: 2 });
         platte(api, "Trommelwirbel!", 170, 282, 18);
       }
       if (zeigt && akt.schild) {                     // the trick sign from the audience
-        api.karte(560, 120, 200, 90, { fill: "#FFE14A", radius: 14 });
-        api.text("APPLAUS!", 660, 165, { size: 30, font: "display" });
-        ctx.fillStyle = "#6B4A2E"; ctx.fillRect(654, 210, 12, 120);
+        ctx.fillStyle = "#6B4A2E"; ctx.fillRect(654, 200, 12, 130);
+        if (!api.bildMalen("images/knobel/dinge/applaus.webp", 550, 126, 220, 80)) {
+          api.karte(560, 120, 200, 90, { fill: "#FFE14A", radius: 14 });
+          api.text("APPLAUS!", 660, 165, { size: 30, font: "display" });
+        }
       }
       /* the audience row and the clap */
       var klatschJetzt = now - klatschAb < 260;

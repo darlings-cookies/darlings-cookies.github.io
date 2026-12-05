@@ -246,7 +246,9 @@
           return;
         }
         if (phase === "tun") {
-          api.figur("the-sweetheart", 150, 560, 230, { src: "images/spiel/sh/hoert-zu.webp" });
+          /* someone tells an idea: Sweetheart, or Dough Vinci when Sweetheart is part of the story */
+          var rat = s.wer.indexOf("sh") >= 0 && s.wer.indexOf("dv") < 0 ? "dv" : "sh";
+          api.figur(rat === "dv" ? "dough-vinci" : "the-sweetheart", 150, 560, 230, { src: "images/knobel/figuren/" + rat + "-erzaehlt.webp" });
           KS.textKarte(api, s.tun, 280, 210, 470, 140, { size: 22, fill: "#FFFFFF" });
           KS.hinweis(api, "Das ist nur eine Idee. Man kann auch etwas anderes tun. Weiter: Leertaste oder tippen", { y: 470, x: 280, w: 470, size: 16 });
         }

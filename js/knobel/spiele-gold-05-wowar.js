@@ -119,9 +119,12 @@
         api.hintergrund(RAUM, 0.5);
         /* the wooden shelf: boards and walls */
         api.karte(RX - 16, RY - 16, RW + 32, RH + 32, { fill: "#9A6638", radius: 16 });
+        /* the painted café shelf as the wooden frame (stretched over the grid) */
+        var rg = api.bild("images/knobel/dinge/regal.webp");
+        if (api.bereit(rg)) ctx.drawImage(rg, 0, rg.naturalHeight * 0.27, rg.naturalWidth, rg.naturalHeight * 0.73, RX - 34, RY - 24, RW + 68, RH + 52);   // without the awning
         for (var i = 0; i < faecher; i++) {
           var f = fach(i);
-          api.rund(f.x + 5, f.y + 5, f.w - 10, f.h - 10, 8); ctx.fillStyle = "#F3DDB8"; ctx.fill();
+          api.rund(f.x + 5, f.y + 5, f.w - 10, f.h - 10, 8); ctx.fillStyle = "rgba(250,236,210,0.82)"; ctx.fill();
           ctx.fillStyle = "#7A4A26"; ctx.fillRect(f.x + 3, f.y + f.h - 9, f.w - 6, 7);
         }
         if (phase === "zeigen") {
@@ -129,7 +132,7 @@
           var rest = Math.max(0, 1 - (now - ab) / zeigen);
           api.karte(250, 470, 300, 18, { fill: "#FFF6E1", schatten: false, radius: 9, dicke: 3 });
           if (rest > 0) { api.rund(252, 472, 296 * rest, 14, 7); ctx.fillStyle = "#F2B632"; ctx.fill(); }
-          api.figur("golden-standard", 70, 595, 150);
+          api.figur("golden-standard", 70, 595, 150, { pose: "auto" });
           return;
         }
         if (phase === "weg") {
@@ -166,7 +169,7 @@
           ctx.beginPath(); ctx.moveTo(ist.x + ist.w / 2, ist.y + ist.h / 2); ctx.lineTo(soll.x + soll.w / 2, soll.y + soll.h / 2); ctx.stroke(); ctx.restore();
           api.form("kreis", soll.x + soll.w / 2, soll.y + soll.h / 2, 9, "#FBE6AE", { dicke: 3 });
         });
-        api.figur("golden-standard", 70, 595, 150);
+        api.figur("golden-standard", 70, 595, 150, { pose: "auto" });
       });
 
       api.sag(api.hilfe ? "Schau dir genau an, wo jede Sache steht." : "Merk dir die Plätze …");

@@ -15,8 +15,13 @@
   var BC = window.Knobelfabrik, KS = window.KnobelSweet;
   if (!BC || !KS) return;
 
-  /* s: sentences [who, text]; vor: [a, b] = a must come before b (missing = strictly in order); kausal: harder stories */
+  /* s: sentences [who, text, picture]; vor: [a, b] = a must come before b (missing = strictly in order); kausal: harder stories.
+     With a picture, the card shows the painted story card instead of a head. */
+  var KB = "images/knobel/dinge/karte-";
   var GESCHICHTEN = [
+    { titel: "Der freundliche Drache", s: [["sh", "Drei kleine Helden machen sich auf den Weg.", KB + "helden.webp"], ["sh", "Sie wandern zu einer alten Burg auf dem Hügel.", KB + "burg.webp"],
+      ["sh", "Vor dem Tor der Burg schläft ein grüner Drache.", KB + "drache.webp"], ["sh", "Der Drache wacht auf und lächelt freundlich.", KB + "drache.webp"],
+      ["sh", "Er führt die Helden zu einer Truhe voller Gold.", KB + "schatz.webp"], ["sh", "Die Helden teilen den Schatz mit dem ganzen Dorf.", KB + "helden.webp"]] },
     { titel: "Kekse für das Café", s: [["gs", "Gold Standard holt Mehl, Zucker und Butter aus dem Regal."], ["gs", "Er rührt alles in einer Schüssel zu einem Teig."], ["gs", "Er formt kleine Kugeln und legt sie aufs Blech."], ["gs", "Das Blech kommt in den heissen Ofen."], ["gs", "Bald duftet das ganze Café nach Keksen."], ["gs", "Gold Standard verteilt die warmen Kekse an seine Gäste."]] },
     { titel: "Ein grünes Bild", s: [["dv", "Dough Vinci stellt eine leere Leinwand auf die Staffelei."], ["dv", "Er mischt Blau und Gelb. So entsteht Grün."], ["dv", "Er malt mit dem Grün eine Wiese."], ["dv", "Er wartet, bis die Farbe trocken ist."], ["dv", "Er malt rote Blumen auf die trockene Wiese."], ["dv", "Zuletzt schreibt er seinen Namen in die Ecke."]] },
     { titel: "Der platte Reifen", kausal: 1, s: [["bb", "Biscoff fährt mit dem Velo über einen spitzen Stein."], ["bb", "Pfff! Der Reifen ist plötzlich platt."], ["bb", "Biscoff schiebt das Velo nach Hause."], ["bb", "Er sucht das Loch im Reifen."], ["bb", "Er klebt einen Flicken auf das Loch."], ["bb", "Er pumpt den Reifen auf und fährt wieder los."]] },
@@ -174,7 +179,8 @@
           var dx = hoch && !api.ruhig ? -10 : 0;
           api.karte(f.x + dx, f.y, f.w, f.h, { fill: hoch ? "#FFE9A8" : war ? "#FFF0C2" : "#FFFFFF", fokus: phase === "ordnen" && fokus === j && !hoch, radius: 14, dicke: hoch ? 6 : 4 });
           api.text(String(j + 1), f.x + dx + 22, f.y + f.h / 2, { size: 22, font: "display", farbe: "#B79A86" });
-          KS.kopf(api, s[0], f.x + dx + 66, f.y + f.h / 2, f.h / 2 - 8, 0);
+          if (s[2] && api.bereit(api.bild(s[2]))) api.bildMalen(s[2], f.x + dx + 34, f.y + 5, 64, f.h - 10);
+          else KS.kopf(api, s[0], f.x + dx + 66, f.y + f.h / 2, f.h / 2 - 8, 0);
           var c = phase === "ordnen" ? cue(idx) : "";
           if (c) {
             api.karte(f.x + dx + 100, f.y - 8, 118, 24, { fill: "#F2B632", radius: 12, schatten: false, dicke: 2 });

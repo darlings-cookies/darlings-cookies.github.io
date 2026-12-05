@@ -15,8 +15,8 @@
 (function () {
   "use strict";
   var BC = window.Knobelfabrik;
-  var RAUM = "images/spiel/cc/ort-festbuehne.webp", CC = "images/spiel/cc/churro-";
-  var POSEN = { steht: { src: "images/spiel/churro-stehen.webp", k: 1 }, klatscht: { src: CC + "offen.webp", k: 0.93 },
+  var RAUM = "images/knobel/orte/raum-churro.webp", CC = "images/spiel/cc/churro-";
+  var POSEN = { steht: { src: "images/spiel/churro-stehen.webp", k: 1 }, klatscht: { src: "images/knobel/figuren/cc-klatscht.webp", k: 0.97 },
     links: { src: CC + "schritt-a.webp", k: 0.91 }, rechts: { src: CC + "schritt-b.webp", k: 0.94 } };
 
   /* light text on a dark plate, readable on any painted background */
@@ -128,8 +128,15 @@
         var letzter = beats.length ? beats[beats.length - 1] : null, puls = letzter ? Math.max(0, Math.min(1, 1 - (now - letzter.zeit) / 220)) : 0;
         var gross = sehen ? 1 : 0.6, dx = 110, dy = 110;
         if (sehen && puls > 0) api.form("kreis", dx, dy, (70 + puls * 30) * gross + 20, "rgba(255,233,168," + (0.5 * puls) + ")", { dicke: 2, rand: "rgba(255,246,225,0.6)" });
-        api.form("kreis", dx, dy, 64 * gross + (api.ruhig ? 0 : puls * 10), "#B8323A", { dicke: 5 });
-        api.form("kreis", dx, dy - 8 * gross, 50 * gross, letzter && !letzter.soll && puls > 0 ? "#D9CFC4" : puls > 0.1 ? "#FFE9A8" : "#FFF6E1", { dicke: 4 });
+        var trB = api.bild("images/knobel/dinge/trommel.webp");
+        if (api.bereit(trB)) {                        // the painted drum; a rest beat greys its top
+          var ts = 136 * gross + (api.ruhig ? 0 : puls * 12), th = ts * trB.naturalHeight / trB.naturalWidth;
+          ctx.drawImage(trB, dx - ts / 2, dy - th / 2, ts, th);
+          if (letzter && !letzter.soll && puls > 0) { ctx.save(); ctx.globalAlpha = 0.75; ctx.fillStyle = "#D9CFC4"; ctx.beginPath(); ctx.ellipse(dx, dy - th * 0.12, ts * 0.42, th * 0.22, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+        } else {
+          api.form("kreis", dx, dy, 64 * gross + (api.ruhig ? 0 : puls * 10), "#B8323A", { dicke: 5 });
+          api.form("kreis", dx, dy - 8 * gross, 50 * gross, letzter && !letzter.soll && puls > 0 ? "#D9CFC4" : puls > 0.1 ? "#FFE9A8" : "#FFF6E1", { dicke: 4 });
+        }
         if (p.muster === 1) {
           for (var q = 0; q < 4; q++) {
             var an = letzter && letzter.nr % 4 === q && puls > 0;

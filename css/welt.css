@@ -173,3 +173,19 @@ html.tasten-touch .welt__hilfe { display: none; }
 .welt__festteil-text small { font-size: 0.85rem; }
 .welt__festlos { flex: none; min-height: 38px; padding: 2px 14px; }
 .welt__schatzwo { margin-top: 6px; padding-left: 1.2em; list-style: disc; font-size: 0.9rem; line-height: 1.35; color: var(--choc-soft); }
+
+/* the painted pass header and the Knobelfabrik stickers (images/knobel/sticker/) */
+.welt__passkopf { display: flex; align-items: flex-end; justify-content: center; gap: 4px; margin: -4px 0 4px; }
+.welt__passkopf-kopf { height: clamp(54px, 13vw, 96px); width: auto; }
+.welt__passkopf-titel { height: clamp(58px, 15vw, 110px); width: auto; max-width: 58%; object-fit: contain; }
+.welt__karte--pass .welt__passkopf + h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.welt__sticker { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+@media (min-width: 620px) { .welt__sticker { grid-template-columns: 1fr 1fr; } }
+.welt__stickerkarte {
+  display: flex; gap: 12px; align-items: center; padding: 8px 12px 8px 8px;
+  background: var(--white); border: 3px dashed #B9A48C; border-radius: 18px; color: var(--choc-soft);
+}
+.welt__stickerkarte.is-da { border: 3px solid var(--choc); background: #FFF0C2; color: var(--choc); }
+.welt__stickerbild { width: 76px; height: 66px; flex: none; object-fit: contain; }
+.welt__stickerkarte:not(.is-da) .welt__stickerbild { filter: grayscale(1) brightness(1.15); opacity: 0.4; }
+.welt__stickerkarte:not(.is-da) .welt__kopf { filter: grayscale(1); opacity: 0.45; }

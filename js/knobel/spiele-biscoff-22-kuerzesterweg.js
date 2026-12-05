@@ -23,7 +23,7 @@
     { id: "the-sweetheart", name: "Sweetheart" }
   ];
   var KISTEN = ["images/spiel/dv/kiste.webp", "images/spiel/dv/koffer.webp", "images/spiel/gs/dinge/d-kiste.webp"];
-  var RAUM = "images/spiel/cn/ort-werkstatt.webp", PAKET = "images/spiel/gs/dinge/d-box.webp";
+  var RAUM = "images/spiel/cn/ort-werkstatt.webp", PAKET = "images/knobel/dinge/paket.webp", BAND = "images/knobel/dinge/foerderband.webp";
   var TASTE = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
 
   function plan(api, p) {
@@ -183,6 +183,8 @@
           else if (f.art === "band") {
             ctx.fillStyle = "#7B7F88"; api.rund(X + 4, Y + 4, cs - 8, cs - 8, 8); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#3A1D12"; ctx.stroke();
             ctx.save(); api.rund(X + 6, Y + 6, cs - 12, cs - 12, 7); ctx.clip(); ctx.translate(X + cs / 2, Y + cs / 2); ctx.rotate(f.d * Math.PI / 2);
+            /* the painted belt along the direction of travel, the arrows on top */
+            var bandB = api.bild(BAND); if (api.bereit(bandB)) { ctx.save(); ctx.rotate(Math.PI / 2); ctx.drawImage(bandB, -cs * 0.62, -cs * 0.3, cs * 1.24, cs * 0.6); ctx.restore(); }
             var off = api.ruhig ? 0 : ((now / 25) % (cs * 0.3));
             ctx.strokeStyle = "#FFE14A"; ctx.lineWidth = 5;
             for (var k = -1; k <= 1; k++) { var yy = k * cs * 0.28 - off + cs * 0.15; if (yy < -cs * 0.4 || yy > cs * 0.4) continue; ctx.beginPath(); ctx.moveTo(-cs * 0.18, yy + cs * 0.1); ctx.lineTo(0, yy - cs * 0.05); ctx.lineTo(cs * 0.18, yy + cs * 0.1); ctx.stroke(); }

@@ -260,7 +260,10 @@
         if (hoeren) api.knopf(640, 8, 150, 40, "Nochmal hören", { size: 15 });
         var yFrage = top + g.z.length * (zh + 8) + 6;
         if (phase === "lesen") {
-          KS.hinweis(api, api.hilfe ? "Lies das Gespräch in Ruhe. Dann kommen Sätze dazu." : "Lies das Gespräch.", { y: Math.max(yFrage, 330), weiter: true });
+          var hw = KS.hinweis(api, api.hilfe ? "Lies das Gespräch in Ruhe. Dann kommen Sätze dazu." : "Lies das Gespräch.", { y: Math.max(yFrage, 330), weiter: true });
+          /* Sweetheart reads (or listens) along, below the hint when there is room */
+          var fh = Math.min(170, 596 - hw.y - hw.h - 8);
+          if (fh > 90) api.figur("the-sweetheart", 400, 596, fh, { src: "images/knobel/figuren/" + (hoeren ? "sh-hoert" : "sh-liest") + ".webp" });
           return;
         }
         if (phase === "ende") return;

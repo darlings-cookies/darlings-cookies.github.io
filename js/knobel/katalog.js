@@ -12,7 +12,9 @@
      ARTEN      the kinds of thinking a game practises (names for children)
      raum(id), spiel(id)
      lesen()    the save (or an empty one)
-     sticker()  the stickers: [{ id, name, wer, da, text, wie }]
+     sticker()  the stickers: [{ id, name, bild, wer, da, text, wie }] (bild: the painted sticker)
+     pose(host, name)  a painted host pose (denkt erklaert jubelt ermutigt wartet)
+                or face (neugierig staunt stolz) in images/knobel/figuren/
    }
 
    A game's «art» is only a label for children («Merken», «Rechnen» …),
@@ -31,16 +33,16 @@
       farbe: "#5A3A2E", bild: "images/spiel/cn/ort-buero.webp",
       gruss: "«Ein Detektiv sieht alles. Fast alles. Komm rein, aber leise.»" },
     { id: "vinci", nr: 3, host: "dough-vinci", hostName: "Dough Vinci", titel: "Logik & räumliches Denken",
-      farbe: "#8FA24B", bild: "images/spiel/cn/ort-atelier.webp",
+      farbe: "#8FA24B", bild: "images/knobel/orte/raum-atelier.webp",
       gruss: "«Formen! Muster! Spiegelbilder! Willkommen im Atelier der klugen Kleckse.»" },
     { id: "biscoff", nr: 4, host: "biscoff-break", hostName: "Biscoff Break", titel: "Flexibles Denken & Planung",
       farbe: "#D9903A", bild: "images/spiel/cn/ort-werkstatt.webp",
       gruss: "«Hallo! Hier wird getüftelt. Und manchmal auch umgedacht. Meistens beides.»" },
     { id: "churro", nr: 5, host: "charming-churro", hostName: "Charming Churro", titel: "Tempo & Rhythmus",
-      farbe: "#D94B3B", bild: "images/spiel/sh/ort-theater.webp",
+      farbe: "#D94B3B", bild: "images/knobel/orte/raum-churro.webp",
       gruss: "«Darling! Die Bühne gehört dir. Schauen, hören, im Takt bleiben!»" },
     { id: "sweet", nr: 6, host: "the-sweetheart", hostName: "Sweetheart", titel: "Sprache & soziales Denken",
-      farbe: "#F28A3C", bild: "images/spiel/sh/ort-zimmer.webp",
+      farbe: "#F28A3C", bild: "images/knobel/orte/raum-sweetheart.webp",
       gruss: "«Schön, dass du da bist. Hier geht es um Wörter. Und darum, wie andere denken.»" }
   ];
 
@@ -51,50 +53,63 @@
   };
 
   /* All 36 games. A game is playable once its file has called Knobelfabrik.spiel({ id: … }). */
-  var S = "images/spiel/";
+  var I = "images/knobel/icons/";     // the painted board icons (one per game)
   var SPIELE = [
-    { id: "bestellung", raum: "gold", nr: 1, titel: "Bestellung bitte!", kurz: "Bestellungen merken", art: "merken", icon: S + "gs/dinge/d-tablett.webp" },
-    { id: "inventur", raum: "gold", nr: 2, titel: "Keksinventur", kurz: "Kekse in Kisten mitzählen", art: "rechnen", icon: S + "gs/dinge/d-box.webp" },
-    { id: "rechenkette", raum: "gold", nr: 3, titel: "Rechenkette", kurz: "Im Kopf weiterrechnen", art: "rechnen", icon: S + "gs/gs-notiz.webp" },
-    { id: "rezeptur", raum: "gold", nr: 4, titel: "Die geheime Rezeptur", kurz: "Zutaten in der richtigen Reihenfolge", art: "merken", icon: S + "gs/dinge/glas-mehl.webp" },
-    { id: "wowar", raum: "gold", nr: 5, titel: "Wo war das nochmal?", kurz: "Plätze im Regal merken", art: "merken", icon: S + "gs/dinge/deko-regal.webp" },
-    { id: "rueckgeld", raum: "gold", nr: 6, titel: "Passendes Rückgeld", kurz: "Mit Franken und Rappen zahlen", art: "rechnen", icon: S + "gs/dinge/deko-kasse.webp" },
+    { id: "bestellung", raum: "gold", nr: 1, titel: "Bestellung bitte!", kurz: "Bestellungen merken", art: "merken", icon: I + "roh-1-2.webp" },
+    { id: "inventur", raum: "gold", nr: 2, titel: "Keksinventur", kurz: "Kekse in Kisten mitzählen", art: "rechnen", icon: I + "roh-1-3.webp" },
+    { id: "rechenkette", raum: "gold", nr: 3, titel: "Rechenkette", kurz: "Im Kopf weiterrechnen", art: "rechnen", icon: I + "roh-1-1.webp" },
+    { id: "rezeptur", raum: "gold", nr: 4, titel: "Die geheime Rezeptur", kurz: "Zutaten in der richtigen Reihenfolge", art: "merken", icon: I + "roh-1-5.webp" },
+    { id: "wowar", raum: "gold", nr: 5, titel: "Wo war das nochmal?", kurz: "Plätze im Regal merken", art: "merken", icon: I + "roh-1-4.webp" },
+    { id: "rueckgeld", raum: "gold", nr: 6, titel: "Passendes Rückgeld", kurz: "Mit Franken und Rappen zahlen", art: "rechnen", icon: I + "roh-1-6.webp" },
 
-    { id: "spurensuche", raum: "noir", nr: 7, titel: "Spurensuche", kurz: "Die richtigen Spuren finden", art: "hinschauen", icon: S + "dv/cn-lupe.webp" },
-    { id: "nichtsoschnell", raum: "noir", nr: 8, titel: "Nicht so schnell!", kurz: "Nur beim richtigen Signal drücken", art: "bremsen", icon: S + "dv/cn-alarm.webp" },
-    { id: "fingerabdruck", raum: "noir", nr: 9, titel: "Der falsche Fingerabdruck", kurz: "Kleine Unterschiede entdecken", art: "hinschauen", icon: S + "dv/hand.webp" },
-    { id: "frischetat", raum: "noir", nr: 10, titel: "Auf frischer Tat", kurz: "Mehrere Kameras im Blick", art: "hinschauen", icon: S + "dv/cn-funk.webp" },
-    { id: "aktenwechsel", raum: "noir", nr: 11, titel: "Aktenwechsel", kurz: "Sortieren, wenn die Regel wechselt", art: "umdenken", icon: S + "dv/cn-notiz.webp" },
-    { id: "augenblick", raum: "noir", nr: 12, titel: "Der kurze Augenblick", kurz: "Kurz schauen, dann erinnern", art: "merken", icon: S + "dv/auge.webp" },
+    { id: "spurensuche", raum: "noir", nr: 7, titel: "Spurensuche", kurz: "Die richtigen Spuren finden", art: "hinschauen", icon: I + "roh-2-1.webp" },
+    { id: "nichtsoschnell", raum: "noir", nr: 8, titel: "Nicht so schnell!", kurz: "Nur beim richtigen Signal drücken", art: "bremsen", icon: I + "roh-2-3.webp" },
+    { id: "fingerabdruck", raum: "noir", nr: 9, titel: "Der falsche Fingerabdruck", kurz: "Kleine Unterschiede entdecken", art: "hinschauen", icon: I + "roh-2-2.webp" },
+    { id: "frischetat", raum: "noir", nr: 10, titel: "Auf frischer Tat", kurz: "Mehrere Kameras im Blick", art: "hinschauen", icon: I + "roh-2-4.webp" },
+    { id: "aktenwechsel", raum: "noir", nr: 11, titel: "Aktenwechsel", kurz: "Sortieren, wenn die Regel wechselt", art: "umdenken", icon: I + "roh-2-5.webp" },
+    { id: "augenblick", raum: "noir", nr: 12, titel: "Der kurze Augenblick", kurz: "Kurz schauen, dann erinnern", art: "merken", icon: I + "roh-2-6.webp" },
 
-    { id: "kopfkunst", raum: "vinci", nr: 13, titel: "Kunst auf dem Kopf", kurz: "Gedrehte Bilder erkennen", art: "raum", icon: S + "dv/rahmen-zier.webp" },
-    { id: "fehlendesstueck", raum: "vinci", nr: 14, titel: "Das fehlende Stück", kurz: "Muster zu Ende denken", art: "logik", icon: S + "dv/leinwand-sechseck.webp" },
-    { id: "spiegelkunst", raum: "vinci", nr: 15, titel: "Spiegelkunst", kurz: "Die andere Hälfte ergänzen", art: "raum", icon: S + "dv/schablone-schmetterling.webp" },
-    { id: "farbklecks", raum: "vinci", nr: 16, titel: "Der falsche Farbklecks", kurz: "Was passt nicht dazu?", art: "logik", icon: S + "dv/dv-spritzer.webp" },
-    { id: "farbenchaos", raum: "vinci", nr: 17, titel: "Farbenchaos", kurz: "Auf die Farbe achten, nicht auf die Form", art: "bremsen", icon: S + "dv/palette.webp" },
-    { id: "meisterwerk", raum: "vinci", nr: 18, titel: "Meisterwerk in Teilen", kurz: "Formen zusammensetzen", art: "raum", icon: S + "dv/staffelei.webp" },
+    { id: "kopfkunst", raum: "vinci", nr: 13, titel: "Kunst auf dem Kopf", kurz: "Gedrehte Bilder erkennen", art: "raum", icon: I + "roh-3-2.webp" },
+    { id: "fehlendesstueck", raum: "vinci", nr: 14, titel: "Das fehlende Stück", kurz: "Muster zu Ende denken", art: "logik", icon: I + "roh-3-3.webp" },
+    { id: "spiegelkunst", raum: "vinci", nr: 15, titel: "Spiegelkunst", kurz: "Die andere Hälfte ergänzen", art: "raum", icon: I + "roh-3-1.webp" },
+    { id: "farbklecks", raum: "vinci", nr: 16, titel: "Der falsche Farbklecks", kurz: "Was passt nicht dazu?", art: "logik", icon: I + "roh-3-4.webp" },
+    { id: "farbenchaos", raum: "vinci", nr: 17, titel: "Farbenchaos", kurz: "Auf die Farbe achten, nicht auf die Form", art: "bremsen", icon: I + "roh-3-6.webp" },
+    { id: "meisterwerk", raum: "vinci", nr: 18, titel: "Meisterwerk in Teilen", kurz: "Formen zusammensetzen", art: "raum", icon: I + "roh-3-5.webp" },
 
-    { id: "allesverdreht", raum: "biscoff", nr: 19, titel: "Alles verdreht", kurz: "Die Maschine sortiert plötzlich anders", art: "umdenken", icon: S + "bb/maschine.webp" },
-    { id: "kugelbahn", raum: "biscoff", nr: 20, titel: "Die Kugelbahn", kurz: "Eine Bahn bauen, die ans Ziel führt", art: "planen", icon: S + "sh/ab/murmelbahn-tisch.webp" },
-    { id: "tassenchaos", raum: "biscoff", nr: 21, titel: "Tassenchaos", kurz: "Unter welcher Tasse ist es?", art: "merken", icon: S + "gs/dinge/d-togo.webp" },
-    { id: "kuerzesterweg", raum: "biscoff", nr: 22, titel: "Der kürzeste Weg", kurz: "Einen guten Weg planen", art: "planen", icon: S + "dv/kiste.webp" },
-    { id: "maschinencode", raum: "biscoff", nr: 23, titel: "Maschinen-Code", kurz: "Den Code mit Hinweisen knacken", art: "logik", icon: S + "bb/biscoff-kurbelt.webp" },
-    { id: "rueckwaerts", raum: "biscoff", nr: 24, titel: "Rückwärtsgang", kurz: "Reihen rückwärts wiedergeben", art: "merken", icon: S + "bb/biscoff-schraubt.webp" },
+    { id: "allesverdreht", raum: "biscoff", nr: 19, titel: "Alles verdreht", kurz: "Die Maschine sortiert plötzlich anders", art: "umdenken", icon: I + "roh-4-1.webp" },
+    { id: "kugelbahn", raum: "biscoff", nr: 20, titel: "Die Kugelbahn", kurz: "Eine Bahn bauen, die ans Ziel führt", art: "planen", icon: I + "roh-4-3.webp" },
+    { id: "tassenchaos", raum: "biscoff", nr: 21, titel: "Tassenchaos", kurz: "Unter welcher Tasse ist es?", art: "merken", icon: I + "roh-4-6.webp" },
+    { id: "kuerzesterweg", raum: "biscoff", nr: 22, titel: "Der kürzeste Weg", kurz: "Einen guten Weg planen", art: "planen", icon: I + "roh-4-5.webp" },
+    { id: "maschinencode", raum: "biscoff", nr: 23, titel: "Maschinen-Code", kurz: "Den Code mit Hinweisen knacken", art: "logik", icon: I + "roh-4-4.webp" },
+    { id: "rueckwaerts", raum: "biscoff", nr: 24, titel: "Rückwärtsgang", kurz: "Reihen rückwärts wiedergeben", art: "merken", icon: I + "roh-4-2.webp" },
 
-    { id: "tanzschritte", raum: "churro", nr: 25, titel: "Tanzschritte", kurz: "Churros Tanz nachmachen", art: "merken", icon: S + "cc/churro-wirbel.webp" },
-    { id: "takt", raum: "churro", nr: 26, titel: "Im richtigen Takt", kurz: "Einen Rhythmus nachklopfen", art: "rhythmus", icon: S + "cc/churro-singt-hoch.webp" },
-    { id: "spotlight", raum: "churro", nr: 27, titel: "Spotlight", kurz: "Schnell das Richtige erkennen", art: "tempo", icon: S + "dv/scheinwerfer.webp" },
-    { id: "buehnenwechsel", raum: "churro", nr: 28, titel: "Bühnenwechsel", kurz: "Neue Signale, neue Regeln", art: "umdenken", icon: S + "cc/churro-sprung.webp" },
-    { id: "vorhangauf", raum: "churro", nr: 29, titel: "Vorhang auf", kurz: "Nur auf die richtigen Zeichen reagieren", art: "bremsen", icon: S + "cc/churro-knicks.webp" },
-    { id: "doppelauftritt", raum: "churro", nr: 30, titel: "Doppelauftritt", kurz: "Zwei Dinge gleichzeitig", art: "rhythmus", icon: S + "cc/biscoff-tanzt.webp" },
+    { id: "tanzschritte", raum: "churro", nr: 25, titel: "Tanzschritte", kurz: "Churros Tanz nachmachen", art: "merken", icon: I + "roh-5-4.webp" },
+    { id: "takt", raum: "churro", nr: 26, titel: "Im richtigen Takt", kurz: "Einen Rhythmus nachklopfen", art: "rhythmus", icon: I + "roh-5-5.webp" },
+    { id: "spotlight", raum: "churro", nr: 27, titel: "Spotlight", kurz: "Schnell das Richtige erkennen", art: "tempo", icon: I + "roh-5-2.webp" },
+    { id: "buehnenwechsel", raum: "churro", nr: 28, titel: "Bühnenwechsel", kurz: "Neue Signale, neue Regeln", art: "umdenken", icon: I + "roh-5-6.webp" },
+    { id: "vorhangauf", raum: "churro", nr: 29, titel: "Vorhang auf", kurz: "Nur auf die richtigen Zeichen reagieren", art: "bremsen", icon: I + "roh-5-3.webp" },
+    { id: "doppelauftritt", raum: "churro", nr: 30, titel: "Doppelauftritt", kurz: "Zwei Dinge gleichzeitig", art: "rhythmus", icon: I + "roh-5-1.webp" },
 
-    { id: "wortschatz", raum: "sweet", nr: 31, titel: "Wortschatzkiste", kurz: "Wörter aus Buchstaben bauen", art: "woerter", icon: S + "sh/ab/sh-schreibt.webp" },
-    { id: "zwischenzeilen", raum: "sweet", nr: 32, titel: "Zwischen den Zeilen", kurz: "Was kann man daraus schliessen?", art: "woerter", icon: S + "sh/spricht.webp" },
-    { id: "woerterverbinden", raum: "sweet", nr: 33, titel: "Wörter verbinden", kurz: "Was haben die Wörter gemeinsam?", art: "woerter", icon: S + "sh/denkt.webp" },
-    { id: "geschichte", raum: "sweet", nr: 34, titel: "Die verlorene Geschichte", kurz: "Eine Geschichte ordnen", art: "logik", icon: S + "sh/ab/sh-schreibt-feder.webp" },
-    { id: "andereaugen", raum: "sweet", nr: 35, titel: "Mit anderen Augen", kurz: "Wer weiss was?", art: "andere", icon: S + "sh/hoert-zu.webp" },
-    { id: "wasnoch", raum: "sweet", nr: 36, titel: "Was könnte noch sein?", kurz: "Mehrere Erklärungen finden", art: "andere", icon: S + "sh/verwirrt.webp" }
+    { id: "wortschatz", raum: "sweet", nr: 31, titel: "Wortschatzkiste", kurz: "Wörter aus Buchstaben bauen", art: "woerter", icon: I + "roh-6-2.webp" },
+    { id: "zwischenzeilen", raum: "sweet", nr: 32, titel: "Zwischen den Zeilen", kurz: "Was kann man daraus schliessen?", art: "woerter", icon: I + "roh-6-4.webp" },
+    { id: "woerterverbinden", raum: "sweet", nr: 33, titel: "Wörter verbinden", kurz: "Was haben die Wörter gemeinsam?", art: "woerter", icon: I + "roh-6-3.webp" },
+    { id: "geschichte", raum: "sweet", nr: 34, titel: "Die verlorene Geschichte", kurz: "Eine Geschichte ordnen", art: "logik", icon: I + "roh-6-1.webp" },
+    { id: "andereaugen", raum: "sweet", nr: 35, titel: "Mit anderen Augen", kurz: "Wer weiss was?", art: "andere", icon: I + "roh-6-5.webp" },
+    { id: "wasnoch", raum: "sweet", nr: 36, titel: "Was könnte noch sein?", kurz: "Mehrere Erklärungen finden", art: "andere", icon: I + "roh-6-6.webp" }
   ];
+  /* the painted host poses and faces in images/knobel/figuren/ */
+  var KURZ = { "golden-standard": "gs", "choc-noir": "cn", "dough-vinci": "dv", "biscoff-break": "bb", "charming-churro": "cc", "the-sweetheart": "sh" };
+  var POSEN = ["denkt", "erklaert", "jubelt", "ermutigt", "wartet"];
+  var GESICHTER = ["neugierig", "staunt", "stolz"];
+  function pose(host, name) {
+    var k = KURZ[host]; if (!k) return "images/" + host + ".webp";
+    if (GESICHTER.indexOf(name) !== -1) {
+      if (k === "bb" && name !== "staunt") name = "staunt";   // the other two Biscoff faces show eyelash flicks: not used
+      return "images/knobel/figuren/" + k + "-gesicht-" + name + ".webp";
+    }
+    if (k === "bb" && name === "denkt") name = "wartet";       // Biscoff «denkt» has eyelash flicks on the closed eyes: not used
+    return "images/knobel/figuren/" + k + "-" + (POSEN.indexOf(name) !== -1 ? name : "wartet") + ".webp";
+  }
   var NACH_ID = {}, RAUM_ID = {};
   SPIELE.forEach(function (s) { NACH_ID[s.id] = s; });
   RAEUME.forEach(function (r) { RAUM_ID[r.id] = r; });
@@ -138,40 +153,40 @@
     var tage = Object.keys(save.tage || {}).length;
     var dranbleiber = Object.keys(save.nochmalSchwer || {}).length > 0;
     var liste = [
-      { id: "erste", name: "Erste Runde", wer: "", da: alleRunden >= 1,
+      { id: "erste", name: "Erstes Abenteuer!", bild: "images/knobel/sticker/erstes-abenteuer.webp", wer: "", da: alleRunden >= 1,
         text: "Du hast deine erste Runde in der Knobelfabrik gespielt.", wie: "Spiel eine Runde in der Knobelfabrik." },
-      { id: "raumreise", name: "Einmal überall", wer: "", da: raeumeBesucht >= 6,
+      { id: "raumreise", name: "Super geschafft!", bild: "images/knobel/sticker/super-geschafft.webp", wer: "", da: raeumeBesucht >= 6,
         text: "Du hast alle sechs Trainingsräume besucht.", wie: "Besuch alle sechs Räume in der Knobelfabrik." },
-      { id: "gedaechtnis", name: "Gedächtnisdetektiv", wer: "golden-standard", da: verschiedene(save, function (s) { return s.art === "merken"; }) >= 3,
+      { id: "gedaechtnis", name: "Sternensammler*in", bild: "images/knobel/sticker/sternensammler.webp", wer: "golden-standard", da: verschiedene(save, function (s) { return s.art === "merken"; }) >= 3,
         text: "Du hast drei verschiedene Merk-Spiele ausprobiert.", wie: "Probier drei verschiedene Spiele zum Merken aus." },
-      { id: "zahlen", name: "Zahlenfreund", wer: "golden-standard", da: runden(save, function (s) { return s.art === "rechnen"; }) >= 3,
+      { id: "zahlen", name: "Ziele erreicht!", bild: "images/knobel/sticker/ziele-erreicht.webp", wer: "golden-standard", da: runden(save, function (s) { return s.art === "rechnen"; }) >= 3,
         text: "Drei Runden mit Zahlen. Gold Standard ist begeistert.", wie: "Spiel drei Runden mit Zahlen in Gold Standards Raum." },
-      { id: "spuernase", name: "Spürnase", wer: "choc-noir", da: runden(save, imRaum("noir")) >= 3,
+      { id: "spuernase", name: "Detektiv-Talent!", bild: "images/knobel/sticker/detektiv-talent.webp", wer: "choc-noir", da: runden(save, imRaum("noir")) >= 3,
         text: "Drei Runden bei Choc Noir. Dir entgeht so schnell nichts.", wie: "Spiel drei Runden in Choc Noirs Raum." },
-      { id: "ecke", name: "Um-die-Ecke-Denker", wer: "dough-vinci", da: verschiedene(save, function (s) { return s.art === "logik" || s.art === "raum"; }) >= 3,
+      { id: "ecke", name: "Kreativ-Champion!", bild: "images/knobel/sticker/kreativ-champion.webp", wer: "dough-vinci", da: verschiedene(save, function (s) { return s.art === "logik" || s.art === "raum"; }) >= 3,
         text: "Drei verschiedene Knobel-Spiele mit Mustern und Formen.", wie: "Probier drei verschiedene Logik- oder Formen-Spiele aus." },
-      { id: "tueftler", name: "Tüftlerherz", wer: "biscoff-break", da: verschiedene(save, imRaum("biscoff")) >= 2,
+      { id: "tueftler", name: "Clever gelöst!", bild: "images/knobel/sticker/clever-geloest.webp", wer: "biscoff-break", da: verschiedene(save, imRaum("biscoff")) >= 2,
         text: "Ausprobieren, umbauen, nochmal versuchen. So tüftelt man!", wie: "Spiel zwei verschiedene Spiele in Biscoffs Werkstatt." },
-      { id: "rhythmus", name: "Rhythmusgefühl", wer: "charming-churro", da: runden(save, imRaum("churro")) >= 3,
+      { id: "rhythmus", name: "Musik-Meister*in!", bild: "images/knobel/sticker/musik-meister.webp", wer: "charming-churro", da: runden(save, imRaum("churro")) >= 3,
         text: "Drei Runden auf Churros Bühne. Bravo, Darling!", wie: "Spiel drei Runden auf Churros Bühne." },
-      { id: "woerter", name: "Wortentdecker", wer: "the-sweetheart", da: runden(save, function (s) { return s.art === "woerter"; }) >= 2,
+      { id: "woerter", name: "Wortentdecker*in", bild: "images/knobel/sticker/kopf-sweetheart.webp", wer: "the-sweetheart", da: runden(save, function (s) { return s.art === "woerter"; }) >= 2,
         text: "Du hast mit Wörtern geknobelt.", wie: "Spiel zwei Runden mit Wörtern bei Sweetheart." },
-      { id: "perspektive", name: "Perspektivenwechsel", wer: "the-sweetheart", da: verschiedene(save, function (s) { return s.art === "andere"; }) >= 1,
+      { id: "perspektive", name: "Herzens-Darling!", bild: "images/knobel/sticker/herzens-darling.webp", wer: "the-sweetheart", da: verschiedene(save, function (s) { return s.art === "andere"; }) >= 1,
         text: "Du hast eine Situation mit anderen Augen angeschaut.", wie: "Spiel «Mit anderen Augen» oder «Was könnte noch sein?»." },
-      { id: "dranbleiber", name: "Dranbleiber", wer: "", da: dranbleiber,
+      { id: "dranbleiber", name: "Ausdauer-Talent!", bild: "images/knobel/sticker/ausdauer-talent.webp", wer: "", da: dranbleiber,
         text: "Eine Runde war knifflig, und du bist trotzdem zurückgekommen.", wie: "Spiel ein Spiel nochmal, das beim letzten Mal schwierig war." },
-      { id: "selbst", name: "Ich wähle selbst", wer: "", da: (save.selbst || 0) >= 1,
+      { id: "selbst", name: "Ich wähle selbst", bild: "images/knobel/sticker/kopf-churro.webp", wer: "", da: (save.selbst || 0) >= 1,
         text: "Du hast selbst bestimmt, ob es leichter oder schwerer sein soll.", wie: "Stell bei einem Spiel selbst «leichter» oder «schwerer» ein." },
-      { id: "ueben", name: "Übung macht Spass", wer: "", da: (save.geuebt || 0) >= 3,
+      { id: "ueben", name: "Fortschritts-Profi!", bild: "images/knobel/sticker/fortschritts-profi.webp", wer: "", da: (save.geuebt || 0) >= 3,
         text: "Du hast in Ruhe geübt, ohne dass es zählt.", wie: "Spiel dreimal eine Übungsrunde." },
-      { id: "sechs", name: "Sechs Räume, sechs Ideen", wer: "", da: raeumeGespielt >= 6,
+      { id: "sechs", name: "Teamwork-Star!", bild: "images/knobel/sticker/teamwork-star.webp", wer: "", da: raeumeGespielt >= 6,
         text: "In jedem Raum hast du mindestens eine Runde gespielt.", wie: "Spiel in jedem der sechs Räume eine Runde." },
-      { id: "wieder", name: "Schön, dass du wieder da bist", wer: "", da: tage >= 3,
+      { id: "wieder", name: "Feier-Champion!", bild: "images/knobel/sticker/feier-champion.webp", wer: "", da: tage >= 3,
         text: "Du warst an drei verschiedenen Tagen in der Knobelfabrik. Ganz ohne Pflicht.", wie: "Komm an drei verschiedenen Tagen vorbei, wann immer du Lust hast." },
-      { id: "neugier", name: "Neugierig", wer: "", da: entdeckt >= 10,
+      { id: "neugier", name: "Wissens-Entdecker*in!", bild: "images/knobel/sticker/wissens-entdecker.webp", wer: "", da: entdeckt >= 10,
         text: "Zehn verschiedene Spiele entdeckt.", wie: "Entdeck zehn verschiedene Spiele." },
-      { id: "alles", name: "Alleskönner? Noch lange nicht!", wer: "", da: entdeckt >= SPIELE.length,
-        text: "Alle 36 Spiele entdeckt. Und es gibt immer noch etwas zu lernen.", wie: "Entdeck alle 36 Spiele in der Knobelfabrik." }
+      { id: "alles", name: "Abenteuerpass komplett!", bild: "images/knobel/sticker/pass-komplett.webp", wer: "", da: entdeckt >= SPIELE.length,
+        text: "Alle 36 Spiele der Knobelfabrik entdeckt. Und es gibt immer noch etwas zu lernen.", wie: "Entdeck alle 36 Spiele in der Knobelfabrik." }
     ];
     return liste;
   }
@@ -180,6 +195,6 @@
     KEY: KEY, RAEUME: RAEUME, SPIELE: SPIELE, ARTEN: ARTEN,
     raum: function (id) { return RAUM_ID[id] || null; },
     spiel: function (id) { return NACH_ID[id] || null; },
-    lesen: lesen, leer: leer, sticker: sticker
+    lesen: lesen, leer: leer, sticker: sticker, pose: pose, KURZ: KURZ
   };
 })();

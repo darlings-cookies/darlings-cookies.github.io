@@ -12,11 +12,11 @@
 (function () {
   "use strict";
   var BC = window.Knobelfabrik;
-  var ATELIER = "images/spiel/cn/ort-atelier.webp", CHOC = "#3A1D12";
+  var ATELIER = "images/knobel/orte/raum-atelier.webp", CHOC = "#3A1D12";
   var FARBEN = [
-    { name: "Rot", farbe: "#E0533D", zeichen: "voll" },
-    { name: "Blau", farbe: "#3D7FD6", zeichen: "punkte" },
-    { name: "Gelb", farbe: "#F2B632", zeichen: "streifen" }
+    { name: "Rot", farbe: "#E0533D", zeichen: "voll", strich: "images/knobel/dinge/strich-rot.webp" },
+    { name: "Blau", farbe: "#3D7FD6", zeichen: "punkte", strich: "images/knobel/dinge/strich-blau.webp" },
+    { name: "Gelb", farbe: "#F2B632", zeichen: "streifen", strich: "images/knobel/dinge/strich-gelb.webp" }
   ];
 
   BC.spiel({
@@ -137,7 +137,10 @@
         var ctx = api.ctx, F = FARBEN[f - 1];
         ctx.save(); ctx.globalAlpha = alpha === undefined ? 1 : alpha;
         api.rund(x + 3, y + 3, s - 6, s - 6, s * 0.18); ctx.fillStyle = F.farbe; ctx.fill();
-        ctx.clip(); ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.clip();
+        /* a painted brush stroke as texture (the sign below stays the clear cue) */
+        var st = api.bild(F.strich); if (api.bereit(st)) { ctx.save(); ctx.globalAlpha *= 0.75; ctx.drawImage(st, x - s * 0.15, y - s * 0.05, s * 1.3, s * 1.1); ctx.restore(); }
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
         if (F.zeichen === "punkte") { ctx.beginPath(); ctx.arc(x + s * 0.35, y + s * 0.35, s * 0.09, 0, 7); ctx.arc(x + s * 0.65, y + s * 0.65, s * 0.09, 0, 7); ctx.fill(); }
         if (F.zeichen === "streifen") { for (var k = -s; k < s; k += s * 0.3) { ctx.save(); ctx.translate(x + s / 2, y + s / 2); ctx.rotate(-0.8); ctx.fillRect(k, -s, s * 0.1, s * 2); ctx.restore(); } }
         ctx.restore();

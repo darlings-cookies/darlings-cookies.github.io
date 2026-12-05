@@ -118,6 +118,9 @@
         var h = w * 0.9, y = by - lift;
         if (fokus) { ctx.save(); ctx.fillStyle = "#FFE14A"; ctx.beginPath(); ctx.ellipse(cx, by + 6, w * 0.62, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
         ctx.fillStyle = "rgba(40,20,10,0.22)"; ctx.beginPath(); ctx.ellipse(cx, by + 4, w * 0.5 + lift * 0.1, 10, 0, 0, Math.PI * 2); ctx.fill();
+        /* the painted cup: all cups look the same on purpose (you follow them with your eyes, not by colour) */
+        var bildT = api.bild("images/knobel/dinge/tasse-blau.webp");
+        if (api.bereit(bildT)) { var bw = w * 1.04, bh = bw * bildT.naturalHeight / bildT.naturalWidth; ctx.drawImage(bildT, cx - bw / 2, y - bh + 4, bw, bh); return; }
         ctx.save(); ctx.lineWidth = 5; ctx.strokeStyle = "#3A1D12";
         /* the handle */
         ctx.beginPath(); ctx.arc(cx + w * 0.46, y - h * 0.5, h * 0.2, -Math.PI / 2, Math.PI / 2); ctx.stroke();

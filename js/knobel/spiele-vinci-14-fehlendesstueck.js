@@ -14,7 +14,7 @@
 (function () {
   "use strict";
   var BC = window.Knobelfabrik;
-  var ATELIER = "images/spiel/cn/ort-atelier.webp", CHOC = "#3A1D12";
+  var ATELIER = "images/knobel/orte/raum-atelier.webp", CHOC = "#3A1D12";
   var FORMEN = ["kreis", "quadrat", "dreieck", "stern", "herz", "raute"];
   var DREHBAR = ["dreieck", "herz", "tropfen"];
   var MUSTER = [

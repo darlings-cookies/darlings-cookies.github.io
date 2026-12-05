@@ -252,7 +252,7 @@
           api.text("bezahlt mit", bx, 40, { size: 17, farbe: "#6B4A3A" });
           geld(bezahlt, bx, 98, bezahlt >= 1000 ? 1.15 : Math.min(1.3, 34 / (MM[bezahlt] * 1.25)));
         } else {
-          api.figur("golden-standard", 690, 160, 140);
+          api.figur("golden-standard", 690, 160, 140, { pose: "auto" });
         }
         /* the task, in words */
         api.karte(60, 176, 680, 46, { fill: "#FFF0C2", radius: 14, schatten: false });
@@ -279,6 +279,9 @@
           if (anzahl) api.text(leer ? "leer" : uebrig(sorten[i]) + "×", f.x + f.w - 18, f.y + 16, { size: 15, farbe: leer ? "#8A6A55" : "#3A1D12" });
         }
         KN.forEach(function (s, k) { var b = knopfFeld(k); api.knopf(b.x, b.y, b.w, b.h, s, { fokus: phase === "wahl" && N.i === sorten.length + k, fill: k === 1 ? "#F2B632" : undefined, size: 20 }); });
+        /* painted till and money beside the buttons (decoration; the real values are on the coins above) */
+        var ky = knopfFeld(0).y - 18;
+        if (ky < 520) { api.bildMalen("images/knobel/dinge/kassenschublade.webp", 14, ky, 150, 600 - ky - 6); api.bildMalen("images/knobel/dinge/geld.webp", 650, ky, 136, 600 - ky - 6); }
       });
     },
 

@@ -232,7 +232,7 @@
           return;
         }
         if (phase === "ablenkung") {
-          api.figur("golden-standard", 690, 590, 220);
+          api.figur("golden-standard", 690, 590, 220, { pose: "auto" });
           api.text("Kurz dazwischen:", 400, 130, { size: 28, font: "display" });
           api.text("Welche Tasse ist anders?", 400, 175, { size: 24 });
           for (var t = 0; t < 4; t++) {
@@ -243,7 +243,7 @@
           return;
         }
         if (phase === "luecke") {
-          api.figur("golden-standard", 400, 520, 300);
+          api.figur("golden-standard", 400, 520, 300, { pose: "auto" });
           api.text(wer > 0 ? "Und jetzt der nächste Gast …" : "Zugedeckt! Was wurde bestellt?", 400, 120, { size: 28, font: "display" });
           return;
         }
@@ -251,7 +251,9 @@
           var g = gaeste[wer];
           api.karte(40, 18, 720, 92, { fill: "#FFFDF5", radius: 18 });
           kopf(api, g.id, 98, 64, 70);
-          api.text(p.kunden > 1 ? "Was hat " + g.name + " bestellt?" : "Was hat " + g.name + " bestellt?", 150, 52, { size: passend(api, "Was hat " + g.name + " bestellt?", 590, 26), align: "left" });
+          api.bildMalen("images/knobel/dinge/tablett.webp", 640, 26, 108, 76);   // the serving tray
+          if (gewaehlt.length) api.text(String(gewaehlt.length), 694, 64, { size: 30, font: "display" });
+          api.text(p.kunden > 1 ? "Was hat " + g.name + " bestellt?" : "Was hat " + g.name + " bestellt?", 150, 52, { size: passend(api, "Was hat " + g.name + " bestellt?", 480, 26), align: "left" });
           api.text(gewaehlt.length ? "Auf dem Tablett: " + gewaehlt.length + (gewaehlt.length === 1 ? " Sache" : " Sachen") : "Das Tablett ist noch leer.", 150, 86, { size: 18, align: "left", farbe: "#6B4A3A", fett: false });
           for (var i = 0; i < karte.length; i++) { var f = feld(i); dingKarte(karte[i], f.x, f.y, f.w, f.h, { fokus: N.i === i, n: zahlVon(karte[i]) }); }
           KN.forEach(function (s, j) { var k = knopfFeld(j); api.knopf(k.x, k.y, k.w, k.h, s, { fokus: N.i === karte.length + j, fill: j === 1 ? "#F2B632" : undefined }); });
