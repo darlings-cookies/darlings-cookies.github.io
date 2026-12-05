@@ -32,6 +32,7 @@
 
   BC.spiel({
     id: "nichtsoschnell",
+    bilder: [ZIEL].concat(FREUNDE, AEHNLICH, [MUSEUM, LAMPE]),
     fokus: "Abwarten und nur beim richtigen Signal reagieren",
     intro: ["«Nachts im Museum. Irgendwo schleicht ein gewisser Künstler herum.»",
             "«Wenn Dough Vinci schleicht: Leertaste! Bei allen anderen: nichts tun. Nicht so schnell, Partner.»"],
@@ -151,7 +152,7 @@
           api.knopf(520, 500, 230, 64, "Gehen lassen (↓)", { size: 18 });
         }
       });
-      api.warte(700, naechste);
+      api.mitBildern([ZIEL].concat(FREUNDE, p.aehnlich ? AEHNLICH : []), function () { api.warte(700, naechste); });
     },
 
     auswertung: function (stats) {

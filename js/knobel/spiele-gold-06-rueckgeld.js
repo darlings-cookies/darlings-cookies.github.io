@@ -26,7 +26,7 @@
     { name: "Suppe", src: D + "suppe.webp", mittel: true }, { name: "Smoothie", src: D + "smoothie.webp", mittel: true },
     { name: "Frühstück", src: D + "d-fruehstueck.webp", mittel: true },
     { name: "Etagere", src: D + "st-etagere.webp", gross: true }, { name: "Keksbox", src: D + "d-box.webp", gross: true },
-    { name: "Kekskiste", src: D + "d-kiste.webp", gross: true }, { name: "Lebkuchenherz", src: D + "deko-lebkuchen.webp", gross: true }
+    { name: "Tomatenkiste", src: D + "d-kiste.webp", gross: true }, { name: "Lebkuchen", src: D + "deko-lebkuchen.webp" }
   ];
   function passend(api, s, maxW, size) {
     var c = api.ctx, f = api.gross ? 1.12 : 1, sz = size;

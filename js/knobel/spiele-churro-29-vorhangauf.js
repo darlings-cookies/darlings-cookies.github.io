@@ -24,6 +24,8 @@
     { id: "offen", src: CC + "offen.webp", k: 0.93, ton: 494 }, { id: "seite", src: CC + "seite.webp", k: 1, ton: 440 }
   ];
   var STEHT = { id: "steht", src: "images/spiel/churro-stehen.webp", k: 1 };
+  var ALLE_POSEN = [KNICKS, STEHT].concat(AEHNLICH, ANDERE);
+  var BILDER = ALLE_POSEN.concat([RAUM]);   // loaded when the game is opened
 
   /* light text on a dark plate, readable on any painted background */
   function platte(api, t, x, y, size) {
@@ -131,11 +133,12 @@
       if (opts.regel) platte(api, opts.regel, 380, 30, 17);
       platte(api, Math.max(0, Math.min(liste.length, k + 1)) + " / " + liste.length, 748, 30, 16);
     });
-    api.warte(opts.start || 800, naechste);
+    api.mitBildern(ALLE_POSEN, function () { api.warte(opts.start || 800, naechste); });
   }
 
   BC.spiel({
     id: "vorhangauf",
+    bilder: BILDER,
     fokus: "Dranbleiben und nur auf das richtige Zeichen reagieren",
     intro: ["«Vorhang auf für meinen grossen Auftritt, Darling! Du bist mein Publikum.»",
             "«Aber geklatscht wird erst, wenn ich mich verbeuge. Nicht vorher! Eine Diva hat ihre Regeln.»"],

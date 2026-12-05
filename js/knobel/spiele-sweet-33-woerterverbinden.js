@@ -61,7 +61,7 @@
     berufe: { name: "Berufe", w: ["Bäckerin", "Pilot", "Malerin", "Koch", "Gärtner", "Ärztin", "Förster"], nah: "koerper" },
     jahreszeit: { name: "Jahreszeiten", w: ["Frühling", "Sommer", "Herbst", "Winter"], nah: "wochentag" },
     wochentag: { name: "Wochentage", w: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"], nah: "jahreszeit" },
-    getraenke: { name: "Getränke", w: ["Tee", "Saft", "Milch", "Wasser", "Kakao", "Sirup"], nah: "obst" },
+    getraenke: { name: "Getränke", w: ["Tee", "Saft", "Milch", "Kakao", "Sirup", "Limonade"], nah: "obst" },   // no «Wasser»: it would also fit «Tiere im Wasser»
     zahlen: { name: "Zahlwörter", w: ["eins", "zwei", "drei", "vier", "fünf", "sechs"], nah: "farben" }
   };
   /* analogies: relation → pairs, explanation; «schwer» = more abstract */
@@ -171,6 +171,10 @@
   function gegenVon(w) { for (var i = 0; i < GEGEN.length; i++) { if (GEGEN[i][0] === w) return GEGEN[i][1]; if (GEGEN[i][1] === w) return GEGEN[i][0]; } return null; }
   function gleichVon(w) { for (var i = 0; i < GLEICH.length; i++) if (GLEICH[i][0].indexOf(w) !== -1) return GLEICH[i][0].filter(function (x) { return x !== w; }); return []; }
   function zitat(w) { return "«" + w + "»"; }
+  /* words that would ALSO be a right answer, so they must never be offered as a wrong one */
+  var AUCH_GEGEN = { schwer: ["einfach", "simpel"], leicht: ["schwierig", "knifflig"] };
+  var AUCH_GLEICH = { lustig: ["fröhlich"], witzig: ["fröhlich"], einfach: ["leicht"], simpel: ["leicht"], schwierig: ["schwer", "hart"], knifflig: ["schwer", "hart"] };
+  function auch(map, woerter) { var l = []; woerter.forEach(function (w) { if (map[w]) l = l.concat(map[w]); }); return l; }
 
   function aufgabe(api, p) {
     var typen = p.typen.split(" "), art = api.wahl(typen), m = p.optionen - 1;
@@ -179,7 +183,8 @@
       var R = ANA[rel], paare = api.mischen(R.p), a = paare[0], b = paare[1];
       var falsch = paare.slice(2).map(function (x) { return x[1]; }).filter(function (x) { return x !== b[1]; });
       if (!p.nah) falsch = api.mischen(falsch.concat(gleicheArt(api, "adj", [b[1]], 3)));
-      falsch = falsch.filter(function (x, i) { return falsch.indexOf(x) === i && x !== b[1]; });
+      var auchRichtig = rel === "gegenteil" ? auch(AUCH_GEGEN, [b[0]]).concat(gleichVon(b[1])) : [];
+      falsch = falsch.filter(function (x, i) { return falsch.indexOf(x) === i && x !== b[1] && auchRichtig.indexOf(x) === -1; });
       return { art: "ana", ana: [a[0], a[1], b[0]], richtig: b[1], falsch: falsch,
                frage: "Welches Wort passt? So wie oben, so auch unten.",
                vorlesen: zitat(a[0]) + " passt zu " + zitat(a[1]) + ". Was passt so zu " + zitat(b[0]) + "?",
@@ -206,14 +211,14 @@
     if (art === "gleich") {
       var grp = api.wahl(GLEICH), wort = grp[0][0], rr = api.wahl(grp[0].slice(1));
       var fg = []; var gg = gegenVon(wort); if (p.nah && gg) fg.push(gg);
-      fg = fg.concat(gleicheArt(api, grp[1], grp[0].concat(gg ? [gg].concat(gleichVon(gg)) : []), 5));
+      fg = fg.concat(gleicheArt(api, grp[1], grp[0].concat(gg ? [gg].concat(gleichVon(gg)) : [], auch(AUCH_GLEICH, grp[0])), 5));
       return { art: "gleich", richtig: rr, falsch: fg, frage: "Welches Wort bedeutet fast das Gleiche wie " + zitat(wort) + "?",
                vorlesen: "Welches Wort bedeutet fast das Gleiche wie " + wort + "?",
                grund: zitat(wort) + " und " + zitat(rr) + " bedeuten fast das Gleiche." + (p.nah && gg ? " " + zitat(gg) + " ist das Gegenteil." : "") };
     }
     var g2 = api.wahl(GEGEN), umgekehrt = api.rnd() < 0.5, w2 = umgekehrt ? g2[1] : g2[0], r2 = umgekehrt ? g2[0] : g2[1];
     var fa = []; var syn = gleichVon(w2); if (p.nah && syn.length) fa.push(api.wahl(syn));
-    fa = fa.concat(gleicheArt(api, g2[2], [w2, r2].concat(syn, gleichVon(r2)), 5));     // never another word that also fits
+    fa = fa.concat(gleicheArt(api, g2[2], [w2, r2].concat(syn, gleichVon(r2), auch(AUCH_GEGEN, [w2])), 5));     // never another word that also fits
     return { art: "gegen", richtig: r2, falsch: fa, frage: "Was ist das Gegenteil von " + zitat(w2) + "?",
              vorlesen: "Was ist das Gegenteil von " + w2 + "?",
              grund: zitat(w2) + " und " + zitat(r2) + " sind Gegenteile." + (p.nah && syn.length ? " " + zitat(fa[0]) + " bedeutet fast das Gleiche wie " + zitat(w2) + "." : "") };

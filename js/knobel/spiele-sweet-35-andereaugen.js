@@ -121,6 +121,7 @@
 
   BC.spiel({
     id: "andereaugen",
+    bilder: BEH.concat(DINGE, ORTE),
     fokus: "Sich vorstellen, was andere gesehen haben und darum denken",
     intro: ["«Nicht alle sehen immer das Gleiche. Wer gerade draussen ist, bekommt nicht mit, was drinnen passiert.»",
             "«Schau dir die Geschichte an. Dann überlegen wir zusammen: Wer weiss was?»"],

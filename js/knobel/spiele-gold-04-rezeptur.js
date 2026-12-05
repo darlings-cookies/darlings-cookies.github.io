@@ -14,16 +14,17 @@
     { id: "mehl", name: "Mehl", src: D + "glas-mehl.webp" },
     { id: "zucker", name: "Zucker", src: D + "glas-zucker.webp" },
     { id: "ei", name: "Ei", src: D + "ei.webp" },
-    { id: "butter", name: "Butter", src: D + "glas-butter.webp" },
+    { id: "puderzucker", name: "Puderzucker", src: D + "glas-butter.webp" },   // the jar shows a fine white powder, not butter
     { id: "schoko", name: "Schokolade", src: D + "glas-schoko.webp" },
     { id: "erdbeere", name: "Erdbeere", src: D + "erdbeere.webp" },
     { id: "zimt", name: "Zimt", src: D + "glas-zimt.webp" },
     { id: "milch", name: "Milch", src: D + "d-milch.webp" },
     { id: "kakao", name: "Kakao", src: D + "glas-kakao.webp" },
-    { id: "blaubeeren", name: "Blaubeeren", src: D + "blaubeeren.webp" },
-    { id: "karamell", name: "Karamell", src: D + "glas-karamell.webp" },
-    { id: "kekse", name: "Keksbrösel", src: D + "glas-kekse.webp" }
+    { id: "blaubeeren", name: "Heidelbeeren", src: D + "blaubeeren.webp" },
+    { id: "karamell", name: "Sirup", src: D + "glas-karamell.webp" },
+    { id: "kekse", name: "Kekse", src: D + "glas-kekse.webp" }
   ];
+  var BILDER = ZUTATEN.concat(["images/spiel/gs/ort-backstube.webp"]);   // loaded when the game is opened
   var SPALTEN = { 6: 6, 8: 4, 10: 5, 12: 6 };
   /* a font size that fits the name into the card (long names like «Schokolade» get smaller) */
   function passend(api, s, maxW, size) {
@@ -35,6 +36,7 @@
 
   BC.spiel({
     id: "rezeptur",
+    bilder: BILDER,
     fokus: "Reihenfolgen merken",
     intro: ["«Psst! Mein geheimes Keksrezept. Ich zeige dir die Zutaten nur einmal.»",
             "«Leg sie danach genau in der gleichen Reihenfolge in die Schüssel. Alles nach Plan!»"],
@@ -172,7 +174,7 @@
       });
 
       api.sag(api.hilfe ? "Schau gut zu: Gold Standard zeigt dir die Zutaten nacheinander." : "Schau gut zu …");
-      api.warte(api.hilfe ? 900 : 600, zeigeNaechste);
+      api.mitBildern(folge, function () { api.warte(api.hilfe ? 900 : 600, zeigeNaechste); });
     },
 
     auswertung: function (stats) {

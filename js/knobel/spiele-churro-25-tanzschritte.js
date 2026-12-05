@@ -23,6 +23,7 @@
   ];
   var STEHT = { src: "images/spiel/churro-stehen.webp", k: 1 };
   var RAUM = "images/spiel/sh/ort-theater.webp";
+  var BILDER = SCHRITTE.concat([STEHT, RAUM]);   // loaded when the game is opened
 
   /* a small sign for the key of a step: an arrow, or the space bar (shape, not colour) */
   function zeichen(api, s, x, y, r, o) {
@@ -50,6 +51,7 @@
 
   BC.spiel({
     id: "tanzschritte",
+    bilder: BILDER,
     fokus: "Bewegungen in der richtigen Reihenfolge merken",
     intro: ["«Darling! Ich tanze dir eine kleine Choreografie vor. Jeder Schritt hat seine eigene Taste.»",
             "«Schau genau hin, hör auf die Töne, und dann: Bühne frei für dich!»"],
@@ -189,7 +191,7 @@
       });
 
       api.sag(api.hilfe ? "Schau gut zu: Churro tanzt dir die Schritte vor." : "Schau gut zu …");
-      api.warte(api.hilfe ? 900 : 600, zeigeNaechsten);
+      api.mitBildern(SCHRITTE.concat([STEHT]), function () { api.warte(api.hilfe ? 900 : 600, zeigeNaechsten); });
     },
 
     auswertung: function (stats) {

@@ -40,6 +40,7 @@
 
   BC.spiel({
     id: "spurensuche",
+    bilder: DINGE,
     fokus: "Genau hinschauen und das Richtige finden",
     intro: ["«Mein Schreibtisch. Ein Durcheinander? Nein. Ein Tatort.»",
             "«Oben steht, welche Spur ich suche. Finde alle davon. Den Rest lässt du liegen.»"],

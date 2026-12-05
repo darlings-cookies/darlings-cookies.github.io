@@ -36,16 +36,18 @@
     { id: "pinsel", name: "der Pinsel", src: D + "pinsel-breit.webp" },
     { id: "roller", name: "die Farbrolle", src: D + "roller-gross.webp" }
   ];
-  var ZAEHL = [ { src: G + "d-keks.webp", mehr: "Kekse" }, { src: G + "d-teigkugel.webp", mehr: "Teigkugeln" } ];
+  var ZAEHL = [ { src: G + "d-keks.webp", eins: "Keks", mehr: "Kekse" }, { src: G + "d-teigkugel.webp", eins: "Teigkugel", mehr: "Teigkugeln" } ];
   var TOEPFE = [ { f: "rot", src: D + "topf-rot.webp" }, { f: "blau", src: D + "topf-blau.webp" }, { f: "gelb", src: D + "topf-gelb.webp" },
                  { f: "weiss", src: D + "topf-weiss.webp" }, { f: "schwarz", src: D + "topf-schwarz.webp" }, { f: "violett", src: D + "topf-violett.webp" } ];
   var TYPEN = ["da", "wo", "wieviel", "fehlt", "farbe"];
   var RASTER = { 6: [3, 2], 9: [3, 3], 12: [4, 3] };
   var BUERO = "images/spiel/cn/ort-buero.webp";
+  var BILDER = DINGE.concat(ZAEHL, TOEPFE, [BUERO]);   // loaded when the game is opened
   var TISCH = { x: 110, y: 150, w: 580, h: 380 };
 
   BC.spiel({
     id: "augenblick",
+    bilder: BILDER,
     fokus: "Kurz hinschauen und Einzelheiten behalten",
     intro: ["«Ein Detektiv hat nicht immer viel Zeit. Manchmal nur einen Augenblick.»",
             "«Ich leuchte kurz auf den Tisch. Dann: Licht aus, und ich frage dich etwas. Präg dir ein, was du kannst.»"],
@@ -111,22 +113,22 @@
       function platzFeld(i) { return { x: TISCH.x + (i % spalten) * cw, y: TISCH.y + Math.floor(i / spalten) * ch, w: cw, h: ch }; }
       function antwortFeld(i) { var w = Math.min(150, 700 / nA), x0 = 400 - nA * w / 2; return { x: x0 + i * w + 6, y: 380, w: w - 12, h: 150 }; }
 
-      api.warte(zeit, function () {
+      api.mitBildern(szene.map(function (s) { return s.ding.src; }), function () { ab = api.jetzt(); api.warte(zeit, function () {
         phase = "dunkel"; ab = api.jetzt(); api.ton("klick");
         api.warte(700, function () {
           phase = typ === "fehlt" ? "fehlt" : "frage"; ab = api.jetzt(); api.sag(frage);
           if (api.auto) api.warte(700, function () { var i = api.trifft() ? richtig : (richtig + 1) % nA; r.i = i; waehle(i); });
         });
-      });
+      }); });
       function waehle(i) {
         if (phase !== "frage" && phase !== "fehlt") return;
         gewaehlt = i; phase = "loesung";
         var ok = i === richtig, erkl = "";
         if (!ok) {
           if (typ === "da") erkl = "Auf dem Tisch lag " + antworten[richtig].name + ". Die richtige Karte hat jetzt einen Stern.";
-          else if (typ === "wo") erkl = "Der richtige Platz ist jetzt markiert. Tipp: Merk dir Dinge mit ihren Nachbarn, zum Beispiel «oben links, neben dem Becher».";
-          else if (typ === "wieviel") erkl = "Es waren " + zahl + " " + zaehl.mehr + ". Tipp: Kleine Gruppen kann man auf einen Blick zählen.";
-          else if (typ === "fehlt") erkl = "Es fehlte " + fehlt.ding.name + ". Tipp: Geh die Plätze in deinem Kopf der Reihe nach durch.";
+          else if (typ === "wo") erkl = "Der richtige Platz ist jetzt markiert.";
+          else if (typ === "wieviel") erkl = zahl === 1 ? "Es war 1 " + zaehl.eins + "." : "Es waren " + zahl + " " + zaehl.mehr + ".";
+          else if (typ === "fehlt") erkl = "Es fehlte " + fehlt.ding.name + ".";
           else erkl = "Der Farbtopf war " + topf.f + ".";
         }
         if (ok) { fertig({ richtig: true, info: { typ: typ, n: nDinge }, wert: nDinge, pause: 1700 }); return; }

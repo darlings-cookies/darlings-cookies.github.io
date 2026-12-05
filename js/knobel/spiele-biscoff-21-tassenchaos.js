@@ -13,16 +13,18 @@
   var G = "images/spiel/gs/dinge/";
   var DINGE = [
     { id: "keks", name: "der Keks", kurz: "Keks", src: G + "d-keks.webp" },
-    { id: "croissant", name: "das Croissant", kurz: "Croissant", src: G + "d-croissant.webp" },
+    { id: "croissant", name: "das Gipfeli", kurz: "Gipfeli", src: G + "d-croissant.webp" },
     { id: "erdbeere", name: "die Erdbeere", kurz: "Erdbeere", src: G + "erdbeere.webp" },
     { id: "ei", name: "das Ei", kurz: "Ei", src: G + "ei.webp" },
     { id: "blaubeeren", name: "die Blaubeeren", kurz: "Blaubeeren", src: G + "blaubeeren.webp" }
   ];
   var RAUM = "images/spiel/cn/ort-werkstatt.webp";
+  var BILDER = DINGE.concat([RAUM]);   // loaded when the game is opened
   var TISCH_Y = 430;              // where the cups stand
 
   BC.spiel({
     id: "tassenchaos",
+    bilder: BILDER,
     fokus: "Mit den Augen dranbleiben und sich merken, wo etwas ist",
     intro: ["«Ich verstecke Leckereien unter meinen Tassen. Dann schiebe ich sie herum. Ganz langsam. Also … meistens.»",
             "«Behalte die richtige Tasse im Auge! Danach frage ich dich, wo was ist.»"],
@@ -177,7 +179,7 @@
 
       api.sag(api.hilfe ? "Merk dir, was unter welcher Tasse liegt. Gleich schiebt Biscoff die Tassen herum." : "Gut hinschauen …");
       api.ton("pop");
-      api.warte((api.hilfe ? 2600 : 1500) + anzahlObj * 400, senken);
+      api.mitBildern(dinge, function () { api.warte((api.hilfe ? 2600 : 1500) + anzahlObj * 400, senken); });
     },
 
     auswertung: function (stats) {
