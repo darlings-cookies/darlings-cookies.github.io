@@ -851,6 +851,9 @@
       var d = L.g.stufe - L.stufeStart;
       t.appendChild(el("p", "bc-zeile", "Stufe " + (L.g.stufe + 1) + (d > 0 ? ". Das Spiel wird jetzt etwas kniffliger." : d < 0 ? ". Das Spiel ist jetzt etwas leichter. So übst du in deinem Tempo." : ". Genau richtig für dich.")));
       kopf.appendChild(t); box.appendChild(kopf);
+      /* the buttons right under the result, so «Nochmal» is on screen without scrolling */
+      var r = el("div", "bc-knoepfe"); r.id = "bc-ergebnis-knoepfe"; box.appendChild(r);
+      ergebnisKnoepfe();
       if (neu.length) {
         var st = el("div", "bc-neusticker");
         neu.forEach(function (s) { var p = el("p", "bc-sticker"); p.appendChild(el("b", "", "Neuer Sticker: " + s.name)); p.appendChild(el("span", "", " " + s.text)); st.appendChild(p); });
@@ -858,8 +861,6 @@
         box.appendChild(st);
       }
       box.appendChild(stufenZeile());
-      var r = el("div", "bc-knoepfe"); r.id = "bc-ergebnis-knoepfe"; box.appendChild(r);
-      ergebnisKnoepfe();
     });
   }
   function ergebnisKnoepfe() {
