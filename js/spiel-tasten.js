@@ -240,4 +240,7 @@
   }
   if (document.readyState === "complete") setTimeout(heimKnopf, 0);
   else window.addEventListener("load", function () { setTimeout(heimKnopf, 0); });
+
+  /* Remember the last place a child was in, so DARLINGS World can put them back at its door. */
+  try { if (/knobelfabrik\.html/.test(location.pathname)) sessionStorage.setItem("darlings-zuletzt-ort", "knobelfabrik"); } catch (e) { /* only a convenience */ }
 })();

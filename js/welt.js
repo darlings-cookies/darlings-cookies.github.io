@@ -105,6 +105,10 @@
   var avatar = welt.avatar || "the-sweetheart";
   var held = { x: 640, y: 1110, dir: 1, blick: "vorn", geht: false, schritt: 0 };
   var start = welt.zuletzt ? TUEREN.filter(function (t) { return t.id === welt.zuletzt.id; })[0] : null;
+  /* Coming back from the Knobelfabrik: stand in front of its door, not in front of the last game. */
+  var VON = /knobelfabrik\.html/.test(document.referrer || "") ? "knobelfabrik" : "";
+  try { if (sessionStorage.getItem("darlings-zuletzt-ort") === "knobelfabrik") VON = "knobelfabrik"; sessionStorage.removeItem("darlings-zuletzt-ort"); } catch (e) { /* ignore */ }
+  if (VON) start = TUEREN.filter(function (t) { return t.id === VON; })[0] || start;
   if (start) { held.x = start.sx; held.y = start.sy + 6; }
   var ZUM_FEST = /[?&]ziel=festplatz/.test(location.search);        // «Zum Festplatz» from a game's Fest card
   if (ZUM_FEST) { var fp = TUEREN.filter(function (t) { return t.id === "the-sweetheart"; })[0]; if (fp) { held.x = fp.sx; held.y = fp.sy + 6; } }
