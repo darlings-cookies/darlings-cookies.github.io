@@ -60,7 +60,7 @@
     { id: "rechenkette", raum: "gold", nr: 3, titel: "Rechenkette", kurz: "Im Kopf weiterrechnen", art: "rechnen", icon: I + "roh-1-1.webp" },
     { id: "rezeptur", raum: "gold", nr: 4, titel: "Die geheime Rezeptur", kurz: "Zutaten in der richtigen Reihenfolge", art: "merken", icon: I + "roh-1-5.webp" },
     { id: "wowar", raum: "gold", nr: 5, titel: "Wo war das nochmal?", kurz: "Plätze im Regal merken", art: "merken", icon: I + "roh-1-4.webp" },
-    { id: "rueckgeld", raum: "gold", nr: 6, titel: "Passendes Rückgeld", kurz: "Rückgeld selbst ausrechnen", art: "rechnen", icon: I + "roh-1-6.webp" },
+    { id: "rueckgeld", raum: "gold", nr: 6, titel: "Passendes Rückgeld", kurz: "Genau zahlen und Rückgeld rechnen", art: "rechnen", icon: I + "roh-1-6.webp" },
 
     { id: "spurensuche", raum: "noir", nr: 7, titel: "Spurensuche", kurz: "Die richtigen Spuren finden", art: "hinschauen", icon: I + "roh-2-1.webp" },
     { id: "nichtsoschnell", raum: "noir", nr: 8, titel: "Nicht so schnell!", kurz: "Nur beim richtigen Signal drücken", art: "bremsen", icon: I + "roh-2-3.webp" },

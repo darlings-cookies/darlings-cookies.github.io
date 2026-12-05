@@ -1,15 +1,14 @@
 /* =====================================================================
    Knobelfabrik · Raum 1 (Gold Standard) · Spiel 6: «Passendes Rückgeld»
-   An der Kasse des Cafés: Rückgeld geben, auf jeder Stufe. Den Betrag
-   rechnet das Kind selbst aus (bezahlt minus Total), er wird nie
-   verraten. Später mit möglichst wenigen Münzen, oder wenn in der Kasse
-   nicht mehr alles da ist. Mit
+   An der Kasse des Cafés: zuerst genau bezahlen (das Total steht oben),
+   dann Rückgeld geben. Das Rückgeld rechnet das Kind selbst aus (bezahlt
+   minus Total), es wird nie verraten. Später mit möglichst wenigen
+   Münzen, oder wenn in der Kasse nicht mehr alles da ist. Mit
    echten Schweizer Münzen und Noten (5, 10, 20, 50 Rappen; 1, 2, 5
    Franken; Noten zu 10, 20, 50 Franken). Ohne Uhr: Die Schwierigkeit
    steckt nur in den Zahlen und in der Aufgabe, nie in der Zeit.
-   Schwierigkeit (eine Änderung pro Stufe): bezahlt mit der nächsten Note
-   oder einer grösseren, Rappen-Schritte (ganze Franken, 50, 10, 5 Rappen),
-   Betrag bis 5, 10, 20, 50 Franken, Aufgabenart,
+   Schwierigkeit (eine Änderung pro Stufe): Rappen-Schritte (ganze Franken,
+   50, 10, 5 Rappen), Betrag bis 5, 10, 20, 50 Franken, Aufgabenart,
    Zwischensumme sichtbar oder nicht.
    ===================================================================== */
 (function () {
@@ -101,10 +100,10 @@
     id: "rueckgeld",
     fokus: "Mit Geld rechnen und geschickt zusammenstellen",
     intro: ["«Willkommen an meiner Kasse! Hier wird genau gezählt, auf den Rappen.»",
-            "«Du rechnest aus, wie viel Rückgeld es gibt, und gibst es zurück. Lass dir Zeit, eine Uhr gibt es hier nicht.»"],
+            "«Mal bezahlst du genau, mal rechnest du das Rückgeld aus. Lass dir Zeit, eine Uhr gibt es hier nicht.»"],
     anleitung: ["Wähl Münzen und Noten aus der Kasse: Pfeiltasten und Leertaste, oder tippen.", "Mit «Eins zurück» nimmst du die letzte wieder weg. Stimmt alles? Dann «Fertig»."],
-    stufen: BC.leiter({ art: "rueckgeld", max: 5, raster: 100, summe: 1, nah: 1 }, [
-      { nah: 0 }, { raster: 50 }, { max: 10 }, { raster: 10 }, { summe: 0 }, { max: 20 },
+    stufen: BC.leiter({ art: "genau", max: 5, raster: 100, summe: 1 }, [
+      { raster: 50 }, { max: 10 }, { art: "rueckgeld" }, { raster: 10 }, { summe: 0 }, { max: 20 },
       { art: "wenige" }, { raster: 5 }, { max: 50 }, { art: "knapp" }
     ]),
     runde: { versuche: 6 },
@@ -119,7 +118,7 @@
       var bezahlt = 0;
       if (art !== "genau") {
         var hoeher = [200, 500, 1000, 2000, 5000].filter(function (v) { return v > preis && v <= Math.max(maxRp, 1000) * 1; });
-        bezahlt = hoeher.length ? api.wahl(hoeher.slice(0, p.nah ? 1 : 2)) : preis + 1000;
+        bezahlt = hoeher.length ? api.wahl(hoeher.slice(0, 2)) : preis + 1000;
       }
       var betrag = art === "genau" ? preis : bezahlt - preis;
       /* split the total into 1–3 things with believable prices (big totals: big things like a cake) */
@@ -159,8 +158,8 @@
       function summe() { return gewaehlt.reduce(function (s, v) { return s + v; }, 0); }
       function uebrig(v) { return anzahl ? anzahl[v] - gewaehlt.filter(function (g) { return g === v; }).length : 99; }
 
-      /* the amount is never given away: the child works out bezahlt minus Total */
-      var auftrag = art === "genau" ? "Bezahl genau " + fr(betrag) + "." :
+      /* the amount is not repeated (the Total is at the top); change is worked out: bezahlt minus Total */
+      var auftrag = art === "genau" ? "Bezahl genau das Total." :
         art === "wenige" ? "Rechne das Rückgeld aus. Gib es mit möglichst wenigen Münzen." :
         art === "knapp" ? "Rechne das Rückgeld aus. In der Kasse fehlt schon etwas!" : "Rechne das Rückgeld aus und leg es hin.";
       var aufgabeSatz = art === "genau" ? gast.name + " möchte zahlen. Hilf und bezahl genau." :

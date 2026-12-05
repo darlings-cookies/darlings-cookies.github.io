@@ -85,6 +85,8 @@
      api.karte(x, y, w, h, o)                card; o: fill, rand, dicke, radius, schatten, fokus, alpha
      api.text(s, x, y, o)                    o: size, farbe, align, base, font "body"|"display", max, fett
      api.knopf(x, y, w, h, text, o)          o: fokus, fill, size
+     api.mitBildern(liste, fn)               fn once these pictures are loaded (max 4 s); use before a «look and remember» phase
+     Knobelfabrik.vorladen(liste)            start loading pictures when the game file loads
      api.blase(text, x, y, o)                speech bubble with a tail pointing down to (x, y)
      api.bild(src) / api.bildMalen(src, x, y, w, h, o)   o: fit "contain"|"cover", alpha
      api.figur(id, x, y, h, o)               a DARLING (feet at x, y); o: spiegeln, src, pose
@@ -534,7 +536,16 @@
       host: def.raum.host,
       pose: function (name, wer) { return K.pose ? K.pose(wer || def.raum.host, name) : "images/" + (wer || def.raum.host) + ".webp"; },
       hostFigur: function (x, y, h, o) { o = o || {}; o.pose = o.pose || "auto"; figur(def.raum.host, x, y, h, o); },
-      gesicht: function (name, x, y, groesse, wer) { bildMalen(a.pose(name, wer), x - groesse / 2, y - groesse / 2, groesse, groesse); }
+      gesicht: function (name, x, y, groesse, wer) { bildMalen(a.pose(name, wer), x - groesse / 2, y - groesse / 2, groesse, groesse); },
+      /* wait until these pictures are loaded (at most 4 s), then fn: so a «look and remember» phase
+         never starts with missing pictures. liste: paths or objects with .src */
+      mitBildern: function (liste, fn) {
+        var srcs = (liste || []).map(function (x) { return x && x.src || x; }).filter(Boolean), bis = L.uhr + 4000;
+        (function pruefen() {
+          if (L.uhr >= bis || srcs.every(function (s) { return bereit(bild(s)); })) fn();
+          else a.warte(60, pruefen);
+        })();
+      }
     };
     return a;
   };
@@ -938,6 +949,7 @@
     basis: function (fn, hoch) { basis = fn; basisHoch = hoch || null; },
     beiZu: function (fn) { nachZu = fn; },
     offen: function () { return !!lauf; },
+    vorladen: function (liste) { (liste || []).forEach(function (x) { var s = x && x.src || x; if (s) bild(s); }); },   // start loading a game's pictures early
     q: q
   };
   if (/[?&]probe=1/.test(Q) || q("auto")) window.__knobel = { lauf: function () { return lauf; }, save: function () { return save; }, config: CONFIG, anpassen: anpassen };

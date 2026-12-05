@@ -22,6 +22,7 @@
     { name: "C", form: "quadrat", farbe: "#E38FA8" }
   ];
   var RAUM = "images/spiel/gs/ort-vorrat.webp";
+  BC.vorladen(SORTEN.concat([RAUM, "images/knobel/dinge/dose-zu.webp"]));
 
   function passend(api, s, maxW, size) {
     var c = api.ctx, f = api.gross ? 1.12 : 1, sz = size;
@@ -84,8 +85,8 @@
       var phase = "offen", nr = -1, ab = api.jetzt(), wahl = 0, gewaehlt = -1;
 
       /* the boxes on the shelf */
-      var kw = kisten.length === 1 ? 300 : kisten.length === 2 ? 250 : 210, kh = 150 + (sorten.length - 1) * 40;
-      function kiste(i) { var gesamt = kisten.length * kw + (kisten.length - 1) * 30; return { x: 400 - gesamt / 2 + i * (kw + 30), y: 200, w: kw, h: kh }; }
+      var kw = kisten.length === 1 ? 320 : kisten.length === 2 ? 260 : 220, kh = sorten.length === 1 ? 130 : 20 + sorten.length * 62;
+      function kiste(i, offen) { var gesamt = kisten.length * kw + (kisten.length - 1) * 30; return { x: 400 - gesamt / 2 + i * (kw + 30), y: 200, w: kw, h: offen ? kh : Math.min(kh, 210) }; }
 
       function weiter() {
         nr++;
@@ -122,7 +123,7 @@
       });
 
       function kisteMalen(i, offen, hervor) {
-        var b = kiste(i), K = kisten[i];
+        var b = kiste(i, offen), K = kisten[i];
         if (!offen && api.bereit(api.bild("images/knobel/dinge/dose-zu.webp"))) {
           /* the closed storage box (painted), with its letter and shape on the lid */
           if (hervor) { api.rund(b.x - 8, b.y - 8, b.w + 16, b.h + 16, 20); api.ctx.fillStyle = "#FFE14A"; api.ctx.fill(); }
@@ -139,10 +140,13 @@
         api.form(K.form, b.x + b.w / 2 - 18, b.y - 8, 12, K.farbe, { dicke: 3 });
         api.text(K.name, b.x + b.w / 2 + 16, b.y - 7, { size: 26, font: "display" });
         if (offen) {
+          /* each kind in its own light row: the pictures, then how many */
           sorten.forEach(function (s, j) {
-            var n = start[i][j], yy = b.y + 20 + j * 46;
-            for (var k = 0; k < n; k++) api.bildMalen(s.src, b.x + 14 + k * Math.min(48, (b.w - 70) / Math.max(1, n)), yy, 44, 38);
-            api.text(n + "", b.x + b.w - 22, yy + 20, { size: 24, font: "display", farbe: "#FFF6E1" });
+            var n = start[i][j], rh = sorten.length === 1 ? b.h - 28 : 56, yy = b.y + 14 + j * 62;
+            api.rund(b.x + 8, yy, b.w - 16, rh, 10); api.ctx.fillStyle = "#FFF6E1"; api.ctx.fill();
+            var bw = Math.min(64, rh + 8), schritt = Math.min(bw + 2, (b.w - 80 - bw) / Math.max(1, n - 1));
+            for (var k = 0; k < n; k++) api.bildMalen(s.src, b.x + 14 + k * schritt, yy + rh / 2 - bw * 0.43, bw, bw * 0.86);
+            api.text(n + "", b.x + b.w - 30, yy + rh / 2 + 2, { size: 30, font: "display" });
           });
         } else {
           api.rund(b.x + 8, b.y + 8, b.w - 16, b.h - 16, 10); api.ctx.fillStyle = "#8A5A33"; api.ctx.fill();
@@ -156,7 +160,16 @@
         if (phase === "offen") {
           api.text("Schau, was in " + (kisten.length === 1 ? "der Kiste" : "den Kisten") + " liegt!", 400, 120, { size: 28, font: "display" });
           for (i = 0; i < kisten.length; i++) kisteMalen(i, true);
-          var rest = Math.max(0, 1 - (now - ab) / zeigen);
+          /* what the pictures are called */
+          var lx = 0, lw = sorten.map(function (s) { return 70 + s.mehr.length * 12; }), ges = lw.reduce(function (x, y) { return x + y; }, 0) + (sorten.length - 1) * 20;
+          lx = 400 - ges / 2;
+          sorten.forEach(function (s, j) {
+            api.karte(lx, 200 + kh + 24, lw[j], 52, { fill: "#FFFDF5", radius: 14, schatten: false });
+            api.bildMalen(s.src, lx + 6, 200 + kh + 28, 48, 42);
+            api.text(s.mehr, lx + 58 + (lw[j] - 64) / 2, 200 + kh + 51, { size: 19 });
+            lx += lw[j] + 20;
+          });
+          var rest = bereit ? Math.max(0, 1 - (now - ab) / zeigen) : 1;
           api.karte(250, 560, 300, 18, { fill: "#FFF6E1", schatten: false, radius: 9, dicke: 3 });
           if (rest > 0) { api.rund(252, 562, 296 * rest, 14, 7); ctx.fillStyle = "#F2B632"; ctx.fill(); }
           return;
@@ -201,7 +214,9 @@
       });
 
       api.sag(api.hilfe ? "Merk dir, was in der Kiste liegt. Gleich geht der Deckel zu." : "Merk dir, was drin ist …");
-      api.warte(zeigen, function () { phase = "zu"; api.ton("klick"); api.sag(api.hilfe ? "Jetzt zählst du mit: Was kommt rein, was geht raus?" : "Zähl mit!"); api.warte(900, weiter); });
+      var bereit = false;
+      api.mitBildern(sorten, function () { bereit = true; ab = api.jetzt(); api.warte(zeigen, zu); });
+      function zu() { phase = "zu"; api.ton("klick"); api.sag(api.hilfe ? "Jetzt zählst du mit: Was kommt rein, was geht raus?" : "Zähl mit!"); api.warte(900, weiter); }
     },
 
     auswertung: function (stats) {
