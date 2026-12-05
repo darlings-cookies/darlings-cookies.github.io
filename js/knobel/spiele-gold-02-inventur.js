@@ -22,7 +22,6 @@
     { name: "C", form: "quadrat", farbe: "#E38FA8" }
   ];
   var RAUM = "images/spiel/gs/ort-vorrat.webp";
-  BC.vorladen(SORTEN.concat([RAUM, "images/knobel/dinge/dose-zu.webp"]));
 
   function passend(api, s, maxW, size) {
     var c = api.ctx, f = api.gross ? 1.12 : 1, sz = size;
@@ -42,6 +41,7 @@
       { ereignisse: 5 }, { menge: 3 }, { sorten: 3 }, { gleichzeitig: 1 }, { kisten: 3 }, { ereignisse: 6 },
       { tempo: 1300 }, { ereignisse: 7 }
     ]),
+    bilder: SORTEN.concat([RAUM, "images/knobel/dinge/dose-zu.webp"]),
     runde: { versuche: 6 },
     ueben: { versuche: 2 },
     tasten: { pfeile: "lr", leer: "Wählen" },
