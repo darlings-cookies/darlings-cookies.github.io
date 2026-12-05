@@ -131,11 +131,8 @@
       box.appendChild(titel("Die Bibliothek", "Hier steht alles über dich und die DARLINGS."));
       var reihe = el("div", "welt__knoepfe welt__knoepfe--senkrecht");
       reihe.appendChild(knopf("Mein Abenteuerpass", pass, "is-start"));
-      if (G) reihe.appendChild(knopf(G.FEST.titel, festKarte));
       reihe.appendChild(knopf("Welcher DARLING steckt in dir?", function () { quiz(0, null); }));
       reihe.appendChild(knopf("Figur wählen", figurWahl));
-      if (W.gefunden().length === W.SCHAETZE.length) reihe.appendChild(knopf("Die Überraschung", ueberraschung));
-      if (G && G.festStand().alle) reihe.appendChild(knopf("Das Fest-Finale", finale));
       zurueck(reihe);
       box.appendChild(reihe);
     });
@@ -180,6 +177,12 @@
         var wo = el("ul", "welt__schatzwo");
         fehlt.forEach(function (s) { if (s.spiel) wo.appendChild(el("li", "", s.name + ": irgendwo in " + s.spiel + ".")); });
         schatz.appendChild(wo);
+      } else {
+        /* all six found: the surprise is opened right here in the pass */
+        schatz.appendChild(el("p", "welt__klein", "Alle sechs Schätze gefunden! Dafür gibt es eine Überraschung."));
+        var uk = el("div", "welt__knoepfe");
+        uk.appendChild(knopf("Die Überraschung ansehen", ueberraschung));
+        schatz.appendChild(uk);
       }
       box.appendChild(schatz);
 

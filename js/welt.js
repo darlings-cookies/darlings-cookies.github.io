@@ -56,8 +56,7 @@
     { id: "charming-churro", x: 935, y: 710, hit: [718, 440, 440, 290], name: "Theater" },
     { id: "the-sweetheart", x: 628, y: 928, hit: [480, 700, 300, 250], name: "Festplatz" },
     { id: "biscoff-break", x: 990, y: 1158, hit: [770, 870, 440, 300], name: "Werkstatt" },
-    { id: "bibliothek", x: 272, y: 1158, hit: [20, 860, 470, 300], name: "Bibliothek" },
-    { id: "knobelfabrik", x: 214, y: 640, hit: [160, 520, 112, 150], name: "Knobelfabrik" },
+    { id: "knobelfabrik", x: 272, y: 1158, hit: [20, 860, 470, 300], name: "Knobelfabrik" },
     { id: "ausgang", x: 640, y: 1236, hit: [560, 1195, 160, 59], name: "Startseite", unten: true }
   ];
   TUEREN.forEach(function (t) {
@@ -199,7 +198,6 @@
     if (!t) { zeigeHinweis(); return; }
     tasten = {}; pfad = null; ziel = null;
     if (t.id === "ausgang") { window.location.href = "index.html#cookies"; return; }
-    if (t.id === "bibliothek") { P.bibliothek(); return; }
     if (t.id === "knobelfabrik") { window.location.href = "knobelfabrik.html"; return; }
     P.gebaeude(W.figur(t.id));
   }
@@ -419,28 +417,32 @@
       }
     }
   }
-  /* ---------- the Knobelfabrik: a signpost beside the river walk ----------
-     (until the Knobelfabrik has its own painted house on the map) */
+  /* ---------- the Knobelfabrik ----------
+     It lives in the big house at the bottom left (painted as a library in Sweetheart's town, so the
+     picture itself stays unchanged): a new name plank over the old one and a glowing light bulb in
+     place of the book above the door. The library has no house of its own any more; it opens with
+     the «Bibliothek» button. */
   function zeichneKnobelfabrik(now) {
-    var x = 214, fuss = 668;
-    ctx.fillStyle = "rgba(40,20,10,0.25)"; ctx.beginPath(); ctx.ellipse(x, fuss, 30, 7, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#3A1D12"; rund(x - 7, fuss - 118, 14, 122, 5); ctx.fill();
-    ctx.fillStyle = "#9A6238"; rund(x - 4, fuss - 115, 8, 116, 3); ctx.fill();
-    /* the sign: a little board with a light bulb and two puzzle pieces */
-    var sx = x - 62, sy = fuss - 168, w = 124, h = 64, wipp = Math.sin(now / 900) * 0.025;
-    ctx.save(); ctx.translate(x, sy); ctx.rotate(wipp); ctx.translate(-x, -sy);
-    ctx.fillStyle = "#3A1D12"; rund(sx - 3, sy - 3, w + 6, h + 6, 14); ctx.fill();
-    ctx.fillStyle = "#FFF6E1"; rund(sx, sy, w, h, 12); ctx.fill();
-    ctx.fillStyle = "#F2B632"; ctx.save(); rund(sx, sy, w, h, 12); ctx.clip(); ctx.fillRect(sx, sy, w, 12); ctx.restore();
-    var gx = sx + 22, gy = sy + 37, glow = 0.55 + 0.45 * Math.sin(now / 500);
-    ctx.globalAlpha = 0.35 * glow; ctx.fillStyle = "#FFE14A"; ctx.beginPath(); ctx.arc(gx, gy - 2, 17, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+    /* the name plank, in the style of the painted ones */
+    var px = 190, py = 1158, pw = 210, ph = 50;
+    ctx.fillStyle = "#9A5C33"; rund(px - 2, py - 2, pw + 4, ph + 4, 16); ctx.fill();
+    ctx.fillStyle = "#5A3216"; rund(px, py, pw, ph, 14); ctx.fill();
+    ctx.fillStyle = "#FCDCA6"; rund(px + 4, py + 4, pw - 8, ph - 8, 11); ctx.fill();
+    ctx.fillStyle = "#FFE9BF"; rund(px + 8, py + 7, pw - 16, 12, 6); ctx.fill();
+    ctx.fillStyle = "#4A2511"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    var fs = 31; ctx.font = "700 31px Georgia, \"Times New Roman\", serif";
+    while (fs > 18 && ctx.measureText("Knobelfabrik").width > pw - 26) { fs--; ctx.font = "700 " + fs + "px Georgia, \"Times New Roman\", serif"; }
+    ctx.fillText("Knobelfabrik", px + pw / 2, py + ph / 2 + 2);
+    /* the emblem above the door: a light bulb instead of the book */
+    var ex = 271, ey = 931, glow = 0.55 + 0.45 * Math.sin(now / 600);
+    ctx.fillStyle = "#C97F43"; rund(ex - 34, ey - 22, 68, 46, 12); ctx.fill();
+    ctx.strokeStyle = "#6B3A1A"; ctx.lineWidth = 3; rund(ex - 34, ey - 22, 68, 46, 12); ctx.stroke();
+    ctx.globalAlpha = 0.35 * glow; ctx.fillStyle = "#FFE14A"; ctx.beginPath(); ctx.arc(ex, ey - 3, 22, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
     ctx.fillStyle = "#FFE14A"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(gx, gy - 4, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#B9BEC6"; ctx.fillRect(gx - 5, gy + 5, 10, 7); ctx.strokeRect(gx - 5, gy + 5, 10, 7);
-    ctx.fillStyle = "#3A1D12"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = "400 19px \"Bagel Fat One\", sans-serif"; ctx.fillText("Knobel-", sx + 78, sy + 30);
-    ctx.fillText("fabrik", sx + 78, sy + 50);
-    ctx.restore();
+    ctx.beginPath(); ctx.arc(ex, ey - 5, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#B9BEC6"; ctx.fillRect(ex - 6, ey + 6, 12, 8); ctx.strokeRect(ex - 6, ey + 6, 12, 8);
+    ctx.strokeStyle = "#E8A21C"; ctx.lineWidth = 2;
+    [[-24, -14], [24, -14], [-27, 2], [27, 2]].forEach(function (d) { ctx.beginPath(); ctx.moveTo(ex + d[0] * 0.78, ey - 5 + d[1] * 0.78); ctx.lineTo(ex + d[0], ey - 5 + d[1]); ctx.stroke(); });
   }
   function rnd(seed) { var v = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
   function note(x, y, farbe) {
@@ -528,7 +530,7 @@
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     var t = tuerBei(held.x, held.y);
-    if (t && !P.offen() && !held.geht) blase((TOUCH ? "Los: " : "Leertaste: ") + (t.id === "ausgang" ? "Startseite" : t.id === "bibliothek" ? "Bibliothek" : t.id === "knobelfabrik" ? "Knobelfabrik" : t.label));
+    if (t && !P.offen() && !held.geht) blase((TOUCH ? "Los: " : "Leertaste: ") + (t.id === "ausgang" ? "Startseite" : t.id === "knobelfabrik" ? "Knobelfabrik" : t.label));
   }
 
   /* ---------- the loop ---------- */
@@ -558,7 +560,7 @@
     b.addEventListener("click", function () {
       tasten = {};
       var was = b.getAttribute("data-oeffne");
-      if (was === "pass") P.pass(); else if (was === "quiz") P.quiz(); else P.figur();
+      if (was === "pass") P.pass(); else if (was === "bibliothek") P.bibliothek(); else if (was === "quiz") P.quiz(); else P.figur();
     });
   });
   document.getElementById("hud-pass").addEventListener("click", function () { tasten = {}; P.bibliothek(); });

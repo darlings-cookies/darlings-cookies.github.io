@@ -119,7 +119,7 @@
     if (neu) { w.schaetze[id] = Date.now(); schreiben(w); }
     var s = SCHATZ[id], n = alleGefunden().length;
     feier(neu ? "Gefunden: " + s.name + "! " + (n < SCHAETZE.length ? "Noch " + (SCHAETZE.length - n) + " in den anderen Spielen versteckt." :
-      "Alle sechs Schätze! In der DARLINGS World wartet in der Bibliothek eine Überraschung.") : s.name + " hast du schon gefunden.", id);
+      "Alle sechs Schätze! In der DARLINGS World wartet in deinem Abenteuerpass eine Überraschung.") : s.name + " hast du schon gefunden.", id);
     return neu;
   }
   /* A small button for a menu that the arrows and the space bar can reach (and a finger). */
