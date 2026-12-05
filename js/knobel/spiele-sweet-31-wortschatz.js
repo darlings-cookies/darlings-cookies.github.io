@@ -29,7 +29,7 @@
     fokus: "Wörter finden und bauen",
     intro: ["«Schau mal, meine Wortschatzkiste! Lauter Buchstaben, und in ihnen verstecken sich Wörter.»",
             "«Wie viele findest du? Jedes echte Wort zählt. Lass dir ruhig Zeit.»"],
-    anleitung: ["Wähl Buchstaben mit den Pfeiltasten und der Leertaste, oder tippe sie an.", "Dann «Prüfen». Jeder Buchstabe darf pro Wort einmal vorkommen."],
+    anleitung: ["Wähl Buchstaben mit den Pfeiltasten und der Leertaste, oder tippe sie an.", "Dann «Prüfen». Jeder Buchstabe darf pro Wort einmal vorkommen. Mit «Aufhören» beendest du die Kiste."],
     stufen: BC.leiter({ buchstaben: 6, min: 3, ziel: 2, thema: 0 }, [
       { ziel: 3 }, { buchstaben: 7 }, { thema: 1 }, { min: 4 }, { ziel: 4 }, { buchstaben: 8 },
       { thema: 2 }, { min: 5 }, { buchstaben: 9 }, { ziel: 5 }
@@ -43,7 +43,7 @@
       var auf = aufgabe(api, p, themaAufgabe);
       var kiste = auf.buchstaben;              // the tiles, shuffled
       var benutzt = [], gefunden = [], meldung = "", meldungGut = true, tipp = null, ende = false;
-      var BUT = ["Löschen", "Prüfen", "Tipp", "Fertig"];
+      var BUT = ["Löschen", "Prüfen", "Tipp", "Aufhören"];
       var n = kiste.length, fokus = 0;             // 0..n-1 tiles, n..n+3 buttons
       var ziel = auf.ziel;
 
@@ -61,7 +61,7 @@
         if (b === "Löschen") { if (benutzt.length) { benutzt.pop(); api.ton("klick"); } else sag("Noch keine Buchstaben gewählt."); }
         else if (b === "Prüfen") pruefe();
         else if (b === "Tipp") gibTipp();
-        else if (b === "Fertig") beende();
+        else if (b === "Aufhören") beende();
       }
       function zaehlt(w) { return themaAufgabe ? WK.tags(w).indexOf(auf.thema) !== -1 : true; }
       function pruefe() {
@@ -90,7 +90,12 @@
         sag("Tipp: Ein Wort mit " + w.length + " Buchstaben fängt mit «" + w.slice(0, stufe) + "» an.");
         api.ton("klick");
       }
-      function beende() { if (ende) return; ende = true; fertigMachen(); }
+      /* «Aufhören» with letters still in the slots: that word is checked first, so it is never lost */
+      function beende() {
+        if (ende) return;
+        if (wort().length >= p.min) { pruefe(); if (ende) return; }
+        ende = true; api.warte(meldung ? 1100 : 0, fertigMachen);
+      }
       function fertigMachen() {
         var anteil = Math.min(1, gefunden.length / ziel);
         var beispiele = auf.loesungen.filter(function (w) { return gefunden.indexOf(w) === -1; }).slice(0, 6);
