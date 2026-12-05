@@ -123,10 +123,10 @@ DARLING, each with six game stations:
 | 3 Logik & räumliches Denken | Dough Vinci | 13–18 |
 | 4 Flexibles Denken & Planung | Biscoff Break | 19–24 |
 | 5 Tempo & Rhythmus | Charming Churro | 25–30 |
-| 6 Sprache & soziales Denken | Sweetheart | 31–36 |
+| 6 Sprache & soziales Denken | Sweetheart | 31–37 (37 = Lernwörter-Kartei, die 300 Lernwörter) |
 
 Games are always chosen freely: walk to a station, or open «Alle Spiele»
-(the board with all 36 games, grouped by room; games not built yet say
+(the board with all 37 games, grouped by room; games not built yet say
 «bald»). There are no set training programmes. Every game runs the same way
 in a full-screen window: the host's intro, a short tutorial, a practice
 round that does not count, the main round (about 1–3 minutes) with kind
@@ -141,7 +141,7 @@ Zeitdruck».
 
 Files:
 
-- `js/knobel/katalog.js`: the rooms, all 36 games (id, room, number, title,
+- `js/knobel/katalog.js`: the rooms, all 37 games (id, room, number, title,
   icon), the save key and the 17 Knobelfabrik stickers. Also loaded by
   `welt.html`: the stickers appear in «Mein Abenteuerpass» in the
   Bibliothek. There is no separate Knobelfabrik pass.

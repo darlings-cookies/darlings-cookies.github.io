@@ -8,7 +8,7 @@
    window.KnobelKatalog = {
      KEY        "darlings-knobelfabrik-v1"
      RAEUME     the six training rooms (id, host, title, colour, picture)
-     SPIELE     all 36 games (id, raum, nr, titel, kurz, art, icon)
+     SPIELE     all 37 games (id, raum, nr, titel, kurz, art, icon)
      ARTEN      the kinds of thinking a game practises (names for children)
      raum(id), spiel(id)
      lesen()    the save (or an empty one)
@@ -52,7 +52,7 @@
     tempo: "Schnell schauen", rhythmus: "Rhythmus", woerter: "Wörter", andere: "Andere verstehen"
   };
 
-  /* All 36 games. A game is playable once its file has called Knobelfabrik.spiel({ id: … }). */
+  /* All 37 games (36 + the «Lernwörter-Kartei»). A game is playable once its file has called Knobelfabrik.spiel({ id: … }). */
   var I = "images/knobel/icons/";     // the painted board icons (one per game)
   var SPIELE = [
     { id: "bestellung", raum: "gold", nr: 1, titel: "Bestellung bitte!", kurz: "Bestellungen merken", art: "merken", icon: I + "roh-1-2.webp" },
@@ -95,7 +95,8 @@
     { id: "woerterverbinden", raum: "sweet", nr: 33, titel: "Wörter verbinden", kurz: "Was haben die Wörter gemeinsam?", art: "woerter", icon: I + "roh-6-3.webp" },
     { id: "geschichte", raum: "sweet", nr: 34, titel: "Die verlorene Geschichte", kurz: "Eine Geschichte ordnen", art: "logik", icon: I + "roh-6-1.webp" },
     { id: "andereaugen", raum: "sweet", nr: 35, titel: "Mit anderen Augen", kurz: "Wer weiss was?", art: "andere", icon: I + "roh-6-5.webp" },
-    { id: "wasnoch", raum: "sweet", nr: 36, titel: "Was könnte noch sein?", kurz: "Mehrere Erklärungen finden", art: "andere", icon: I + "roh-6-6.webp" }
+    { id: "wasnoch", raum: "sweet", nr: 36, titel: "Was könnte noch sein?", kurz: "Mehrere Erklärungen finden", art: "andere", icon: I + "roh-6-6.webp" },
+    { id: "lernwoerter", raum: "sweet", nr: 37, titel: "Lernwörter-Kartei", kurz: "Die 300 Lernwörter üben", art: "woerter", icon: "images/spiel/sh/ab/sh-schreibt.webp" }
   ];
   /* the painted host poses and faces in images/knobel/figuren/ */
   var KURZ = { "golden-standard": "gs", "choc-noir": "cn", "dough-vinci": "dv", "biscoff-break": "bb", "charming-churro": "cc", "the-sweetheart": "sh" };
@@ -114,7 +115,13 @@
   SPIELE.forEach(function (s) { NACH_ID[s.id] = s; });
   RAEUME.forEach(function (r) { RAUM_ID[r.id] = r; });
 
-  function leer() { return { v: 1, spiele: {}, entdeckt: {}, raeume: {}, tage: {}, sticker: {}, zuletzt: [], selbst: 0, geuebt: 0, nochmalSchwer: {}, einst: {} }; }
+  /* lernwoerter: the card box of «Lernwörter-Kartei» { k: { nr: { f, tage, n, falsch, naechst } }, wahl } */
+  function leer() { return { v: 1, spiele: {}, entdeckt: {}, raeume: {}, tage: {}, sticker: {}, zuletzt: [], selbst: 0, geuebt: 0, nochmalSchwer: {}, einst: {}, lernwoerter: {} }; }
+  /* how many Lernwörter count as «Kann ich!» (right on three different days) */
+  function kannIch(save) {
+    var k = (save.lernwoerter && save.lernwoerter.k) || {};
+    return Object.keys(k).filter(function (n) { return k[n] && k[n].tage && k[n].tage.length >= 3; }).length;
+  }
   function lesen() {
     var o = leer();
     try {
@@ -185,8 +192,12 @@
         text: "Du warst an drei verschiedenen Tagen in der Knobelfabrik. Ganz ohne Pflicht.", wie: "Komm an drei verschiedenen Tagen vorbei, wann immer du Lust hast." },
       { id: "neugier", name: "Wissens-Entdecker*in!", bild: "images/knobel/sticker/wissens-entdecker.webp", wer: "", da: entdeckt >= 10,
         text: "Zehn verschiedene Spiele entdeckt.", wie: "Entdeck zehn verschiedene Spiele." },
+      { id: "lern20", name: "Schreib-Talent!", bild: "images/spiel/sh/ab/sh-schreibt-feder.webp", wer: "the-sweetheart", da: kannIch(save) >= 20,
+        text: "20 Lernwörter sitzen: «Kann ich!»", wie: "Übe in der «Lernwörter-Kartei», bis 20 Wörter «Kann ich!» sind." },
+      { id: "lern100", name: "100 Lernwörter!", bild: "images/knobel/sticker/ziele-erreicht.webp", wer: "the-sweetheart", da: kannIch(save) >= 100,
+        text: "100 Lernwörter sitzen. Sweetheart ist ganz gerührt.", wie: "Übe in der «Lernwörter-Kartei», bis 100 Wörter «Kann ich!» sind." },
       { id: "alles", name: "Abenteuerpass komplett!", bild: "images/knobel/sticker/pass-komplett.webp", wer: "", da: entdeckt >= SPIELE.length,
-        text: "Alle 36 Spiele der Knobelfabrik entdeckt. Und es gibt immer noch etwas zu lernen.", wie: "Entdeck alle 36 Spiele in der Knobelfabrik." }
+        text: "Alle " + SPIELE.length + " Spiele der Knobelfabrik entdeckt. Und es gibt immer noch etwas zu lernen.", wie: "Entdeck alle " + SPIELE.length + " Spiele in der Knobelfabrik." }
     ];
     return liste;
   }
@@ -195,6 +206,6 @@
     KEY: KEY, RAEUME: RAEUME, SPIELE: SPIELE, ARTEN: ARTEN,
     raum: function (id) { return RAUM_ID[id] || null; },
     spiel: function (id) { return NACH_ID[id] || null; },
-    lesen: lesen, leer: leer, sticker: sticker, pose: pose, KURZ: KURZ
+    lesen: lesen, leer: leer, sticker: sticker, pose: pose, KURZ: KURZ, kannIch: kannIch
   };
 })();

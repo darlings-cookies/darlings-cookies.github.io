@@ -74,6 +74,10 @@
      api.tasteHoch(fn)       fn(key) when a key is let go
      api.tipp(fn)            fn(x, y) taps/clicks in logical pixels
      api.warte(ms, fn)       a timer on the game clock (stops during pause)
+     api.mehr()              one more task in the counted round (at most as many as the round has)
+     def.rundeStart(o)       optional: called when a round of tasks starts (o.zaehlt = the main round)
+     def.startExtra(hilfe)   optional: an element for the start card; hilfe.neu() rebuilds the card
+                             in place (no jump), hilfe.karte(bauen) shows another card, hilfe.zurueck()
      api.jetzt()             the game clock in ms
      api.sag(text)           a line from the host under the picture
      api.ton(name)           "klick" "gut" "sanft" "tick" "tusch" "pop"
@@ -526,6 +530,7 @@
       tasteHoch: function (fn) { L.hoch = fn; },
       tipp: function (fn) { L.tipper = fn; },
       warte: function (ms, fn) { var t = { bei: L.uhr + ms, fn: fn, lauf: L.nr }; L.timer.push(t); return t; },
+      mehr: function () { L.extra = (L.extra || 0) + 1; },   // one more task in this round (e.g. a card comes back)
       halt: function (t) { var i = L.timer.indexOf(t); if (i >= 0) L.timer.splice(i, 1); },
       jetzt: function () { return L.uhr; },
       sag: function (s) { sagEl.textContent = s || ""; },
@@ -677,6 +682,8 @@
         });
         box.appendChild(vr);
       }
+      /* a game's own choice on the start card (e.g. which cards); hilfe.neu() rebuilds the card in place */
+      if (def.startExtra) box.appendChild(def.startExtra({ neu: function () { anOrt(deckeIn, intro); }, karte: karteZeigen, zurueck: intro, el: el, knopf: knopf }));
       box.appendChild(stufenZeile());
       var st = stand(def.id, L.variante);
       if (st && st.gespielt) box.appendChild(el("p", "bc-klein", "Gespielte Runden: " + st.runden + (st.bestes ? " · Deine Bestleistung: " + st.bestes.text : "")));
@@ -778,10 +785,11 @@
   /* a series of tasks */
   function runde(o, danach) {
     var L = lauf, def = L.def;
-    L.leeren(); L.liste = []; L.rundeStart = L.uhr; L.rundeO = o;
+    L.leeren(); L.liste = []; L.rundeStart = L.uhr; L.rundeO = o; L.extra = 0;
+    if (def.rundeStart) def.rundeStart(o);            // a game can prepare its own list of tasks
     function naechster() {
       if (lauf !== L) return;
-      var genug = o.anzahl ? L.liste.length >= o.anzahl : (o.sekunden && (L.uhr - L.rundeStart) / 1000 >= o.sekunden);
+      var genug = o.anzahl ? L.liste.length >= o.anzahl + (o.zaehlt ? Math.min(L.extra, o.anzahl) : 0) :(o.sekunden && (L.uhr - L.rundeStart) / 1000 >= o.sekunden);
       if (genug) { L.leeren(); danach(); return; }
       L.leeren(); L.nr = (L.nr || 0) + 1;
       var stufe = o.stufe !== undefined ? o.stufe : L.g.stufe;
