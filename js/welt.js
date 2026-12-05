@@ -33,7 +33,7 @@
     [252, 500, 336, 192], [330, 440, 190, 62], [718, 455, 438, 242], [640, 470, 84, 110], [1140, 440, 114, 300],
     [498, 772, 266, 122], [190, 745, 214, 108], [930, 752, 325, 100],
     [15, 940, 478, 210], [140, 868, 250, 74], [470, 1000, 66, 140], [772, 944, 440, 206], [880, 878, 220, 68], [742, 1085, 56, 66], [1150, 1090, 80, 66], [714, 992, 60, 96],
-    [0, 1150, 40, 104], [1215, 880, 40, 374], [0, 372, 268, 28],
+    [0, 1150, 40, 104], [1215, 880, 40, 374], [0, 372, 268, 28], [30, 800, 450, 378],
     [0, 400, 205, 100], [0, 500, 168, 100], [0, 600, 128, 100], [0, 700, 92, 110], [0, 810, 58, 130]
   ];
   function frei(x, y) {
@@ -56,7 +56,7 @@
     { id: "charming-churro", x: 935, y: 710, hit: [718, 440, 440, 290], name: "Theater" },
     { id: "the-sweetheart", x: 628, y: 928, hit: [480, 700, 300, 250], name: "Festplatz" },
     { id: "biscoff-break", x: 990, y: 1158, hit: [770, 870, 440, 300], name: "Werkstatt" },
-    { id: "knobelfabrik", x: 272, y: 1158, hit: [20, 860, 470, 300], name: "Knobelfabrik" },
+    { id: "knobelfabrik", x: 295, y: 1158, hit: [20, 800, 470, 390], name: "Knobelfabrik" },
     { id: "ausgang", x: 640, y: 1236, hit: [560, 1195, 160, 59], name: "Startseite", unten: true }
   ];
   TUEREN.forEach(function (t) {
@@ -420,11 +420,18 @@
     }
   }
   /* ---------- the Knobelfabrik ----------
-     It lives in the big house at the bottom left (painted as a library in Sweetheart's town, so the
-     picture itself stays unchanged): a new name plank over the old one and a glowing light bulb in
-     place of the book above the door. The library has no house of its own any more; it opens with
+     Its painted house (images/knobel/orte/knobelfabrik-haus.webp) is drawn over the library house
+     at the bottom left; the town picture itself stays unchanged because Sweetheart's game uses it
+     with the library. A new name plank covers the old one. The library has no house of its own any more; it opens with
      the «Bibliothek» button. */
+  var KNOBELHAUS = picture("images/knobel/orte/knobelfabrik-haus.webp");
+  var HAUS = { x: 254, unten: 1182, w: 476 };
   function zeichneKnobelfabrik(now) {
+    /* the painted Knobelfabrik stands in front of the old library house */
+    if (ready(KNOBELHAUS)) {
+      var hw = HAUS.w, hh = hw * KNOBELHAUS.naturalHeight / KNOBELHAUS.naturalWidth;
+      ctx.drawImage(KNOBELHAUS, HAUS.x - hw / 2, HAUS.unten - hh, hw, hh);
+    }
     /* the name plank, in the style of the painted ones */
     var px = 190, py = 1158, pw = 210, ph = 50;
     ctx.fillStyle = "#9A5C33"; rund(px - 2, py - 2, pw + 4, ph + 4, 16); ctx.fill();
@@ -435,16 +442,6 @@
     var fs = 31; ctx.font = "700 31px Georgia, \"Times New Roman\", serif";
     while (fs > 18 && ctx.measureText("Knobelfabrik").width > pw - 26) { fs--; ctx.font = "700 " + fs + "px Georgia, \"Times New Roman\", serif"; }
     ctx.fillText("Knobelfabrik", px + pw / 2, py + ph / 2 + 2);
-    /* the emblem above the door: a light bulb instead of the book */
-    var ex = 271, ey = 931, glow = 0.55 + 0.45 * Math.sin(now / 600);
-    ctx.fillStyle = "#C97F43"; rund(ex - 34, ey - 22, 68, 46, 12); ctx.fill();
-    ctx.strokeStyle = "#6B3A1A"; ctx.lineWidth = 3; rund(ex - 34, ey - 22, 68, 46, 12); ctx.stroke();
-    ctx.globalAlpha = 0.35 * glow; ctx.fillStyle = "#FFE14A"; ctx.beginPath(); ctx.arc(ex, ey - 3, 22, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.fillStyle = "#FFE14A"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(ex, ey - 5, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#B9BEC6"; ctx.fillRect(ex - 6, ey + 6, 12, 8); ctx.strokeRect(ex - 6, ey + 6, 12, 8);
-    ctx.strokeStyle = "#E8A21C"; ctx.lineWidth = 2;
-    [[-24, -14], [24, -14], [-27, 2], [27, 2]].forEach(function (d) { ctx.beginPath(); ctx.moveTo(ex + d[0] * 0.78, ey - 5 + d[1] * 0.78); ctx.lineTo(ex + d[0], ey - 5 + d[1]); ctx.stroke(); });
   }
   /* ---------- a signpost on the Festplatz: «Das grosse Fest · x von 6» ---------- */
   function zeichneFestSchild(now) {
