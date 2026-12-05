@@ -220,7 +220,7 @@
           var b = belegtOhne(halt.t);
           malTeil(zellen(halt.t), bx + halt.x * cs, by + halt.y * cs, cs, halt.t.farbe, api.ruhig ? 0.85 : 0.7 + 0.15 * Math.sin(now / 200), function (q) { return b[k(halt.x + q[0], halt.y + q[1])]; });
           menu.forEach(function (m, i) { api.knopf(bx + i * mw + 4, my, mw - 8, 48, m, { fokus: modus === "menu" && mi === i, size: 18 }); });
-        } else if (phase === "legen") api.text(api.hilfe ? "Nimm rechts ein Teil (Leertaste oder antippen)." : "Wähl rechts ein Teil.", bx + G * cs / 2, my + 24, { size: 19 });
+        } else if (phase === "legen") api.text(api.hilfe ? "Nimm rechts ein Teil (Leertaste oder antippen)." : "Wähl rechts ein Teil.", bx + G * cs / 2, my + 24, { size: 19, platte: true });
         /* the tray */
         api.text("Fach", fx + fw / 2, fy - 18, { size: 20, font: "display" });
         /* painted mosaic pieces as a little decoration beside the tray title */

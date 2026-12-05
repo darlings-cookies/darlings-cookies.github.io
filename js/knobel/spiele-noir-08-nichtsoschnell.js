@@ -145,7 +145,7 @@
       api.zeichne(function (ctx, now) {
         var auf = zeigt ? Math.min(1, (now - seit) / 140) : 0;
         szene(api, now, zeigt ? zeigt.wer : null, api.ruhig ? (zeigt ? 1 : 0) : auf, meldung, meldungGut);
-        api.text((k + 1 > n ? n : Math.max(0, k + 1)) + " / " + n, 740, 30, { size: 20, farbe: "#FFF6E1" });
+        api.text((k + 1 > n ? n : Math.max(0, k + 1)) + " / " + n, 740, 30, { size: 20, platte: true });
         if (ruhig) {
           api.knopf(50, 500, 230, 64, "Erwischt! (Leertaste)", { size: 18 });
           api.knopf(520, 500, 230, 64, "Gehen lassen (↓)", { size: 18 });

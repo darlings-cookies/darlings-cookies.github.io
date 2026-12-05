@@ -136,7 +136,7 @@
         var blink = now - wechselAb < 1600 && !api.ruhig ? Math.floor((now - wechselAb) / 200) % 2 === 0 : now - wechselAb < 1600;
         if (p.klein && !api.hilfe) schild(120, 56, 0.62, c.regel, blink); else schild(400, 70, 1, c.regel, blink);
         if (now - wechselAb < 1600) { api.karte(470, 30, 300, 50, { fill: "#FFF0C2", radius: 25 }); api.text("Neue Regel!", 620, 56, { size: 24, font: "display" }); }
-        api.text("Karte " + Math.min(n, k + 1) + " von " + n, 700, p.klein && !api.hilfe ? 56 : 150, { size: 16 });
+        api.text("Karte " + Math.min(n, k + 1) + " von " + n, 700, p.klein && !api.hilfe ? 56 : 150, { size: 16, platte: true });
         /* the folders with their example cards */
         for (var o = 0; o < 3; o++) {
           var ox = ORDNER[o].x, oy = 380;

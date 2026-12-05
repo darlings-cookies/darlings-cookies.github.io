@@ -154,7 +154,7 @@
       api.zeichne(function () {
         api.hintergrund(ATELIER, 0.58);
         api.figur("dough-vinci", 80, 590, 200, { src: "images/spiel/dv/dv-spritzer.webp" });
-        api.text(phase === "aufloesung" ? a.text : (api.hilfe ? "Fast alle Bilder haben etwas gemeinsam. Welches passt nicht?" : "Welches Bild passt nicht dazu?"), 440, 60, { size: phase === "aufloesung" ? 20 : 23, max: 640 });
+        api.text(phase === "aufloesung" ? a.text : (api.hilfe ? "Fast alle Bilder haben etwas gemeinsam. Welches passt nicht?" : "Welches Bild passt nicht dazu?"), 440, 60, { size: phase === "aufloesung" ? 20 : 23, max: 640, platte: true });
         for (var i = 0; i < n; i++) {
           var f = feld(i), fill = "#FFFDF6", rand;
           if (phase === "aufloesung") { if (i === a.ziel) { fill = "#DFF2C8"; rand = "#2F6B1E"; } else if (i === gewaehlt) fill = "#FFF0C2"; }

@@ -276,9 +276,9 @@
   function zeichneTuer(p, nah) {
     var r = p.raum, w = 166, h = 228, x = p.x - w / 2, y = p.y - 264;
     schild(x, y, w, h, r.farbe, nah);
-    bildIn("images/" + r.host + ".webp", x + 14, y + 22, w - 28, 112);
-    schrift("Raum " + r.nr, p.x, y + 148, 17, w - 16, "#6A4435");
-    schriftOben(r.titel, p.x, y + 166, 17, w - 14, CHOC);
+    bildIn("images/" + r.host + ".webp", x + 14, y + 20, w - 28, 100);   // room for three title lines on the card
+    schrift("Raum " + r.nr, p.x, y + 134, 17, w - 16, "#6A4435");
+    schriftOben(r.titel, p.x, y + 150, 17, w - 14, CHOC);
     ctx.fillStyle = "rgba(58,29,18,0.35)"; ctx.beginPath(); ctx.ellipse(p.x, p.y + 14, 62, 13, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = r.farbe; ctx.beginPath(); ctx.ellipse(p.x, p.y + 10, 56, 11, 0, 0, Math.PI * 2); ctx.fill();
   }

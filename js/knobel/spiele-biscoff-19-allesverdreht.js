@@ -266,7 +266,7 @@
             api.form("stern", hx, 380, 16, "#FFE14A"); ctx.restore();
           }
         }
-        api.text(Math.max(0, Math.min(n, k + 1)) + " / " + n, 740, 30, { size: 20, farbe: "#3A1D12" });
+        api.text(Math.max(0, Math.min(n, k + 1)) + " / " + n, 740, 30, { size: 20, platte: true });
         if (now < witzBis && witz) api.blase(witz, kisteX(Math.max(0, wahl)), 392, { size: 20, max: 300 });
         if (now < bannerBis && banner) {
           api.karte(110, 262, 580, 96, { fill: "#FFE14A", radius: 22 });

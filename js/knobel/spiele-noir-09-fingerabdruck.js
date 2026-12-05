@@ -168,9 +168,9 @@
             abdruck(api, ziel, refX, refY + 18, refR, 0);
           }
           api.figur("choc-noir", 120, 590, 160, { src: "images/spiel/dv/cn-lupe.webp" });
-          api.text("Welcher passt?", gx + gw / 2, 40, { size: 24, font: "display" });
+          api.text("Welcher passt?", gx + gw / 2, 40, { size: 24, font: "display", platte: true });
         } else {
-          api.text("Welcher passt NICHT zu den anderen?", 400, 60, { size: 26, font: "display" });
+          api.text("Welcher passt NICHT zu den anderen?", 400, 60, { size: 26, font: "display", platte: true });
           api.text("Alle sind gleich, bis auf einen.", 400, 100, { size: 18 });
         }
         for (var j = 0; j < n; j++) {

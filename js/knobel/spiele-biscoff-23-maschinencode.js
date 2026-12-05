@@ -170,7 +170,7 @@
         /* the safe machine */
         api.karte(30, 60, 500, 510, { fill: "#6B4A35", radius: 20 });
         ctx.fillStyle = "#4A3226"; api.rund(46, 76, 468, 478, 14); ctx.fill();
-        api.text("Tresor-Maschine", 280, 40, { size: 24, font: "display" });
+        api.text("Tresor-Maschine", 280, 40, { size: 24, font: "display", platte: true });
         api.bildMalen("images/knobel/dinge/tresor.webp", 112, 6, 58, 50);     // the painted safe beside the title
         for (var r = 0; r < max; r++) {
           var y = y0 + r * rowH, z = zeilen[r], aktiv = r === zeilen.length && phase === "raten";

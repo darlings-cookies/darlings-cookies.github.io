@@ -3,7 +3,7 @@
    the game window
    ===================================================================== */
 
-.bc__motto { margin-top: -6px; color: var(--paper); font-weight: 700; opacity: 0.9; text-align: center; }
+.bc__motto { margin-top: -6px; color: var(--paper); font-weight: 700; opacity: 1; text-align: center; }
 .bc__stage { height: clamp(360px, calc(100vh - 270px), 820px); }
 .welt__hudknopf[hidden] { display: none; }
 .bc__ort {
@@ -12,7 +12,7 @@
 }
 .bc__hinweis { max-width: calc(100% - 420px); }
 @media (max-width: 760px) { .bc__hinweis { top: 60px; max-width: calc(100% - 20px); } }
-.bc__notiz { color: var(--paper); opacity: 0.8; font-size: 0.9rem; text-align: center; max-width: 60ch; }
+.bc__notiz { color: var(--paper); opacity: 1; font-size: 0.9rem; text-align: center; max-width: 60ch; }
 html.bc-gross { font-size: 112%; }
 
 /* ---------- cards (board, settings, and inside the game window) ---------- */
@@ -42,11 +42,32 @@ html.bc-gross { font-size: 112%; }
 .bc-intro { display: flex; gap: 18px; align-items: flex-start; }
 .bc-intro__text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 @media (max-width: 520px) { .bc-intro { flex-direction: column; align-items: center; text-align: center; } .bc-fokus { align-self: center; } }
+/* start card on an upright phone: small picture beside the title, then the choices, the level and
+   the buttons, the host's words last (so «Spielen» is on screen without scrolling) */
+@media (max-width: 600px) {
+  .bc-karte--intro { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px 12px; align-content: start; }
+  .bc-karte--intro .bc-intro, .bc-karte--intro .bc-intro__text { display: contents; text-align: left; }
+  .bc-karte--intro .bc-intro__bild { grid-column: 1; grid-row: 1 / span 2; width: 64px; align-self: center; }
+  .bc-karte--intro .bc-ober { grid-column: 2; align-self: end; }
+  .bc-karte--intro .bc-titel { grid-column: 2; align-self: start; font-size: 1.45rem; }
+  .bc-karte--intro .bc-varianten, .bc-karte--intro .bc-stufen, .bc-karte--intro > .bc-klein,
+  .bc-karte--intro .bc-knoepfe, .bc-karte--intro .bc-sprech, .bc-karte--intro .bc-fokus { grid-column: 1 / -1; }
+  .bc-karte--intro .bc-varianten { order: 1; }
+  .bc-karte--intro .bc-stufen { order: 2; padding: 6px 10px; }
+  .bc-stufen .bc-stufe { order: -1; flex-basis: 100%; }
+  .bc-stufen .bc-chipknopf { flex: 1 1 0; }
+  .bc-karte--intro > .bc-klein { order: 3; }
+  .bc-karte--intro .bc-knoepfe { order: 4; margin-top: 0; }
+  .bc-karte--intro .bc-knoepfe .btn { flex: 1 1 auto; }
+  .bc-karte--intro .bc-sprech { order: 5; font-size: 1rem; }
+  .bc-karte--intro .bc-fokus { order: 6; justify-self: start; }
+}
 .bc-varianten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .bc-stufen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; background: var(--white); border: 2px solid var(--choc); border-radius: 16px; }
 .bc-stufe b { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; }
 .bc-stufen__satz { flex-basis: 100%; }
 .bc-karte--klein { width: min(480px, 100%); align-items: center; text-align: center; }
+.bc-karte--klein .bc-knoepfe { justify-content: center; }
 .bc-zwischen__bild { width: 110px; height: auto; }
 .bc-karte--erklaerung { width: min(560px, 100%); }
 .bc-neusticker { padding: 10px 14px; background: #FFF0C2; border: 3px solid var(--choc); border-radius: 16px; }
@@ -89,10 +110,12 @@ html.bc-gross { font-size: 112%; }
 }
 .bc-spiel[hidden] { display: none; }
 html.bc-spielt { overflow: hidden; }
-.bc-spiel__kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 4px 8px; }
+/* the header sits above the game (never wider than it), and wraps instead of running off the edges */
+.bc-spiel__kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 4px 8px; width: min(100%, 1100px); align-self: center; box-sizing: border-box; }
+.bc-spiel__titel strong, .bc-spiel__titel span { overflow-wrap: anywhere; }
 .bc-spiel__kopf .bc-rundkopf { width: 44px; height: 44px; }
 .bc-spiel__titel { display: flex; flex-direction: column; line-height: 1.15; flex: 1 1 160px; min-width: 0; }
-.bc-spiel__titel span { font-size: 0.8rem; opacity: 0.8; font-weight: 700; }
+.bc-spiel__titel span { font-size: 0.8rem; opacity: 1; font-weight: 700; }
 .bc-spiel__titel strong { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.1rem, 2.6vw, 1.5rem); }
 .bc-chip { padding: 2px 12px; background: var(--paper); color: var(--choc); border: 3px solid var(--choc); border-radius: 999px; font-weight: 700; white-space: nowrap; }
 .bc-chip[hidden] { display: none; }

@@ -145,7 +145,7 @@
           } else api.form(b.inhalt.form, 400, 300, 70, b.tinte.farbe, { dicke: 5 });
           if (antwort && antwort.langsam) api.text("Schon weg. Weiter geht's!", 400, 372, { size: 18 });
         } else if (phase === "pause") api.text("…", 400, 300, { size: 40, font: "display" });
-        api.text((Math.max(0, Math.min(n, k + 1))) + " / " + n, 740, 26, { size: 20 });
+        api.text((Math.max(0, Math.min(n, k + 1))) + " / " + n, 740, 26, { size: 20, platte: true });
         if (zeit && phase === "zeigen") {
           var rest = Math.max(0, 1 - (now - ab) / zeit);
           api.karte(300, 405, 200, 14, { fill: "#FFFFFF", schatten: false, radius: 7, dicke: 2 });

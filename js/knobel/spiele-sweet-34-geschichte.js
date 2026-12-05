@@ -171,7 +171,7 @@
           hinH = lz.length * 18 * (api.gross ? 1.12 : 1) * 1.24 + 30 + 44;
           khLos = Math.max(44, Math.min(kh, Math.floor((600 - hinH - 24 - y0) / k) - ab));
         }
-        api.text("«" + g.titel + "»", hoeren ? 330 : 400, 32, { size: 26, font: "display" });
+        api.text("«" + g.titel + "»", hoeren ? 330 : 400, 32, { size: 26, font: "display", platte: true });
         if (hoeren) api.knopf(640, 8, 150, 40, "Nochmal hören", { size: 15 });
         for (var j = 0; j < k; j++) {
           var f = feld(j), idx = reihe[j], s = g.s[idx], hoch = gehalten === j;

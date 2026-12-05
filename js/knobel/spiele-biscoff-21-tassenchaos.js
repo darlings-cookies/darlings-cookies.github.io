@@ -170,8 +170,8 @@
         } else if (phase === "zeigen") {
           api.text("Merk dir, was wo liegt!", 400, 120, { size: 28, font: "display" });
         } else if (phase === "mischen" || phase === "senken" || phase === "pause") {
-          api.text("Augen auf die Tasse!", 400, 120, { size: 28, font: "display" });
-          api.text("Zug " + Math.max(1, Math.min(zuege.length, zug + 1)) + " von " + zuege.length, 400, 160, { size: 20 });
+          api.text("Augen auf die Tasse!", 400, 118, { size: 28, font: "display", platte: true });
+          api.text("Zug " + Math.max(1, Math.min(zuege.length, zug + 1)) + " von " + zuege.length, 400, 166, { size: 20, platte: true });
         }
       });
 

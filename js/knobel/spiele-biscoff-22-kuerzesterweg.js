@@ -173,7 +173,7 @@
       }
       api.zeichne(function (c2, now) {
         api.hintergrund(RAUM, 0.5);
-        api.text("Plan Biscoffs Weg zu allen Freunden!", 310, 40, { size: 22, font: "display" });
+        api.text("Plan Biscoffs Weg zu allen Freunden!", 310, 40, { size: 22, font: "display", platte: true });
         api.karte(ox - 10, oy - 10, cs * w.C + 20, cs * w.R + 20, { fill: "#E3C08E", radius: 14 });
         var b = besucht();
         for (var y = 0; y < w.R; y++) for (var x = 0; x < w.C; x++) {

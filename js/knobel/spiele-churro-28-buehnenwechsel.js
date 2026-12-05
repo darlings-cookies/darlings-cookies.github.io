@@ -136,7 +136,7 @@
         ctx.save(); ctx.fillStyle = "rgba(255,246,225,0.8)"; api.rund(250, 392, 300 * rest, 10, 5); ctx.fill(); ctx.restore();
       }
       if (meldung) api.blase(meldung, 400, 200, { size: 20, max: 520 });
-      api.text(Math.min(plan.length, Math.max(1, k + 1)) + " / " + plan.length, 60, 30, { size: 18, farbe: "#FFF6E1" });
+      api.text(Math.min(plan.length, Math.max(1, k + 1)) + " / " + plan.length, 60, 30, { size: 18, platte: true });
     });
     api.warte(500, naechste);
   }

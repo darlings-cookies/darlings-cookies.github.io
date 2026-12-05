@@ -132,7 +132,7 @@
         var aufTxt = themaAufgabe ? (ziel === 1 ? "Hier versteckt sich " + WK.THEMEN[auf.thema].name + ". Finde das Wort!" : "Hier verstecken sich " + MEHRZAHL[auf.thema] + ". Finde beide!")
                                   : "Finde " + ziel + " Wörter mit mindestens " + p.min + " Buchstaben.";
         KS.textKarte(api, aufTxt, 110, 18, 580, 56, { size: 24, fill: "#FFF6E1" });
-        api.text("Gefunden: " + gefunden.length + " von " + ziel, 400, 104, { size: 20 });
+        api.text("Gefunden: " + gefunden.length + " von " + ziel, 400, 104, { size: 20, platte: true });
         /* the box of letters */
         api.karte(tx - 18, ty - 14, n * tw + 36, th + 28, { fill: "#C98A4B", radius: 18 });
         for (var i = 0; i < n; i++) {

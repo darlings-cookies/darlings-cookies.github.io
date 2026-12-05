@@ -154,7 +154,7 @@
             api.text(phase === "luecke" ? "Jetzt du!" : "…", 430, 270, { size: 34, font: "display" });
           }
           for (var j = 0; j < folge.length; j++) api.form("kreis", 430 - (folge.length - 1) * 14 + j * 28, 440, 9, j < k || (j === k && phase !== "zeigen") ? "#3A1D12" : j === k ? "#F2B632" : "#FFF6E1", { dicke: 3 });
-          api.text(api.hilfe ? "Schau gut zu!" : "Zutat " + Math.max(1, Math.min(folge.length, k + 1)) + " von " + folge.length, 430, 485, { size: 22 });
+          api.text(api.hilfe ? "Schau gut zu!" : "Zutat " + Math.max(1, Math.min(folge.length, k + 1)) + " von " + folge.length, 430, 485, { size: 22, platte: true });
           return;
         }
         /* choosing, and the solution afterwards */

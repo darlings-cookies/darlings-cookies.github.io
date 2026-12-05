@@ -221,7 +221,7 @@
         if (hoeren) api.knopf(640, 8, 150, 40, "Nochmal hören", { size: 15 });
         var klein = phase === "erkl" || phase === "erklGrund";
         KS.textKarte(api, s.t, 50, 56, 700, klein ? 74 : 96, { size: klein ? 19 : 23, fill: "#FFF6E1" });
-        api.text(phase === "lesen" ? "Was ist passiert?" : phase === "sort" || phase === "sortGrund" ? "Tatsache oder Vermutung? (" + (k + 1) + " von " + saetze.length + ")" : phase === "tun" ? "Und jetzt?" : "Was könnte alles sein?", 400, 32, { size: 20, font: "display" });
+        api.text(phase === "lesen" ? "Was ist passiert?" : phase === "sort" || phase === "sortGrund" ? "Tatsache oder Vermutung? (" + (k + 1) + " von " + saetze.length + ")" : phase === "tun" ? "Und jetzt?" : "Was könnte alles sein?", 400, 32, { size: 20, font: "display", platte: true });
         if (phase === "lesen") {
           s.wer.forEach(function (w, i) { api.figur(KS.BILD[w].replace("images/", "").replace(".webp", ""), 400 - (s.wer.length - 1) * 110 + i * 220, 440, 220, { spiegeln: i === 1 }); });
           KS.hinweis(api, api.hilfe ? "Lies genau. Gleich fragen wir: Was steht wirklich da?" : "Leertaste oder tippen: weiter", { y: 470, size: 18 });

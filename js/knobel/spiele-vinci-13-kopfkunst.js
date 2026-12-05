@@ -133,15 +133,15 @@
           /* the painted golden gallery frame */
           ctx.fillStyle = "#FFFDF6"; ctx.fillRect(292, 40, 216, 198);
           api.bildMalen("images/knobel/dinge/goldrahmen.webp", 244, 0, 312, 280);
-          api.text("Original", 400, 290, { size: 20 });
+          api.text("Original", 400, 217, { size: 14, halo: false });
           malFigur(ref, 400, 139, 140, 0, false);
         } else {
           api.karte(290, 26, 220, 220, { fill: "#FFFDF6", rand: "#B8860B", dicke: 10, radius: 10 });
-          api.text("Original", 400, 262, { size: 20 });
+          api.text("Original", 400, 232, { size: 16, halo: false });
           malFigur(ref, 400, 136, 150, 0, false);
         }
         api.figur("dough-vinci", 120, 300, 240, { src: "images/knobel/figuren/dv-leinwand.webp" });
-        api.text(api.hilfe ? "Welche Kopie ist dasselbe Bild, nur gedreht?" : "Welche Kopie ist nur gedreht?", 400, 318, { size: 22 });
+        api.text(api.hilfe ? "Welche Kopie ist dasselbe Bild, nur gedreht?" : "Welche Kopie ist nur gedreht?", 400, 316, { size: 22, platte: true });
         for (var i = 0; i < n; i++) {
           var x = kx0 + i * kw + 4, k = kopien[i], fill = "#FFFFFF";
           if (phase === "aufloesung") { if (k.richtig) fill = "#DFF2C8"; else if (i === gewaehlt) fill = "#FFF0C2"; }
