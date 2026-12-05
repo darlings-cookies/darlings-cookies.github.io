@@ -1,12 +1,15 @@
 /* =====================================================================
    Knobelfabrik · Raum 1 (Gold Standard) · Spiel 6: «Passendes Rückgeld»
-   An der Kasse des Cafés: genau bezahlen, Rückgeld geben, mit möglichst
-   wenigen Münzen, oder wenn in der Kasse nicht mehr alles da ist. Mit
+   An der Kasse des Cafés: Rückgeld geben, auf jeder Stufe. Den Betrag
+   rechnet das Kind selbst aus (bezahlt minus Total), er wird nie
+   verraten. Später mit möglichst wenigen Münzen, oder wenn in der Kasse
+   nicht mehr alles da ist. Mit
    echten Schweizer Münzen und Noten (5, 10, 20, 50 Rappen; 1, 2, 5
    Franken; Noten zu 10, 20, 50 Franken). Ohne Uhr: Die Schwierigkeit
    steckt nur in den Zahlen und in der Aufgabe, nie in der Zeit.
-   Schwierigkeit (eine Änderung pro Stufe): Rappen-Schritte (ganze Franken,
-   50, 10, 5 Rappen), Betrag bis 5, 10, 20, 50 Franken, Aufgabenart,
+   Schwierigkeit (eine Änderung pro Stufe): bezahlt mit der nächsten Note
+   oder einer grösseren, Rappen-Schritte (ganze Franken, 50, 10, 5 Rappen),
+   Betrag bis 5, 10, 20, 50 Franken, Aufgabenart,
    Zwischensumme sichtbar oder nicht.
    ===================================================================== */
 (function () {
@@ -98,10 +101,10 @@
     id: "rueckgeld",
     fokus: "Mit Geld rechnen und geschickt zusammenstellen",
     intro: ["«Willkommen an meiner Kasse! Hier wird genau gezählt, auf den Rappen.»",
-            "«Mal bezahlst du genau, mal gibst du Rückgeld. Lass dir Zeit, eine Uhr gibt es hier nicht.»"],
+            "«Du rechnest aus, wie viel Rückgeld es gibt, und gibst es zurück. Lass dir Zeit, eine Uhr gibt es hier nicht.»"],
     anleitung: ["Wähl Münzen und Noten aus der Kasse: Pfeiltasten und Leertaste, oder tippen.", "Mit «Eins zurück» nimmst du die letzte wieder weg. Stimmt alles? Dann «Fertig»."],
-    stufen: BC.leiter({ art: "genau", max: 5, raster: 100, summe: 1 }, [
-      { raster: 50 }, { max: 10 }, { art: "rueckgeld" }, { raster: 10 }, { summe: 0 }, { max: 20 },
+    stufen: BC.leiter({ art: "rueckgeld", max: 5, raster: 100, summe: 1, nah: 1 }, [
+      { nah: 0 }, { raster: 50 }, { max: 10 }, { raster: 10 }, { summe: 0 }, { max: 20 },
       { art: "wenige" }, { raster: 5 }, { max: 50 }, { art: "knapp" }
     ]),
     runde: { versuche: 6 },
@@ -116,7 +119,7 @@
       var bezahlt = 0;
       if (art !== "genau") {
         var hoeher = [200, 500, 1000, 2000, 5000].filter(function (v) { return v > preis && v <= Math.max(maxRp, 1000) * 1; });
-        bezahlt = hoeher.length ? api.wahl(hoeher.slice(0, 2)) : preis + 1000;
+        bezahlt = hoeher.length ? api.wahl(hoeher.slice(0, p.nah ? 1 : 2)) : preis + 1000;
       }
       var betrag = art === "genau" ? preis : bezahlt - preis;
       /* split the total into 1–3 things with believable prices (big totals: big things like a cake) */
@@ -132,7 +135,8 @@
         var frei = liste.filter(function (w) { return !genutzt[w.name]; }); var w = api.wahl(frei.length ? frei : liste); genutzt[w.name] = 1; return w;
       });
       /* what is in the till */
-      var sorten = GELD.filter(function (v) { return v >= p.raster && v <= Math.max(betrag, p.raster) && (art === "genau" || v < bezahlt); });
+      /* change: everything smaller than what was paid, so the till does not give away how big the change is */
+      var sorten = GELD.filter(function (v) { return v >= p.raster && (art === "genau" ? v <= Math.max(betrag, p.raster) : v < bezahlt); });
       if (sorten.indexOf(p.raster) === -1) sorten.unshift(p.raster);
       sorten = sorten.filter(function (v) { return v >= 5; });
       if (p.raster === 100) sorten = sorten.filter(function (v) { return v >= 100; });
@@ -155,11 +159,12 @@
       function summe() { return gewaehlt.reduce(function (s, v) { return s + v; }, 0); }
       function uebrig(v) { return anzahl ? anzahl[v] - gewaehlt.filter(function (g) { return g === v; }).length : 99; }
 
+      /* the amount is never given away: the child works out bezahlt minus Total */
       var auftrag = art === "genau" ? "Bezahl genau " + fr(betrag) + "." :
-        art === "wenige" ? "Gib " + fr(betrag) + " zurück, mit möglichst wenigen Münzen und Noten." :
-        art === "knapp" ? "Gib " + fr(betrag) + " zurück. In der Kasse ist nicht mehr alles da!" : "Gib " + fr(betrag) + " zurück.";
+        art === "wenige" ? "Rechne das Rückgeld aus. Gib es mit möglichst wenigen Münzen." :
+        art === "knapp" ? "Rechne das Rückgeld aus. In der Kasse fehlt schon etwas!" : "Rechne das Rückgeld aus und leg es hin.";
       var aufgabeSatz = art === "genau" ? gast.name + " möchte zahlen. Hilf und bezahl genau." :
-        gast.name + " zahlt mit " + mit(bezahlt) + ". Wie viel Rückgeld gibt es?";
+        gast.name + " zahlt mit " + mit(bezahlt) + ". Wie viel Rückgeld gibt es?" + (api.hilfe ? " Rechne: bezahlt minus Total." : "");
       api.sag(aufgabeSatz + (api.hilfe ? " " + auftrag : ""));
 
       function druecke(i) {

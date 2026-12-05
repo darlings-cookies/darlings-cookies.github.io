@@ -3,6 +3,9 @@
    Im Vorratsregal stehen ein paar Sachen. Kurz anschauen, dann räumt
    Biscoff alles in den Korb. Das Kind stellt jede Sache wieder an ihren
    Platz (Plätze merken, angelehnt an den Corsi-Block-Test, kein Test).
+   Fehler lassen sich korrigieren: Eine Sache im Regal antippen nimmt sie
+   zurück in den Korb, eine Sache im Korb antippen nimmt sie in die Hand.
+   Geprüft wird erst mit «Fertig!».
    Schwierigkeit (eine Änderung pro Stufe): Anzahl Sachen, Grösse des
    Regals, Zeigezeit, ähnliche Gläser statt sehr verschiedener Sachen.
    ===================================================================== */
@@ -39,14 +42,14 @@
     fokus: "Sich merken, wo etwas war",
     intro: ["«Mein Vorratsregal hat eine Ordnung. Eine perfekte Ordnung!»",
             "«Leider hat Biscoff alles in den Korb geräumt. Stellst du jede Sache wieder an ihren Platz?»"],
-    anleitung: ["Schau dir gut an, wo die Sachen im Regal stehen.", "Dann stellst du jede Sache zurück: Pfeiltasten wählen das Fach, Leertaste stellt hin. Oder tippen."],
+    anleitung: ["Schau dir gut an, wo die Sachen im Regal stehen.", "Dann stellst du jede Sache zurück: Pfeiltasten wählen das Fach, Leertaste stellt hin. Oder tippen.", "Falsch hingestellt? Wähl die Sache im Regal, dann kommt sie zurück in den Korb. Zum Schluss «Fertig!»."],
     stufen: BC.leiter({ z: 2, s: 3, dinge: 2, zeigen: 2600, aehnlich: 0 }, [
       { dinge: 3 }, { z: 3 }, { zeigen: 2300 }, { dinge: 4 }, { aehnlich: 1 }, { s: 4 }, { dinge: 5 },
       { zeigen: 2000 }, { dinge: 6 }, { z: 4 }, { dinge: 7 }, { aehnlich: 2 }, { zeigen: 1700 }, { dinge: 8 }
     ]),
     runde: { versuche: 6 },
     ueben: { versuche: 2 },
-    tasten: { pfeile: "alle", leer: "Hinstellen" },
+    tasten: { pfeile: "alle", leer: "Wählen" },
 
     versuch: function (api, p, fertig) {
       var faecher = p.z * p.s, n = Math.min(p.dinge, faecher - 1);
@@ -54,10 +57,11 @@
         p.aehnlich === 1 ? api.mischen(api.mischen(GLAESER).slice(0, Math.ceil(n / 2)).concat(api.mischen(VERSCHIEDEN).slice(0, n))) : api.mischen(VERSCHIEDEN);
       var dinge = vorrat.slice(0, n);
       var plaetze = api.mischen(Array.apply(null, { length: faecher }).map(function (_, i) { return i; })).slice(0, n);
-      var reihe = api.mischen(dinge.map(function (_, i) { return i; }));   // the order in which the things come back
+      var korb = api.mischen(dinge.map(function (_, i) { return i; }));    // the basket; korb[0] is the thing in the hand
       var gestellt = {};             // fach → index in dinge
       var wo = {};                   // index in dinge → fach chosen
-      var phase = "zeigen", cur = 0, cursor = Math.floor(faecher / 2), ab = api.jetzt();
+      var phase = "zeigen", cursor = Math.floor(faecher / 2), ab = api.jetzt();
+      var unten = false, kj = 0;     // keyboard: in the basket row (a thing or «Fertig!»)
       var zeigen = (p.zeigen + 380 * n) * (api.hilfe ? 1.5 : 1) * (api.ohneZeit ? 1.4 : 1);
 
       /* the shelf */
@@ -69,27 +73,55 @@
         api.sag("Biscoff räumt alles in den Korb …");
         api.warte(api.ruhig ? 500 : 1100, function () { phase = "wahl"; frage(); });
       }
-      function frage() {
-        var d = dinge[reihe[cur]];
-        api.sag("Wo stand " + artikel(d) + "?" + (api.hilfe ? " Wähl das Fach und drück die Leertaste." : ""));
+      function frage(vorne) {
+        if (!korb.length) {
+          unten = true; kj = 0;
+          api.sag("Alles im Regal. Stimmt alles? Dann «Fertig!». Sonst wähl eine Sache im Regal, sie kommt zurück in den Korb.");
+          if (api.auto) api.warte(450, fertigDruecken);
+          return;
+        }
+        var d = dinge[korb[0]];
+        api.sag((vorne || "") + "Wo stand " + d.name + "?" + (api.hilfe ? " Wähl das Fach und drück die Leertaste." : ""));
         if (api.auto) api.warte(450, function () {
-          var soll = plaetze[reihe[cur]];
+          var soll = plaetze[korb[0]];
           if (!api.trifft()) soll = (soll + 1) % faecher;
           while (gestellt[soll] !== undefined) soll = (soll + 1) % faecher;
           cursor = soll; stelle(soll);
         });
       }
-      function artikel(d) { return d.name; }
       function stelle(f) {
         if (phase !== "wahl") return;
-        if (gestellt[f] !== undefined) { api.ton("tick"); return; }
-        var i = reihe[cur]; gestellt[f] = i; wo[i] = f; api.ton("pop"); cur++;
-        if (cur >= dinge.length) { phase = "aufloesung"; api.warte(400, pruefe); } else frage();
+        unten = false;
+        if (gestellt[f] !== undefined) {            // a thing already there: back into the basket, into the hand
+          var weg = gestellt[f]; delete gestellt[f]; delete wo[weg];
+          korb.unshift(weg); api.ton("pop");
+          frage(dinge[weg].name + " ist wieder im Korb. ");
+          return;
+        }
+        if (!korb.length) { api.ton("tick"); return; }
+        var i = korb.shift(); gestellt[f] = i; wo[i] = f; api.ton("pop");
+        frage();
+      }
+      function nimm(j) {                            // a thing from the basket into the hand
+        if (phase !== "wahl" || j < 0 || j >= korb.length) return;
+        korb.unshift(korb.splice(j, 1)[0]); api.ton("tick");
+        unten = false; frage();
+      }
+      function fertigDruecken() {
+        if (phase !== "wahl" || korb.length) return;
+        phase = "aufloesung"; api.ton("pop"); api.warte(300, pruefe);
+      }
+      /* the basket: where each thing (and «Fertig!») sits */
+      function korbFelder() {
+        if (!korb.length) return [{ x: 290, y: 482, w: 220, h: 86, fertig: true }];
+        var bw = Math.min(96, 460 / korb.length);
+        return korb.map(function (di, j) { var g = j === 0; return { x: 170 + j * bw, y: g ? 476 : 492, w: bw - 8, h: g ? 98 : 80, di: di }; });
       }
       function pruefe() {
         var ok = 0; dinge.forEach(function (_, i) { if (wo[i] === plaetze[i]) ok++; });
         fertig({
           richtig: ok === n, anteil: ok / n, wert: n, info: { dinge: n, gut: ok },
+          pause: ok === n ? 900 : 2200,
           erklaerung: ok === n ? "" : ok + " von " + n + " Sachen stehen am richtigen Platz. Die Pfeile zeigen, wo die anderen hingehören." +
             (ok < n / 2 ? " Tipp: Merk dir ein Bild, zum Beispiel «das Ei oben links, neben dem Käse»." : "")
         });
@@ -97,15 +129,28 @@
 
       api.taste(function (key, e) {
         if (phase !== "wahl") return;
+        if (unten) {                                 // in the basket row
+          var max = Math.max(0, korb.length - 1);
+          if (key === " ") { if (!e.repeat) { if (korb.length) nimm(kj); else fertigDruecken(); } return; }
+          if (key === "ArrowUp") { unten = false; api.ton("tick"); }
+          else if (key === "ArrowLeft" && kj > 0) { kj--; api.ton("tick"); }
+          else if (key === "ArrowRight" && kj < max) { kj++; api.ton("tick"); }
+          return;
+        }
         if (key === " ") { if (!e.repeat) stelle(cursor); return; }
         var c = cursor % p.s, r = Math.floor(cursor / p.s), alt = cursor;
         if (key === "ArrowLeft" && c > 0) cursor--; else if (key === "ArrowRight" && c < p.s - 1) cursor++;
         else if (key === "ArrowUp" && r > 0) cursor -= p.s; else if (key === "ArrowDown" && r < p.z - 1) cursor += p.s;
+        else if (key === "ArrowDown") { unten = true; kj = 0; api.ton("tick"); return; }
         if (cursor !== alt) api.ton("tick");
       });
       api.tipp(function (x, y) {
         if (phase !== "wahl") return;
         for (var i = 0; i < faecher; i++) { var f = fach(i); if (api.drin(x, y, f.x, f.y, f.w, f.h)) { cursor = i; stelle(i); return; } }
+        korbFelder().forEach(function (k, j) {
+          if (!api.drin(x, y, k.x, k.y, k.w, k.h)) return;
+          if (k.fertig) fertigDruecken(); else nimm(j);
+        });
       });
 
       function dingMalen(d, f, o) {
@@ -147,16 +192,20 @@
         /* things already put back */
         Object.keys(gestellt).forEach(function (fi) { dingMalen(dinge[gestellt[fi]], fach(Number(fi))); });
         if (phase === "wahl") {
-          var fc = fach(cursor);
-          ctx.save(); ctx.lineWidth = 6; ctx.strokeStyle = "#FFE14A"; api.rund(fc.x + 3, fc.y + 3, fc.w - 6, fc.h - 6, 10); ctx.stroke(); ctx.restore();
-          /* the basket with what is left; the next thing is lifted out */
+          if (!unten) {
+            var fc = fach(cursor);
+            ctx.save(); ctx.lineWidth = 6; ctx.strokeStyle = "#FFE14A"; api.rund(fc.x + 3, fc.y + 3, fc.w - 6, fc.h - 6, 10); ctx.stroke(); ctx.restore();
+          }
+          /* the basket with what is left; the thing in the hand is lifted out */
           api.karte(150, 470, 500, 110, { fill: "#C98A4B", radius: 18 });
-          var rest2 = reihe.slice(cur), bw = Math.min(96, 460 / Math.max(1, rest2.length));
-          rest2.forEach(function (di, j) {
-            var x = 170 + j * bw, gross = j === 0;
-            api.karte(x, gross ? 476 : 492, bw - 8, gross ? 98 : 80, { fill: gross ? "#FFFFFF" : "#FFF6E1", radius: 12, fokus: gross, schatten: !gross ? false : undefined });
-            api.bildMalen(dinge[di].src, x + 8, (gross ? 482 : 498), bw - 24, gross ? 62 : 52);
-            if (gross) api.text(dinge[di].name, x + (bw - 8) / 2, 558, { size: passend(api, dinge[di].name, bw - 14, 15) });
+          korbFelder().forEach(function (k, j) {
+            var an = unten && kj === j;
+            if (k.fertig) { api.knopf(k.x, k.y, k.w, k.h, "Fertig!", { fokus: an, size: 30, fill: an ? "#FFE14A" : "#F2B632" }); return; }
+            var gross = j === 0;
+            api.karte(k.x, k.y, k.w, k.h, { fill: gross ? "#FFFFFF" : "#FFF6E1", radius: 12, fokus: gross || an, schatten: !gross ? false : undefined });
+            api.bildMalen(dinge[k.di].src, k.x + 8, k.y + 6, k.w - 16, gross ? 62 : 52);
+            if (gross) api.text(dinge[k.di].name, k.x + k.w / 2, 558, { size: passend(api, dinge[k.di].name, k.w - 6, 15) });
+            if (an) { ctx.save(); ctx.lineWidth = 6; ctx.strokeStyle = "#FFE14A"; api.rund(k.x - 2, k.y - 2, k.w + 4, k.h + 4, 13); ctx.stroke(); ctx.restore(); }
           });
           return;
         }

@@ -48,7 +48,7 @@
          wert: 6,                      // optional number for the results (e.g. length)
          info: { … },                  // optional, collected for «auswertung»
          text: "…",                    // optional own feedback word instead of «Richtig!»
-         erklaerung: "…",              // optional: shown after a wrong answer with «Weiter»
+         erklaerung: "…",              // optional tip card with «Weiter»; only after 5 tasks in a row under 60 %
          stumm: true                   // optional: no feedback word (the game showed it)
        });
      },
@@ -790,11 +790,16 @@
           speichern();
         }
         var gut = r.richtig || anteil >= 0.85;
+        /* tips («So geht's» card) only after 5 tasks in a row under 60 %, then the count starts again */
+        L.g.schwach = anteil < 0.6 ? (L.g.schwach || 0) + 1 : 0;
+        var tippZeigen = !gut && r.erklaerung && L.g.schwach >= 5;
+        if (tippZeigen) L.g.schwach = 0;
+        speichern();
         if (!r.stumm) zeigeToast(r.text || (gut ? Z.wahl(LOB) : (anteil >= 0.5 ? "Teilweise richtig!" : Z.wahl(FAST))), gut);
         ton(gut ? "gut" : "sanft");
         L.stimmung = { pose: gut ? "jubelt" : "ermutigt", bis: L.uhr + 1500 };
         L.taster = null; L.tipper = null;
-        if (!gut && r.erklaerung) {
+        if (tippZeigen) {
           L.timer = []; var z = L.zeichner;
           setTimeout(function () {
             if (lauf !== L) return;
@@ -812,7 +817,9 @@
           }, 650);
         } else {
           L.timer = [];
-          L.timer.push({ bei: L.uhr + (r.pause !== undefined ? r.pause : 900), fn: naechster });
+          var warte = r.pause !== undefined ? r.pause : 900;
+          if (!gut && r.erklaerung) warte = Math.max(warte, 1800);   // no tip card: the solution stays a moment longer
+          L.timer.push({ bei: L.uhr + warte, fn: naechster });
         }
       });
     }
