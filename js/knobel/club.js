@@ -2,8 +2,8 @@
    Knobelfabrik – the house you walk through (knobelfabrik.html)
 
    An entrance hall with six doors (one training room per DARLING), the
-   board with all 36 games and the way back to DARLINGS World. In every
-   room the host stands at the side and six game stations stand on the
+   board with all games and the way back to DARLINGS World. In every
+   room the host stands at the side and six (Sweetheart: seven) game stations stand on the
    floor. Arrow keys walk, the space bar opens what you stand in front of;
    on touch screens you tap where you want to go (or use the glass
    buttons). All games are always open, nothing has to be unlocked.
@@ -28,7 +28,11 @@
      and hx/hy (upright); setzeLage() switches between them. Desktop always uses the wide one. */
   var BODEN_HOCH = { halle: { oben: 540, unten: 1140, links: 40, rechts: 580 }, raum: { oben: 660, unten: 1270, links: 40, rechts: 580 } };
   var hochLage = false;
-  function boden() { return hochLage ? BODEN_HOCH[ort === HALLE ? "halle" : "raum"] : BODEN; }
+  function boden() {
+    if (!hochLage) return BODEN;
+    if (ort === HALLE || !ort.hochUnten) return BODEN_HOCH[ort === HALLE ? "halle" : "raum"];
+    var r = BODEN_HOCH.raum; return { oben: r.oben, unten: ort.hochUnten, links: r.links, rechts: r.rechts };
+  }
 
   function bild(src) { var i = new Image(); i.src = src; return i; }
   function bereit(i) { return !!i && i.complete && i.naturalWidth > 0; }
@@ -47,11 +51,17 @@
   var RAEUME = {};
   var STATION_XY = [[420, 548], [690, 548], [960, 548], [555, 728], [825, 728], [1095, 728]];
   var STATION_HOCH = [[175, 850], [445, 850], [175, 1050], [445, 1050], [175, 1250], [445, 1250]];
+  /* a room with seven games (Sweetheart: + «Lernwörter-Kartei»): four at the back, three in front;
+     upright phones: a fourth row with one station in the middle (the room is a bit taller there) */
+  var STATION_XY7 = [[400, 548], [610, 548], [820, 548], [1030, 548], [505, 728], [715, 728], [925, 728]];
+  var STATION_HOCH7 = [[175, 850], [445, 850], [175, 1050], [445, 1050], [175, 1250], [445, 1250], [310, 1440]];
   K.RAEUME.forEach(function (r) {
     var ort = { id: r.id, raum: r, titel: "Raum " + r.nr + " · " + r.titel, bild: r.bild, punkte: [] };
     ort.punkte.push({ art: "host", x: 150, y: 640, hx: 120, hy: 640, name: "Hallo, " + r.hostName });
-    K.SPIELE.filter(function (s) { return s.raum === r.id; }).forEach(function (s, i) {
-      ort.punkte.push({ art: "station", spiel: s, x: STATION_XY[i][0], y: STATION_XY[i][1], hx: STATION_HOCH[i][0], hy: STATION_HOCH[i][1], name: s.titel });
+    var spiele = K.SPIELE.filter(function (s) { return s.raum === r.id; }), xy = spiele.length > 6 ? STATION_XY7 : STATION_XY, hh = spiele.length > 6 ? STATION_HOCH7 : STATION_HOCH;
+    ort.hochUnten = spiele.length > 6 ? 1460 : 1270;     // where the floor ends on upright phones
+    spiele.forEach(function (s, i) {
+      ort.punkte.push({ art: "station", spiel: s, x: xy[i][0], y: xy[i][1], hx: hh[i][0], hy: hh[i][1], name: s.titel });
     });
     ort.punkte.push({ art: "halle", x: 90, y: 726, hx: 440, hy: 640, name: "Zur Eingangshalle" });
     RAEUME[r.id] = ort;
@@ -167,7 +177,7 @@
     }
   }
 
-  /* ---------- the board: all 36 games ---------- */
+  /* ---------- the board: all games ---------- */
   function kopfBild(id) {
     var d = document.createElement("span"); d.className = "bc-rundkopf"; d.style.backgroundImage = "url(images/" + id + ".webp)"; d.setAttribute("aria-hidden", "true"); return d;
   }
@@ -305,8 +315,8 @@
     ctx.fillStyle = "#7A4A2A"; ctx.fillRect(p.x - 60, y + h - 6, 10, 52); ctx.fillRect(p.x + 50, y + h - 6, 10, 52);
     schild(x, y, w, h, "#F2B632", nah);
     schrift("Alle Spiele", p.x, y + 34, 24, w - 10, CHOC, true);
-    for (var i = 0; i < 36; i++) {
-      var cx = x + 22 + (i % 9) * 18.5, cy = y + 66 + Math.floor(i / 9) * 18;
+    for (var i = 0; i < K.SPIELE.length; i++) {
+      var cx = x + 20 + (i % 10) * 16.6, cy = y + 66 + Math.floor(i / 10) * 18;
       var s = K.SPIELE[i], farbe = K.raum(s.raum).farbe;
       ctx.fillStyle = BC.spiele[s.id] ? farbe : "rgba(58,29,18,0.18)"; ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
     }
@@ -387,7 +397,7 @@
       setzeLage(cw < ch);
       var dpr = canvas.width / Math.max(1, canvas.getBoundingClientRect().width);
       var oben = (ortEl.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 50) * dpr, unten = 12 * dpr;   // room for the hint line too
-      var f = hochLage ? (ort === HALLE ? [0, 620, 100, 1150] : [0, 620, 330, 1275]) : (ort === HALLE ? [0, 1200, 186, 745] : [0, 1200, 290, 745]);
+      var f = hochLage ? (ort === HALLE ? [0, 620, 100, 1150] : [0, 620, 330, (ort.hochUnten || 1270) + 5]) :(ort === HALLE ? [0, 1200, 186, 745] : [0, 1200, 290, 745]);
       var fw = f[1] - f[0], fh = f[3] - f[2], platz = Math.max(100, ch - oben - unten);
       skala = Math.min(cw / fw, platz / fh);
       ox = (cw - fw * skala) / 2 - f[0] * skala; oy = oben + (platz - fh * skala) / 2 - f[2] * skala;

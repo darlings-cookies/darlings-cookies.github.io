@@ -169,3 +169,18 @@ html.tasten-touch:not(.tasten-an) .bc-spiel { padding-bottom: max(6px, env(safe-
 }
 @media (max-height: 520px) { .bc-spiel__sag { display: none; } .bc-spiel__kopf { padding-bottom: 4px; } .bc-spiel__titel span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .bc-kachel, .btn { transition: none; } }
+
+/* «Lernwörter-Kartei»: choice of cards on the start card and the list «Meine Lernwörter» */
+.bc-kartenwahl { padding: 8px 12px; background: var(--white); border: 2px solid var(--choc); border-radius: 16px; }
+.bc-kartenwahl__bereich { display: inline-flex; gap: 4px; align-items: center; }
+.bc-kartenwahl__bereich .bc-chipknopf:first-child, .bc-kartenwahl__bereich .bc-chipknopf:last-child { min-width: 40px; padding: 4px 8px; }
+.bc-kartenwahl__satz { flex-basis: 100%; }
+.bc-lernliste__legende { display: flex; flex-wrap: wrap; gap: 6px; }
+.bc-lernliste__bereich { padding: 8px 10px 10px; background: var(--white); border: 2px solid var(--choc); border-radius: 14px; }
+.bc-lernliste__kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.bc-lernliste__woerter { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.bc-lernwort { display: inline-block; padding: 2px 9px; border: 2px solid var(--choc); border-radius: 999px; background: var(--paper); font-weight: 700; font-size: 0.95rem; }
+.bc-lernwort small { font-weight: 400; opacity: 0.85; }
+.bc-lernwort.is-kann { background: #DFF2C8; }
+.bc-lernwort.is-ueben { background: #FFE9A8; }
+.bc-karte--lernliste { display: flex; flex-direction: column; gap: 10px; }
