@@ -116,6 +116,8 @@
 (function () {
   "use strict";
   var K = window.KnobelKatalog, T = window.DarlingsTasten || null;
+  var tastenJetzt = null;                 // the glass buttons of the running task (they come back after a pause)
+  function tastenZeigen(cfg) { tastenJetzt = cfg; if (T) T.zeige(cfg); }
   var Q = location.search;
   function q(name) { var m = new RegExp("[?&]" + name + "=([^&]*)").exec(Q); return m ? decodeURIComponent(m[1]) : ""; }
 
@@ -295,7 +297,7 @@
       layer.hidden = false; inhalt.scrollTop = 0; aufZu = zu || null;
       var erst = inhalt.querySelector(".is-start") || waehlbar(inhalt)[0];
       if (erst) erst.focus({ preventScroll: true });
-      if (T) T.zeige({ pfeile: "alle", leer: "Wählen" });
+      if (T) T.aus();                    // a card is tapped directly: no glass buttons over it
     }
     function schliesse() { if (layer.hidden) return; layer.hidden = true; inhalt.textContent = ""; var f = aufZu; aufZu = null; if (f) f(); }
     layer.addEventListener("pointerdown", function (e) { if (e.target === layer) schliesse(); });
@@ -331,6 +333,8 @@
   }
   window.addEventListener("resize", function () { setTimeout(groesse, 30); });
   window.addEventListener("orientationchange", function () { setTimeout(groesse, 300); });
+  /* the stage also changes size when the glass buttons come and go (touch screens) */
+  if (window.ResizeObserver) new window.ResizeObserver(function () { groesse(); }).observe(buehne);
 
   /* images */
   var BILDER = {};
@@ -492,7 +496,7 @@
       jetzt: function () { return L.uhr; },
       sag: function (s) { sagEl.textContent = s || ""; },
       ton: ton, note: function (hz, ms, art, laut) { note(hz, ms, art, laut); },
-      tasten: function (cfg) { if (T) T.zeige(cfg); },
+      tasten: function (cfg) { tastenZeigen(cfg); },
       rnd: Z.rnd, zahl: Z.zahl, wahl: Z.wahl, mischen: Z.mischen,
       rund: rund, karte: karte, text: text, knopf: knopfMalen, blase: blase, bild: bild, bereit: bereit, bildMalen: bildMalen,
       figur: figur, hintergrund: hintergrund, form: form, raster: raster, drin: drin,
@@ -562,7 +566,7 @@
     deckeIn.textContent = ""; bauen(deckeIn); decke.hidden = false; deckeIn.scrollTop = 0;
     var erst = deckeIn.querySelector(".is-start") || ui.waehlbar(deckeIn)[0];
     if (erst) erst.focus({ preventScroll: true });
-    if (T) T.zeige({ pfeile: "alle", leer: "Wählen" });
+    if (T) T.aus();                      // cards are tapped directly; the game's own buttons come back with the next task
     if (lauf && lauf.auto && erst && lauf.phase !== "ergebnis") setTimeout(function () { if (!decke.hidden && document.activeElement === erst) erst.click(); }, 700 / lauf.tempo);
   }
   function karteWeg() { decke.hidden = true; deckeIn.textContent = ""; }
@@ -678,7 +682,7 @@
       L.g.tutorial = true; speichern();
       zwischenkarte("Jetzt übst du kurz", "Das zählt noch nicht. Probier einfach aus.", ueben, "Üben");
     }
-    if (def.tutorial) { L.nr = (L.nr || 0) + 1; var api = L.api(); api.hilfe = true; api.ueben = true; api.stufe = 0; api.p = def.stufen[0]; api.ohneZeit = true; if (T) T.zeige(def.tasten || { pfeile: "alle", leer: "Wählen" }); def.tutorial(api, function () { if (lauf === L) fertig(); }); }
+    if (def.tutorial) { L.nr = (L.nr || 0) + 1; var api = L.api(); api.hilfe = true; api.ueben = true; api.stufe = 0; api.p = def.stufen[0]; api.ohneZeit = true; tastenZeigen(def.tasten || { pfeile: "alle", leer: "Wählen" }); def.tutorial(api, function () { if (lauf === L) fertig(); }); }
     else runde({ hilfe: true, ueben: true, anzahl: 1, stufe: 0 }, fertig);
   }
   function ueben() {
@@ -712,7 +716,7 @@
       var api = L.api(); api.hilfe = !!o.hilfe; api.ueben = !!o.ueben; api.stufe = stufe; api.p = def.stufen[stufe];
       api.ohneZeit = (!!o.ueben && !!E.ohneZeit) || !!o.hilfe;
       L.aktuell = api;
-      if (T) T.zeige(def.tasten || { pfeile: "alle", leer: "Wählen" });
+      tastenZeigen(def.tasten || { pfeile: "alle", leer: "Wählen" });
       var schon = false, meinNr = L.nr;
       def.versuch(api, api.p, function (r) {
         if (schon || lauf !== L || L.nr !== meinNr) return; schon = true;
@@ -819,7 +823,7 @@
       box.appendChild(el("h2", "bc-titel", "Pause"));
       box.appendChild(el("p", "bc-sprech", "Alles wartet auf dich."));
       var r = el("div", "bc-knoepfe");
-      r.appendChild(knopf("Weiterspielen", function () { karteWeg(); L.pausiert = false; if (T) T.zeige(L.def.tasten || { pfeile: "alle", leer: "Wählen" }); }, "is-start"));
+      r.appendChild(knopf("Weiterspielen", function () { karteWeg(); L.pausiert = false; tastenZeigen(tastenJetzt || L.def.tasten || { pfeile: "alle", leer: "Wählen" }); }, "is-start"));
       r.appendChild(knopf("Nochmal von vorn", function () { L.pausiert = false; karteWeg(); intro(); }, "btn--plain"));
       r.appendChild(knopf("Spiel beenden", function () { schliessen("raum"); }, "btn--plain"));
       box.appendChild(r);

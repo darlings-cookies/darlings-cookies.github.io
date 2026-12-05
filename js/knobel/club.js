@@ -23,6 +23,12 @@
   var TOUCH = !!(T && T.touch);
   var LW = 1200, LH = 750;                       // logical size of a room
   var BODEN = { oben: 520, unten: 738, links: 40, rechts: 1160 };
+  /* Phones held upright get their own arrangement (a narrow, tall house: doors and stations in
+     columns), so nothing runs off the screen. Every point keeps both positions: lx/ly (wide)
+     and hx/hy (upright); setzeLage() switches between them. Desktop always uses the wide one. */
+  var BODEN_HOCH = { halle: { oben: 540, unten: 1140, links: 40, rechts: 580 }, raum: { oben: 660, unten: 1270, links: 40, rechts: 580 } };
+  var hochLage = false;
+  function boden() { return hochLage ? BODEN_HOCH[ort === HALLE ? "halle" : "raum"] : BODEN; }
 
   function bild(src) { var i = new Image(); i.src = src; return i; }
   function bereit(i) { return !!i && i.complete && i.naturalWidth > 0; }
@@ -33,22 +39,45 @@
   var HALLE = { id: "halle", titel: "Eingangshalle", bild: "images/spiel/dv/ort-galerie.webp", punkte: [] };
   var X6 = [130, 318, 506, 694, 882, 1070];
   K.RAEUME.forEach(function (r, i) {
-    HALLE.punkte.push({ art: "tuer", raum: r, x: X6[i], y: 556, name: r.titel });
+    HALLE.punkte.push({ art: "tuer", raum: r, x: X6[i], y: 556, hx: [110, 310, 510][i % 3], hy: i < 3 ? 520 : 840, name: r.titel });
   });
-  HALLE.punkte.push({ art: "brett", x: 1050, y: 712, name: "Alle Spiele" });
-  HALLE.punkte.push({ art: "welt", x: 140, y: 712, name: "Zur DARLINGS World" });
+  HALLE.punkte.push({ art: "brett", x: 1050, y: 712, hx: 460, hy: 1120, name: "Alle Spiele" });
+  HALLE.punkte.push({ art: "welt", x: 140, y: 712, hx: 160, hy: 1120, name: "Zur DARLINGS World" });
 
   var RAEUME = {};
   var STATION_XY = [[420, 548], [690, 548], [960, 548], [555, 728], [825, 728], [1095, 728]];
+  var STATION_HOCH = [[175, 850], [445, 850], [175, 1050], [445, 1050], [175, 1250], [445, 1250]];
   K.RAEUME.forEach(function (r) {
     var ort = { id: r.id, raum: r, titel: "Raum " + r.nr + " · " + r.titel, bild: r.bild, punkte: [] };
-    ort.punkte.push({ art: "host", x: 150, y: 640, name: "Hallo, " + r.hostName });
+    ort.punkte.push({ art: "host", x: 150, y: 640, hx: 120, hy: 640, name: "Hallo, " + r.hostName });
     K.SPIELE.filter(function (s) { return s.raum === r.id; }).forEach(function (s, i) {
-      ort.punkte.push({ art: "station", spiel: s, x: STATION_XY[i][0], y: STATION_XY[i][1], name: s.titel });
+      ort.punkte.push({ art: "station", spiel: s, x: STATION_XY[i][0], y: STATION_XY[i][1], hx: STATION_HOCH[i][0], hy: STATION_HOCH[i][1], name: s.titel });
     });
-    ort.punkte.push({ art: "halle", x: 90, y: 726, name: "Zur Eingangshalle" });
+    ort.punkte.push({ art: "halle", x: 90, y: 726, hx: 440, hy: 640, name: "Zur Eingangshalle" });
     RAEUME[r.id] = ort;
   });
+  [HALLE].concat(K.RAEUME.map(function (r) { return RAEUME[r.id]; })).forEach(function (o) {
+    o.punkte.forEach(function (p) { p.lx = p.x; p.ly = p.y; });
+  });
+  function setzeLage(hoch) {
+    if (hoch === hochLage) return;
+    hochLage = hoch;
+    [HALLE].concat(K.RAEUME.map(function (r) { return RAEUME[r.id]; })).forEach(function (o) {
+      o.punkte.forEach(function (p) { p.x = hoch ? p.hx : p.lx; p.y = hoch ? p.hy : p.ly; });
+    });
+    var s = startPunkt(); held.x = s.x; held.y = s.y; ziel = null; zielPunkt = null; blase = null;
+  }
+  function startPunkt() {
+    if (hochLage) return ort === HALLE ? { x: 310, y: 1000 } : { x: 330, y: 700 };
+    return ort === HALLE ? { x: 600, y: 700 } : { x: 330, y: 736 };
+  }
+  /* where the walker stands to use a point: in front of it; on an upright phone beside a game
+     station (between the two columns), so the walker never hides the station */
+  function stand(p) {
+    if (hochLage && p.art === "station") return { x: p.x + (p.x < 310 ? 112 : -112), y: p.y - 16 };
+    return { x: p.x, y: Math.min(boden().unten, p.y + 26) };
+  }
+  function hostPunkt() { return ort.punkte.filter(function (p) { return p.art === "host"; })[0]; }
 
   /* ---------- the walker (the figure chosen in DARLINGS World) ---------- */
   var avatar = "the-sweetheart";
@@ -61,19 +90,19 @@
   ["biscoff-break", "dough-vinci", "choc-noir", "charming-churro"].forEach(function (id) { GANG[id] = { seite: "images/spiel/gs/geht-" + id + ".webp", streifen: "images/spiel/sh/" + id + "-figur.webp" }; });
 
   var held = { x: 600, y: 700, dir: 1, blick: "hinten", geht: false, schritt: 0 };
-  var ort = HALLE, tasten = {}, ziel = null, zielPunkt = null, blase = null;
+  var ort = HALLE, tasten = {}, ziel = null, zielPunkt = null, blase = null, freiOben = 10;
   var skala = 1, ox = 0, oy = 0;
 
   function geheZu(o, punkt) {
     ort = o; tasten = {}; ziel = null; zielPunkt = null; blase = null;
-    if (punkt) { held.x = punkt.x; held.y = Math.min(BODEN.unten, punkt.y + 26); }
-    else { held.x = o === HALLE ? 600 : 330; held.y = o === HALLE ? 700 : 736; }
+    if (punkt) { var sp = stand(punkt); held.x = sp.x; held.y = sp.y; }
+    else { var st = startPunkt(); held.x = st.x; held.y = st.y; }
     held.blick = "hinten";
     ortEl.textContent = o.titel;
     document.getElementById("bc-hud-halle").hidden = o === HALLE;
     if (o !== HALLE) {
       var s = BC.save(); if (!s.raeume[o.id]) { s.raeume[o.id] = Date.now(); BC.speichern(); }
-      blase = { text: o.raum.gruss, bis: performance.now() + 4200, x: 150, y: 360 };
+      var hp = hostPunkt(); blase = { text: o.raum.gruss, bis: performance.now() + 4200, x: hp.x, y: hp.y - 280 };
     }
     zeigeHinweis();
   }
@@ -93,7 +122,7 @@
   /* ---------- keys and taps ---------- */
   function punktBei(x, y) {
     var best = null, bd = 1e9;
-    ort.punkte.forEach(function (p) { var d = Math.abs(p.x - x) + Math.abs(p.y + 26 - y) * 1.4; if (d < 95 && d < bd) { bd = d; best = p; } });
+    ort.punkte.forEach(function (p) { var st = stand(p), d = Math.abs(st.x - x) + Math.abs(st.y - y) * 1.4; if (d < (hochLage ? 60 : 95) && d < bd) { bd = d; best = p; } });
     return best;
   }
   BC.basis(function (key, e) {
@@ -111,13 +140,13 @@
     ort.punkte.forEach(function (p) { var box = trefferBox(p); if (px > box[0] && px < box[0] + box[2] && py > box[1] && py < box[1] + box[3]) treffer = p; });
     if (treffer) {
       if (punktBei(held.x, held.y) === treffer) { handle(treffer); return; }
-      zielPunkt = treffer; ziel = { x: treffer.x, y: Math.min(BODEN.unten, treffer.y + 26) };
+      zielPunkt = treffer; ziel = stand(treffer);
     } else {
-      ziel = { x: Math.max(BODEN.links, Math.min(BODEN.rechts, px)), y: Math.max(BODEN.oben, Math.min(BODEN.unten, py)) }; zielPunkt = null;
+      var bd = boden(); ziel = { x: Math.max(bd.links, Math.min(bd.rechts, px)), y: Math.max(bd.oben, Math.min(bd.unten, py)) }; zielPunkt = null;
     }
   });
   function trefferBox(p) {
-    if (p.art === "tuer") return [p.x - 85, 250, 170, 330];
+    if (p.art === "tuer") return [p.x - 85, p.y - 306, 170, 330];
     if (p.art === "station") return [p.x - 75, p.y - 170, 150, 200];
     if (p.art === "host") return [p.x - 100, p.y - 290, 200, 310];
     return [p.x - 90, p.y - 120, 180, 150];
@@ -131,7 +160,7 @@
     else if (p.art === "halle") geheZu(HALLE, HALLE.punkte.filter(function (q) { return q.art === "tuer" && q.raum.id === ort.id; })[0]);
     else if (p.art === "welt") window.location.href = "welt.html";
     else if (p.art === "brett") brett();
-    else if (p.art === "host") blase = { text: ort.raum.gruss, bis: performance.now() + 4200, x: p.x, y: 360 };
+    else if (p.art === "host") blase = { text: ort.raum.gruss, bis: performance.now() + 4200, x: p.x, y: p.y - 280 };
     else if (p.art === "station") {
       if (BC.spiele[p.spiel.id]) BC.starte(p.spiel.id);
       else blase = { text: "«" + p.spiel.titel + "» kommt bald!", bis: performance.now() + 2600, x: p.x, y: p.y - 200 };
@@ -172,7 +201,9 @@
       if (!box.querySelector(".is-start")) { var erst = box.querySelector(".bc-kachel:not([disabled])"); if (erst) erst.classList.add("is-start"); }
     }, nachPanel);
   }
-  function nachPanel() { if (T) T.zeige({ pfeile: "alle", leer: "Los" }); canvas.focus({ preventScroll: true }); }
+  /* On touch screens the house is played by tapping (no glass buttons over the rooms);
+     the glass buttons only come with a game (js/knobel/kern.js). */
+  function nachPanel() { if (T) T.aus(); canvas.focus({ preventScroll: true }); }
 
   /* when a game window closes */
   BC.beiZu(function (was) {
@@ -186,12 +217,20 @@
   function letztesSpiel() { var l = BC.save().zuletzt || []; var s = BC.save().entdeckt || {}; var ids = Object.keys(s).sort(function (a, b) { return s[b] - s[a]; }); return l[0] && s[l[0]] >= (s[ids[0]] || 0) ? l[0] : ids[0]; }
 
   /* ---------- message line ---------- */
+  var hinweisText = null, hinweisWeg = 0;
+  function setzeHinweis(t) {
+    if (t === hinweisText) return;
+    hinweisText = t; hinweis.textContent = t;
+    hinweis.classList.remove("is-weg"); clearTimeout(hinweisWeg);
+    if (TOUCH && t) hinweisWeg = setTimeout(function () { hinweis.classList.add("is-weg"); }, 5000);   // never covers the room for long
+  }
   function zeigeHinweis(nichts) {
     var p = punktBei(held.x, held.y);
-    if (p && !nichts) { hinweis.textContent = ""; return; }
-    hinweis.textContent = ort === HALLE
+    if (p && !nichts) { setzeHinweis(""); return; }
+    if (nichts) hinweisText = null;
+    setzeHinweis(ort === HALLE
       ? (TOUCH ? "Tippe auf eine Tür, und du läufst hin." : "Lauf mit den Pfeiltasten zu einer Tür. Leertaste: hinein.")
-      : (TOUCH ? "Tippe auf ein Spiel." : "Lauf zu einem Spiel und drück die Leertaste.");
+      : (TOUCH ? "Tippe auf ein Spiel." : "Lauf zu einem Spiel und drück die Leertaste."));
   }
 
   /* ---------- drawing ---------- */
@@ -235,7 +274,7 @@
     ctx.fillStyle = "rgba(255,246,225,0.12)"; ctx.fillRect(0, 0, cw, ch);
   }
   function zeichneTuer(p, nah) {
-    var r = p.raum, w = 166, h = 228, x = p.x - w / 2, y = 292;
+    var r = p.raum, w = 166, h = 228, x = p.x - w / 2, y = p.y - 264;
     schild(x, y, w, h, r.farbe, nah);
     bildIn("images/" + r.host + ".webp", x + 14, y + 22, w - 28, 112);
     schrift("Raum " + r.nr, p.x, y + 148, 17, w - 16, "#6A4435");
@@ -285,11 +324,11 @@
     schrift("← Zur Eingangshalle", x + w / 2, y + 54, 17, w - 14, CHOC, true);
   }
   function zeichneWillkommen() {                  // the sign hanging over the six doors
-    var w = 580, h = 72, x = 600 - w / 2, y = 196;
+    var mx = hochLage ? 310 : 600, w = hochLage ? 560 : 580, h = 72, x = mx - w / 2, y = hochLage ? 112 : 196;
     ctx.strokeStyle = CHOC; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(x + 70, y - 70); ctx.lineTo(x + 70, y + 4); ctx.moveTo(x + w - 70, y - 70); ctx.lineTo(x + w - 70, y + 4); ctx.stroke();
     schild(x, y, w, h, "#F2B632", false);
-    schrift("Willkommen in der Knobelfabrik", 600, y + 43, 30, w - 30, CHOC, true);
+    schrift("Willkommen in der Knobelfabrik", mx, y + 43, 30, w - 30, CHOC, true);
   }
   function zeichneHost(p) {
     if (ort.raum.host === avatar) return;
@@ -302,7 +341,7 @@
   }
   function zeichneHeld(now) {
     var g = GANG[avatar] || GANG["the-sweetheart"], src = null, spiegeln = false, streifen = false;
-    var tiefe = (held.y - BODEN.oben) / (BODEN.unten - BODEN.oben), h = 150 + tiefe * 50;
+    var bd = boden(), tiefe = (held.y - bd.oben) / (bd.unten - bd.oben), h = hochLage ? 128 + tiefe * 30 : 150 + tiefe * 50;
     var bob = held.geht ? Math.abs(Math.sin(held.schritt)) * 6 : 0, kipp = held.geht ? Math.sin(held.schritt) * 0.05 : 0;
     if (held.geht || held.blick === "seite") { src = g.seite; spiegeln = held.dir < 0; if (held.blick === "vorn" && g.vorn) { src = g.vorn; spiegeln = false; } if (held.blick === "hinten" && g.hinten) { src = g.hinten; spiegeln = false; } }
     else if (g.steht) src = g.steht;
@@ -322,7 +361,7 @@
     zeilen.push(z);
     var bw = Math.max.apply(null, zeilen.map(function (s) { return ctx.measureText(s).width; })) + 34, bh = zeilen.length * 27 + 22;
     var links = Math.max(0, -ox / skala) + 10, rechts = Math.min(LW, (canvas.width - ox) / skala) - 10;   // the part of the room that is visible
-    var bx = Math.max(links, Math.min(rechts - bw, x - bw / 2)), by = Math.max(10, y - bh);
+    var bx = Math.max(links, Math.min(rechts - bw, x - bw / 2)), by = Math.max(10, TOUCH ? freiOben : 10, y - bh);
     ctx.fillStyle = "rgba(58,29,18,0.85)"; rund(bx + 4, by + 5, bw, bh, 18); ctx.fill();
     ctx.fillStyle = "#FFFFFF"; rund(bx, by, bw, bh, 18); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = CHOC; ctx.stroke();
     ctx.fillStyle = CHOC; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -342,7 +381,18 @@
   function zeichne(now) {
     var cw = canvas.width, ch = canvas.height;
     skala = Math.min(cw / LW, ch / LH); ox = (cw - LW * skala) / 2; oy = (ch - LH * skala) / 2;
-    if (cw / ch < 1.2) {                             // upright screens: the room fills the height and follows the walker
+    if (TOUCH) {
+      /* phones and tablets: the house fills the screen below the buttons at the top; upright
+         phones use the tall arrangement (see setzeLage) so all doors and stations fit */
+      setzeLage(cw < ch);
+      var dpr = canvas.width / Math.max(1, canvas.getBoundingClientRect().width);
+      var oben = (ortEl.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 50) * dpr, unten = 12 * dpr;   // room for the hint line too
+      var f = hochLage ? (ort === HALLE ? [0, 620, 100, 1150] : [0, 620, 330, 1275]) : (ort === HALLE ? [0, 1200, 186, 745] : [0, 1200, 290, 745]);
+      var fw = f[1] - f[0], fh = f[3] - f[2], platz = Math.max(100, ch - oben - unten);
+      skala = Math.min(cw / fw, platz / fh);
+      ox = (cw - fw * skala) / 2 - f[0] * skala; oy = oben + (platz - fh * skala) / 2 - f[2] * skala;
+      freiOben = (oben - oy) / skala;                // speech bubbles stay below the buttons and the hint
+    } else if (cw / ch < 1.2) {                      // upright screens: the room fills the height and follows the walker
       skala = Math.max(cw / LW, Math.min(ch / LH, cw / 620)); oy = Math.max(0, (ch - LH * skala) * 0.6);
       ox = Math.max(cw - LW * skala, Math.min(0, cw / 2 - held.x * skala));
     }
@@ -365,7 +415,8 @@
     });
     if (blase && now < blase.bis) blaseMalen(blase.text, blase.x, blase.y); else blase = null;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (nah && !held.geht && !BC.ui.offen() && !BC.offen()) labelMalen((TOUCH ? "Los: " : "Leertaste: ") + (nah.art === "station" && !BC.spiele[nah.spiel.id] ? nah.name + " (bald)" : nah.name));
+    /* upright phones: no name tag over the walker, it would cover the next door (the doors carry their names) */
+    if (nah && !held.geht && !BC.ui.offen() && !BC.offen() && !(TOUCH && hochLage)) labelMalen((TOUCH ? "Antippen: " : "Leertaste: ") + (nah.art === "station" && !BC.spiele[nah.spiel.id] ? nah.name + " (bald)" : nah.name));
   }
 
   /* ---------- the loop ---------- */
@@ -386,8 +437,8 @@
     }
     held.geht = false;
     if (dx || dy) {
-      var len = Math.sqrt(dx * dx + dy * dy), v = 330 * dt;
-      var nx = Math.max(BODEN.links, Math.min(BODEN.rechts, held.x + dx / len * v)), ny = Math.max(BODEN.oben, Math.min(BODEN.unten, held.y + dy / len * v));
+      var len = Math.sqrt(dx * dx + dy * dy), v = 330 * dt, bd = boden();
+      var nx = Math.max(bd.links, Math.min(bd.rechts, held.x + dx / len * v)), ny = Math.max(bd.oben, Math.min(bd.unten, held.y + dy / len * v));
       held.geht = nx !== held.x || ny !== held.y; held.x = nx; held.y = ny;
       if (Math.abs(dx) > Math.abs(dy) * 0.8) { held.blick = "seite"; held.dir = dx > 0 ? 1 : -1; } else held.blick = dy > 0 ? "vorn" : "hinten";
       if (held.geht) held.schritt += dt * 9; else ziel = null;
@@ -412,12 +463,14 @@
   groesse();
   var startRaum = BC.q("raum");
   geheZu(RAEUME[startRaum] || HALLE);
-  if (T) T.zeige({ pfeile: "alle", leer: "Los" });
+  if (T) T.aus();
   canvas.focus({ preventScroll: true });
   window.requestAnimationFrame(schritt);
   var zeige = BC.q("zeige"), sp = BC.q("spiel");
   if (sp) setTimeout(function () { BC.starte(sp, { variante: BC.q("variante"), phase: BC.q("phase"), auto: !!BC.q("auto"), stufe: BC.q("stufe") }); }, 60);
   else if (zeige === "brett") brett();
   else if (zeige === "einst") BC.einstellungen(nachPanel);
-  if (/[?&]probe=1/.test(location.search)) window.__club = { held: held, geheZu: function (id) { geheZu(RAEUME[id] || HALLE); }, punkte: function () { return ort.punkte; } };
+  if (/[?&]probe=1/.test(location.search)) window.__club = { held: held, geheZu: function (id) { geheZu(RAEUME[id] || HALLE); }, punkte: function () { return ort.punkte; },
+    /* screen position (CSS pixels, relative to the canvas) of a point, for tap tests */
+    schirm: function (x, y) { var r = canvas.getBoundingClientRect(), d = canvas.width / Math.max(1, r.width); return { x: r.left + (x * skala + ox) / d, y: r.top + (y * skala + oy) / d }; } };
 })();

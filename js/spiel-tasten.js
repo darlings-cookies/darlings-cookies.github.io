@@ -15,6 +15,9 @@
        config.ziel     element the key events are sent to (default: body)
    DarlingsTasten.aus()            hide the buttons (menus, text panels)
    DarlingsTasten.voll(el, on)     let the stage element fill the screen
+   DarlingsTasten.nurTippen()      this page is played by tapping (a town map,
+                                   a house to walk through): zeige() then shows
+                                   nothing, so no glass button covers the picture
    ===================================================================== */
 (function () {
   "use strict";
@@ -36,6 +39,7 @@
 
   var root = null;
   var signature = "";
+  var nurTipp = false;      // the page is played by tapping only (see nurTippen)
   var target = null;
   var held = [];            // keys that are down right now
 
@@ -154,6 +158,7 @@
 
   function zeige(config) {
     if (!touch) return;
+    if (nurTipp) { aus(); return; }
     config = config || {};
     target = config.ziel || null;
     var sig = JSON.stringify([config.pfeile || false, config.leer || false,
@@ -215,5 +220,7 @@
 
   if (touch) document.documentElement.classList.add("tasten-touch");
 
-  window.DarlingsTasten = { touch: touch, zeige: zeige, aus: aus, voll: voll };
+  function nurTippen(an) { nurTipp = an !== false; if (nurTipp) aus(); }
+
+  window.DarlingsTasten = { touch: touch, zeige: zeige, aus: aus, voll: voll, nurTippen: nurTippen };
 })();

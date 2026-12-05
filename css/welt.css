@@ -150,10 +150,15 @@ html.tasten-touch .welt__hilfe { display: none; }
   .welt__hinweis { font-size: 0.85rem; max-width: calc(100% - 150px); }
   .welt__hudknopf { min-height: 36px; padding: 2px 12px; font-size: 0.9rem; }
 }
-/* full screen with the glass buttons: the cards leave room for them */
-.welt__stage.tasten-voll .welt__panel { padding-bottom: calc(clamp(52px, 13vmin, 78px) * 2 + 34px); padding-top: 58px; }
-.welt__stage.tasten-voll .welt__hinweis { top: max(10px, env(safe-area-inset-top)); }
-.welt__stage.tasten-voll .welt__hud { top: max(10px, env(safe-area-inset-top)); }
+/* full screen on phones and tablets: the buttons in a row at the top, the hint in its own line
+   below them (it fades after a few seconds), the cards leave room for the buttons */
+.welt__stage.tasten-voll .welt__panel { padding-top: calc(max(10px, env(safe-area-inset-top)) + 54px); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+.welt__stage.tasten-voll .welt__hud { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); left: max(10px, env(safe-area-inset-left)); justify-content: flex-end; flex-wrap: wrap; }
+.welt__stage.tasten-voll .welt__hinweis {
+  top: calc(max(10px, env(safe-area-inset-top)) + 52px); left: max(10px, env(safe-area-inset-left)); right: auto;
+  max-width: calc(100% - 20px); transition: opacity 0.6s ease;
+}
+.welt__hinweis.is-weg { opacity: 0; pointer-events: none; }
 
 /* «Das grosse Fest» (js/darlings-gemeinsam.js) */
 .welt__festzeile { margin-top: 12px; padding: 8px 12px; background: var(--white); border: 3px dashed #B9A48C; border-radius: 14px; font-size: 0.95rem; line-height: 1.35; }

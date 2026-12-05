@@ -227,7 +227,14 @@
 
   /* ---------- message line ---------- */
   var letzterHinweis = "";
-  function setzeHinweis(text) { if (text !== letzterHinweis) { hinweis.textContent = text; letzterHinweis = text; } }
+  var hinweisWeg = 0;
+  function setzeHinweis(text) {
+    if (text === letzterHinweis) return;
+    hinweis.textContent = text; letzterHinweis = text;
+    /* on touch screens the hint fades after a few seconds, so it never covers the town for long */
+    hinweis.classList.remove("is-weg"); clearTimeout(hinweisWeg);
+    if (TOUCH && text) hinweisWeg = setTimeout(function () { hinweis.classList.add("is-weg"); }, 5000);
+  }
   function zeigeHinweis() {
     var t = tuerBei(held.x, held.y);
     if (t) setzeHinweis("");                       // the bubble over the figure says it
@@ -521,6 +528,7 @@
        smaller than the whole map fitting in. Beside the map the town simply carries on: its edges
        are mirrored there in full colour (decoration only, nobody can walk there). */
     skala = Math.max(Math.min(cw, ch) / KARTE, Math.max(cw, ch) / KARTE * WEIT);
+    if (TOUCH) skala = Math.max(cw, ch) / KARTE;     // phones and tablets: the town fills the screen, no mirrored strips
     var vw = cw / skala, vh = ch / skala;
     kam.x = Math.max(0, Math.min(KARTE - vw, held.x - vw / 2));
     kam.y = Math.max(0, Math.min(KARTE - vh, held.y - 60 - vh / 2));
@@ -560,7 +568,7 @@
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     var t = tuerBei(held.x, held.y);
-    if (t && !P.offen() && !held.geht) blase((TOUCH ? "Los: " : "Leertaste: ") + (t.id === "ausgang" ? "Startseite" : t.id === "knobelfabrik" ? "Knobelfabrik" : t.label));
+    if (t && !P.offen() && !held.geht) blase((TOUCH ? "Antippen: " : "Leertaste: ") + (t.id === "ausgang" ? "Startseite" : t.id === "knobelfabrik" ? "Knobelfabrik" : t.label));
   }
 
   /* ---------- the loop ---------- */
@@ -604,6 +612,8 @@
   P.beiAvatar(function (id) { avatar = id; });
 
   /* ---------- go ---------- */
+  /* On a phone or tablet the town is played by tapping: no glass buttons cover the map. */
+  if (T && T.nurTippen && TOUCH) T.nurTippen();
   groesse();
   if (T) T.zeige({ pfeile: "alle", leer: "Los" });
   canvas.focus({ preventScroll: true });
