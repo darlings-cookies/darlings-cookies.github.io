@@ -163,7 +163,7 @@
           pose(api, s || STEHT, 400, 440 - (phase === "zeigen" ? hop : 0), 310);
           if (phase === "zeigen" && s && (p.hinweis || api.hilfe)) zeichen(api, s, 400, 486, 30);
           for (var j = 0; j < n; j++) api.form("kreis", 400 - (n - 1) * 14 + j * 28, 548, 9, j < k || (j === k && phase !== "zeigen") ? "#3A1D12" : j === k ? "#F2B632" : "#FFF6E1", { dicke: 3 });
-          api.text(phase === "luecke" ? "Jetzt du!" : "Schritt " + Math.max(1, Math.min(n, k + 1)) + " von " + n, 400, 40, { size: 26, font: "display" });
+          api.text(phase === "luecke" ? "Jetzt du!" : "Schritt " + Math.max(1, Math.min(n, k + 1)) + " von " + n, 400, 40, { size: 26, font: "display", platte: true });
           return;
         }
         /* the child dances: a smaller Churro copies the last key, the slots fill up */
@@ -180,7 +180,7 @@
           pose(api, { src: CC + "kusshand.webp", k: 0.95 }, 700, 596, 210);
           return;
         }
-        api.text("Dein Tanz", 400, 24, { size: 21 });
+        api.text("Dein Tanz", 400, 21, { size: 19, platte: true });
         reihe(api, getanzt, x0, 40, sw, null, n);
         var hop2 = api.ruhig ? 0 : Math.max(0, Math.sin(Math.min(1, (now - letzteAb) / 260) * Math.PI)) * 16;
         pose(api, letzte || STEHT, 400, 420 - hop2, 220);

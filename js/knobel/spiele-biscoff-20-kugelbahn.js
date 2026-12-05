@@ -324,7 +324,7 @@
 
       api.zeichne(function (c2, now) {
         api.hintergrund(RAUM, 0.5);
-        api.text(b.weiche ? "Zwei Kugeln, zwei Becher!" : "Vom Trichter in den Becher!", 304, 32, { size: 22, font: "display" });
+        api.text(b.weiche ? "Zwei Kugeln, zwei Becher!" : "Vom Trichter in den Becher!", 304, 32, { size: 22, font: "display", platte: true });
         /* the pegboard */
         api.karte(ox - 12, oy - 12, cs * b.C + 24, cs * b.R + 24, { fill: "#E9C99A", radius: 16 });
         for (var yy = 0; yy < b.R; yy++) for (var xx = 0; xx < b.C; xx++) {

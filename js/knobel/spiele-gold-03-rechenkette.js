@@ -148,7 +148,7 @@
         api.text(k === 0 && api.hilfe ? "(? ist " + startZahl + ")" : (k + 1) + ". Rechnung", 400, 236, { size: 20, farbe: "#FFF6E1" });
         if (phase === "rechnen") {
           api.knopf(WEITER.x, WEITER.y, WEITER.w, WEITER.h, "Weiter", { fokus: true });
-          api.text("Rechne im Kopf und merk dir das Ergebnis.", 420, 490, { size: 22 });
+          api.text("Rechne im Kopf und merk dir das Ergebnis.", 490, 500, { size: 22, platte: true });
           return;
         }
         if (phase === "frage" || phase === "antwort") {

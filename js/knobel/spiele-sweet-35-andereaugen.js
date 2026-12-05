@@ -209,7 +209,7 @@
         if (phase === "zeigen") {
           var e = s.ev[schritt];
           KS.textKarte(api, e.text, 60, 56, 680, 70, { size: 25, fill: "#FFF6E1" });
-          api.text("Bild " + (schritt + 1) + " von " + s.ev.length, 400, 30, { size: 17, farbe: "#7A5A48" });
+          api.text("Bild " + (schritt + 1) + " von " + s.ev.length, 400, 30, { size: 17, platte: true });
           /* inside: who is in the room */
           var drin = e.da;
           behaelterReihe(e.lage, 146);
@@ -219,7 +219,7 @@
           api.karte(560, 336, 210, 108, { fill: "rgba(255,246,225,0.9)", radius: 16 });
           api.text("draussen", 665, 356, { size: 16, farbe: "#7A5A48" });
           weg.forEach(function (f, i) { KS.kopf(api, f, 596 + i * 46, 404, 20, 0); });
-          if (!weg.length) api.text("niemand", 665, 404, { size: 16, farbe: "#B79A86" });
+          if (!weg.length) api.text("niemand", 665, 404, { size: 16, farbe: "#7A5A48" });
           if (e.sagt) api.blase("Psst!", 90 + Math.max(0, drin.indexOf(e.sagt[0])) * 104, 432, { size: 18 });
           KS.hinweis(api, schritt < s.ev.length - 1 ? "Leertaste oder tippen: nächstes Bild" : "Leertaste oder tippen: zu den Fragen", { y: 470, x: 450, w: 330, size: 15 });
           return;

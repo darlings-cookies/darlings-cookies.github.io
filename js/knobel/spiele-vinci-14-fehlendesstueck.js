@@ -156,7 +156,7 @@
           }
         }
         api.figur("dough-vinci", 712, aufgabe.art === "reihe" ? 430 : 410, aufgabe.art === "reihe" ? 160 : 210, { src: "images/spiel/dv/dv-palette.webp" });
-        api.text(zeigeLoesung ? "Das richtige Stück ist jetzt in der Lücke. Die Regel steht unten." : (api.hilfe ? "Welches Stück passt in die Lücke?" : "Was gehört in die Lücke?"), 360, oy - 30, { size: zeigeLoesung ? 18 : 22, max: 560 });
+        api.text(zeigeLoesung ? "Das richtige Stück ist jetzt in der Lücke. Die Regel steht unten." : (api.hilfe ? "Welches Stück passt in die Lücke?" : "Was gehört in die Lücke?"), 360, oy - 30, { size: zeigeLoesung ? 18 : 22, max: 470, platte: true });
         for (var j = 0; j < n; j++) {
           var ox = ox0 + j * ow + 5, f = "#FFFFFF";
           if (zeigeLoesung) { if (gleich(opt[j], aufgabe.loesung)) f = "#DFF2C8"; else if (j === gewaehlt) f = "#FFF0C2"; }

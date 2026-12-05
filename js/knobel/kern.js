@@ -34,7 +34,7 @@
                                       // the difficulty ladder: each step changes ONE parameter
      runde: { versuche: 8 },          // main round: a number of tasks …
                                       // … or { sekunden: 90 } (ends after the task running then)
-     ueben: { versuche: 2 },          // practice round (default 2)
+     ueben: { versuche: 1 },          // practice: always exactly one task (asked once after «Spielen»)
      tasten: { pfeile: "alle", leer: "Wählen" },  // glass buttons on touch (default)
      tutorial: function (api, fertig) { … fertig(); },   // optional; default:
                                       // one task at level 0 with api.hilfe = true
@@ -304,6 +304,16 @@
     return { oeffne: oeffne, zu: schliesse, offen: function () { return !layer.hidden; }, nav: function (k) { navIn(inhalt, k); }, navIn: navIn, waehlbar: waehlbar };
   })();
 
+  /* rebuild a card where it is: the scroll position and the focused button stay (no jump to the top on phones) */
+  function anOrt(box, bauen) {
+    var y = box.scrollTop, alle = function () { return Array.prototype.slice.call(box.querySelectorAll("button, a.btn")); };
+    var i = alle().indexOf(document.activeElement);
+    bauen();
+    box.scrollTop = y;
+    var b = alle()[i];
+    if (i >= 0 && b && !b.disabled) b.focus({ preventScroll: true });
+    box.scrollTop = y;
+  }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
   function knopf(text, fn, cls) { var b = el("button", "btn bc-wahl" + (cls ? " " + cls : ""), text); b.type = "button"; b.addEventListener("click", fn); return b; }
   /* the host in the cards; pose = a painted pose (js/knobel/katalog.js pose()), falls back to the portrait */
@@ -376,9 +386,30 @@
     }
     var lh = size * (o.zeilen || 1.25), y0 = y - (zeilen.length - 1) * lh / 2;
     if (o.base === "top") y0 = y;
+    if (o.platte) {                                  // a solid card behind the text, so it reads on any background
+      var bw = 0; zeilen.forEach(function (z) { bw = Math.max(bw, ctx.measureText(z).width); });
+      var pad = 14, ph = zeilen.length * lh + 12, al = ctx.textAlign;
+      var px = al === "left" ? x - pad : al === "right" ? x - bw - pad : x - bw / 2 - pad;
+      var py = (o.base === "top" ? y0 : y0 - lh / 2) - 6;
+      ctx.restore(); karte(px, py, bw + pad * 2, ph, { fill: o.platte === true ? PAPER : o.platte, radius: 14, dicke: 3 }); ctx.save();
+      ctx.font = (o.font === "display" ? "400 " : (o.fett === false ? "400 " : "700 ")) + size + "px " + font;
+      ctx.fillStyle = o.farbe || CHOC; ctx.textAlign = o.align || "center"; ctx.textBaseline = o.base || "middle";
+    }
+    /* a soft halo in the opposite brightness: text stays readable on painted backgrounds and figures */
+    if (o.halo !== false) {
+      ctx.lineJoin = "round"; ctx.lineWidth = Math.max(3, size * 0.2);
+      ctx.strokeStyle = istHell(ctx.fillStyle) ? "rgba(42,20,12,0.75)" : "rgba(255,248,232,0.9)";
+      zeilen.forEach(function (z, i) { ctx.strokeText(z, x, y0 + i * lh); });
+    }
     zeilen.forEach(function (z, i) { ctx.fillText(z, x, y0 + i * lh); });
     ctx.restore();
     return zeilen.length * lh;
+  }
+  function istHell(farbe) {
+    var f = String(farbe || ""), m = /^#([0-9a-f]{6})$/i.exec(f), r, g, b;
+    if (m) { var n = parseInt(m[1], 16); r = (n >> 16) & 255; g = (n >> 8) & 255; b = n & 255; }
+    else { var q = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(f); if (!q) return false; r = +q[1]; g = +q[2]; b = +q[3]; }
+    return 0.299 * r + 0.587 * g + 0.114 * b > 150;
   }
   function knopfMalen(x, y, w, h, s, o) {
     o = o || {};
@@ -582,7 +613,7 @@
     var L = lauf; if (!L) return;
     document.getElementById("bc-spiel-stufe").textContent = "Stufe " + (L.g.stufe + 1);
     var ph = document.getElementById("bc-spiel-phase");
-    ph.textContent = { tutorial: "So geht's", ueben: "Üben", haupt: "Runde", intro: "", ergebnis: "Geschafft" }[L.phase] || "";
+    ph.textContent = { tutorial: "So geht's" }[L.phase] || "";
     ph.hidden = !ph.textContent;
   }
 
@@ -627,33 +658,38 @@
       if (def.varianten.length > 1) {
         var vr = el("div", "bc-varianten"); vr.appendChild(el("span", "bc-klein", "So spielst du:"));
         def.varianten.forEach(function (v) {
-          var b = knopf(v.name, function () { L.variante = v.id; L.g = eintrag(def, v.id); intro(); }, "btn--plain bc-chipknopf" + (v.id === L.variante ? " is-an" : ""));
+          var b = knopf(v.name, function () { anOrt(deckeIn, function () { L.variante = v.id; L.g = eintrag(def, v.id); intro(); }); }, "btn--plain bc-chipknopf" + (v.id === L.variante ? " is-an" : ""));
           b.setAttribute("aria-pressed", v.id === L.variante ? "true" : "false");
           vr.appendChild(b);
         });
         box.appendChild(vr);
       }
-      box.appendChild(stufenZeile(function () { intro(); }));
+      box.appendChild(stufenZeile());
       var st = stand(def.id, L.variante);
       if (st && st.gespielt) box.appendChild(el("p", "bc-klein", "Gespielte Runden: " + st.runden + (st.bestes ? " · Deine Bestleistung: " + st.bestes.text : "")));
       var r = el("div", "bc-knoepfe");
-      var neu = !L.g.runden && !L.g.tutorial;
-      r.appendChild(knopf(neu ? "Los geht's!" : "Spielen", function () { if (neu) tutorial(); else haupt(); }, "is-start"));
-      r.appendChild(knopf("Üben", ueben, "btn--plain"));
+      r.appendChild(knopf("Spielen", frage, "is-start"));
       r.appendChild(knopf("So geht's", tutorial, "btn--plain"));
       r.appendChild(knopf("Zurück", function () { schliessen("raum"); }, "btn--plain"));
       box.appendChild(r);
     });
   }
-  function stufenZeile(danach) {
+  function stufenZeile() {
     var L = lauf, def = L.def, max = def.stufen.length;
     var z = el("div", "bc-stufen");
-    var minus = knopf("leichter", function () { stufeVon(-1); danach(); }, "btn--plain bc-chipknopf");
-    var plus = knopf("schwerer", function () { stufeVon(1); danach(); }, "btn--plain bc-chipknopf");
-    minus.disabled = L.g.stufe <= 0; plus.disabled = L.g.stufe >= max - 1;
+    var zahl = el("b", "", "");
+    function zeigen() {            // only the number and the two buttons change: the card does not move
+      zahl.textContent = "Stufe " + (L.g.stufe + 1);
+      minus.disabled = L.g.stufe <= 0; plus.disabled = L.g.stufe >= max - 1;
+      if (document.activeElement === minus && minus.disabled) plus.focus({ preventScroll: true });
+      if (document.activeElement === plus && plus.disabled) minus.focus({ preventScroll: true });
+    }
+    var minus = knopf("leichter", function () { stufeVon(-1); zeigen(); }, "btn--plain bc-chipknopf");
+    var plus = knopf("schwerer", function () { stufeVon(1); zeigen(); }, "btn--plain bc-chipknopf");
     z.appendChild(minus);
-    var s = el("span", "bc-stufe"); s.appendChild(el("b", "", "Stufe " + (L.g.stufe + 1))); s.appendChild(el("span", "", " von " + max)); z.appendChild(s);
+    var s = el("span", "bc-stufe"); s.appendChild(zahl); s.appendChild(el("span", "", " von " + max)); z.appendChild(s);
     z.appendChild(plus);
+    zeigen();
     z.appendChild(el("span", "bc-klein bc-stufen__satz", "Das Spiel passt sich dir an. Du kannst es auch selbst einstellen."));
     return z;
   }
@@ -675,22 +711,45 @@
     });
   }
 
+  /* «Spielen»: one question, then the game. Ja = exactly one practice task (the guided one on the
+     very first play), then straight into the round. Nein = the round starts at once. */
+  function frage() {
+    var L = lauf, neu = !L.g.runden && !L.g.tutorial;
+    karteZeigen(function (box) {
+      box.className = "bc-karte bc-karte--klein";
+      box.appendChild(hostBild(L.def.raum.host, "bc-zwischen__bild", "erklaert"));
+      box.appendChild(el("h2", "bc-titel", "Möchtest du zuerst eine Übungsrunde?"));
+      box.appendChild(el("p", "bc-sprech", neu ? "Du spielst das zum ersten Mal. Eine Aufgabe zum Ausprobieren, sie zählt noch nicht." : "Eine Aufgabe zum Ausprobieren. Sie zählt noch nicht."));
+      var r = el("div", "bc-knoepfe");
+      r.appendChild(knopf("Ja, einmal üben", function () { karteWeg(); if (neu) tutorial(); else ueben(); }, neu ? "is-start" : "btn--plain"));
+      r.appendChild(knopf("Nein, los geht's", function () { karteWeg(); haupt(); }, neu ? "btn--plain" : "is-start"));
+      box.appendChild(r);
+    });
+  }
+  /* after the practice task: a short «Jetzt gilt's!», no extra card */
+  function losGehts() {
+    var L = lauf; if (!L) return;
+    L.leeren(); L.zeichner = null; L.phase = "haupt"; stufeAnzeigen();
+    sagEl.textContent = "Jetzt gilt's!";
+    zeigeToast("Jetzt gilt's!", true, 1100);
+    setTimeout(function () { if (lauf === L) haupt(); }, 1150 / (L.tempo || 1));
+  }
   function tutorial() {
     var L = lauf, def = L.def; karteWeg(); L.phase = "tutorial"; stufeAnzeigen(); L.leeren();
     sagEl.textContent = (def.anleitung || []).join(" ");
     function fertig() {
-      L.g.tutorial = true; speichern();
-      zwischenkarte("Jetzt übst du kurz", "Das zählt noch nicht. Probier einfach aus.", ueben, "Üben");
+      L.g.tutorial = true; save.geuebt = (save.geuebt || 0) + 1; speichern();
+      losGehts();
     }
     if (def.tutorial) { L.nr = (L.nr || 0) + 1; var api = L.api(); api.hilfe = true; api.ueben = true; api.stufe = 0; api.p = def.stufen[0]; api.ohneZeit = true; tastenZeigen(def.tasten || { pfeile: "alle", leer: "Wählen" }); def.tutorial(api, function () { if (lauf === L) fertig(); }); }
     else runde({ hilfe: true, ueben: true, anzahl: 1, stufe: 0 }, fertig);
   }
   function ueben() {
     var L = lauf, def = L.def; karteWeg(); L.phase = "ueben"; stufeAnzeigen();
-    sagEl.textContent = "Übungsrunde: Das zählt noch nicht.";
-    runde({ ueben: true, anzahl: (def.ueben && def.ueben.versuche) || 2 }, function () {
+    sagEl.textContent = "Zum Ausprobieren: Das zählt noch nicht.";
+    runde({ ueben: true, anzahl: 1 }, function () {
       save.geuebt = (save.geuebt || 0) + 1; speichern();
-      zwischenkarte("Gut geübt!", "Bereit? Jetzt geht die richtige Runde los.", haupt, "Los geht's!", "jubelt");
+      losGehts();
     });
   }
   function haupt() {
@@ -792,15 +851,16 @@
       var d = L.g.stufe - L.stufeStart;
       t.appendChild(el("p", "bc-zeile", "Stufe " + (L.g.stufe + 1) + (d > 0 ? ". Das Spiel wird jetzt etwas kniffliger." : d < 0 ? ". Das Spiel ist jetzt etwas leichter. So übst du in deinem Tempo." : ". Genau richtig für dich.")));
       kopf.appendChild(t); box.appendChild(kopf);
+      /* the buttons right under the result, so «Nochmal» is on screen without scrolling */
+      var r = el("div", "bc-knoepfe"); r.id = "bc-ergebnis-knoepfe"; box.appendChild(r);
+      ergebnisKnoepfe();
       if (neu.length) {
         var st = el("div", "bc-neusticker");
         neu.forEach(function (s) { var p = el("p", "bc-sticker"); p.appendChild(el("b", "", "Neuer Sticker: " + s.name)); p.appendChild(el("span", "", " " + s.text)); st.appendChild(p); });
         st.appendChild(el("p", "bc-klein", "Deine Sticker findest du im Abenteuerpass in der DARLINGS World."));
         box.appendChild(st);
       }
-      box.appendChild(stufenZeile(function () { ergebnisKnoepfe(); }));
-      var r = el("div", "bc-knoepfe"); r.id = "bc-ergebnis-knoepfe"; box.appendChild(r);
-      ergebnisKnoepfe();
+      box.appendChild(stufenZeile());
     });
   }
   function ergebnisKnoepfe() {
@@ -810,8 +870,6 @@
     r.appendChild(knopf("Anderes Spiel", function () { schliessen("brett"); }, "btn--plain"));
     r.appendChild(knopf("Zum Raum", function () { schliessen("raum"); }, "btn--plain"));
     var w = el("a", "btn btn--plain bc-wahl", "Zur DARLINGS World"); w.href = "welt.html"; r.appendChild(w);
-    var st = r.parentNode.querySelector(".bc-stufen");
-    if (st) { var neu = stufenZeile(function () { ergebnisKnoepfe(); }); st.parentNode.replaceChild(neu, st); }
   }
 
   /* pause, sound, end */
@@ -843,6 +901,7 @@
   document.addEventListener("visibilitychange", function () { if (document.hidden && lauf && lauf.phase !== "intro" && lauf.phase !== "ergebnis" && decke.hidden) pause(); });
 
   /* ---------- settings (opened from the club) ---------- */
+  var einstInhalt = document.getElementById("bc-panel-inhalt");
   function einstellungen(zu) {
     ui.oeffne(function (box) {
       box.className = "bc-karte bc-karte--einst";
@@ -850,14 +909,14 @@
       function zeile(name, satz, an, fn) {
         var z = el("div", "bc-einst");
         var t = el("div", "bc-einst__text"); t.appendChild(el("b", "", name)); if (satz) t.appendChild(el("span", "bc-klein", satz)); z.appendChild(t);
-        var b = knopf(an ? "an" : "aus", function () { fn(); speichern(); anwenden(); tonKnopf(); einstellungen(zu); }, "btn--plain bc-chipknopf" + (an ? " is-an" : ""));
+        var b = knopf(an ? "an" : "aus", function () { fn(); speichern(); anwenden(); tonKnopf(); anOrt(einstInhalt, function () { einstellungen(zu); }); }, "btn--plain bc-chipknopf" + (an ? " is-an" : ""));
         b.setAttribute("aria-pressed", an ? "true" : "false"); z.appendChild(b); return z;
       }
       box.appendChild(zeile("Ton", "Klänge und Musik in den Spielen.", E.ton, function () { E.ton = !E.ton; }));
       var lz = el("div", "bc-einst");
       var lt = el("div", "bc-einst__text"); lt.appendChild(el("b", "", "Lautstärke")); lt.appendChild(el("span", "bc-klein", Math.round(E.laut * 10) + " von 10")); lz.appendChild(lt);
-      lz.appendChild(knopf("leiser", function () { E.laut = Math.max(0, Math.round(E.laut * 10 - 1) / 10); speichern(); einstellungen(zu); ton("klick"); }, "btn--plain bc-chipknopf"));
-      lz.appendChild(knopf("lauter", function () { E.laut = Math.min(1, Math.round(E.laut * 10 + 1) / 10); speichern(); einstellungen(zu); ton("klick"); }, "btn--plain bc-chipknopf"));
+      lz.appendChild(knopf("leiser", function () { E.laut = Math.max(0, Math.round(E.laut * 10 - 1) / 10); speichern(); anOrt(einstInhalt, function () { einstellungen(zu); }); ton("klick"); }, "btn--plain bc-chipknopf"));
+      lz.appendChild(knopf("lauter", function () { E.laut = Math.min(1, Math.round(E.laut * 10 + 1) / 10); speichern(); anOrt(einstInhalt, function () { einstellungen(zu); }); ton("klick"); }, "btn--plain bc-chipknopf"));
       box.appendChild(lz);
       box.appendChild(zeile("Weniger Bewegung", "Ruhigere Bilder, weniger Wackeln.", !!E.ruhig, function () { E.ruhig = !E.ruhig; }));
       box.appendChild(zeile("Grosse Schrift", "Alle Texte etwas grösser.", !!E.gross, function () { E.gross = !E.gross; }));
