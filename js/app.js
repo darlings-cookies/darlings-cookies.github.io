@@ -1110,7 +1110,7 @@
     loadCart();
     $("testhinweis").hidden = !TEST;
     if (typeof SHOP.saleNotice === "string" && SHOP.saleNotice) {
-      ["verkaufshinweis", "verkaufshinweis-bestellen", "bestellung-verkaufshinweis"].forEach(function (id) {
+      ["verkaufshinweis-bestellen", "bestellung-verkaufshinweis"].forEach(function (id) {
         var node = $(id);
         if (!node) return;
         node.textContent = SHOP.saleNotice;

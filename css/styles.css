@@ -173,11 +173,6 @@ main:focus-visible, section:focus-visible, .card:focus-visible, h2:focus-visible
 }
 
 /* notice while the sale has not started yet (text from js/katalog.js) */
-.salebar {
-  background: var(--choc); color: var(--paper);
-  padding: 10px var(--gutter); text-align: center;
-  font-family: var(--font-display); font-size: clamp(1rem, 2.4vw, 1.25rem); line-height: 1.3;
-}
 .notice.notice--sale { margin: 0 0 24px; font-weight: 700; background: var(--mustard); }
 
 /* ---------- hero ---------- */
