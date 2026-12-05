@@ -23,6 +23,8 @@
   ];
   var ZEICHEN = ["kreis", "dreieck", "quadrat", "stern", "raute", "herz"];   // camera labels that do not need colour
   var ZIEL = { src: "images/spiel/dv/dv-sprueht.webp", name: "Dough Vinci mit Spraydose", ziel: true };
+  /* he does not always look the same: from the front, or from behind while spraying */
+  var ZIELE = [ZIEL, { src: "images/knobel/figuren/dv-spray-hinten.webp", name: "Dough Vinci mit Spraydose", ziel: true }];
   var FREUNDE = [
     { src: "images/golden-standard.webp", name: "Gold Standard" },
     { src: "images/biscoff-break.webp", name: "Biscoff" },
@@ -59,7 +61,7 @@
       /* the plan: who appears where and when (targets never at the same time) */
       var plan = [], t, i;
       var slot = (laenge - 3500) / nZiel;
-      for (i = 0; i < nZiel; i++) { t = 1800 + i * slot + api.rnd() * Math.max(0, slot - dauer - 600); plan.push({ t: t, kam: api.zahl(0, kameras - 1), wer: ZIEL }); }
+      for (i = 0; i < nZiel; i++) { t = 1800 + i * slot + api.rnd() * Math.max(0, slot - dauer - 600); plan.push({ t: t, kam: api.zahl(0, kameras - 1), wer: api.hilfe ? ZIEL : api.wahl(ZIELE) }); }
       /* nobody shares a camera at the same moment: the sprayers are placed first, walkers fit around them */
       function frei(k, t0) { return plan.every(function (e) { return e.kam !== k || t0 + dauer + 500 < e.t || t0 > e.t + dauer + 500; }); }
       for (i = 0; i < nLeute; i++) {
@@ -117,7 +119,8 @@
       api.zeichne(function (ctx, now) {
         ctx.fillStyle = "#1B1420"; ctx.fillRect(0, 0, api.W, api.H);
         var rest = Math.max(0, laenge - (now - start));
-        api.text("Überwachung · noch " + Math.ceil(rest / 1000) + " s", 220, 36, { size: 20, farbe: "#FFF6E1" });
+        api.bildMalen("images/knobel/dinge/monitor.webp", 14, 2, 56, 60);
+        api.text("Überwachung · noch " + Math.ceil(rest / 1000) + " s", 230, 36, { size: 20, farbe: "#FFF6E1" });
         api.bildMalen(ZIEL.src, 530, 6, 56, 56);
         api.text("Melden bei:", 470, 36, { size: 16, farbe: "#FFE9A8" });
         api.text("Erwischt: " + stats.treffer, 690, 36, { size: 18, farbe: "#FFF6E1" });

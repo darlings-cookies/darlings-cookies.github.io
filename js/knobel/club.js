@@ -293,7 +293,9 @@
   }
   function zeichneHost(p) {
     if (ort.raum.host === avatar) return;
-    var i = b("images/" + ort.raum.host + ".webp"); if (!bereit(i)) return;
+    var i = b(K.pose ? K.pose(ort.raum.host, "wartet") : "images/" + ort.raum.host + ".webp");
+    if (!bereit(i)) i = b("images/" + ort.raum.host + ".webp");
+    if (!bereit(i)) return;
     var h = 270, w = h * i.naturalWidth / i.naturalHeight, wipp = Math.sin(performance.now() / 700) * 2;
     ctx.fillStyle = "rgba(40,20,10,0.3)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, w * 0.3, 11, 0, 0, Math.PI * 2); ctx.fill();
     ctx.drawImage(i, p.x - w / 2, p.y - h + wipp, w, h - wipp);

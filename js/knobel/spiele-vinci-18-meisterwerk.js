@@ -16,7 +16,7 @@
 (function () {
   "use strict";
   var BC = window.Knobelfabrik;
-  var ATELIER = "images/spiel/cn/ort-atelier.webp", CHOC = "#3A1D12";
+  var ATELIER = "images/knobel/orte/raum-atelier.webp", CHOC = "#3A1D12";
   var TEILE = [
     [[0, 0], [1, 0], [2, 0]],                     // I3
     [[0, 0], [0, 1], [1, 1]],                     // L3
@@ -223,6 +223,9 @@
         } else if (phase === "legen") api.text(api.hilfe ? "Nimm rechts ein Teil (Leertaste oder antippen)." : "Wähl rechts ein Teil.", bx + G * cs / 2, my + 24, { size: 19 });
         /* the tray */
         api.text("Fach", fx + fw / 2, fy - 18, { size: 20, font: "display" });
+        /* painted mosaic pieces as a little decoration beside the tray title */
+        api.bildMalen("images/knobel/dinge/tangram-4.webp", fx + fw / 2 - 66, fy - 32, 26, 26);
+        api.bildMalen("images/knobel/dinge/tangram-1.webp", fx + fw / 2 + 40, fy - 32, 26, 26);
         teile.forEach(function (t, i) {
           var sl = slot(i), fokus = modus === "fach" && cur === i && phase === "legen";
           api.karte(sl.x, sl.y, sl.w, sl.h, { fill: t.liegt ? "#EDE3CC" : halt && halt.t === t ? "#FFF0C2" : "#FFFFFF", fokus: fokus, radius: 12 });

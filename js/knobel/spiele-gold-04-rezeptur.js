@@ -144,7 +144,7 @@
       api.zeichne(function (ctx, now) {
         api.hintergrund("images/spiel/gs/ort-backstube.webp", 0.6);
         if (phase === "zeigen" || phase === "pause" || phase === "luecke") {
-          api.figur("golden-standard", 130, 560, 300);
+          api.figur("golden-standard", 130, 560, 300, { pose: "auto" });
           if (phase === "zeigen" && folge[k]) {
             var t = Math.min(1, (now - ab) / 160), s = api.ruhig ? 1 : 0.85 + 0.15 * t;
             var w = 260 * s, h = 270 * s;
@@ -163,7 +163,7 @@
         if (phase === "aufloesung") {
           api.text("Gold Standards Rezept", 400, 168 + 12, { size: 22 });
           slots(196, folge, null);
-          api.figur("golden-standard", 700, 590, 170);
+          api.figur("golden-standard", 700, 590, 170, { pose: "auto" });
           return;
         }
         api.karte(gx - 16, gy - 16, spalten * fw + 22, zeilen * (fh + 8) + 20, { fill: "#C98A4B", radius: 18 });

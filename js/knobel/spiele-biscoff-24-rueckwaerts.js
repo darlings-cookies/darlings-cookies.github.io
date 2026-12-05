@@ -161,7 +161,9 @@
           var off = api.ruhig ? 0 : (now / 10) % 30;
           ctx.strokeStyle = "rgba(255,246,225,0.3)"; ctx.lineWidth = 3;
           for (var xx = 44 + off; xx < 556; xx += 30) { ctx.beginPath(); ctx.moveTo(xx, 334); ctx.lineTo(xx, 366); ctx.stroke(); }
-          api.bildMalen("images/spiel/bb/biscoff-kurbelt.webp", 30, 420, 190, 172);
+          /* the reverse lever: it waits at the side, then Biscoff pulls it */
+          if (phase === "hebel") { if (!api.bildMalen("images/knobel/figuren/bb-hebel.webp", 20, 410, 224, 182)) api.bildMalen("images/spiel/bb/biscoff-kurbelt.webp", 30, 420, 190, 172); }
+          else { api.bildMalen("images/spiel/bb/biscoff-kurbelt.webp", 30, 420, 190, 172); api.bildMalen("images/knobel/dinge/hebel.webp", 620, 420, 116, 124); }
           if (art === "toene") {
             /* the lamps on the machine: the one that sounds lights up */
             pool.forEach(function (d, j) {

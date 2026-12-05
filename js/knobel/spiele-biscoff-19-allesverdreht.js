@@ -32,7 +32,7 @@
   var DIMS = ["form", "farbe", "anzahl", "art"];
   var DIM_NAME = { form: "Form", farbe: "Farbe", anzahl: "Anzahl", art: "Art" };
   var WITZE = ["Plopp! Die Maschine spuckt es wieder aus.", "Hatschi! Die Kiste hat geniest.", "Boing! Das wollte die Kiste nicht.", "Huch! Das hüpft zurück.", "Klonk! Falsche Kiste, sagt die Maschine."];
-  var MASCHINE = "images/spiel/bb/maschine.webp", RAUM = "images/spiel/cn/ort-werkstatt.webp";
+  var MASCHINE = "images/knobel/dinge/sortiermaschine.webp", RAUM = "images/spiel/cn/ort-werkstatt.webp";
 
   /* a value of a dimension, as a label: {text, malen(api,x,y,s)} */
   function wertName(dim, v) {
@@ -218,7 +218,7 @@
       api.zeichne(function (ctx, now) {
         api.hintergrund(RAUM, 0.45);
         /* the machine and its sign */
-        api.bildMalen(MASCHINE, 300, -10, 200, 200);
+        api.bildMalen(MASCHINE, 280, 6, 240, 170);
         var blink = !api.ruhig && now - lampe < 900 && Math.floor((now - lampe) / 150) % 2 === 0;
         api.karte(222, 176, 356, 62, { fill: blink ? "#FFE14A" : "#FFFFFF", radius: 14 });
         if (regel.kombi) api.text("Nur " + FARBEN[regel.farbe].name + "e " + FORMEN[regel.form].mehr + " links", 400, 207, { size: 22, font: "display" });

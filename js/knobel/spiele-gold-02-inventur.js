@@ -123,6 +123,16 @@
 
       function kisteMalen(i, offen, hervor) {
         var b = kiste(i), K = kisten[i];
+        if (!offen && api.bereit(api.bild("images/knobel/dinge/dose-zu.webp"))) {
+          /* the closed storage box (painted), with its letter and shape on the lid */
+          if (hervor) { api.rund(b.x - 8, b.y - 8, b.w + 16, b.h + 16, 20); api.ctx.fillStyle = "#FFE14A"; api.ctx.fill(); }
+          api.bildMalen("images/knobel/dinge/dose-zu.webp", b.x - 6, b.y + 6, b.w + 12, b.h - 6);
+          api.karte(b.x + b.w / 2 - 44, b.y - 30, 88, 44, { fill: "#FFFDF5", radius: 12 });
+          api.form(K.form, b.x + b.w / 2 - 18, b.y - 8, 12, K.farbe, { dicke: 3 });
+          api.text(K.name, b.x + b.w / 2 + 16, b.y - 7, { size: 26, font: "display" });
+          api.text("?", b.x + b.w / 2, b.y + b.h * 0.62, { size: 46, font: "display" });
+          return;
+        }
         api.karte(b.x, b.y, b.w, b.h, { fill: "#C98A4B", radius: 14, fokus: hervor });
         /* label: letter and a shape, so it never depends on colour */
         api.karte(b.x + b.w / 2 - 44, b.y - 30, 88, 44, { fill: "#FFFDF5", radius: 12 });
@@ -152,9 +162,9 @@
           return;
         }
         for (i = 0; i < kisten.length; i++) kisteMalen(i, false, phase !== "bewegung" && phase !== "zu" && i === fk);
-        if (phase === "zu") { api.text("Deckel zu!", 400, 120, { size: 30, font: "display" }); if (kisten.length < 3) api.figur("golden-standard", 90, 590, 190); return; }
+        if (phase === "zu") { api.text("Deckel zu!", 400, 120, { size: 30, font: "display" }); if (kisten.length < 3) api.figur("golden-standard", 90, 590, 190, { pose: "auto" }); return; }
         if (phase === "bewegung") {
-          if (kisten.length < 3) api.figur("golden-standard", 90, 590, 190);
+          if (kisten.length < 3) api.figur("golden-standard", 90, 590, 190, { pose: "auto" });
           api.karte(30, 22, 150, 44, { fill: "#FFFDF5", radius: 14, schatten: false });
           api.text((nr + 1) + " von " + ereignisse.length, 105, 45, { size: 20 });
           var t = Math.min(1, (now - ab) / (tempo * 0.62));

@@ -18,11 +18,11 @@
   if (!BC || !KS) return;
   var D = "images/spiel/";
   var BEH = [
-    { id: "schachtel", name: "Schachtel", akk: "in die Schachtel", dat: "in der Schachtel", src: D + "gs/dinge/d-box.webp" },
-    { id: "kiste", name: "Kiste", akk: "in die Kiste", dat: "in der Kiste", src: D + "gs/dinge/d-kiste.webp" },
-    { id: "koffer", name: "Koffer", akk: "in den Koffer", dat: "im Koffer", src: D + "dv/koffer.webp" },
+    { id: "karton", name: "Karton", akk: "in den Karton", dat: "im Karton", src: "images/knobel/dinge/karton.webp" },
+    { id: "kiste", name: "Kiste", akk: "in die Kiste", dat: "in der Kiste", src: "images/knobel/dinge/kiste.webp" },
+    { id: "koffer", name: "Koffer", akk: "in den Koffer", dat: "im Koffer", src: "images/knobel/dinge/koffer.webp" },
     { id: "topf", name: "Blauer Topf", akk: "in den blauen Topf", dat: "im blauen Topf", src: D + "dv/topf-blau.webp" },
-    { id: "becher", name: "Becher", akk: "in den Becher", dat: "im Becher", src: D + "gs/dinge/d-togo.webp" }
+    { id: "tasse", name: "Tasse", akk: "in die Tasse", dat: "in der Tasse", src: "images/knobel/dinge/tasse.webp" }
   ];
   var DINGE = [
     { name: "Keks", nom: "der Keks", akk: "den Keks", src: D + "gs/dinge/d-keks.webp" },

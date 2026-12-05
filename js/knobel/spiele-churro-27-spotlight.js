@@ -12,7 +12,7 @@
 (function () {
   "use strict";
   var BC = window.Knobelfabrik;
-  var RAUM = "images/spiel/sh/ort-theater.webp", LAMPE = "images/spiel/dv/scheinwerfer.webp";
+  var RAUM = "images/knobel/orte/raum-churro.webp", LAMPE = "images/spiel/dv/scheinwerfer.webp";
   var FORMEN = ["kreis", "quadrat", "dreieck", "stern", "herz", "raute", "sechseck", "tropfen"];
   var FNAME = { kreis: "Kreis", quadrat: "Quadrat", dreieck: "Dreieck", stern: "Stern", herz: "Herz", raute: "Raute", sechseck: "Sechseck", tropfen: "Tropfen" };
   var AEHNLICHE = { kreis: "sechseck", sechseck: "kreis", quadrat: "raute", raute: "quadrat", dreieck: "tropfen", tropfen: "dreieck", stern: "herz", herz: "stern" };

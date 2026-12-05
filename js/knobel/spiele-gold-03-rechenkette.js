@@ -131,7 +131,7 @@
 
       api.zeichne(function (ctx, now) {
         api.hintergrund("images/spiel/gs/ort-cafe.webp", 0.55);
-        api.bildMalen("images/spiel/gs/gs-notiz.webp", 8, 330, 190, 270);
+        api.bildMalen("images/knobel/figuren/gs-tafel.webp", 4, 360, 200, 236);
         tafel();
         if (phase === "start") {
           api.text("Startzahl", 400, 96, { size: 26, farbe: "#FFF6E1" });

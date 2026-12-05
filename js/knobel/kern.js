@@ -87,7 +87,13 @@
      api.knopf(x, y, w, h, text, o)          o: fokus, fill, size
      api.blase(text, x, y, o)                speech bubble with a tail pointing down to (x, y)
      api.bild(src) / api.bildMalen(src, x, y, w, h, o)   o: fit "contain"|"cover", alpha
-     api.figur(id, x, y, h, o)               a DARLING (feet at x, y); o: spiegeln
+     api.figur(id, x, y, h, o)               a DARLING (feet at x, y); o: spiegeln, src, pose
+                                             (pose: "denkt" "erklaert" "jubelt" "ermutigt" "wartet",
+                                             or "auto" = the host's live mood: thinks, then cheers or
+                                             encourages for a moment after each answer)
+     api.hostFigur(x, y, h, o)               the host in the live mood (= figur(host, …, {pose: "auto"}))
+     api.pose(name, wer)                     path of a painted pose or face ("neugierig" "staunt" "stolz")
+     api.gesicht(name, x, y, groesse, wer)   a painted face, centred at x, y
      api.hintergrund(src, schleier)          a painted room behind everything (schleier 0..1)
      api.form(art, x, y, r, farbe, o)        "kreis" "quadrat" "dreieck" "stern" "herz" "raute"
                                              "sechseck" "kreuz" "tropfen": shapes, so that
@@ -298,7 +304,13 @@
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
   function knopf(text, fn, cls) { var b = el("button", "btn bc-wahl" + (cls ? " " + cls : ""), text); b.type = "button"; b.addEventListener("click", fn); return b; }
-  function hostBild(id, cls) { var i = el("img", cls || "bc-hostbild"); i.src = "images/" + id + ".webp"; i.alt = ""; return i; }
+  /* the host in the cards; pose = a painted pose (js/knobel/katalog.js pose()), falls back to the portrait */
+  function hostBild(id, cls, pose) {
+    var i = el("img", cls || "bc-hostbild"); i.alt = "";
+    i.src = pose && K.pose ? K.pose(id, pose) : "images/" + id + ".webp";
+    if (pose) i.onerror = function () { i.onerror = null; i.src = "images/" + id + ".webp"; };
+    return i;
+  }
 
   /* ---------- the game window ---------- */
   var fenster = document.getElementById("bc-spiel"), canvas = document.getElementById("bc-wand"), ctx = canvas.getContext("2d");
@@ -396,9 +408,16 @@
     ctx.drawImage(b, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); ctx.restore();
     return true;
   }
+  /* the host's mood in the game picture: «denkt» while the child thinks, «jubelt» / «ermutigt»
+     for a moment after an answer (set in runde()) */
+  function livePose() { var L = lauf; return L && L.stimmung && L.stimmung.bis > L.uhr ? L.stimmung.pose : "denkt"; }
   function figur(id, x, y, h, o) {
     o = o || {};
-    var b = bild(o.src || ("images/" + id + ".webp")); if (!bereit(b)) return;
+    var src = o.src;
+    if (!src && o.pose && K.pose) src = K.pose(id, o.pose === "auto" ? livePose() : o.pose);
+    var b = bild(src || ("images/" + id + ".webp"));
+    if (!bereit(b) && src && b.complete) b = bild("images/" + id + ".webp");   // a missing pose: the portrait
+    if (!bereit(b)) return;
     var w = h * b.naturalWidth / b.naturalHeight;
     ctx.save(); ctx.fillStyle = "rgba(40,20,10,0.25)"; ctx.beginPath(); ctx.ellipse(x, y, w * 0.32, 8, 0, 0, Math.PI * 2); ctx.fill();
     ctx.translate(x, y); if (o.spiegeln) ctx.scale(-1, 1);
@@ -477,7 +496,10 @@
       rnd: Z.rnd, zahl: Z.zahl, wahl: Z.wahl, mischen: Z.mischen,
       rund: rund, karte: karte, text: text, knopf: knopfMalen, blase: blase, bild: bild, bereit: bereit, bildMalen: bildMalen,
       figur: figur, hintergrund: hintergrund, form: form, raster: raster, drin: drin,
-      host: def.raum.host
+      host: def.raum.host,
+      pose: function (name, wer) { return K.pose ? K.pose(wer || def.raum.host, name) : "images/" + (wer || def.raum.host) + ".webp"; },
+      hostFigur: function (x, y, h, o) { o = o || {}; o.pose = o.pose || "auto"; figur(def.raum.host, x, y, h, o); },
+      gesicht: function (name, x, y, groesse, wer) { bildMalen(a.pose(name, wer), x - groesse / 2, y - groesse / 2, groesse, groesse); }
     };
     return a;
   };
@@ -524,10 +546,11 @@
         var k = ruhig() ? 1 : Math.min(1, alt / 140), y = 16 + (1 - k) * -40;
         ctx.save(); ctx.globalAlpha = Math.min(1, (t.dauer - alt) / 200);
         ctx.font = "400 " + 34 * gross() + "px \"Bagel Fat One\", sans-serif";
-        var w = ctx.measureText(t.text).width + 90;
+        var w = ctx.measureText(t.text).width + 150;
         karte(W / 2 - w / 2, y, w, 62, { fill: t.gut ? "#DFF2C8" : "#FFF0C2", radius: 31 });
         form(t.gut ? "stern" : "kreis", W / 2 - w / 2 + 34, y + 31, 16, t.gut ? "#F2B632" : "#FBE6AE");
-        text(t.text, W / 2 + 18, y + 33, { size: 34, font: "display" });
+        if (K.pose) bildMalen(K.pose(lauf.def.raum.host, t.gut ? "stolz" : "neugierig"), W / 2 + w / 2 - 70, y - 6, 74, 74);   // the host's face
+        text(t.text, W / 2 - 6, y + 33, { size: 34, font: "display" });
         ctx.restore();
       }
     }
@@ -590,7 +613,7 @@
     karteZeigen(function (box) {
       box.className = "bc-karte bc-karte--intro";
       var kopf = el("div", "bc-intro");
-      kopf.appendChild(hostBild(def.raum.host, "bc-intro__bild"));
+      kopf.appendChild(hostBild(def.raum.host, "bc-intro__bild", "erklaert"));
       var t = el("div", "bc-intro__text");
       t.appendChild(el("p", "bc-ober", "Raum " + def.raum.nr + " · " + def.raum.hostName));
       var h = el("h2", "bc-titel", def.katalog.titel); t.appendChild(h);
@@ -637,10 +660,10 @@
     stufeAnzeigen();
   }
 
-  function zwischenkarte(titel, satz, weiter, knopfText) {
+  function zwischenkarte(titel, satz, weiter, knopfText, pose) {
     karteZeigen(function (box) {
       box.className = "bc-karte bc-karte--klein";
-      box.appendChild(hostBild(lauf.def.raum.host, "bc-zwischen__bild"));
+      box.appendChild(hostBild(lauf.def.raum.host, "bc-zwischen__bild", pose || "ermutigt"));
       box.appendChild(el("h2", "bc-titel", titel));
       if (satz) box.appendChild(el("p", "bc-sprech", satz));
       var r = el("div", "bc-knoepfe"); r.appendChild(knopf(knopfText || "Weiter", function () { karteWeg(); weiter(); }, "is-start"));
@@ -663,7 +686,7 @@
     sagEl.textContent = "Übungsrunde: Das zählt noch nicht.";
     runde({ ueben: true, anzahl: (def.ueben && def.ueben.versuche) || 2 }, function () {
       save.geuebt = (save.geuebt || 0) + 1; speichern();
-      zwischenkarte("Gut geübt!", "Bereit? Jetzt geht die richtige Runde los.", haupt, "Los geht's!");
+      zwischenkarte("Gut geübt!", "Bereit? Jetzt geht die richtige Runde los.", haupt, "Los geht's!", "jubelt");
     });
   }
   function haupt() {
@@ -706,6 +729,7 @@
         var gut = r.richtig || anteil >= 0.85;
         if (!r.stumm) zeigeToast(r.text || (gut ? Z.wahl(LOB) : (anteil >= 0.5 ? "Teilweise richtig!" : Z.wahl(FAST))), gut);
         ton(gut ? "gut" : "sanft");
+        L.stimmung = { pose: gut ? "jubelt" : "ermutigt", bis: L.uhr + 1500 };
         L.taster = null; L.tipper = null;
         if (!gut && r.erklaerung) {
           L.timer = []; var z = L.zeichner;
@@ -713,8 +737,12 @@
             if (lauf !== L) return;
             karteZeigen(function (box) {
               box.className = "bc-karte bc-karte--erklaerung";
-              box.appendChild(el("p", "bc-ober", "So geht's"));
-              box.appendChild(el("p", "bc-sprech", r.erklaerung));
+              var ek = el("div", "bc-intro");
+              ek.appendChild(hostBild(def.raum.host, "bc-zwischen__bild", "ermutigt"));
+              var et = el("div", "bc-intro__text");
+              et.appendChild(el("p", "bc-ober", "So geht's"));
+              et.appendChild(el("p", "bc-sprech", r.erklaerung));
+              ek.appendChild(et); box.appendChild(ek);
               var rr = el("div", "bc-knoepfe"); rr.appendChild(knopf("Weiter", function () { karteWeg(); naechster(); }, "is-start")); box.appendChild(rr);
             });
             L.zeichner = z;
@@ -751,7 +779,7 @@
     karteZeigen(function (box) {
       box.className = "bc-karte bc-karte--ergebnis";
       var kopf = el("div", "bc-intro");
-      kopf.appendChild(hostBild(def.raum.host, "bc-intro__bild"));
+      kopf.appendChild(hostBild(def.raum.host, "bc-intro__bild", "jubelt"));
       var t = el("div", "bc-intro__text");
       t.appendChild(el("p", "bc-ober", def.katalog.titel));
       t.appendChild(el("h2", "bc-titel", "Geschafft!"));

@@ -146,6 +146,10 @@
     oeffne(function (box) {
       box.className = "welt__karte welt__karte--pass";
       var liste = W.staerken(), n = liste.filter(function (s) { return s.da; }).length;
+      /* painted header: Sweetheart, the title banner and Churro (decoration; the heading stays text) */
+      var deko = el("div", "welt__passkopf"); deko.setAttribute("aria-hidden", "true");
+      ["kopf-sweetheart", "titel-pass", "kopf-churro"].forEach(function (n) { var b = el("img", "welt__passkopf-" + (n === "titel-pass" ? "titel" : "kopf")); b.src = "images/knobel/sticker/" + n + ".webp"; b.alt = ""; deko.appendChild(b); });
+      box.appendChild(deko);
       box.appendChild(titel("Mein Abenteuerpass"));
       box.appendChild(el("p", "welt__motto", "A little different. A lot to love.")).lang = "en";
       var zahl = el("p", "welt__zahl"); zahl.appendChild(el("span", "", "Entdeckte Stärken ")); zahl.appendChild(el("strong", "", n + "/9"));
@@ -190,10 +194,12 @@
         var bc = el("div", "welt__schaetze welt__knobelfabrik");
         bc.appendChild(el("p", "welt__schaetze-titel", "Knobelfabrik: Sticker " + da + " von " + st.length));
         bc.appendChild(el("p", "welt__klein", "Für Ausprobieren, Entdecken und Wiederkommen. Kein Test, keine Punkte."));
-        var bl = el("ul", "welt__staerken");
+        var bl = el("ul", "welt__sticker");
         st.forEach(function (s) {
-          var li = el("li", "welt__staerke" + (s.da ? " is-da" : ""));
-          if (s.wer) li.appendChild(kopf(s.wer)); else li.appendChild(el("span", "welt__kopf welt__kopf--stern", s.da ? "★" : "☆"));
+          var li = el("li", "welt__stickerkarte" + (s.da ? " is-da" : ""));
+          if (s.bild) {
+            var im = el("img", "welt__stickerbild"); im.src = s.bild; im.alt = ""; im.loading = "lazy"; li.appendChild(im);
+          } else li.appendChild(el("span", "welt__kopf welt__kopf--stern", s.da ? "★" : "☆"));
           var t = el("div", "welt__staerke-text");
           t.appendChild(el("strong", "", s.name));
           t.appendChild(el("span", "", s.da ? s.text : "Noch zu entdecken: " + s.wie));

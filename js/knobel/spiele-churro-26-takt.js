@@ -129,13 +129,19 @@
       api.zeichne(function (ctx, now) {
         api.hintergrund(RAUM, 0.42);
         var puls = Math.max(0, 1 - (now - Math.max(schlagAb, tapAb)) / 260);
-        var churroBild = { src: CC + (phase === "spielt" && puls > 0.4 ? "dip.webp" : phase === "du" ? "offen.webp" : "kusshand.webp") };
+        var churroBild = { src: phase === "spielt" && puls > 0.4 ? "images/knobel/figuren/cc-klatscht.webp" : CC + (phase === "du" ? "offen.webp" : "kusshand.webp") };
         api.figur("charming-churro", 125, 575, 235, churroBild);
         /* the drum in the middle */
-        var r = 86 + (api.ruhig ? 0 : puls * 12);
-        api.form("kreis", 430, 230, r + 14, "#8A3A2A", { dicke: 5 });
-        api.form("kreis", 430, 230, r, puls > 0.05 ? "#FFE9A8" : "#FFF6E1", { dicke: 5 });
-        api.form("stern", 430, 230, 26 + puls * 14, phase === "du" ? "#F2B632" : "#E9B9AE", { dicke: 3 });
+        var r = 86 + (api.ruhig ? 0 : puls * 12), trB = api.bild("images/knobel/dinge/trommel.webp");
+        if (api.bereit(trB)) {                        // the painted drum, glowing on each beat
+          if (puls > 0.05) { ctx.save(); ctx.fillStyle = "rgba(255,233,168," + (0.6 * puls) + ")"; ctx.beginPath(); ctx.arc(430, 230, r + 30, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+          var tw = (r + 14) * 2, th2 = tw * trB.naturalHeight / trB.naturalWidth;
+          ctx.drawImage(trB, 430 - tw / 2, 230 - th2 / 2, tw, th2);
+        } else {
+          api.form("kreis", 430, 230, r + 14, "#8A3A2A", { dicke: 5 });
+          api.form("kreis", 430, 230, r, puls > 0.05 ? "#FFE9A8" : "#FFF6E1", { dicke: 5 });
+          api.form("stern", 430, 230, 26 + puls * 14, phase === "du" ? "#F2B632" : "#E9B9AE", { dicke: 3 });
+        }
         var titel = phase === "vor" ? (sehen ? "Schau auf die Lichter …" : "Hör gut zu …") : phase === "spielt" ? (sehen ? "Churro klatscht: schau hin!" : "Churro klatscht …") : phase === "du" || phase === "warten" ? "Jetzt du!" : "";
         if (titel) schild(titel, 430, 62, 30);
         if (phase === "du") schild(taps.length + " / " + (api.hilfe || p.n <= 4 ? zeiten.length : "?"), 430, 362, 24);

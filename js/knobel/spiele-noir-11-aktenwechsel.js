@@ -140,10 +140,13 @@
         /* the folders with their example cards */
         for (var o = 0; o < 3; o++) {
           var ox = ORDNER[o].x, oy = 380;
-          api.karte(ox, oy + 40, 200, 160, { fill: "#C98A4B", radius: 14 });
+          /* painted folders: open while a card flies into it */
+          var offenJetzt = flug && flug.nach === o;
+          if (!api.bildMalen("images/knobel/dinge/ordner-" + (offenJetzt ? "offen" : "zu") + ".webp", ox - 8, oy + 24, 216, 182)) api.karte(ox, oy + 40, 200, 160, { fill: "#C98A4B", radius: 14 });
           var proto = { farbe: o, form: o, anzahl: p.dims >= 3 && !api.hilfe ? o : 0 };
           karteMalen(proto, ox + 20, oy, 160, 110);
-          api.text("Ordner " + (o + 1) + "  " + ["←", "↓", "→"][o], ox + 100, oy + 150, { size: 20, farbe: "#FFF6E1" });
+          api.karte(ox + 30, oy + 134, 140, 34, { fill: "#FFF6E1", radius: 14, dicke: 3, schatten: false });
+          api.text("Ordner " + (o + 1) + "  " + ["←", "↓", "→"][o], ox + 100, oy + 152, { size: 18 });
         }
         /* the card to sort, or flying */
         if (phase === "karte" || phase === "flug") {

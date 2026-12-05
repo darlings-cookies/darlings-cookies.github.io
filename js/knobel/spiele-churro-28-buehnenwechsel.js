@@ -17,7 +17,7 @@
 (function () {
   "use strict";
   var BC = window.Knobelfabrik;
-  var RAUM = "images/spiel/cc/ort-backstage.webp";
+  var RAUM = "images/knobel/orte/raum-churro.webp";
   var REGELN = [
     { id: "sonne", name: "Sonne", was: "Form", links: "Herz", rechts: "Stern", farbe: "#F7D36A", ton: 880 },
     { id: "mond", name: "Mond", was: "Anzahl", links: "eins", rechts: "zwei", farbe: "#9FC3E8", ton: 330 },
@@ -27,6 +27,14 @@
   /* the cue lamp: a sun, a moon or a note (shapes, not only colours) */
   function lampe(api, regel, x, y, r, an) {
     var ctx = api.ctx;
+    /* the painted lantern (sun, moon or note: the picture is the cue); the lit one glows, the others are dim */
+    var lb = api.bild("images/knobel/dinge/lampe-" + regel.id + ".webp");
+    if (api.bereit(lb)) {
+      var lh = r * 2.3, lw = lh * lb.naturalWidth / lb.naturalHeight;
+      if (an) { ctx.save(); ctx.fillStyle = "rgba(255,240,180,0.5)"; ctx.beginPath(); ctx.arc(x, y + r * 0.1, r * 1.25, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      ctx.save(); if (!an) ctx.globalAlpha = 0.5; ctx.drawImage(lb, x - lw / 2, y - lh / 2, lw, lh); ctx.restore();
+      return;
+    }
     api.form("kreis", x, y, r, an ? regel.farbe : "#5A4A50", { dicke: 5 });
     ctx.save(); ctx.translate(x, y); ctx.fillStyle = "#3A1D12"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 5; ctx.lineCap = "round";
     if (regel.id === "sonne") {
