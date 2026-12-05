@@ -50,7 +50,7 @@
     { w: "sh", p: "denkt", t: "Und wenn die Kanone morgen beim Finale losgeht? Mit Absicht? Wenn alle zusammen singen?" },
     { w: "bb", m: 1, t: "Beim Finale! Mit Absicht! Sweetheart, das ist die beste Idee des ganzen Jahres!" },
     { w: "sh", p: "erroetet", t: "Und vielleicht … stehe ich dann neben Charming Churro, wenn es PENG macht." },
-    { tun: function (f) { fertig = true; G.festSpeichern("sh", f.fest_sh || ""); } }
+    { tun: function (f) { fertig = true; G.festSpeichern("sh", f.fest_sh || "", true); setTimeout(function () { G.festZumFestplatz(); }, 300); } }
   ];
 
   /* ---------- the treasure: a music note in the bushes behind the theatre ---------- */

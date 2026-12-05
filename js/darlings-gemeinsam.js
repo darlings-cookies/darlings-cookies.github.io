@@ -256,12 +256,12 @@
     var wahl = {}; FEST.teile.forEach(function (t) { wahl[t.id] = w.fest[t.id] ? w.fest[t.id].wahl : ""; });
     return { n: fertig.length, alle: fertig.length === FEST.teile.length, fertig: fertig.map(function (t) { return t.id; }), wahl: wahl };
   }
-  function festSpeichern(id, wahl) {
+  function festSpeichern(id, wahl, still) {
     if (!TEIL[id]) return false;
     var w = lesen(), neu = !w.fest[id];
     if (neu || (wahl && !w.fest[id].wahl)) { w.fest[id] = { t: Date.now(), wahl: wahl || (w.fest[id] ? w.fest[id].wahl : "") }; schreiben(w); }
     var n = festStand().n;
-    if (neu) feier("Das grosse Fest: Teil " + n + " von " + FEST.teile.length + " erlebt! " + (n < FEST.teile.length ?
+    if (neu && !still) feier("Das grosse Fest: Teil " + n + " von " + FEST.teile.length + " erlebt! " + (n < FEST.teile.length ?
       "In der DARLINGS World siehst du auf dem Festplatz, was sich verändert hat." : "Alle sechs Teile! Auf dem Festplatz der DARLINGS World beginnt jetzt das Fest."), "konfetti");
     return neu;
   }
@@ -277,11 +277,27 @@
     var t = TEIL[id];
     if (!t) { if (weiter) weiter(); return; }
     var vor = wahlVorher || vorher[id] || "";
-    if (!t.ende) { festSpeichern(id, vor); if (weiter) weiter(); return; }
+    if (!t.ende) { festSpeichern(id, vor, true); zumFestplatz(function () { if (weiter) weiter(); }); return; }
     szene(szeneVon(t, t.ende), function (wahl) {
-      festSpeichern(id, wahl || vor);
-      if (weiter) weiter(wahl || vor);
+      festSpeichern(id, wahl || vor, true);
+      zumFestplatz(function () { if (weiter) weiter(wahl || vor); });
     });
+  }
+  /* After every part: a card that leads to the Festplatz in DARLINGS World (or lets the child stay). */
+  function zumFestplatz(weiter) {
+    var st = festStand(), total = FEST.teile.length;
+    var text = st.alle
+      ? "Alle sechs Teile sind erlebt! Auf dem Festplatz in der DARLINGS World beginnt jetzt das grosse Finale."
+      : "Teil " + st.n + " von " + total + " ist erlebt. Auf dem Festplatz in der DARLINGS World siehst du, was sich verändert hat, und wo der nächste Teil wartet.";
+    szene({ ober: FEST.titel, titel: st.alle ? "Das Finale wartet!" : "Teil " + st.n + " von " + total + " geschafft!", bild: ORT.festplatz, konfetti: true,
+      zeilen: [["erz", "", text]],
+      wahl: { frage: "Wie geht es weiter?", optionen: [
+        { t: "Weiter auf dem Festplatz in der DARLINGS World", wert: "welt" },
+        { t: "Hier weiterspielen", wert: "hier" }] } },
+      function (w) {
+        if (w === "welt") { window.location.href = BASE + "welt.html?ziel=festplatz"; return; }
+        if (weiter) weiter();
+      });
   }
   function szeneVon(t, s) {
     return { ober: FEST.titel + " · Teil " + t.nr + " von " + FEST.teile.length, titel: t.titel, bild: ORT[s.ort] || ORT.festplatz, konfetti: !!s.konfetti, kanone: !!s.kanone,
@@ -639,7 +655,7 @@
     SCHAETZE: SCHAETZE, schatz: function (id) { return SCHATZ[id] || null; }, schatzIcon: schatzIcon, schatzBild: schatzBild,
     hatSchatz: hatSchatz, gefundenSchatz: gefundenSchatz, alleGefunden: alleGefunden, findeSchatz: findeSchatz, schatzKnopf: schatzKnopf,
     FEST: FEST, NAMEN: NAMEN, festTeil: festTeil, festFertig: festFertig, festWahl: festWahl, festStand: festStand,
-    festStart: festStart, festEnde: festEnde, festSpeichern: festSpeichern, festFinale: festFinale, festEnding: festEnding,
+    festStart: festStart, festEnde: festEnde, festSpeichern: festSpeichern, festZumFestplatz: function (weiter) { zumFestplatz(weiter); }, festFinale: festFinale, festEnding: festEnding,
     szene: szene, szeneOffen: function () { return !!offen; }, feier: feier
   };
 })();

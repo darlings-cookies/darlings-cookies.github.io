@@ -106,6 +106,8 @@
   var held = { x: 640, y: 1110, dir: 1, blick: "vorn", geht: false, schritt: 0 };
   var start = welt.zuletzt ? TUEREN.filter(function (t) { return t.id === welt.zuletzt.id; })[0] : null;
   if (start) { held.x = start.sx; held.y = start.sy + 6; }
+  var ZUM_FEST = /[?&]ziel=festplatz/.test(location.search);        // «Zum Festplatz» from a game's Fest card
+  if (ZUM_FEST) { var fp = TUEREN.filter(function (t) { return t.id === "the-sweetheart"; })[0]; if (fp) { held.x = fp.sx; held.y = fp.sy + 6; } }
   var tasten = {}, pfad = null, ziel = null;
   var fort = W.fortschritt();
   var kam = { x: 0, y: 0 }, skala = 1;
@@ -444,6 +446,36 @@
     ctx.strokeStyle = "#E8A21C"; ctx.lineWidth = 2;
     [[-24, -14], [24, -14], [-27, 2], [27, 2]].forEach(function (d) { ctx.beginPath(); ctx.moveTo(ex + d[0] * 0.78, ey - 5 + d[1] * 0.78); ctx.lineTo(ex + d[0], ey - 5 + d[1]); ctx.stroke(); });
   }
+  /* ---------- a signpost on the Festplatz: «Das grosse Fest · x von 6» ---------- */
+  function zeichneFestSchild(now) {
+    var G = window.DarlingsGemeinsam; if (!G) return;
+    var st = G.festStand(), n = st.n, alle = st.alle, total = G.FEST.teile.length;
+    var x = 790, fuss = 935;
+    ctx.fillStyle = "rgba(40,20,10,0.25)"; ctx.beginPath(); ctx.ellipse(x, fuss, 26, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#3A1D12"; rund(x - 6, fuss - 92, 12, 96, 4); ctx.fill();
+    ctx.fillStyle = "#9A6238"; rund(x - 3, fuss - 90, 6, 92, 3); ctx.fill();
+    var w = 150, h = 66, sx = x - w / 2, sy = fuss - 150, wipp = Math.sin(now / 1100) * 0.02;
+    ctx.save(); ctx.translate(x, sy); ctx.rotate(wipp); ctx.translate(-x, -sy);
+    if (!alle && n < total) {                       // a soft glow: something is still waiting
+      ctx.globalAlpha = 0.25 + 0.2 * Math.sin(now / 450); ctx.fillStyle = "#FFE14A"; rund(sx - 8, sy - 8, w + 16, h + 16, 20); ctx.fill(); ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = "#3A1D12"; rund(sx - 3, sy - 3, w + 6, h + 6, 14); ctx.fill();
+    ctx.fillStyle = "#FFF6E1"; rund(sx, sy, w, h, 12); ctx.fill();
+    ctx.save(); rund(sx, sy, w, h, 12); ctx.clip();
+    for (var k = 0; k < 7; k++) { ctx.fillStyle = KONFETTI_FARBEN[k % 6]; ctx.beginPath(); ctx.moveTo(sx + k * 22, sy); ctx.lineTo(sx + k * 22 + 22, sy); ctx.lineTo(sx + k * 22 + 11, sy + 12); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    ctx.fillStyle = "#3A1D12"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "400 17px \"Bagel Fat One\", sans-serif"; ctx.fillText("Das grosse Fest", x, sy + 30);
+    ctx.font = "700 15px Andika, Verdana, sans-serif";
+    ctx.fillText(alle ? "Das Finale wartet!" : n + " von " + total + " Teilen", x, sy + 50);
+    /* six little lights, one per part */
+    for (var j = 0; j < total; j++) {
+      var lx = sx + 18 + j * ((w - 36) / (total - 1)), ly = sy + h + 9;
+      ctx.fillStyle = j < n ? KONFETTI_FARBEN[j % 6] : "#D9C9B0"; ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
   function rnd(seed) { var v = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
   function note(x, y, farbe) {
     ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x + 6, y - 20); ctx.lineTo(x + 14, y - 16); ctx.stroke();
@@ -513,6 +545,7 @@
     }
     zeichneLeben(now);
     zeichneFest(now);
+    zeichneFestSchild(now);
     zeichneKnobelfabrik(now);
 
     /* friends and the walker, back to front */
@@ -563,6 +596,7 @@
       if (was === "pass") P.pass(); else if (was === "bibliothek") P.bibliothek(); else if (was === "quiz") P.quiz(); else P.figur();
     });
   });
+  if (ZUM_FEST && P.fest) setTimeout(function () { P.fest(); }, 500);     // straight to the Fest card
   document.getElementById("hud-pass").addEventListener("click", function () { tasten = {}; P.bibliothek(); });
 
   P.beiZu(function () {
