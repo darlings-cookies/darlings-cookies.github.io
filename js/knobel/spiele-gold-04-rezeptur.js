@@ -25,6 +25,13 @@
     { id: "kekse", name: "Keksbrösel", src: D + "glas-kekse.webp" }
   ];
   var SPALTEN = { 6: 6, 8: 4, 10: 5, 12: 6 };
+  /* a font size that fits the name into the card (long names like «Schokolade» get smaller) */
+  function passend(api, s, maxW, size) {
+    var c = api.ctx, f = api.gross ? 1.12 : 1, sz = size;
+    c.save();
+    for (; sz > 10; sz--) { c.font = "700 " + (sz * f) + "px Andika, Verdana, sans-serif"; if (c.measureText(s).width <= maxW) break; }
+    c.restore(); return sz;
+  }
 
   BC.spiel({
     id: "rezeptur",
@@ -117,7 +124,7 @@
         o = o || {};
         api.karte(x, y, w, h, { fill: o.fill || "#FFFFFF", fokus: o.fokus, radius: 14 });
         api.bildMalen(z.src, x + 8, y + 6, w - 16, h - (o.name === false ? 12 : 36));
-        if (o.name !== false) api.text(z.name, x + w / 2, y + h - 16, { size: Math.min(18, w / 5.2) });
+        if (o.name !== false) api.text(z.name, x + w / 2, y + h - 16, { size: passend(api, z.name, w - 14, 18) });
       }
       function slots(y, liste, vergleich) {
         var n = folge.length, sw = Math.min(86, 680 / n), x0 = 400 - n * sw / 2;
