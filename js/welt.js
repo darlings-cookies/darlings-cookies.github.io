@@ -487,7 +487,8 @@
   function zeichne(now) {
     var cw = canvas.width, ch = canvas.height;
     /* A wide view of the town: a bit further out than «the map fills the long side», but never
-       smaller than the whole map fitting in. Beside the map the stage shows a dim copy of it. */
+       smaller than the whole map fitting in. Beside the map the town simply carries on: its edges
+       are mirrored there in full colour (decoration only, nobody can walk there). */
     skala = Math.max(Math.min(cw, ch) / KARTE, Math.max(cw, ch) / KARTE * WEIT);
     var vw = cw / skala, vh = ch / skala;
     kam.x = Math.max(0, Math.min(KARTE - vw, held.x - vw / 2));
@@ -496,16 +497,17 @@
     if (vh > KARTE) kam.y = (KARTE - vh) / 2;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = "#2A1420"; ctx.fillRect(0, 0, cw, ch);
-    if ((vw > KARTE || vh > KARTE) && ready(STADT)) {
-      var deck = Math.max(cw, ch);                   // the map stretched to cover the stage, dimmed
-      ctx.globalAlpha = 0.45; ctx.drawImage(STADT, (cw - deck) / 2, (ch - deck) / 2, deck, deck);
-      ctx.globalAlpha = 1; ctx.fillStyle = "rgba(42, 20, 32, 0.55)"; ctx.fillRect(0, 0, cw, ch);
-    }
     ctx.setTransform(skala, 0, 0, skala, -kam.x * skala, -kam.y * skala);
     if (ready(STADT)) {
-      if (vw > KARTE || vh > KARTE) { ctx.shadowColor = "rgba(0, 0, 0, 0.55)"; ctx.shadowBlur = 28; }
+      if (vw > KARTE) {                               // left and right: the map mirrored
+        ctx.save(); ctx.scale(-1, 1); ctx.drawImage(STADT, 0, 0, KARTE, KARTE); ctx.restore();
+        ctx.save(); ctx.translate(2 * KARTE, 0); ctx.scale(-1, 1); ctx.drawImage(STADT, 0, 0, KARTE, KARTE); ctx.restore();
+      }
+      if (vh > KARTE) {                               // above and below: the map mirrored
+        ctx.save(); ctx.scale(1, -1); ctx.drawImage(STADT, 0, 0, KARTE, KARTE); ctx.restore();
+        ctx.save(); ctx.translate(0, 2 * KARTE); ctx.scale(1, -1); ctx.drawImage(STADT, 0, 0, KARTE, KARTE); ctx.restore();
+      }
       ctx.drawImage(STADT, 0, 0, KARTE, KARTE);
-      ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
     }
     zeichneLeben(now);
     zeichneFest(now);
