@@ -212,38 +212,72 @@
     });
   }
 
-  /* ---------- Welcher DARLING steckt in dir? ---------- */
+  /* ---------- Welcher DARLING steckt in dir? ----------
+     Twelve everyday situations. Every answer counts 2 points for one DARLING and 1 point for
+     another; the wording never names a DARLING's hobby, so the answers don't give away who they
+     belong to. The order of the answers is shuffled every time. Every DARLING is the main answer
+     exactly 8 times and the second answer exactly 8 times, so nobody is favoured.
+     g = Gold Standard, n = Choc Noir, v = Dough Vinci, c = Charming Churro, b = Biscoff Break,
+     s = Sweetheart. */
+  var KURZ = { g: "golden-standard", n: "choc-noir", v: "dough-vinci", c: "charming-churro", b: "biscoff-break", s: "the-sweetheart" };
   var FRAGEN = [
-    { f: "Deine Freunde möchten zusammen etwas unternehmen. Was machst du?", a: [
-      ["Ich schmiede einen Plan.", "golden-standard", "choc-noir"], ["Ich habe eine verrückte neue Idee!", "dough-vinci", "biscoff-break"],
-      ["Ich frage, worauf alle Lust haben.", "the-sweetheart", "golden-standard"], ["Ich schlage vor: Wir tanzen!", "charming-churro", "dough-vinci"]] },
-    { f: "Etwas geht kaputt. Was tust du?", a: [
-      ["Ich schraube sofort daran herum.", "biscoff-break", "golden-standard"], ["Ich finde heraus, wie es passiert ist.", "choc-noir", "biscoff-break"],
-      ["Ich mache etwas Neues daraus.", "dough-vinci", "charming-churro"], ["Ich tröste den, dem es gehört.", "the-sweetheart", "charming-churro"]] },
-    { f: "Auf dem Pausenplatz sitzt jemand ganz allein.", a: [
-      ["Ich setze mich dazu und höre zu.", "the-sweetheart", "golden-standard"], ["Ich bringe ihn mit einem Witz zum Lachen.", "charming-churro", "biscoff-break"],
-      ["Ich frage, ob er bei unserem Spiel mitmacht.", "golden-standard", "charming-churro"], ["Ich schaue erst genau, was los ist.", "choc-noir", "the-sweetheart"]] },
-    { f: "Du hast einen freien Nachmittag.", a: [
-      ["Ich male, baue oder bastle etwas.", "dough-vinci", "biscoff-break"], ["Ich löse Rätsel oder lese einen Krimi.", "choc-noir", "golden-standard"],
-      ["Ich übe einen Tanz oder ein Lied.", "charming-churro", "the-sweetheart"], ["Ich backe etwas für meine Freunde.", "golden-standard", "the-sweetheart"]] },
-    { f: "Eure Klasse macht eine Aufführung.", a: [
-      ["Ich will ganz vorne auf die Bühne!", "charming-churro", "dough-vinci"], ["Ich male die Kulissen.", "dough-vinci", "the-sweetheart"],
-      ["Ich sorge dafür, dass alle wissen, wann sie dran sind.", "golden-standard", "choc-noir"], ["Ich kümmere mich um Licht und Technik.", "biscoff-break", "choc-noir"]] },
-    { f: "Ein Plan klappt nicht. Was jetzt?", a: [
-      ["Ich probiere einfach etwas anderes.", "biscoff-break", "dough-vinci"], ["Ich überlege genau, woran es lag.", "choc-noir", "golden-standard"],
-      ["Ich lache darüber und mache weiter.", "charming-churro", "biscoff-break"], ["Ich frage jemanden um Hilfe.", "the-sweetheart", "golden-standard"]] },
-    { f: "Was magst du am liebsten?", a: [
-      ["Wenn alles schön ordentlich ist.", "golden-standard", "choc-noir"], ["Wenn es bunt und überraschend ist.", "dough-vinci", "charming-churro"],
-      ["Wenn ein Geheimnis gelöst wird.", "choc-noir", "biscoff-break"], ["Wenn sich alle wohlfühlen.", "the-sweetheart", "biscoff-break"]] }
+    { f: "Ihr baut zusammen ein Lager im Wald. Was machst du zuerst?", a: [
+      ["Ich schaue mir den Platz genau an.", "n", "g"], ["Ich sage, wer was holt.", "g", "s"],
+      ["Ich fange einfach an und probiere, was hält.", "b", "v"], ["Ich überlege, wie es am Ende aussehen soll.", "v", "n"]] },
+    { f: "Ein neues Kind kommt in deine Klasse.", a: [
+      ["Ich zeige ihm, wo alles ist.", "g", "s"], ["Ich frage, was es gerne macht.", "s", "c"],
+      ["Ich mache etwas Lustiges, damit es lacht.", "c", "b"], ["Ich warte zuerst ab und schaue, wie es so ist.", "n", "b"]] },
+    { f: "Du bekommst ein Geschenk, das du noch nicht kennst.", a: [
+      ["Ich lese zuerst die Anleitung.", "g", "n"], ["Ich drehe es hin und her, bis ich weiss, wie es geht.", "b", "n"],
+      ["Ich überlege, was man noch alles daraus machen könnte.", "v", "b"], ["Ich zeige es sofort allen.", "c", "v"]] },
+    { f: "Im Schulzimmer wird es plötzlich ganz laut.", a: [
+      ["Ich merke, wer gerade traurig oder wütend ist.", "s", "n"], ["Ich schlage vor, wie es wieder ruhig wird.", "g", "s"],
+      ["Ich will wissen, wie es angefangen hat.", "n", "g"], ["Ich mache ein bisschen mit, es ist ja auch lustig.", "c", "b"]] },
+    { f: "Es regnet den ganzen Samstag.", a: [
+      ["Ich erfinde ein neues Spiel.", "v", "c"], ["Ich mache es mir gemütlich und lade jemanden ein.", "s", "c"],
+      ["Ich nehme mir etwas vor, an dem ich lange tüfteln kann.", "b", "g"], ["Ich male mir aus, was man im Regen alles erleben könnte.", "v", "n"]] },
+    { f: "Ihr verliert ein Spiel ganz knapp.", a: [
+      ["Ich sage: «Nochmal! Ich habe schon eine Idee.»", "b", "c"], ["Ich schaue, ob es allen im Team gut geht.", "s", "g"],
+      ["Ich überlege, was wir das nächste Mal anders machen.", "g", "n"], ["Ich finde: Hauptsache, es war lustig!", "c", "v"]] },
+    { f: "Du darfst eine Wand im Schulhaus gestalten.", a: [
+      ["Etwas, das noch niemand gesehen hat.", "v", "c"], ["Etwas, das allen ein gutes Gefühl gibt.", "s", "v"],
+      ["Etwas mit versteckten Dingen zum Suchen.", "n", "v"], ["Etwas, das sich bewegt oder leuchtet.", "b", "c"]] },
+    { f: "Was würden deine Freunde über dich sagen?", a: [
+      ["Auf mich kann man sich verlassen.", "g", "s"], ["Mit mir wird es nie langweilig.", "c", "v"],
+      ["Mir fällt auf, wenn etwas nicht stimmt.", "n", "s"], ["Ich gebe nicht so schnell auf.", "b", "g"]] },
+    { f: "Ihr plant ein Fest.", a: [
+      ["Ich schreibe die Liste, damit nichts fehlt.", "g", "n"], ["Ich sorge für gute Stimmung.", "c", "s"],
+      ["Ich achte darauf, dass niemand allein herumsteht.", "s", "c"], ["Ich mache die Dekoration selbst.", "v", "b"]] },
+    { f: "Dir ist etwas schiefgegangen.", a: [
+      ["Ich sage es gleich und entschuldige mich.", "s", "g"], ["Ich will verstehen, wie das passiert ist.", "n", "b"],
+      ["Ich probiere es nochmal, diesmal ganz anders.", "b", "v"], ["Ich rede mit jemandem darüber, dem ich vertraue.", "s", "n"]] },
+    { f: "Auf dem Schulweg findest du einen geheimnisvollen Zettel.", a: [
+      ["Ich versuche herauszufinden, wem er gehört.", "n", "g"], ["Ich denke mir eine Geschichte dazu aus.", "v", "c"],
+      ["Ich lese ihn den anderen vor, mit verstellter Stimme.", "c", "v"], ["Ich bringe ihn dorthin, wo man ihn sucht.", "g", "s"]] },
+    { f: "Was macht dich so richtig froh?", a: [
+      ["Wenn ich etwas ganz Eigenes gemacht habe.", "v", "b"], ["Wenn andere mit mir lachen.", "c", "s"],
+      ["Wenn endlich etwas klappt, an dem ich lange gewerkelt habe.", "b", "g"], ["Wenn ich etwas herausgefunden habe.", "n", "b"]] }
   ];
-  var WARUM = {
-    "golden-standard": "Wie Gold Standard hast du gern einen Plan und sorgst dafür, dass es allen gut geht.",
-    "choc-noir": "Wie Choc Noir schaust du genau hin, bevor du entscheidest.",
-    "dough-vinci": "Wie Dough Vinci siehst du überall Ideen, auch in einem Klecks.",
-    "charming-churro": "Wie Charming Churro bringst du Schwung und Freude mit.",
-    "biscoff-break": "Wie Biscoff Break gibst du nicht auf und findest ungewöhnliche Wege.",
-    "the-sweetheart": "Wie Sweetheart merkst du, wie es den anderen geht."
+  /* The result: one DARLING, described so that the player can be proud of it. */
+  var STAERKEN = {
+    "golden-standard": { text: "Du behältst den Überblick, auch wenn es drunter und drüber geht. Du machst einen Plan, packst mit an und denkst daran, dass am Ende alle dabei sind. Auf dich kann man sich verlassen, und das merken die anderen.",
+      chips: ["Verlässlich", "Organisiert", "Packt mit an"] },
+    "choc-noir": { text: "Du schaust genau hin, wo andere schnell vorbeigehen. Du willst wissen, wie Dinge wirklich zusammenhängen, und denkst nach, bevor du entscheidest. Mit deinem scharfen Blick findest du Lösungen, die anderen entgehen.",
+      chips: ["Aufmerksam", "Klug", "Ruhig"] },
+    "dough-vinci": { text: "In deinem Kopf steckt eine ganze Welt voller Ideen. Du siehst Möglichkeiten, wo andere nur einen Klecks sehen, und traust dich, Dinge anders zu machen. Mit dir wird die Welt ein bisschen bunter.",
+      chips: ["Fantasievoll", "Mutig", "Kreativ"] },
+    "charming-churro": { text: "Wo du bist, wird gelacht. Du bringst Schwung mit, traust dich, Dinge zu zeigen, und steckst andere mit deiner Freude an. Du machst aus einem gewöhnlichen Tag etwas Besonderes.",
+      chips: ["Fröhlich", "Selbstbewusst", "Steckt andere an"] },
+    "biscoff-break": { text: "Du gibst nicht auf, wenn etwas nicht gleich klappt. Du probierst, tüftelst und findest Wege, an die vorher niemand gedacht hat. Und wenn etwas schiefgeht, lachst du darüber und versuchst es nochmal.",
+      chips: ["Erfinderisch", "Dranbleiber", "Gelassen"] },
+    "the-sweetheart": { text: "Du merkst, wie es den anderen geht, oft schon, bevor sie etwas sagen. Du hörst zu, bist freundlich und sorgst dafür, dass sich niemand allein fühlt. Ein grosses Herz ist eine grosse Stärke.",
+      chips: ["Einfühlsam", "Freundlich", "Hört zu"] }
   };
+  function mischen(liste) {
+    var a = liste.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
   function quiz(nr, punkte) {
     punkte = punkte || {};
     if (nr >= FRAGEN.length) return quizErgebnis(punkte);
@@ -251,15 +285,15 @@
     oeffne(function (box) {
       box.className = "welt__karte welt__karte--quiz";
       box.appendChild(titel("Welcher DARLING steckt in dir?", "Frage " + (nr + 1) + " von " + FRAGEN.length));
-      var bilder = el("div", "welt__quizbilder");
-      q.a.forEach(function (a) { bilder.appendChild(kopf(a[1], "welt__kopf welt__kopf--klein")); });
-      box.appendChild(bilder);
+      if (nr === 0) box.appendChild(el("p", "welt__klein", "Es gibt keine richtigen und keine falschen Antworten. Wähl einfach, was am ehesten zu dir passt."));
       box.appendChild(el("p", "welt__frage", q.f));
       var reihe = el("div", "welt__knoepfe welt__knoepfe--senkrecht");
-      q.a.forEach(function (a, i) {
+      mischen(q.a).forEach(function (a, i) {
         reihe.appendChild(knopf(a[0], function () {
-          punkte[a[1]] = (punkte[a[1]] || 0) + 2;
-          punkte[a[2]] = (punkte[a[2]] || 0) + 1;
+          var haupt = KURZ[a[1]], neben = KURZ[a[2]];
+          punkte[haupt] = (punkte[haupt] || 0) + 2;
+          punkte[neben] = (punkte[neben] || 0) + 1;
+          punkte["_" + haupt] = (punkte["_" + haupt] || 0) + 1;      // how often it was the main answer
           quiz(nr + 1, punkte);
         }, "btn--plain welt__antwort" + (i === 0 ? " is-start" : "")));
       });
@@ -267,26 +301,29 @@
     });
   }
   function quizErgebnis(punkte) {
-    var ids = W.FIGUREN.map(function (f) { return f.id; }).sort(function (a, b) { return (punkte[b] || 0) - (punkte[a] || 0); }).slice(0, 3);
-    var w = W.lesen(); w.quiz = ids; W.schreiben(w);
+    var los = {};
+    var ids = W.FIGUREN.map(function (f) { los[f.id] = Math.random(); return f.id; }).sort(function (a, b) {
+      return (punkte[b] || 0) - (punkte[a] || 0) || (punkte["_" + b] || 0) - (punkte["_" + a] || 0) || los[a] - los[b];
+    });
+    var id = ids[0], f = W.figur(id), st = STAERKEN[id];
+    var w = W.lesen(); w.quiz = [id]; W.schreiben(w);
     oeffne(function (box) {
       box.className = "welt__karte welt__karte--quiz";
-      box.appendChild(titel("Ein bisschen DARLING steckt in uns allen.", "In dir stecken besonders viel von diesen dreien:"));
-      var drei = el("ul", "welt__drei");
-      ids.forEach(function (id) {
-        var f = W.figur(id), li = el("li", "welt__einer");
-        li.style.setProperty("--farbe", f.farbe);
-        li.appendChild(bild(id, "welt__einer-bild"));
-        li.appendChild(el("strong", "", f.name));
-        li.appendChild(el("span", "", WARUM[id]));
-        drei.appendChild(li);
-      });
-      box.appendChild(drei);
+      box.appendChild(titel("Ein bisschen DARLING steckt in uns allen.", "Von allen DARLINGS steckt etwas in dir. Am meisten teilst du mit:"));
+      var einer = el("div", "welt__ergebnis");
+      einer.style.setProperty("--farbe", f.farbe);
+      einer.appendChild(bild(id, "welt__ergebnis-bild"));
+      var t = el("div", "welt__ergebnis-text");
+      t.appendChild(el("strong", "welt__ergebnis-name", f.name));
+      t.appendChild(el("p", "", st.text));
+      var chips = el("ul", "welt__chips");
+      st.chips.forEach(function (c) { chips.appendChild(el("li", "", c)); });
+      t.appendChild(chips);
+      einer.appendChild(t);
+      box.appendChild(einer);
       box.appendChild(el("p", "welt__klein", "Das ist ein Spiel, kein Test. Morgen antwortest du vielleicht ganz anders, und das ist gut so."));
       var reihe = el("div", "welt__knoepfe");
-      ids.forEach(function (id, i) {
-        reihe.appendChild(knopf("Als " + W.figur(id).name + " spazieren", function () { waehle(id); }, i === 0 ? "is-start" : "btn--plain"));
-      });
+      reihe.appendChild(knopf("Als " + f.name + " spazieren", function () { waehle(id); }, "is-start"));
       reihe.appendChild(knopf("Nochmal spielen", function () { quiz(0, null); }, "btn--plain"));
       zurueck(reihe);
       box.appendChild(reihe);
