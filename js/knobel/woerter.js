@@ -45,7 +45,8 @@
     if (NAMEN[t]) THEMEN[t] = { name: NAMEN[t], woerter: D[t].split(" ") };
   });
   window.KnobelWoerter = {
-    hat: function (w) { return !!MAP[String(w).toUpperCase()]; },
+    /* known: the word box above, or the big recognition list (js/knobel/woerter-gross.js, loaded by the game) */
+    hat: function (w) { var g = window.KnobelWoerterGross; return !!MAP[String(w).toUpperCase()] || !!(g && g.hat(w)); },
     tags: function (w) { return MAP[String(w).toUpperCase()] || []; },
     THEMEN: THEMEN, alle: ALLE
   };

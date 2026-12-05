@@ -16,6 +16,12 @@
   if (!BC || !KS || !WK) return;
 
   /* every word with its letter counts, once */
+  /* the big list of real words (only to recognise built words) loads when the game is first played */
+  function grosseListe() {
+    if (window.KnobelWoerterGross || document.getElementById("bc-woerter-gross")) return;
+    var sc = document.createElement("script"); sc.id = "bc-woerter-gross"; sc.src = "js/knobel/woerter-gross.js"; sc.async = true;
+    document.head.appendChild(sc);
+  }
   var LISTE = WK.alle.map(function (w) { return { w: w, z: zaehle(w), t: WK.tags(w) }; });
   function zaehle(w) { var z = {}; for (var i = 0; i < w.length; i++) z[w[i]] = (z[w[i]] || 0) + 1; return z; }
   function passt(z, kiste) { for (var k in z) if ((kiste[k] || 0) < z[k]) return false; return true; }
@@ -39,6 +45,7 @@
     tasten: { pfeile: "alle", leer: "Wählen" },
 
     versuch: function (api, p, fertig) {
+      grosseListe();
       var themaAufgabe = p.thema > 0 && (api.hilfe ? false : (p.thema >= 2 || api.zahl(0, 1) === 1));
       var auf = aufgabe(api, p, themaAufgabe);
       var kiste = auf.buchstaben;              // the tiles, shuffled
