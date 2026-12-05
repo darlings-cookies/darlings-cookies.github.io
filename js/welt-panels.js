@@ -330,7 +330,7 @@
       t.appendChild(chips);
       einer.appendChild(t);
       box.appendChild(einer);
-      box.appendChild(el("p", "welt__klein", "Das ist ein Spiel, kein Test. Morgen antwortest du vielleicht ganz anders, und das ist gut so."));
+      box.appendChild(el("p", "welt__klein", "Du kannst den Test jederzeit wiederholen."));
       var reihe = el("div", "welt__knoepfe");
       reihe.appendChild(knopf("Als " + f.name + " spazieren", function () { waehle(id); }, "is-start"));
       reihe.appendChild(knopf("Nochmal spielen", function () { quiz(0, null); }, "btn--plain"));
