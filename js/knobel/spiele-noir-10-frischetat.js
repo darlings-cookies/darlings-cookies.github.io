@@ -40,6 +40,7 @@
 
   BC.spiel({
     id: "frischetat",
+    bilder: ORTE.concat(ZIELE, FREUNDE, AEHNLICH),
     fokus: "Mehrere Bilder gleichzeitig im Blick behalten",
     intro: ["«Meine Zentrale. Sechs Kameras, ein Detektiv. Und ein Künstler mit Spraydose irgendwo da draussen.»",
             "«Taucht Dough Vinci mit der Spraydose auf? Dann meldest du genau diese Kamera. Spaziergänger lassen wir in Ruhe.»"],

@@ -22,7 +22,8 @@
     { id: "dough-vinci", name: "Dough Vinci" }, { id: "charming-churro", name: "Charming Churro" },
     { id: "the-sweetheart", name: "Sweetheart" }
   ];
-  var KISTEN = ["images/spiel/dv/kiste.webp", "images/spiel/dv/koffer.webp", "images/spiel/gs/dinge/d-kiste.webp"];
+  var KISTEN = [{ src: "images/spiel/dv/kiste.webp", satz: "Da steht eine Malkiste." }, { src: "images/spiel/dv/koffer.webp", satz: "Da steht ein Koffer." },
+    { src: "images/spiel/gs/dinge/d-kiste.webp", satz: "Da steht eine Kiste mit Tomaten." }];
   var RAUM = "images/spiel/cn/ort-werkstatt.webp", PAKET = "images/knobel/dinge/paket.webp", BAND = "images/knobel/dinge/foerderband.webp";
   var TASTE = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
 
@@ -42,7 +43,7 @@
     }
     var rest = freie.filter(function (f) { return !ziele.some(function (z) { return z.x === f.x && z.y === f.y; }); });
     var nKisten = Math.round(C * R * p.dichte);
-    rest.slice(0, nKisten).forEach(function (f) { feld[f.y][f.x] = { art: "kiste", bild: api.wahl(KISTEN) }; });
+    rest.slice(0, nKisten).forEach(function (f) { var kb = api.wahl(KISTEN); feld[f.y][f.x] = { art: "kiste", bild: kb.src, satz: kb.satz }; });
     rest.slice(nKisten, nKisten + p.einbahn).forEach(function (f) { feld[f.y][f.x] = { art: "band", d: api.zahl(0, 3) }; });
     ziele.forEach(function (z, j) { feld[z.y][z.x] = { art: "freund", nr: j }; });
     return { C: C, R: R, feld: feld, start: start, ziele: ziele };
@@ -122,7 +123,7 @@
         if (!darf(w, c[0], c[1], d)) {
           var nx = c[0] + DX[d], ny = c[1] + DY[d], ff = nx >= 0 && ny >= 0 && nx < w.C && ny < w.R ? w.feld[ny][nx] : null;
           api.ton("sanft");
-          sage(!ff ? "Da ist die Wand." : ff.art === "kiste" ? "Da steht eine Kiste." : "Das Förderband fährt in die andere Richtung.");
+          sage(!ff ? "Da ist die Wand." : ff.art === "kiste" ? ff.satz : "Das Förderband fährt in die andere Richtung.");
           return;
         }
         if (grenze && pfad.length - 1 >= grenze) { api.ton("sanft"); sage("Keine Schritte mehr übrig. Mit der Leertaste gehst du zurück und planst neu.", 3200); return; }

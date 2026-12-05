@@ -23,12 +23,13 @@
   ];
   var GLAESER = [
     { id: "g-mehl", name: "Mehl", src: D + "glas-mehl.webp" }, { id: "g-zucker", name: "Zucker", src: D + "glas-zucker.webp" },
-    { id: "g-butter", name: "Butter", src: D + "glas-butter.webp" }, { id: "g-kekse", name: "Kekse", src: D + "glas-kekse.webp" },
+    { id: "g-butter", name: "Puderzucker", src: D + "glas-butter.webp" }, { id: "g-kekse", name: "Kekse", src: D + "glas-kekse.webp" },
     { id: "g-schoko", name: "Schokolade", src: D + "glas-schoko.webp" }, { id: "g-zimt", name: "Zimt", src: D + "glas-zimt.webp" },
     { id: "g-kakao", name: "Kakao", src: D + "glas-kakao.webp" }, { id: "g-karamell", name: "Sirup", src: D + "glas-karamell.webp" },
     { id: "g-oreo", name: "Dose", src: D + "glas-oreo.webp" }
   ];
   var RAUM = "images/spiel/gs/ort-vorrat.webp";
+  var BILDER = VERSCHIEDEN.concat(GLAESER, [RAUM, "images/knobel/dinge/regal.webp"]);   // loaded when the game is opened
 
   function passend(api, s, maxW, size) {
     var c = api.ctx, f = api.gross ? 1.12 : 1, sz = size;
@@ -39,6 +40,7 @@
 
   BC.spiel({
     id: "wowar",
+    bilder: BILDER,
     fokus: "Sich merken, wo etwas war",
     intro: ["«Mein Vorratsregal hat eine Ordnung. Eine perfekte Ordnung!»",
             "«Leider hat Biscoff alles in den Korb geräumt. Stellst du jede Sache wieder an ihren Platz?»"],
@@ -222,7 +224,7 @@
       });
 
       api.sag(api.hilfe ? "Schau dir genau an, wo jede Sache steht." : "Merk dir die Plätze …");
-      api.warte(zeigen, verstecken);
+      api.mitBildern(dinge.concat(["images/knobel/dinge/regal.webp"]), function () { ab = api.jetzt(); api.warte(zeigen, verstecken); });
     },
 
     auswertung: function (stats) {

@@ -12,19 +12,21 @@
   var BC = window.Knobelfabrik;
   var D = "images/spiel/gs/dinge/";
   var KARTE = [
-    { id: "gipfeli", name: "Gipfeli", src: D + "d-croissant.webp" },
-    { id: "cappuccino", name: "Cappuccino", src: D + "d-cappuccino.webp" },
-    { id: "kakao", name: "Kakao", src: D + "d-kakao.webp" },
-    { id: "limonade", name: "Limonade", src: D + "d-limonade.webp" },
-    { id: "kuchen", name: "Kuchen", src: D + "kuchen.webp" },
-    { id: "pancakes", name: "Pancakes", src: D + "d-pancakes.webp" },
-    { id: "keks", name: "Keks", src: D + "d-keks.webp" },
-    { id: "saft", name: "Orangensaft", src: D + "saft.webp" },
-    { id: "smoothie", name: "Smoothie", src: D + "smoothie.webp" },
-    { id: "suppe", name: "Suppe", src: D + "suppe.webp" },
-    { id: "broetchen", name: "Brötchen", src: D + "broetchen.webp" },
-    { id: "salat", name: "Salat", src: D + "salat.webp" }
+    { id: "gipfeli", name: "Gipfeli", mehr: "Gipfeli", src: D + "d-croissant.webp" },
+    { id: "cappuccino", name: "Cappuccino", mehr: "Cappuccinos", src: D + "d-cappuccino.webp" },
+    { id: "kakao", name: "Kakao", mehr: "Kakaos", src: D + "d-kakao.webp" },
+    { id: "limonade", name: "Limonade", mehr: "Limonaden", src: D + "d-limonade.webp" },
+    { id: "kuchen", name: "Kuchen", eins: "Stück Kuchen", mehr: "Stück Kuchen", src: D + "kuchen.webp" },
+    { id: "pancakes", name: "Pancakes", eins: "Teller Pancakes", mehr: "Teller Pancakes", src: D + "d-pancakes.webp" },
+    { id: "keks", name: "Keks", mehr: "Kekse", src: D + "d-keks.webp" },
+    { id: "saft", name: "Orangensaft", mehr: "Orangensäfte", src: D + "saft.webp" },
+    { id: "smoothie", name: "Smoothie", mehr: "Smoothies", src: D + "smoothie.webp" },
+    { id: "suppe", name: "Suppe", mehr: "Suppen", src: D + "suppe.webp" },
+    { id: "broetchen", name: "Brötchen", mehr: "Brötchen", src: D + "broetchen.webp" },
+    { id: "salat", name: "Salat", mehr: "Salate", src: D + "salat.webp" }
   ];
+  var GAST_KOEPFE = ["choc-noir", "dough-vinci", "biscoff-break", "charming-churro"].map(function (id) { return "images/spiel/sh/" + id + "-kopf.webp"; });
+  var BILDER = KARTE.concat(GAST_KOEPFE, ["images/the-sweetheart.webp", "images/spiel/gs/ort-cafe.webp"]);   // loaded when the game is opened
   var GAESTE = [
     { id: "choc-noir", name: "Choc Noir" }, { id: "dough-vinci", name: "Dough Vinci" },
     { id: "biscoff-break", name: "Biscoff" }, { id: "the-sweetheart", name: "Sweetheart" },
@@ -69,10 +71,11 @@
     return o;
   }
   function anzahl(liste) { return liste.reduce(function (s, p) { return s + p.n; }, 0); }
-  function textBestellung(b) { return b.map(function (p) { return p.n + " " + p.ding.name; }).join(", "); }
+  function textBestellung(b) { return b.map(function (p) { return p.n + " " + (p.n === 1 ? p.ding.eins || p.ding.name : p.ding.mehr || p.ding.name); }).join(", "); }
 
   BC.spiel({
     id: "bestellung",
+    bilder: BILDER,
     fokus: "Mehrere Dinge gleichzeitig im Kopf behalten",
     intro: ["«Hochbetrieb im Café! Meine Gäste bestellen, und ich schreibe nichts auf. Alles im Kopf!»",
             "«Schau dir die Bestellung gut an. Dann stellst du sie aus der Karte zusammen: was und wie viel.»"],
@@ -279,7 +282,8 @@
       });
 
       api.sag(api.hilfe ? "Schau dir die Bestellung gut an: Was ist es, und wie viele?" : "Schau gut hin …");
-      api.warte(zeigen, verdecken);
+      /* the note only starts to count once its pictures are there */
+      api.mitBildern(KARTE.concat(GAST_KOEPFE), function () { ab = api.jetzt(); api.warte(zeigen, verdecken); });
     },
 
     auswertung: function (stats) {

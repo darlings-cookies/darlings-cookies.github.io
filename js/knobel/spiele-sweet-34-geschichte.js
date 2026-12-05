@@ -57,6 +57,7 @@
 
   BC.spiel({
     id: "geschichte",
+    bilder: [].concat.apply([], GESCHICHTEN.map(function (g) { return g.s.map(function (x) { return x[2]; }).filter(Boolean); })),
     fokus: "Eine Geschichte in eine sinnvolle Reihenfolge bringen",
     intro: ["«Oh nein, mir ist eine Geschichte heruntergefallen! Jetzt sind die Sätze ganz durcheinander.»",
             "«Hilfst du mir, sie zu ordnen? Was passiert zuerst, was danach? Manchmal passen auch zwei Reihenfolgen.»"],

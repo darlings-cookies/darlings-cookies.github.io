@@ -19,10 +19,10 @@
   var BC = window.Knobelfabrik;
   var V = "images/spiel/dv/", G = "images/spiel/gs/dinge/";
   var TEILE = [
-    { name: "Kiste", src: V + "kiste.webp" }, { name: "Koffer", src: V + "koffer.webp" }, { name: "Leiter", src: V + "leiter.webp" },
+    { name: "Malkiste", src: V + "kiste.webp" }, { name: "Koffer", src: V + "koffer.webp" }, { name: "Leiter", src: V + "leiter.webp" },
     { name: "Palette", src: V + "palette.webp" }, { name: "Pinsel", src: V + "pinsel-rund.webp" }, { name: "Roller", src: V + "roller-gross.webp" },
     { name: "Pinselglas", src: V + "pinselglas.webp" }, { name: "Becher", src: G + "d-togo.webp" }, { name: "Päckchen", src: G + "d-box.webp" },
-    { name: "Pokal", src: "images/spiel/bb/cup.webp" }
+    { name: "Tresor", src: "images/knobel/dinge/tresor.webp" }
   ];
   var LAMPEN = [
     { f: "kreis", c: "#4A86C5", hz: 262 }, { f: "quadrat", c: "#5FA04A", hz: 294 }, { f: "dreieck", c: "#F2B632", hz: 330 },
@@ -30,9 +30,11 @@
     { f: "sechseck", c: "#3FB3B0", hz: 587 }, { f: "tropfen", c: "#C45A8A", hz: 659 }
   ];
   var RAUM = "images/spiel/cn/ort-werkstatt.webp", MASCHINE = "images/spiel/bb/maschine.webp";
+  var BILDER = TEILE.concat([RAUM, MASCHINE]);   // loaded when the game is opened
 
   BC.spiel({
     id: "rueckwaerts",
+    bilder: BILDER,
     fokus: "Etwas im Kopf behalten und umdrehen",
     intro: ["«Meine Maschine schluckt alles. Und dann: Rückwärtsgang! Alles muss andersherum wieder raus.»",
             "«Das Letzte zuerst, das Erste zuletzt. Klingt komisch? Ist es auch. Aber du schaffst das!»"],
@@ -98,7 +100,7 @@
           richtig: alles, anteil: ok / soll.length, wert: folge.length,
           info: { laenge: folge.length, plaetze: ok, n: soll.length, regel: sortieren || kaputt >= 0 },
           erklaerung: alles ? "" : (sortieren ? (art === "zahlen" ? "Von klein nach gross wäre: " : "Von tief nach hoch wäre: ") : "Rückwärts wäre: ") +
-            soll.map(function (x) { return x.name; }).join(", ") + ". " + (sortieren ? "Tipp: Such zuerst das Kleinste aus allem, was kam." : "Tipp: Sag die Reihe leise mit und fang beim Letzten an.")
+            soll.map(function (x) { return x.name; }).join(", ") + ". " + (sortieren ? (art === "zahlen" ? "Tipp: Such zuerst die kleinste Zahl von allen, die kamen." : "Tipp: Such zuerst die tiefste Lampe von allen, die leuchteten.") : "Tipp: Sag die Reihe leise mit und fang beim Letzten an.")
         });
       }
       function autoSpielen() {
@@ -200,7 +202,7 @@
       });
 
       api.sag(api.hilfe ? "Schau gut zu, was in die Maschine fährt. Danach geht alles rückwärts wieder raus." : "Schau gut zu …");
-      api.warte(api.hilfe ? 900 : 600, naechstes);
+      api.mitBildern(folge.filter(function (x) { return x.src; }), function () { api.warte(api.hilfe ? 900 : 600, naechstes); });
     },
 
     auswertung: function (stats) {

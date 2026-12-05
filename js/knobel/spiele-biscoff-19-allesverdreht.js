@@ -106,6 +106,7 @@
 
   BC.spiel({
     id: "allesverdreht",
+    bilder: [].concat.apply([MASCHINE], ARTEN.map(function (a) { return a.bilder; })),
     fokus: "Umdenken, wenn sich eine Regel ändert",
     intro: ["«Meine neue Sortiermaschine! Sie sortiert alles. Nach Form, nach Farbe … manchmal auch nach Laune.»",
             "«Schau aufs Schild: Dort steht, wonach sie gerade sortiert. Und wenn sie rattert, hat sie umgedacht. Du auch?»"],

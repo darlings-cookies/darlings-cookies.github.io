@@ -87,6 +87,7 @@
      api.knopf(x, y, w, h, text, o)          o: fokus, fill, size
      api.mitBildern(liste, fn)               fn once these pictures are loaded (max 4 s); use before a «look and remember» phase
      Knobelfabrik.vorladen(liste)            start loading pictures when the game file loads
+     def.bilder: [...]                       paths or {src}: loading starts when the game is opened (not on page load)
      api.blase(text, x, y, o)                speech bubble with a tail pointing down to (x, y)
      api.bild(src) / api.bildMalen(src, x, y, w, h, o)   o: fit "contain"|"cover", alpha
      api.figur(id, x, y, h, o)               a DARLING (feet at x, y); o: spiegeln, src, pose
@@ -634,6 +635,7 @@
     if (lauf) schliessen(null, true);
     ui.zu();
     lauf = new Lauf(def, opts);
+    if (def.bilder) window.Knobelfabrik.vorladen(def.bilder);      // the game's pictures load while the start card is read
     save.entdeckt[id] = save.entdeckt[id] || Date.now(); speichern();
     fenster.hidden = false; document.documentElement.classList.add("bc-spielt");
     if (T) T.voll(fenster, false);
