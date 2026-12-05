@@ -223,4 +223,21 @@
   function nurTippen(an) { nurTipp = an !== false; if (nurTipp) aus(); }
 
   window.DarlingsTasten = { touch: touch, zeige: zeige, aus: aus, voll: voll, nurTippen: nurTippen };
+
+  /* The header's back link («Startseite» / «Zur DARLINGS World») sits behind the dimmed start
+     menu where nobody can tap it. So every game page gets the same link as a button in its start
+     menu (#start), and the header link is hidden while a menu covers the page (css/spiel.css). */
+  function heimKnopf() {
+    var kopf = document.querySelector(".spiel__back"), start = document.getElementById("start");
+    if (!kopf || !start) return;
+    var reihe = start.querySelector(".spiel__actions, [class*=\"knoepfe\"]"); if (!reihe) return;
+    var ziel = kopf.getAttribute("href");
+    if (Array.prototype.some.call(start.querySelectorAll("a[href]"), function (x) { return x.getAttribute("href") === ziel && !x.classList.contains("spiel__heim") && !x.hidden && getComputedStyle(x).display !== "none"; })) return;
+    var alt = reihe.querySelector("a.spiel__heim");
+    var a = alt || document.createElement("a");
+    a.className = "btn btn--plain spiel__heim"; a.href = kopf.getAttribute("href"); a.textContent = kopf.textContent;
+    if (!alt) reihe.appendChild(a);
+  }
+  if (document.readyState === "complete") setTimeout(heimKnopf, 0);
+  else window.addEventListener("load", function () { setTimeout(heimKnopf, 0); });
 })();

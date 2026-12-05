@@ -158,3 +158,6 @@ kbd {
   .spiel__glas-text { flex: none; -webkit-line-clamp: 9; }
 }
 .spiel .btn[hidden] { display: none; }
+
+/* while a menu or card covers the game, the header's back link can't be reached: the menu has its own */
+body:has(.spiel__layer:not([hidden]):not(.spiel__layer--szene)) .spiel__back { visibility: hidden; }

@@ -33,7 +33,7 @@
     [252, 500, 336, 192], [330, 440, 190, 62], [718, 455, 438, 242], [640, 470, 84, 110], [1140, 440, 114, 300],
     [498, 772, 266, 122], [190, 745, 214, 108], [930, 752, 325, 100],
     [15, 940, 478, 210], [140, 868, 250, 74], [470, 1000, 66, 140], [772, 944, 440, 206], [880, 878, 220, 68], [742, 1085, 56, 66], [1150, 1090, 80, 66], [714, 992, 60, 96],
-    [0, 1150, 40, 104], [1215, 880, 40, 374], [0, 372, 268, 28], [30, 800, 450, 378],
+    [0, 1150, 40, 104], [1215, 880, 40, 374], [0, 372, 268, 28], [30, 830, 460, 384],
     [0, 400, 205, 100], [0, 500, 168, 100], [0, 600, 128, 100], [0, 700, 92, 110], [0, 810, 58, 130]
   ];
   function frei(x, y) {
@@ -56,7 +56,7 @@
     { id: "charming-churro", x: 935, y: 710, hit: [718, 440, 440, 290], name: "Theater" },
     { id: "the-sweetheart", x: 628, y: 928, hit: [480, 700, 300, 250], name: "Festplatz" },
     { id: "biscoff-break", x: 990, y: 1158, hit: [770, 870, 440, 300], name: "Werkstatt" },
-    { id: "knobelfabrik", x: 295, y: 1158, hit: [20, 800, 470, 390], name: "Knobelfabrik" },
+    { id: "knobelfabrik", x: 262, y: 1196, hit: [20, 800, 470, 390], name: "Knobelfabrik" },
     { id: "ausgang", x: 640, y: 1236, hit: [560, 1195, 160, 59], name: "Startseite", unten: true }
   ];
   TUEREN.forEach(function (t) {
@@ -432,23 +432,13 @@
      with the library. A new name plank covers the old one. The library has no house of its own any more; it opens with
      the «Bibliothek» button. */
   var KNOBELHAUS = picture("images/knobel/orte/knobelfabrik-haus.webp");
-  var HAUS = { x: 254, unten: 1182, w: 476 };
+  var HAUS = { x: 262, unten: 1222, w: 476 };
   function zeichneKnobelfabrik(now) {
     /* the painted Knobelfabrik stands in front of the old library house */
     if (ready(KNOBELHAUS)) {
       var hw = HAUS.w, hh = hw * KNOBELHAUS.naturalHeight / KNOBELHAUS.naturalWidth;
       ctx.drawImage(KNOBELHAUS, HAUS.x - hw / 2, HAUS.unten - hh, hw, hh);
     }
-    /* the name plank, in the style of the painted ones */
-    var px = 190, py = 1158, pw = 210, ph = 50;
-    ctx.fillStyle = "#9A5C33"; rund(px - 2, py - 2, pw + 4, ph + 4, 16); ctx.fill();
-    ctx.fillStyle = "#5A3216"; rund(px, py, pw, ph, 14); ctx.fill();
-    ctx.fillStyle = "#FCDCA6"; rund(px + 4, py + 4, pw - 8, ph - 8, 11); ctx.fill();
-    ctx.fillStyle = "#FFE9BF"; rund(px + 8, py + 7, pw - 16, 12, 6); ctx.fill();
-    ctx.fillStyle = "#4A2511"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    var fs = 31; ctx.font = "700 31px Georgia, \"Times New Roman\", serif";
-    while (fs > 18 && ctx.measureText("Knobelfabrik").width > pw - 26) { fs--; ctx.font = "700 " + fs + "px Georgia, \"Times New Roman\", serif"; }
-    ctx.fillText("Knobelfabrik", px + pw / 2, py + ph / 2 + 2);
   }
   /* ---------- a signpost on the Festplatz: «Das grosse Fest · x von 6» ---------- */
   function zeichneFestSchild(now) {
