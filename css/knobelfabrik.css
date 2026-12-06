@@ -59,8 +59,10 @@ html.bc-gross { font-size: 112%; }
   .bc-karte--intro > .bc-klein { order: 3; }
   .bc-karte--intro .bc-knoepfe { order: 4; margin-top: 0; }
   .bc-karte--intro .bc-knoepfe .btn { flex: 1 1 auto; }
-  .bc-karte--intro .bc-sprech { order: 5; font-size: 1rem; }
-  .bc-karte--intro .bc-fokus { order: 6; justify-self: start; }
+  .bc-karte--intro .bc-varianten.bc-kartenwahl { order: 5; }        /* the long card choice (Lernwörter) after «Spielen» */
+  .bc-karte--intro .bc-sprech { order: 6; font-size: 1rem; }
+  .bc-karte--intro .bc-fokus { order: 7; justify-self: start; }
+  .bc-kartenwahl__gruppen { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
 }
 .bc-varianten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .bc-stufen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; background: var(--white); border: 2px solid var(--choc); border-radius: 16px; }
@@ -175,6 +177,11 @@ html.tasten-touch:not(.tasten-an) .bc-spiel { padding-bottom: max(6px, env(safe-
 .bc-kartenwahl__bereich { display: inline-flex; gap: 4px; align-items: center; }
 .bc-kartenwahl__bereich .bc-chipknopf:first-child, .bc-kartenwahl__bereich .bc-chipknopf:last-child { min-width: 40px; padding: 4px 8px; }
 .bc-kartenwahl__satz { flex-basis: 100%; }
+/* the 15 groups of 20 as tick chips (several at once) */
+.bc-kartenwahl__gruppen { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.bc-kartenwahl__gruppen .bc-chipknopf { min-height: 38px; padding: 3px 6px; font-size: 0.9rem; white-space: nowrap; }
+.bc-lernliste__kreuz { font-size: 1rem; }
+.bc-lernliste__bereich.is-an { background: #FFF4D6; border-color: var(--choc); box-shadow: inset 0 0 0 3px var(--mustard); }
 .bc-lernliste__legende { display: flex; flex-wrap: wrap; gap: 6px; }
 .bc-lernliste__bereich { padding: 8px 10px 10px; background: var(--white); border: 2px solid var(--choc); border-radius: 14px; }
 .bc-lernliste__kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }

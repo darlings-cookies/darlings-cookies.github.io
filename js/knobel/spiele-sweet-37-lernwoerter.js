@@ -1,7 +1,10 @@
 /* =====================================================================
-   Knobelfabrik · Raum 6 (Sweetheart) · Spiel 37: «Lernwörter-Kartei»
+   Knobelfabrik · Spiel 37: «Lernwörter-Kartei»
+   Live: in Raum 6 (Sweetheart). In der Vorschau (knobelfabrik-vorschau.html)
+   im Raum 7 (Schulzimmer, ohne Gastgeber): dann ohne Sweetheart-Figuren,
+   mit dem Bild des Raums.
    Die 300 Lernwörter (js/knobel/lernwoerter.js) als Karteikasten.
-   Eine Aufgabe = eine Karte: Sweetheart zeigt den Satz mit Lücke, das
+   Eine Aufgabe = eine Karte: Der Satz mit Lücke ist zu sehen, das
    Wort ist kurz zu sehen («Schau genau hin»), dann baut das Kind es aus
    Buchstaben-Kärtchen. Der erste Buchstabe liegt gross UND klein da, so
    gehört die Gross- und Kleinschreibung dazu. Ab Stufe 2 liegen Fallen-
@@ -12,17 +15,22 @@
    derselben Runde noch einmal (zählt dann nicht für den Karteikasten).
    Karteikasten (Leitner) pro Wort im Spielstand (save.lernwoerter.k):
    Fach 1–5, neu oder falsch → Fach 1, richtig → ein Fach weiter. «Kann
-   ich!» = an drei verschiedenen Tagen richtig. Eine Runde = 8 Karten:
+   ich!» = an drei verschiedenen Tagen richtig. Eine Runde = 10 Karten:
    zuerst fällige Karten aus tiefen Fächern, dann neue aus der Auswahl.
+   Auswahl: «Alle», eine oder mehrere 20er-Gruppen (save.lernwoerter.gruppen)
+   oder «Meine schwierigen Wörter».
    Schwierigkeit (eine Änderung pro Stufe): wie lange das Wort zu sehen
    ist, wie viele Fallen-Buchstaben dabei liegen.
    ===================================================================== */
 (function () {
   "use strict";
-  var BC = window.Knobelfabrik, KS = window.KnobelSweet, KARTEN = window.KnobelLernwoerter;
-  if (!BC || !KS || !KARTEN) return;
+  var BC = window.Knobelfabrik, KS = window.KnobelSweet, KARTEN = window.KnobelLernwoerter, K = window.KnobelKatalog;
+  if (!BC || !KS || !KARTEN || !K) return;
+  /* which room the game is in: Sweetheart's (live) or room 7 without a host (preview) */
+  var RAUM = K.raum(K.spiel("lernwoerter").raum), MIT_SH = RAUM.host === "the-sweetheart";
+  var BILD = MIT_SH ? KS.RAUM : RAUM.bild;
 
-  var ANZ = KARTEN.length, PRO_RUNDE = 8, BEREICH = 20;
+  var ANZ = KARTEN.length, PRO_RUNDE = 10, BEREICH = 20;
   var TAG = 24 * 3600 * 1000, ABSTAND = [0, 0, 1, 2, 4, 7];          // days until a card in Fach 1–5 comes back
   var VOKAL = "aeiouäöüy";
 
@@ -32,9 +40,19 @@
     if (!s.lernwoerter || typeof s.lernwoerter !== "object") s.lernwoerter = {};
     var lw = s.lernwoerter;
     if (!lw.k || typeof lw.k !== "object") lw.k = {};
-    if (!lw.wahl) lw.wahl = "alle";
-    if (lw.bereich === undefined) lw.bereich = 0;
+    if (!Array.isArray(lw.gruppen)) lw.gruppen = [];
+    if (/^b\d+$/.test(lw.wahl || "")) { lw.gruppen = [Number(lw.wahl.slice(1))]; lw.wahl = "gruppen"; }   // older saves: one group
+    if (lw.wahl !== "gruppen" && lw.wahl !== "schwer") lw.wahl = "alle";
+    if (lw.wahl === "gruppen" && !lw.gruppen.length) lw.wahl = "alle";
+    delete lw.bereich;
     return lw;
+  }
+  /* choose the groups (indices 0–14) to practise; none = all cards */
+  function setzeGruppen(l) {
+    var lw = box();
+    lw.gruppen = l.filter(function (i, k) { return i >= 0 && i < BEREICHE && l.indexOf(i) === k; }).sort(function (a, b) { return a - b; });
+    lw.wahl = lw.gruppen.length ? "gruppen" : "alle";
+    BC.speichern();
   }
   function heute() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function tagesbeginn() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
@@ -58,7 +76,11 @@
   function auswahl() {
     var lw = box(), w = lw.wahl;
     if (w === "schwer") { var s = schwierige(); if (s.length) return s; return KARTEN; }
-    if (/^b\d+$/.test(w)) { var i = Number(w.slice(1)); return KARTEN.slice(i * BEREICH, i * BEREICH + BEREICH); }
+    if (w === "gruppen") {
+      var l = [];
+      lw.gruppen.forEach(function (i) { l = l.concat(KARTEN.slice(i * BEREICH, i * BEREICH + BEREICH)); });
+      if (l.length) return l;
+    }
     return KARTEN;
   }
   /* a round: due cards from the low boxes first, then new ones (in card order), then the soonest */
@@ -146,13 +168,17 @@
   /* ---------- the round ---------- */
   var RUNDE = null;          // { liste: [nr …], pos, wieder: { nr: true } } of the main round
 
-  BC.vorladen([KS.RAUM, "images/spiel/sh/steht.webp", "images/spiel/sh/jubelt.webp", "images/spiel/sh/spricht.webp", "images/spiel/sh/herz.webp"]);
+  var FIGUREN = MIT_SH ? ["images/spiel/sh/steht.webp", "images/spiel/sh/jubelt.webp", "images/spiel/sh/spricht.webp", "images/spiel/sh/herz.webp"] : [];
 
   BC.spiel({
     id: "lernwoerter",
     fokus: "Lernwörter richtig schreiben",
-    intro: ["«Das ist mein Karteikasten mit den 300 Lernwörtern. Jede Karte hat einen Satz mit Lücke.»",
-            "«Schau dir das Wort genau an. Dann baust du es aus den Buchstaben. Gross oder klein? Das gehört auch dazu.»"],
+    intro: MIT_SH
+      ? ["«Das ist mein Karteikasten mit den 300 Lernwörtern. Jede Karte hat einen Satz mit Lücke.»",
+         "«Schau dir das Wort genau an. Dann baust du es aus den Buchstaben. Gross oder klein? Das gehört auch dazu.»"]
+      : ["Der Karteikasten mit den 300 Lernwörtern. Jede Karte hat einen Satz mit Lücke.",
+         "Schau dir das Wort genau an. Dann baust du es aus den Buchstaben. Gross oder klein? Das gehört auch dazu."],
+    bilder: [BILD].concat(FIGUREN),
     anleitung: ["Schau genau hin: Das Wort ist kurz zu sehen.", "Dann bau es aus den Buchstaben: Pfeiltasten und Leertaste, oder tippen. Fertig? «Prüfen»."],
     stufen: BC.leiter({ zeigen: 4200, fallen: 0 }, [
       { fallen: 1 }, { zeigen: 3400 }, { fallen: 2 }, { zeigen: 2700 }, { fallen: 3 }, { zeigen: 2100 },
@@ -163,33 +189,38 @@
     tasten: { pfeile: "alle", leer: "Wählen" },
 
     rundeStart: function (o) {
-      RUNDE = o.zaehlt ? { liste: waehleRunde(PRO_RUNDE, function (l) { return mische(l); }), pos: 0, wieder: {} } : null;
+      RUNDE = o.zaehlt ? { liste: waehleRunde(PRO_RUNDE, function (l) { return mische(l); }), pos: 0, erste: 0, wieder: {} } : null;
     },
 
     /* on the start card: which cards, and the list «Meine Lernwörter» */
+    /* on the start card: which cards (several groups of 20 at once), and the list «Meine Lernwörter» */
     startExtra: function (h) {
       var lw = box(), z = zaehle(), el = h.el, knopf = h.knopf;
       var wrap = el("div", "bc-varianten bc-kartenwahl");
-      wrap.appendChild(el("span", "bc-klein", "Welche Karten?"));
-      function chip(text, an, fn, titel) {
-        var b = knopf(text, function () { fn(); BC.speichern(); h.neu(); }, "btn--plain bc-chipknopf" + (an ? " is-an" : ""));
+      wrap.appendChild(el("span", "bc-klein", "Welche Karten? Du kannst mehrere Gruppen wählen."));
+      function chip(text, an, fn, titel, cls) {
+        var b = knopf(text, function () { fn(); BC.speichern(); h.neu(); }, "btn--plain bc-chipknopf" + (an ? " is-an" : "") + (cls ? " " + cls : ""));
         b.setAttribute("aria-pressed", an ? "true" : "false"); if (titel) b.setAttribute("aria-label", titel);
         return b;
       }
-      wrap.appendChild(chip("Alle", lw.wahl === "alle", function () { lw.wahl = "alle"; }));
-      var bi = Math.max(0, Math.min(BEREICHE - 1, lw.bereich || 0));
-      var zurueck = chip("‹", false, function () { lw.bereich = (bi + BEREICHE - 1) % BEREICHE; lw.wahl = "b" + lw.bereich; }, "Vorherige 20 Karten");
-      var weiter = chip("›", false, function () { lw.bereich = (bi + 1) % BEREICHE; lw.wahl = "b" + lw.bereich; }, "Nächste 20 Karten");
-      var stepper = el("span", "bc-kartenwahl__bereich");
-      stepper.appendChild(zurueck);
-      stepper.appendChild(chip("Karten " + bereichName(bi), lw.wahl === "b" + bi, function () { lw.bereich = bi; lw.wahl = "b" + bi; }));
-      stepper.appendChild(weiter);
-      wrap.appendChild(stepper);
+      wrap.appendChild(chip("Alle 300", lw.wahl === "alle", function () { lw.wahl = "alle"; }));
       var sw = schwierige().length;
       wrap.appendChild(chip("Meine schwierigen Wörter" + (sw ? " (" + sw + ")" : ""), lw.wahl === "schwer", function () { lw.wahl = "schwer"; }));
-      if (lw.wahl === "schwer" && !sw) wrap.appendChild(el("span", "bc-klein bc-kartenwahl__satz", "Noch keine schwierigen Wörter. Es kommen Karten aus allen 300."));
-      var zeile = el("span", "bc-klein bc-kartenwahl__satz", "«Kann ich!»: " + z.kann + " · Am Üben: " + z.ueben + " · Neu: " + z.neu);
-      wrap.appendChild(zeile);
+      var gr = el("div", "bc-kartenwahl__gruppen");
+      for (var i = 0; i < BEREICHE; i++) (function (i) {
+        var an = lw.wahl === "gruppen" && lw.gruppen.indexOf(i) !== -1;
+        gr.appendChild(chip((an ? "✓ " : "") + bereichName(i), an, function () {
+          var l = lw.wahl === "gruppen" ? lw.gruppen.slice() : [];
+          var k = l.indexOf(i); if (k === -1) l.push(i); else l.splice(k, 1);
+          setzeGruppen(l);
+        }, "Karten " + bereichName(i) + (an ? ", gewählt" : ""), "bc-kartenwahl__gruppe"));
+      })(i);
+      wrap.appendChild(gr);
+      var satz = lw.wahl === "gruppen" ? "Gewählt: " + lw.gruppen.length + (lw.gruppen.length === 1 ? " Gruppe" : " Gruppen") + " (" + auswahl().length + " Karten)."
+        : lw.wahl === "schwer" ? (sw ? "Gewählt: deine schwierigen Wörter." : "Noch keine schwierigen Wörter. Es kommen Karten aus allen 300.")
+        : "Gewählt: alle 300 Karten.";
+      wrap.appendChild(el("span", "bc-klein bc-kartenwahl__satz", satz));
+      wrap.appendChild(el("span", "bc-klein bc-kartenwahl__satz", "«Kann ich!»: " + z.kann + " · Am Üben: " + z.ueben + " · Neu: " + z.neu));
       wrap.appendChild(knopf("Meine Lernwörter", function () { liste(h); }, "btn--plain bc-chipknopf"));
       return wrap;
     },
@@ -201,6 +232,7 @@
         nr = RUNDE.liste[RUNDE.pos++];
         if (nr === undefined) nr = waehleRunde(1)[0];
         wiederholt = RUNDE.liste.indexOf(nr) < RUNDE.pos - 1;
+        if (!wiederholt) RUNDE.erste++;
       } else nr = api.wahl(waehleRunde(3));
       var c = karte(nr), wort = c.wort;
       var teile = wort.split("");                      // letters with the fixed spaces
@@ -216,8 +248,7 @@
       fa.slice(0, p.fallen || 0).forEach(function (x) { steine.push(x); });
       steine = api.mischen(steine);
       var n = steine.length, benutzt = [], phase = "zeigen", ab = api.jetzt(), ergebnis = null;
-      var VL = KS.vorlesen && KS.vorlesen.kann && BC.einst.ton;
-      var BUT = VL ? ["Löschen", "Prüfen", "Vorlesen"] : ["Löschen", "Prüfen"];
+      var BUT = ["Löschen", "Prüfen"];
       var fokus = 0;
       var zeigen = p.zeigen * (api.hilfe ? 1.6 : 1) * (api.ueben && api.ohneZeit ? 1.3 : 1);
 
@@ -251,7 +282,6 @@
         var b = BUT[i - n];
         if (b === "Löschen") { if (benutzt.length) { benutzt.pop(); api.ton("klick"); } else api.ton("tick"); }
         else if (b === "Prüfen") pruefe();
-        else if (b === "Vorlesen") KS.vorlesen.sprich(satzMit(wort));
       }
       function pruefe() {
         var s = gebaut();
@@ -330,10 +360,14 @@
           buchstabe(ch, x0 + i * w + 3, y, w - 6, size * 1.05, { fill: m ? o.markFill : (o.fill || "#FFFFFF"), strich: m ? o.strich : null, schatten: false });
         });
       }
+      /* Sweetheart only in his room; in room 7 (no host) the picture stays free */
+      function figurSH(x, y, h, src) { if (MIT_SH) api.figur("the-sweetheart", x, y, h, { src: src }); }
       api.zeichne(function (ctx, now) {
-        api.hintergrund(KS.RAUM, 0.66);
-        var oben = RUNDE && !api.ueben ? "Karte " + Math.min(RUNDE.pos, RUNDE.liste.length) + " von " + RUNDE.liste.length + " · Nr. " + nr : (api.ueben ? "Übungskarte · Nr. " + nr : "Nr. " + nr);
-        api.text(oben, 400, 24, { size: 17, platte: true });
+        api.hintergrund(BILD, 0.66);
+        var oben = wiederholt ? "Wiederholung · Nr. " + nr
+          : RUNDE && !api.ueben ? "Karte " + Math.min(RUNDE.erste, PRO_RUNDE) + " von " + PRO_RUNDE + " · Nr. " + nr : (api.ueben ? "Übungskarte · Nr. " + nr : "Nr. " + nr);
+        if (wiederholt) { api.karte(400 - 130, 8, 260, 32, { fill: "#FFE3C4", radius: 16, schatten: false, dicke: 3 }); api.text(oben, 400, 24, { size: 17 }); }
+        else api.text(oben, 400, 24, { size: 17, platte: true });
         /* the sentence: with the word while it shows, then with the gap (or the word when done) */
         var luecke = phase === "zeigen" || phase === "fertig" && ergebnis === null ? wort : "_____";
         KS.textKarte(api, satzMit(phase === "loesung" ? wort : luecke), 40, 46, 720, 74, { size: 26, fill: "#FFF6E1" });
@@ -343,7 +377,7 @@
           var rest = Math.max(0, 1 - (now - ab) / zeigen);
           api.karte(250, 286, 300, 18, { fill: "#FFF6E1", schatten: false, radius: 9, dicke: 3 });
           if (rest > 0) { api.rund(252, 288, 296 * rest, 14, 7); ctx.fillStyle = "#F28A3C"; ctx.fill(); }
-          api.figur("the-sweetheart", 716, 592, 150, { src: "images/spiel/sh/spricht.webp" });
+          figurSH(716, 592, 150, "images/spiel/sh/spricht.webp");
           return;
         }
         if (phase === "loesung") {
@@ -354,7 +388,7 @@
           wortZeile(wort, 286, 64, { marks: e.v.b, fill: "#FFFFFF", markFill: "#DFF2C8", strich: "#5A9A3A" });
           KS.textKarte(api, e.hinweis, 60, 384, 560, 70, { size: 22, fill: "#FFFFFF" });
           api.knopf(250, 474, 220, 56, "Weiter", { fokus: true, size: 24, fill: "#F2B632" });
-          api.figur("the-sweetheart", 716, 592, 150, { src: "images/spiel/sh/herz.webp" });
+          figurSH(716, 592, 150, "images/spiel/sh/herz.webp");
           return;
         }
         /* the slots of the word (spaces stay open) */
@@ -373,11 +407,11 @@
           buchstabe(steine[t], st.x, st.y, st.w, st.h, { fill: weg ? "#E4D6C0" : "#FFFFFF", alpha: weg ? 0.55 : 1, fokus: phase === "bauen" && fokus === t });
         }
         for (var b = 0; b < BUT.length; b++) { var f = knopfFeld(b); api.knopf(f.x, f.y, f.w, f.h, BUT[b], { fokus: phase === "bauen" && fokus === n + b, size: 20, fill: BUT[b] === "Prüfen" ? "#F2B632" : undefined }); }
-        api.figur("the-sweetheart", 724, 592, 140, { src: phase === "fertig" ? "images/spiel/sh/jubelt.webp" : "images/spiel/sh/steht.webp" });
+        figurSH(724, 592, 140, phase === "fertig" ? "images/spiel/sh/jubelt.webp" : "images/spiel/sh/steht.webp");
       });
 
       api.sag(api.hilfe ? "Schau dir das Wort genau an. Gleich verschwindet es." : "Schau genau hin …");
-      api.mitBildern([KS.RAUM, "images/spiel/sh/spricht.webp"], function () {
+      api.mitBildern([BILD].concat(MIT_SH ? ["images/spiel/sh/spricht.webp"] : []), function () {
         ab = api.jetzt();
         api.warte(zeigen, function () {
           phase = "bauen"; api.ton("pop");
@@ -421,12 +455,35 @@
       var leg = el("p", "bc-lernliste__legende");
       [["kann", "✓ Kann ich! (" + z.kann + ")"], ["ueben", "○ Am Üben (" + z.ueben + ")"], ["neu", "Neu (" + z.neu + ")"]].forEach(function (x) { leg.appendChild(el("span", "bc-lernwort is-" + x[0], x[1])); });
       kasten.appendChild(leg);
-      var oben = el("div", "bc-knoepfe"); oben.appendChild(knopf("Zurück", function () { h.zurueck(); }, "is-start")); kasten.appendChild(oben);
+      /* tick several groups, then «Diese üben» for all ticked ones (the ticks change in place: nothing jumps) */
+      var markiert = lw.wahl === "gruppen" ? lw.gruppen.slice() : [];
+      var ueben = [];
+      function uebenText() { return markiert.length ? "Diese üben (" + markiert.length + (markiert.length === 1 ? " Gruppe)" : " Gruppen)") : "Gruppen ankreuzen, dann üben"; }
+      function uebenKnopf(cls) {
+        var b = knopf(uebenText(), function () {
+          if (!markiert.length) { var k = kasten.querySelector(".bc-lernliste__kreuz"); if (k) k.focus(); return; }   // nothing ticked yet: to the first box
+          setzeGruppen(markiert); h.zurueck();
+        }, cls);
+        ueben.push(b); return b;
+      }
+      function auffrischen() { ueben.forEach(function (b) { b.textContent = uebenText(); }); }
+      kasten.appendChild(el("p", "bc-klein", "Kreuz eine oder mehrere Gruppen an und drück «Diese üben»."));
+      var oben = el("div", "bc-knoepfe"); oben.appendChild(uebenKnopf("is-start")); oben.appendChild(knopf("Zurück", function () { h.zurueck(); }, "btn--plain")); kasten.appendChild(oben);
       for (var i = 0; i < BEREICHE; i++) (function (i) {
         var sek = el("section", "bc-lernliste__bereich");
         var kopf = el("div", "bc-lernliste__kopf");
-        kopf.appendChild(el("b", "", "Karten " + bereichName(i)));
-        kopf.appendChild(knopf("Diese üben", function () { lw.bereich = i; lw.wahl = "b" + i; BC.speichern(); h.zurueck(); }, "btn--plain bc-chipknopf"));
+        var an = markiert.indexOf(i) !== -1;
+        var kreuz = knopf("", function () {
+          var k = markiert.indexOf(i); if (k === -1) markiert.push(i); else markiert.splice(k, 1);
+          setze(markiert.indexOf(i) !== -1); auffrischen();
+        }, "btn--plain bc-chipknopf bc-lernliste__kreuz");
+        function setze(ja) {
+          kreuz.textContent = (ja ? "☑ " : "☐ ") + "Karten " + bereichName(i);
+          kreuz.classList.toggle("is-an", ja); kreuz.setAttribute("aria-pressed", ja ? "true" : "false");
+          sek.classList.toggle("is-an", ja);
+        }
+        setze(an);
+        kopf.appendChild(kreuz);
         sek.appendChild(kopf);
         var ul = el("ul", "bc-lernliste__woerter");
         KARTEN.slice(i * BEREICH, i * BEREICH + BEREICH).forEach(function (c) {
@@ -438,7 +495,7 @@
         });
         sek.appendChild(ul); kasten.appendChild(sek);
       })(i);
-      var unten = el("div", "bc-knoepfe"); unten.appendChild(knopf("Zurück", function () { h.zurueck(); }, "btn--plain")); kasten.appendChild(unten);
+      var unten = el("div", "bc-knoepfe"); unten.appendChild(uebenKnopf("")); unten.appendChild(knopf("Zurück", function () { h.zurueck(); }, "btn--plain")); kasten.appendChild(unten);
     });
   }
 })();

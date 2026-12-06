@@ -7,7 +7,9 @@
 
    window.KnobelKatalog = {
      KEY        "darlings-knobelfabrik-v1"
-     RAEUME     the six training rooms (id, host, title, colour, picture)
+     RAEUME     the six training rooms (id, host, title, colour, picture);
+                with window.KNOBEL_LERNRAUM = true (preview page) also room 7,
+                the «Schulzimmer» (no host character, areas instead, see LERNRAUM below)
      SPIELE     all 37 games (id, raum, nr, titel, kurz, art, icon)
      ARTEN      the kinds of thinking a game practises (names for children)
      raum(id), spiel(id)
@@ -44,6 +46,39 @@
     { id: "sweet", nr: 6, host: "the-sweetheart", hostName: "Sweetheart", titel: "Sprache & soziales Denken",
       farbe: "#F28A3C", bild: "images/knobel/orte/raum-sweetheart.webp",
       gruss: "«Schön, dass du da bist. Hier geht es um Wörter. Und darum, wie andere denken.»" }
+  ];
+
+  /* ---------- room 7: the class room (only when the page sets window.KNOBEL_LERNRAUM) ----------
+     The working name lives ONLY here (LERNRAUM.name). It has no host character: «host» is a
+     neutral painted object (a path under images/ without .webp; hostName stays empty), and
+     instead of one station per game it has areas («bereiche»); a game in this room says which
+     area it belongs to with «bereich». Later games: { id, raum: "lern", bereich: "mathe", … }. */
+  var MIT_LERNRAUM = typeof window !== "undefined" && window.KNOBEL_LERNRAUM === true;
+  var LERNRAUM = {
+    name: "Schulzimmer",
+    id: "lern",
+    symbol: "spiel/gs/dinge/deko-tafel"
+  };
+  /* Colours: brown, yellow and blue stay free for the word types (Nomen brown, Adjektiv yellow,
+     Verb blue) in the German games; the room and its areas use teal, red, green and violet. */
+  if (MIT_LERNRAUM) RAEUME.push({
+    id: LERNRAUM.id, nr: 7, host: LERNRAUM.symbol, ohneHost: true, hostName: "", titel: LERNRAUM.name,
+    farbe: "#2E9C8F", bild: "images/spiel/cn/ort-bibliothek.webp",
+    gruss: "Willkommen im " + LERNRAUM.name + "! Hier übst du, was ihr gerade in der Schule lernt.",
+    bereiche: [
+      { id: "deutsch", titel: "Deutsch", icon: "images/spiel/sh/ab/sh-schreibt.webp", farbe: "#D94B3B" },
+      { id: "mathe", titel: "Mathe", icon: "images/knobel/figuren/gs-tafel.webp", farbe: "#5FA04E" },
+      { id: "english", titel: "English", icon: "images/knobel/figuren/cc-erklaert.webp", farbe: "#8A5BB8" }
+    ]
+  });
+  /* the room's games that are not built yet: shown as «bald» in their area (preview only) */
+  var LERN_BALD = [
+    { id: "sortiermaschine", raum: LERNRAUM.id, bereich: "deutsch", nr: 38, titel: "Sortiermaschine", kurz: "Nomen, Verben und Adjektive sortieren", art: "woerter", icon: "images/knobel/dinge/sortiermaschine.webp" },
+    { id: "satzdetektiv", raum: LERNRAUM.id, bereich: "deutsch", nr: 39, titel: "Satz-Detektiv", kurz: "Wortarten im Satz finden", art: "woerter", icon: "images/knobel/figuren/cn-erklaert.webp" },
+    { id: "lesen", raum: LERNRAUM.id, bereich: "deutsch", nr: 40, titel: "Lesen", kurz: "Texte lesen und Fragen beantworten", art: "woerter", icon: "images/knobel/figuren/sh-liest.webp" },
+    { id: "english-words", raum: LERNRAUM.id, bereich: "english", nr: 41, titel: "English Words", kurz: "Vocabulary Units 1–6", art: "woerter", icon: "images/knobel/figuren/cc-erklaert.webp" },
+    { id: "english-memory", raum: LERNRAUM.id, bereich: "english", nr: 42, titel: "Speed Memory", kurz: "Schnelles Memory mit englischen Wörtern", art: "woerter", icon: "images/knobel/dinge/karte-schatz.webp" },
+    { id: "english-reading", raum: LERNRAUM.id, bereich: "english", nr: 43, titel: "English Reading", kurz: "Englische Texte lesen", art: "woerter", icon: "images/knobel/figuren/dv-erzaehlt.webp" }
   ];
 
   var ARTEN = {
@@ -96,8 +131,10 @@
     { id: "geschichte", raum: "sweet", nr: 34, titel: "Die verlorene Geschichte", kurz: "Eine Geschichte ordnen", art: "logik", icon: I + "roh-6-1.webp" },
     { id: "andereaugen", raum: "sweet", nr: 35, titel: "Mit anderen Augen", kurz: "Wer weiss was?", art: "andere", icon: I + "roh-6-5.webp" },
     { id: "wasnoch", raum: "sweet", nr: 36, titel: "Was könnte noch sein?", kurz: "Mehrere Erklärungen finden", art: "andere", icon: I + "roh-6-6.webp" },
-    { id: "lernwoerter", raum: "sweet", nr: 37, titel: "Lernwörter-Kartei", kurz: "Die 300 Lernwörter üben", art: "woerter", icon: "images/spiel/sh/ab/sh-schreibt.webp" }
+    /* in the preview it lives in room 7 (area «Lernwörter»); on the live site in Sweetheart's room */
+    { id: "lernwoerter", raum: MIT_LERNRAUM ? LERNRAUM.id : "sweet", bereich: "deutsch", nr: 37, titel: "Lernwörter-Kartei", kurz: "Die 300 Lernwörter üben", art: "woerter", icon: "images/spiel/sh/ab/sh-schreibt.webp" }
   ];
+  if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_BALD);
   /* the painted host poses and faces in images/knobel/figuren/ */
   var KURZ = { "golden-standard": "gs", "choc-noir": "cn", "dough-vinci": "dv", "biscoff-break": "bb", "charming-churro": "cc", "the-sweetheart": "sh" };
   var POSEN = ["denkt", "erklaert", "jubelt", "ermutigt", "wartet"];
@@ -206,6 +243,7 @@
     KEY: KEY, RAEUME: RAEUME, SPIELE: SPIELE, ARTEN: ARTEN,
     raum: function (id) { return RAUM_ID[id] || null; },
     spiel: function (id) { return NACH_ID[id] || null; },
-    lesen: lesen, leer: leer, sticker: sticker, pose: pose, KURZ: KURZ, kannIch: kannIch
+    lesen: lesen, leer: leer, sticker: sticker, pose: pose, KURZ: KURZ, kannIch: kannIch,
+    LERNRAUM: LERNRAUM, mitLernraum: MIT_LERNRAUM
   };
 })();

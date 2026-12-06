@@ -22,6 +22,8 @@
       <a href="#cookies">Cookies</a>
       <a href="welt.html">DARLINGS World</a>
       <a href="knobelfabrik.html">Knobelfabrik</a>
+      <!-- the «Schulzimmer» (Knobelfabrik room 7), prepared but switched off: it shows when <html> has the class «mit-lernraum» -->
+      <a class="nur-lernraum" href="knobelfabrik.html?raum=lern">Schulzimmer</a>
     </nav>
     <button class="cartbtn" id="warenkorb-oeffnen" type="button" aria-haspopup="dialog">
       <span>Warenkorb</span>
@@ -87,6 +89,17 @@
           <span class="eingang__titel">Knobelfabrik</span>
           <span class="eingang__lead">Spielerisch denken. Knobeln. Entdecken.</span>
           <span class="btn">Knobeln</span>
+        </span>
+      </a>
+      <!-- the «Schulzimmer» card: switched off until <html> gets the class «mit-lernraum» -->
+      <a class="eingang__karte eingang__karte--lern nur-lernraum" href="knobelfabrik.html?raum=lern">
+        <span class="eingang__bild eingang__bild--lern" aria-hidden="true">
+          <img src="images/spiel/cn/ort-bibliothek.webp" alt="" loading="lazy">
+        </span>
+        <span class="eingang__text">
+          <span class="eingang__titel">Schulzimmer</span>
+          <span class="eingang__lead">Üben, was wir in der Schule lernen.</span>
+          <span class="btn">Lernen</span>
         </span>
       </a>
     </div>

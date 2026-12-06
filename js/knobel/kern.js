@@ -323,6 +323,8 @@
   }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
   function knopf(text, fn, cls) { var b = el("button", "btn bc-wahl" + (cls ? " " + cls : ""), text); b.type = "button"; b.addEventListener("click", fn); return b; }
+  /* «Gold Standard: » before a line, or nothing in a room without a host character */
+  function wer(raum) { return raum && raum.hostName ? raum.hostName + ": " : ""; }
   /* the host in the cards; pose = a painted pose (js/knobel/katalog.js pose()), falls back to the portrait */
   function hostBild(id, cls, pose) {
     var i = el("img", cls || "bc-hostbild"); i.alt = "";
@@ -601,7 +603,7 @@
         var w = ctx.measureText(t.text).width + 150;
         karte(W / 2 - w / 2, y, w, 62, { fill: t.gut ? "#DFF2C8" : "#FFF0C2", radius: 31 });
         form(t.gut ? "stern" : "kreis", W / 2 - w / 2 + 34, y + 31, 16, t.gut ? "#F2B632" : "#FBE6AE");
-        if (K.pose) bildMalen(K.pose(lauf.def.raum.host, t.gut ? "stolz" : "neugierig"), W / 2 + w / 2 - 70, y - 6, 74, 74);   // the host's face
+        if (K.pose && !lauf.def.raum.ohneHost) bildMalen(K.pose(lauf.def.raum.host, t.gut ? "stolz" : "neugierig"), W / 2 + w / 2 - 70, y - 6, 74, 74);   // the host's face
         text(t.text, W / 2 - 6, y + 33, { size: 34, font: "display" });
         ctx.restore();
       }
@@ -621,7 +623,7 @@
 
   function kopfzeile() {
     var L = lauf, def = L.def;
-    document.getElementById("bc-spiel-raum").textContent = def.raum.hostName + " · " + def.raum.titel;
+    document.getElementById("bc-spiel-raum").textContent = (def.raum.hostName ? def.raum.hostName + " · " : "") + def.raum.titel;
     document.getElementById("bc-spiel-name").textContent = def.katalog.titel;
     var kopf = document.getElementById("bc-spiel-host"); kopf.style.backgroundImage = "url(images/" + def.raum.host + ".webp)";
     stufeAnzeigen();
@@ -662,13 +664,13 @@
   /* ---------- the flow ---------- */
   function intro() {
     var L = lauf, def = L.def; L.phase = "intro"; L.leeren(); stufeAnzeigen();
-    sagEl.textContent = def.raum.hostName + ": " + (def.intro && def.intro[0] || "");
+    sagEl.textContent = wer(def.raum) + (def.intro && def.intro[0] || "");
     karteZeigen(function (box) {
       box.className = "bc-karte bc-karte--intro";
       var kopf = el("div", "bc-intro");
       kopf.appendChild(hostBild(def.raum.host, "bc-intro__bild", "erklaert"));
       var t = el("div", "bc-intro__text");
-      t.appendChild(el("p", "bc-ober", "Raum " + def.raum.nr + " · " + def.raum.hostName));
+      t.appendChild(el("p", "bc-ober", "Raum " + def.raum.nr + " · " + (def.raum.hostName || def.raum.titel)));
       var h = el("h2", "bc-titel", def.katalog.titel); t.appendChild(h);
       (def.intro || []).forEach(function (z) { t.appendChild(el("p", "bc-sprech", z)); });
       if (def.fokus) t.appendChild(el("p", "bc-fokus", "Hier übst du: " + def.fokus));
@@ -866,7 +868,7 @@
     var jetzt = K.sticker(save), neu = jetzt.filter(function (s) { return s.da && vorher.indexOf(s.id) === -1; });
     neu.forEach(function (s) { save.sticker[s.id] = Date.now(); });
     speichern(); ton("tusch");
-    sagEl.textContent = def.raum.hostName + ": " + Z.wahl(["«Schön gemacht!»", "«Das war eine gute Runde.»", "«Danke fürs Mitdenken!»", "«Toll, dass du dranbleibst!»"]);
+    sagEl.textContent = wer(def.raum) + Z.wahl(["«Schön gemacht!»", "«Das war eine gute Runde.»", "«Danke fürs Mitdenken!»", "«Toll, dass du dranbleibst!»"]);
     karteZeigen(function (box) {
       box.className = "bc-karte bc-karte--ergebnis";
       var kopf = el("div", "bc-intro");
