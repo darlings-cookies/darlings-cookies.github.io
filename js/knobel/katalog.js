@@ -153,7 +153,7 @@
   RAEUME.forEach(function (r) { RAUM_ID[r.id] = r; });
 
   /* lernwoerter: the card box of «Lernwörter-Kartei» { k: { nr: { f, tage, n, falsch, naechst } }, wahl } */
-  function leer() { return { v: 1, spiele: {}, entdeckt: {}, raeume: {}, tage: {}, sticker: {}, zuletzt: [], selbst: 0, geuebt: 0, nochmalSchwer: {}, einst: {}, lernwoerter: {} }; }
+  function leer() { return { v: 1, spiele: {}, entdeckt: {}, raeume: {}, tage: {}, sticker: {}, zuletzt: [], selbst: 0, geuebt: 0, nochmalSchwer: {}, einst: {}, lernwoerter: {}, englisch: {} }; }
   /* how many Lernwörter count as «Kann ich!» (right on three different days) */
   function kannIch(save) {
     var k = (save.lernwoerter && save.lernwoerter.k) || {};
@@ -236,6 +236,18 @@
       { id: "alles", name: "Abenteuerpass komplett!", bild: "images/knobel/sticker/pass-komplett.webp", wer: "", da: entdeckt >= SPIELE.length,
         text: "Alle " + SPIELE.length + " Spiele der Knobelfabrik entdeckt. Und es gibt immer noch etwas zu lernen.", wie: "Entdeck alle " + SPIELE.length + " Spiele in der Knobelfabrik." }
     ];
+    /* Schulzimmer · English (only where the room exists) */
+    if (MIT_LERNRAUM) {
+      var en = save.englisch || {}, enK = en.k || {};
+      var enKann = Object.keys(enK).filter(function (n) { return enK[n] && enK[n].tage && enK[n].tage.length >= 3; }).length;
+      liste.splice(liste.length - 1, 0,
+        { id: "english30", name: "English-Profi!", bild: "images/knobel/schulzimmer/english.webp", wer: "", da: enKann >= 30,
+          text: "30 englische Wörter und Sätze sitzen: «Kann ich!»", wie: "Übe in «English Words», bis 30 Einträge «Kann ich!» sind." },
+        { id: "speedmemory", name: "Blitz-Memory!", bild: "images/knobel/schulzimmer/speed-memory.webp", wer: "", da: runden(save, function (s) { return s.id === "english-memory"; }) >= 3,
+          text: "Drei Runden «Speed Memory» gespielt. Schnell und genau!", wie: "Spiel drei Runden «Speed Memory»." },
+        { id: "reading6", name: "Reading-Star!", bild: "images/knobel/figuren/dv-erzaehlt.webp", wer: "", da: Object.keys(en.gelesen || {}).length >= 6,
+          text: "Sechs englische Texte gelesen.", wie: "Lies sechs Texte in «English Reading»." });
+    }
     return liste;
   }
 
