@@ -32,11 +32,12 @@
             "Ein falsches Paar gibt 3 Sekunden dazu. Also lieber kurz überlegen als raten!"],
     anleitung: ["Tipp zwei Karten an, die zusammengehören.", "Ein falsches Paar: +3 Sekunden."],
     bilder: [BILD],
-    stufen: BC.leiter({ paare: 4, saetze: 0 }, [{ paare: 5 }, { paare: 6 }, { paare: 8 }, { saetze: 1 }]),
+    stufen: BC.leiter({ paare: 4, saetze: 0 }, [{ paare: 5 }, { paare: 6 }, { paare: 8 }, { paare: 10 }, { paare: 12 }, { saetze: 1, paare: 8 }, { paare: 10 }]),
     stufeOhneSatz: true,             // other words, not «harder»: no «Jetzt wird's kniffliger»
     runde: { versuche: SM.BRETTER },
     ueben: { versuche: 1 },
     tasten: { pfeile: "alle", leer: "Wählen" },
+    format: "frei",                       // phones and tablets: the board takes the shape of the screen
 
     rundeStart: function (o) { RUNDE = o.zaehlt ? { zeiten: [] } : null; },
 

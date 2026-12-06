@@ -38,9 +38,17 @@
     karten = api.mischen(karten);
     karten.forEach(function (k) { k.weg = false; });
     var paare = cfg.paare.length, n = karten.length;
-    var sp = n <= 8 ? 4 : n <= 10 ? 5 : 4, zeilen = Math.ceil(n / sp);
-    var gx = 40, gy = 92, gw = 720, gh = 476, ab = 14;
-    var cw = (gw - ab * (sp - 1)) / sp, ch = Math.min(124, (gh - ab * (zeilen - 1)) / zeilen);
+    /* the board fills the canvas (800 × 600, or the shape of a phone / tablet screen, upright or wide):
+       the number of columns that gives the biggest cards */
+    var W = api.W, H = api.H, hoch = H > W, oben = hoch ? 140 : 84;
+    var gx = 16, gy = oben, gw = W - 32, gh = H - oben - 14, ab = n > 16 ? 10 : 14;
+    var sp = 4, zeilen = 4, cw = 160, ch = 110, wert = -1;
+    for (var s2 = 2; s2 <= 8; s2++) {
+      var z2 = Math.ceil(n / s2); if (z2 > 9 || (s2 > 2 && Math.ceil(n / (s2 - 1)) === z2)) continue;   // no column that leaves the rows the same
+      var w2 = (gw - ab * (s2 - 1)) / s2, h2 = Math.min(130, w2 * 0.9, (gh - ab * (z2 - 1)) / z2), w3 = Math.min(w2, 240);
+      var g2 = Math.min(w3, h2 * 1.6);
+      if (g2 > wert + 0.5) { wert = g2; sp = s2; zeilen = z2; cw = w3; ch = h2; }
+    }
     gy += Math.max(0, (gh - (zeilen * ch + (zeilen - 1) * ab)) / 2);
     function feld(i) {
       var c = i % sp, r = Math.floor(i / sp), inZ = Math.min(sp, n - r * sp), x0 = gx + (gw - (inZ * cw + (inZ - 1) * ab)) / 2;
@@ -49,6 +57,9 @@
     var fokus = 0, erste = -1, sperre = false, fehler = 0, strafe = 0, gefunden = 0, start = api.jetzt(), ende = 0, blitz = [];
     var rot = [], rotBis = 0, phase = "spiel";
 
+    /* the clock row: in a wide canvas one row, upright the counters go below the clock */
+    var OBEN = hoch ? { uhr: { x: W / 2, y: 44 }, paare: { x: W / 2 - 140, y: 102 }, strafe: { x: W / 2 + 140, y: 102 } }
+                    : { uhr: { x: W / 2, y: 44 }, paare: { x: 112, y: 44 }, strafe: { x: W - 112, y: 44 } };
     function zeit() { return (ende || api.jetzt()) - start + strafe; }
     function waehle(i) {
       if (phase !== "spiel" || sperre) return;
@@ -66,7 +77,7 @@
       }
       fehler++; strafe += STRAFE; api.ton("sanft");
       rot = [erste, i]; rotBis = api.jetzt() + 700; erste = -1; sperre = true;
-      blitz.push({ text: "+3 s", x: 640, y: 96, ab: api.jetzt(), gut: false });
+      blitz.push({ text: "+3 s", x: OBEN.strafe.x, y: OBEN.strafe.y + 50, ab: api.jetzt(), gut: false });
       api.warte(450, function () { sperre = false; });
     }
     function naechsterFokus() {
@@ -107,10 +118,10 @@
     api.zeichne(function (ctx, now) {
       api.hintergrund(cfg.bild, 0.6);
       /* the clock */
-      api.karte(250, 14, 300, 58, { fill: "#FFF6E1", radius: 18 });
-      api.text("Zeit: " + sek(zeit()), 400, 44, { size: 28, font: "display" });
-      api.text(gefunden + " von " + paare + " Paaren", 112, 44, { size: 18, platte: true });
-      if (fehler) api.text("Strafe: +" + (strafe / 1000) + " s", 688, 44, { size: 18, platte: "#FFE3C4" });
+      api.karte(OBEN.uhr.x - 150, OBEN.uhr.y - 30, 300, 58, { fill: "#FFF6E1", radius: 18 });
+      api.text("Zeit: " + sek(zeit()), OBEN.uhr.x, OBEN.uhr.y, { size: 28, font: "display" });
+      api.text(gefunden + " von " + paare + " Paaren", OBEN.paare.x, OBEN.paare.y, { size: 18, platte: true });
+      if (fehler) api.text("Strafe: +" + (strafe / 1000) + " s", OBEN.strafe.x, OBEN.strafe.y, { size: 18, platte: "#FFE3C4" });
       var istRot = now < rotBis;
       for (var i = 0; i < n; i++) {
         var f = feld(i), k = karten[i], fk = phase === "spiel" && fokus === i && !k.weg, gew = erste === i;

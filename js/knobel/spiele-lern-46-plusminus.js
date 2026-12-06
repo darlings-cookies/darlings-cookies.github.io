@@ -64,10 +64,11 @@
               "Ein falsches Paar gibt 3 Sekunden dazu. Also lieber kurz rechnen als raten!"],
       anleitung: ["Tipp eine " + name + "-Aufgabe an und dann ihr Ergebnis.", "Ein falsches Paar: +3 Sekunden."],
       varianten: [{ id: "bis100", name: "Bis 100" }, { id: "bis1000", name: "Bis 1000" }],
-      stufen: BC.leiter({ r: 0, paare: 4 }, [{ paare: 5 }, { r: 1 }, { paare: 6 }, { r: 2 }, { r: 3 }, { paare: 8 }]),
+      stufen: BC.leiter({ r: 0, paare: 4 }, [{ paare: 5 }, { r: 1 }, { paare: 6 }, { r: 2 }, { r: 3 }, { paare: 8 }, { paare: 10 }, { paare: 12 }]),
       runde: { versuche: SM.BRETTER },
       ueben: { versuche: 1 },
       tasten: { pfeile: "alle", leer: "Wählen" },
+      format: "frei",                       // phones and tablets: the board takes the shape of the screen
       bilder: [BILD],
 
       rundeStart: function (o) { RUNDE = o.zaehlt ? { zeiten: [] } : null; },

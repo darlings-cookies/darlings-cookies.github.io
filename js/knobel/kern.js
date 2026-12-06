@@ -35,7 +35,10 @@
      runde: { versuche: 8 },          // main round: a number of tasks …
                                       // … or { sekunden: 90 } (ends after the task running then)
      ueben: { versuche: 1 },          // practice: always exactly one task (asked once after «Spielen»)
-     tasten: { pfeile: "alle", leer: "Wählen" },  // glass buttons on touch (default)
+     tasten: { pfeile: "alle", leer: "Wählen" },  // glass buttons (only shown on touch screens with touch: true;
+                                      // everything else is tapped directly, user 2026-12-06)
+     format: "frei",                  // optional: on phones and tablets the canvas takes the shape of the
+                                      // screen (upright or wide); the game reads api.W / api.H
      tutorial: function (api, fertig) { … fertig(); },   // optional; default:
                                       // one task at level 0 with api.hilfe = true
      versuch: function (api, p, fertig) {
@@ -73,7 +76,9 @@
      api.variante            the chosen variant id ("" if the game has none)
      api.auto, api.trifft()  test mode (?auto=1): play by yourself; trifft() says whether
                              this answer should be right (about 90 %)
-     api.W, api.H            the canvas is 800 × 600 logical pixels (4:3), scaled to fit
+     api.W, api.H            the canvas is 800 × 600 logical pixels (4:3), scaled to fit; with
+                             format: "frei" on a touch screen 600 wide and 630–1100 high when
+                             upright, or 600 high and 800–1100 wide when sideways
      api.zeichne(fn)         fn(ctx, now, dt) every frame (now = game clock in ms)
      api.taste(fn)           fn(key, event) for "ArrowLeft/Right/Up/Down" and " "
      api.tasteHoch(fn)       fn(key) when a key is let go
@@ -134,7 +139,12 @@
   "use strict";
   var K = window.KnobelKatalog, T = window.DarlingsTasten || null;
   var tastenJetzt = null;                 // the glass buttons of the running task (they come back after a pause)
-  function tastenZeigen(cfg) { tastenJetzt = cfg; if (T) T.zeige(cfg); }
+  /* on phones and tablets every choice is tapped directly, so no glass arrows or «Wählen» cover the
+     game (user 2026-12-06); a game can still ask for them with touch: true */
+  function tastenZeigen(cfg) {
+    tastenJetzt = cfg; if (!T) return;
+    if (T.touch && !(cfg && cfg.touch)) T.aus(); else T.zeige(cfg);
+  }
   var Q = location.search;
   function q(name) { var m = new RegExp("[?&]" + name + "=([^&]*)").exec(Q); return m ? decodeURIComponent(m[1]) : ""; }
 
@@ -354,10 +364,20 @@
   var lauf = null;                 // the game that is open
   var nachZu = null;               // what the club does when the window closes
 
+  /* the logical size for the next task: 800 × 600, or (format "frei" on a touch screen) the shape of the stage */
+  function formatFuer(def) {
+    var w = 800, h = 600;
+    if (def && def.format === "frei" && T && T.touch) {
+      var r = buehne.getBoundingClientRect(), bw = r.width || window.innerWidth, bh = r.height || window.innerHeight * 0.8;
+      if (bh > bw * 1.05) { w = 600; h = Math.round(Math.max(630, Math.min(1100, 600 * bh / bw))); }
+      else { h = 600; w = Math.round(Math.max(800, Math.min(1100, 600 * bw / bh))); }
+    }
+    if (w !== W || h !== H) { W = w; H = h; groesse(); }
+  }
   function groesse() {
     if (fenster.hidden) return;
-    var r = buehne.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    var cw = Math.max(200, Math.min(r.width, r.height * 4 / 3)), ch = cw * 3 / 4;
+    var r = buehne.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), v = W / H;
+    var cw = Math.max(200, Math.min(r.width, r.height * v)), ch = cw / v;
     canvas.style.width = Math.floor(cw) + "px"; canvas.style.height = Math.floor(ch) + "px";
     var bw = Math.round(cw * dpr), bh = Math.round(ch * dpr);
     if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
@@ -701,7 +721,7 @@
     save.entdeckt[id] = save.entdeckt[id] || Date.now(); speichern();
     fenster.hidden = false; document.documentElement.classList.add("bc-spielt");
     if (T) T.voll(fenster, false);
-    groesse(); kopfzeile(); sagEl.textContent = "";
+    groesse(); formatFuer(def); kopfzeile(); sagEl.textContent = "";
     vorher = 0; zuletztTakt = 0; window.requestAnimationFrame(rahmen);
     var ph = lauf.opts.phase;
     if (ph === "tutorial") tutorial(); else if (ph === "ueben") ueben(); else if (ph === "haupt") haupt();
@@ -820,7 +840,7 @@
       L.g.tutorial = true; save.geuebt = (save.geuebt || 0) + 1; speichern();
       losGehts();
     }
-    if (def.tutorial) { L.nr = (L.nr || 0) + 1; var api = L.api(); api.hilfe = true; api.ueben = true; api.stufe = 0; api.p = def.stufen[0]; api.ohneZeit = true; tastenZeigen(def.tasten || { pfeile: "alle", leer: "Wählen" }); def.tutorial(api, function () { if (lauf === L) fertig(); }); }
+    if (def.tutorial) { L.nr = (L.nr || 0) + 1; formatFuer(def); var api = L.api(); api.hilfe = true; api.ueben = true; api.stufe = 0; api.p = def.stufen[0]; api.ohneZeit = true; tastenZeigen(def.tasten || { pfeile: "alle", leer: "Wählen" }); def.tutorial(api, function () { if (lauf === L) fertig(); }); }
     else runde({ hilfe: true, ueben: true, anzahl: 1, stufe: 0 }, fertig);
   }
   function ueben() {
@@ -856,6 +876,7 @@
       L.leeren(); L.nr = (L.nr || 0) + 1; L.zwischen = false;
       if (o.zaehlt) stufeAnzeigen();
       var stufe = o.stufe !== undefined ? o.stufe : L.g.stufe;
+      formatFuer(def);
       var api = L.api(); api.hilfe = !!o.hilfe; api.ueben = !!o.ueben; api.stufe = stufe; api.p = def.stufen[stufe];
       api.ohneZeit = (!!o.ueben && !!E.ohneZeit) || !!o.hilfe;
       L.aktuell = api;
