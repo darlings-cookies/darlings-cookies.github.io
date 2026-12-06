@@ -103,7 +103,8 @@
           else if (m > n) erkl = "Es waren nur " + n + " Schläge. Du hast " + m + " Mal geklatscht. Tipp: Zähl die Schläge leise mit.";
           else erkl = hinweis + " Tipp: Wipp mit dem Kopf mit, während Charming Churro klatscht. So spürst du die Abstände.";
         }
-        fertig({ richtig: alles, anteil: anteil, wert: n, info: { n: n, ok: alles ? 1 : 0, abstaende: n - 1, gut: ok }, erklaerung: erkl, pause: 1400 });
+        fertig({ richtig: alles, anteil: anteil, wert: n, info: { n: n, ok: alles ? 1 : 0, abstaende: n - 1, gut: ok }, erklaerung: erkl,
+          loesung: false, pause: alles ? 1400 : 2200 });   // a rhythm: nothing to study, so no «Weiter» after every slip; a little longer to see the two rows
       }
       function autoKlatschen() {
         var t = 0;

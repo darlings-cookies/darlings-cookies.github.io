@@ -107,7 +107,10 @@
         var anteil = Math.min(1, gefunden.length / ziel);
         var beispiele = auf.loesungen.filter(function (w) { return gefunden.indexOf(w) === -1; }).slice(0, 6);
         var laengstes = gefunden.reduce(function (m, w) { return Math.max(m, w.length); }, 0);
+        /* not all found: a few more words from this box stay in the picture until the child goes on («Weiter») */
+        if (gefunden.length < ziel && beispiele.length) { benutzt = []; sag("Es hätte zum Beispiel auch diese Wörter gegeben: " + beispiele.join(", ") + ".", true); }
         fertig({
+          loesung: gefunden.length < ziel && beispiele.length > 0,
           richtig: gefunden.length >= ziel, anteil: anteil, wert: laengstes,
           info: { gefunden: gefunden.slice(), laengstes: laengstes, ziel: ziel },
           text: gefunden.length >= ziel ? "Alle gefunden!" : gefunden.length + " von " + ziel,
@@ -153,8 +156,16 @@
           api.text(kiste[i], k.x + k.w / 2, k.y + k.h / 2 + 2, { size: Math.min(44, tw * 0.6), font: "display", farbe: weg ? "#B79A86" : "#3A1D12" });
         }
         /* the word being built */
-        var w = wort(), sw = 54, sx = 400 - Math.max(p.min, w.length) * sw / 2;
-        for (var j = 0; j < Math.max(p.min, w.length); j++) {
+        /* the empty boxes: with a theme as many as the hidden word has letters (all its solutions have the
+           same length); otherwise the minimum length the task asks for */
+        var w = wort(), sw = 54, soll = p.min;
+        if (themaAufgabe) {
+          var laengen = [];
+          auf.loesungen.forEach(function (x) { if (gefunden.indexOf(x) === -1 && laengen.indexOf(x.length) === -1) laengen.push(x.length); });
+          if (laengen.length === 1) soll = laengen[0];
+        }
+        var anzahl = Math.max(soll, w.length), sx = 400 - anzahl * sw / 2;
+        for (var j = 0; j < anzahl; j++) {
           api.karte(sx + j * sw + 3, 250, sw - 6, 62, { fill: w[j] ? "#FFF6E1" : "rgba(255,246,225,0.6)", schatten: false, radius: 10 });
           if (w[j]) api.text(w[j], sx + j * sw + sw / 2, 283, { size: 34, font: "display" });
         }
@@ -169,7 +180,7 @@
           api.text(g, gx + gw / 2, gy + 27, { size: 20 }); gx += gw + 10;
         });
         api.figur("the-sweetheart", 728, 592, 132, { src: meldung && !meldungGut ? "images/spiel/sh/denkt.webp" : gefunden.length ? "images/spiel/sh/jubelt.webp" : "images/spiel/sh/steht.webp" });
-        if (meldung) KS.textKarte(api, meldung, 40, 528, 620, 56, { size: 19, fill: meldungGut ? "#FFFFFF" : "#FFF0C2" });
+        if (meldung) KS.textKarte(api, meldung, 40, 528, ende ? 548 : 620, 56, { size: 19, fill: meldungGut ? "#FFFFFF" : "#FFF0C2" });   // at the end: room for «Weiter» on the right
         else if (api.hilfe) KS.textKarte(api, "Zum Beispiel: Wähl die Buchstaben für «" + auf.loesungen[0] + "» und drück «Prüfen».", 40, 528, 620, 56, { size: 19, fill: "#FFFFFF" });
       });
 
@@ -211,8 +222,8 @@
   }
   /* builds a box of letters from a real word and checks there are enough solutions */
   function aufgabe(api, p, thema) {
-    var beste = null;
-    for (var versuch = 0; versuch < 80; versuch++) {
+    var beste = null, notfall = null;
+    for (var versuch = 0; versuch < 160; versuch++) {
       var themaId = null, saat;
       if (thema) {
         themaId = api.wahl(Object.keys(WK.THEMEN));
@@ -229,13 +240,18 @@
       var loes = LISTE.filter(function (e) { return e.w.length >= p.min && passt(e.z, kiste) && (!themaId || e.t.indexOf(themaId) !== -1); })
                       .map(function (e) { return e.w; });
       var ziel = thema ? Math.min(p.thema >= 2 ? 2 : 1, loes.length) : Math.min(p.ziel, loes.length);
-      var genug = thema ? loes.length >= (p.thema >= 2 ? 2 : 1) : loes.length >= p.ziel + 2;
+      /* with a theme: exactly as many hidden words as asked, all of the same length (so the empty boxes
+         can show the length honestly); without: a few more solutions than asked */
+      var brauche = p.thema >= 2 ? 2 : 1;
+      var genug = thema ? loes.length === brauche && loes.every(function (x) { return x.length === loes[0].length; }) : loes.length >= p.ziel + 2;
       /* for tips and examples: nouns and everyday words first, verb forms last */
       loes = api.mischen(loes).sort(function (a, c) { return rang(a) - rang(c) || a.length - c.length; });
       var kandidat = { buchstaben: api.mischen(b), loesungen: loes, ziel: Math.max(1, ziel), thema: themaId };
       if (genug) return kandidat;
-      if (!beste || kandidat.loesungen.length > beste.loesungen.length) beste = kandidat;
+      notfall = notfall || kandidat;
+      if (thema) { if (loes.length >= brauche && (!beste || Math.abs(loes.length - brauche) < Math.abs(beste.loesungen.length - brauche))) beste = kandidat; }
+      else if (!beste || kandidat.loesungen.length > beste.loesungen.length) beste = kandidat;
     }
-    return beste;
+    return beste || notfall;
   }
 })();

@@ -34,7 +34,7 @@
     var ab = api.jetzt(), ende = ab + o.dauer, wechselAb = ab, bewegtAb = -1e9, richtung = "steht";
     var imLicht = 0, gezaehlt = 0, beats = [], klatsche = [], klatschAb = -1e9, meldung = "", meldungAb = 0;
     var bpm = p.bpm * (api.hilfe ? 0.85 : 1) * (api.ohneZeit ? 0.9 : 1), takt = 60000 / bpm;
-    var tol = p.tol * (api.hilfe ? 1.3 : 1), fertigGemeldet = false;
+    var tol = p.tol * (api.hilfe ? 1.3 : 1), fertigGemeldet = false, fazit = null;
 
     /* the spotlight wanders */
     function lichtWechsel() {
@@ -84,11 +84,12 @@
         if (b.soll) treffer++; else pausen++;
       });
       var soll = beats.filter(function (b) { return b.soll; }).length, extra = frei.length + pausen;
-      fertig({
+      fazit = {
         licht: o.licht ? (gezaehlt ? imLicht / gezaehlt : 1) : null,
         takt: o.takt ? (soll ? Math.max(0, treffer - extra * 0.5) / soll : 1) : null,
         treffer: treffer, soll: soll, extra: extra
-      });
+      };
+      fertig(fazit);
     }
 
     api.taste(function (key, e) {
@@ -149,7 +150,17 @@
       var rest = Math.max(0, (ende - jetzt) / o.dauer);
       ctx.save(); ctx.fillStyle = "rgba(58,29,18,0.6)"; api.rund(600, 62, 170, 12, 6); ctx.fill(); ctx.fillStyle = "#FFF6E1"; api.rund(600, 62, 170 * rest, 12, 6); ctx.fill(); ctx.restore();
       platte(api, o.titel || (o.licht && o.takt ? "← → ins Licht · Leertaste im Takt" : o.licht ? "← → ins Licht" : "Leertaste im Takt"), 400, 32, 18);
-      if (meldung && now - meldungAb < 1000) api.blase(meldung, 400, 210, { size: 20, max: 420 });
+      if (meldung && now - meldungAb < 1000 && !fazit) api.text(meldung, 400, 180, { size: 20, max: 420, platte: true });   // a plain note: nobody on stage says it
+      /* the result of this performance stays on the stage */
+      if (fazit) {
+        var zeilen = [];
+        if (fazit.licht !== null) zeilen.push("Im Licht: " + Math.round(fazit.licht * 100) + " % der Zeit");
+        if (fazit.takt !== null) zeilen.push("Im Takt: " + fazit.treffer + " von " + fazit.soll + " Schlägen");
+        var kh = 64 + zeilen.length * 40;
+        api.karte(230, 150, 340, kh, { fill: "#FFF6E1", radius: 20 });
+        api.text("Dein Auftritt", 400, 182, { size: 24, font: "display" });
+        zeilen.forEach(function (z, j) { api.text(z, 400, 226 + j * 40, { size: 21 }); });
+      }
     });
     /* time in the light, measured on the game clock (also when frames are slow) */
     var zuletzt = ab;
@@ -209,7 +220,12 @@
           if (r.licht < r.takt) erkl = tl + ". Das Licht ist dir öfter weggewandert. Tipp: Kurz bevor es wandert, leuchtet der neue Platz schon ein bisschen.";
           else erkl = tl + ". Beim Takt war es knifflig. Tipp: Klatsch ruhig mit, auch wenn du gerade läufst. Die Trommel ist gleichmässig." + (p.muster ? " Beim eckigen Punkt ist Pause." : "");
         }
-        fertig({ richtig: anteil >= 0.9, anteil: anteil, info: r, text: "Licht " + lp + " % · Takt " + r.treffer + "/" + r.soll, erklaerung: erkl, pause: 1600 });
+        /* after every performance: the result stays on the stage for a moment, then «Bereit?» waits for the child */
+        var satz = "Im Licht warst du " + lp + " % der Zeit. Im Takt geklatscht: " + r.treffer + " von " + r.soll + " Schlägen.";
+        if (anteil < 0.65) satz += r.licht < r.takt ? " Tipp: Kurz bevor das Licht wandert, leuchtet der neue Platz schon ein bisschen." : " Tipp: Die Trommel ist gleichmässig. Klatsch ruhig weiter, auch wenn du gerade läufst.";
+        fertig({ richtig: anteil >= 0.9, anteil: anteil, info: r, text: "Licht " + lp + " % · Takt " + r.treffer + "/" + r.soll, erklaerung: erkl,
+          loesung: false, pause: 1600,     // light and beat: nothing to look at afterwards; the result goes into the card
+          frage: { titel: anteil >= 0.9 ? "Super Auftritt!" : anteil >= 0.65 ? "Gut gemacht!" : "Danke für deinen Auftritt!", satz: satz + " Bereit für den nächsten Auftritt?", knopf: "Ja, los!" } });
       });
     },
 

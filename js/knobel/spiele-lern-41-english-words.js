@@ -102,7 +102,7 @@
         api.ton(ok ? "gut" : "sanft");
         var r = { richtig: ok, anteil: ok ? 1 : (extra || 0), info: { id: e.id, ok: ok, wieder: wiederholt },
           text: ok ? api.wahl(LOB) : "Not quite.", pause: ok ? 900 : 2200 };
-        if (!ok) r.erklaerung = "«" + e.en + "» heisst «" + e.de + "».";
+        if (!ok) { r.erklaerung = "«" + e.en + "» heisst «" + e.de + "»."; r.loesung = true; }   // the right card stays marked until «Weiter»
         fertig(r);
       }
 
@@ -214,7 +214,7 @@
           phase = "fertig";
           if (!api.ueben && !wiederholt) EH.merke(e.id, false);
           if (RUNDE && !api.ueben && !wiederholt) { RUNDE.wieder.push({ id: e.id, ab: RUNDE.pos + 2 }); api.mehr(); }
-          fertig({ richtig: false, anteil: fehler.stimmt / ziel.length * 0.8, info: { id: e.id, ok: false, wieder: wiederholt }, stumm: true, pause: 250 });
+          fertig({ richtig: false, anteil: fehler.stimmt / ziel.length * 0.8, info: { id: e.id, ok: false, wieder: wiederholt }, stumm: true, pause: 250, loesungGezeigt: true });   // the sentence was shown with «Weiter»
         }
         api.taste(function (key, ev) {
           if (phase === "loesung") { if (key === " " && !ev.repeat) weiter(); return; }

@@ -39,8 +39,8 @@
     id: "rechenkette",
     fokus: "Im Kopf weiterrechnen und die Zahl behalten",
     intro: ["«Meine Rechenkette! Eine Zahl, dann eine Rechnung nach der anderen.»",
-            "«Das Ergebnis wische ich immer weg. Du rechnest im Kopf mit deiner Zahl weiter. Keine Uhr, kein Stress!»"],
-    anleitung: ["Merk dir die Zahl und rechne die Rechnung im Kopf.", "Mit «Weiter» kommt die nächste Rechnung. Wenn Gold Standard fragt, wählst du deine Zahl."],
+            "«Das Ergebnis wische ich immer weg. Du rechnest immer mit deinem letzten Ergebnis weiter, im Kopf. Keine Uhr, kein Stress!»"],
+    anleitung: ["Merk dir die Startzahl. Das «?» an der Tafel ist immer deine Zahl.", "Du rechnest immer mit deinem letzten Ergebnis weiter. Mit «Weiter» kommt die nächste Rechnung. Wenn Gold Standard fragt, wählst du deine Zahl."],
     stufen: BC.leiter({ schritte: 3, bereich: 10, ops: 1, abfrage: 1 }, [
       { schritte: 4 }, { bereich: 20 }, { abfrage: 2 }, { ops: 2 }, { schritte: 5 }, { bereich: 50 },
       { ops: 3 }, { abfrage: 0 }, { schritte: 6 }, { bereich: 100 }, { ops: 4 }, { schritte: 7 }
@@ -68,11 +68,13 @@
           opts = [v];
           api.mischen(kand).forEach(function (x) { if (x >= 0 && opts.indexOf(x) === -1 && opts.length < 4) opts.push(x); });
           opts = api.mischen(opts);
-          api.sag(api.hilfe ? "Rechne " + (k === 0 ? startZahl : "deine Zahl") + " " + s.art + " " + s.n + " und wähl das Ergebnis." : "Welche Zahl hast du jetzt?");
+          api.sag(api.hilfe ? "Rechne " + (k === 0 ? startZahl : "deine Zahl") + " " + s.art + " " + s.n + " und wähl das Ergebnis." :
+            (k === 0 ? "Die Startzahl " : "Dein letztes Ergebnis ") + s.art + " " + s.n + ": Welche Zahl hast du jetzt?");
           if (api.auto) api.warte(700, function () { var z = api.trifft() ? opts.indexOf(v) : (opts.indexOf(v) + 1) % opts.length; wahl = z; antworte(z); });
         } else {
           phase = "rechnen";
-          api.sag(api.hilfe ? "Rechne im Kopf. Dann «Weiter»." : "Im Kopf rechnen, dann «Weiter».");
+          var s2 = kette[k], mit = k === 0 ? "Rechne mit der Startzahl: Startzahl " : "Rechne mit deinem letzten Ergebnis weiter: deine Zahl ";
+          api.sag(mit + s2.art + " " + s2.n + ". Merk dir das Ergebnis, dann «Weiter».");
           if (api.auto) api.warte(700, function () { if (phase === "rechnen") naechster(); });
         }
       }
@@ -92,6 +94,7 @@
         var weg = [startZahl + ""].concat(kette.map(function (s) { return s.art + " " + s.n + " = " + s.neu; }));
         fertig({
           richtig: alles, anteil: anteil, wert: kette.length, stumm: false,
+          loesungGezeigt: true,     // every right number was already shown after a slip, and waited for «Weiter»
           info: { schritte: kette.length, fragen: fragen, gut: gut },
           erklaerung: alles ? "" : "Die ganze Kette: " + weg.join(", ") + ". Wenn du dich verrechnest, ist das kein Problem: Gold Standard sagt dir die richtige Zahl, und du rechnest damit weiter."
         });
@@ -135,17 +138,24 @@
         tafel();
         if (phase === "start") {
           api.text("Startzahl", 400, 96, { size: 26, farbe: "#FFF6E1" });
-          kreide(String(startZahl), 400, 170, 96);
+          kreide(String(startZahl), 400, 166, 96);
+          api.text("Mit dieser Zahl rechnest du los.", 400, 248, { size: 20, farbe: "#FFF6E1", fett: false });
           api.knopf(WEITER.x, WEITER.y, WEITER.w, WEITER.h, "Weiter", { fokus: true });
           if (api.hilfe) api.text("Merk dir die Zahl!", 400, 360, { size: 24 });
           return;
         }
         if (phase === "ende") { kreide("Fertig!", 400, 170, 72); return; }
         var s = kette[k];
-        /* the old number is wiped: only a question mark is left */
-        kreide("?", 290, 160, 72);
-        kreide(s.art + " " + s.n, 470, 160, 80);
-        api.text(k === 0 && api.hilfe ? "(? ist " + startZahl + ")" : (k + 1) + ". Rechnung", 400, 236, { size: 20, farbe: "#FFF6E1" });
+        /* the old number is wiped: only a question mark is left, and the board says what it stands for */
+        api.text((k + 1) + ". Rechnung", 400, 80, { size: 18, farbe: "#FFF6E1", fett: false });
+        kreide("?", 290, 146, 72);
+        kreide(s.art + " " + s.n, 470, 146, 80);
+        /* a small chalk arrow from «deine Zahl» up to the «?» */
+        ctx.save(); ctx.strokeStyle = "#FFF6E1"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(290, 202); ctx.lineTo(290, 186); ctx.moveTo(283, 193); ctx.lineTo(290, 186); ctx.lineTo(297, 193); ctx.stroke(); ctx.restore();
+        api.text(k === 0 ? (api.hilfe ? "die Startzahl " + startZahl : "die Startzahl") : "deine Zahl", 290, 216, { size: 17, farbe: "#FFF6E1" });
+        var zeile = k === 0 ? "Rechne mit der Startzahl." : "Rechne mit deinem letzten Ergebnis weiter.";
+        api.text(zeile, 400, 248, { size: k === 0 ? 20 : 18, farbe: "#FFF6E1", fett: false });
         if (phase === "rechnen") {
           api.knopf(WEITER.x, WEITER.y, WEITER.w, WEITER.h, "Weiter", { fokus: true });
           api.text("Rechne im Kopf und merk dir das Ergebnis.", 490, 500, { size: 22, platte: true });
@@ -166,7 +176,7 @@
           }
         }
       });
-      api.sag(api.hilfe ? "Das ist die Startzahl. Merk sie dir gut und drück «Weiter»." : "Merk dir die Startzahl …");
+      api.sag(api.hilfe ? "Das ist die Startzahl. Merk sie dir gut und drück «Weiter». Danach rechnest du immer mit deinem letzten Ergebnis weiter." : "Merk dir die Startzahl. Damit rechnest du los.");
       if (api.auto) api.warte(700, function () { if (phase === "start") naechster(); });
     },
 

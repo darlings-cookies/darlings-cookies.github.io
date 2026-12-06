@@ -313,7 +313,7 @@
       function weiter() {
         if (phase !== "loesung") return;
         phase = "fertig";
-        fertig({ richtig: false, anteil: Math.max(0, 1 - ergebnis.v.abstand / buchst.length), info: { nr: nr, ok: false, wieder: wiederholt }, stumm: true, pause: 250 });
+        fertig({ richtig: false, anteil: Math.max(0, 1 - ergebnis.v.abstand / buchst.length), info: { nr: nr, ok: false, wieder: wiederholt }, stumm: true, pause: 250, loesungGezeigt: true });   // the word was shown with «Weiter»
       }
 
       api.taste(function (key, e) {

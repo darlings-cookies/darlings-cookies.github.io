@@ -151,6 +151,7 @@
       var fest = [];          // per word: confirmed type from an earlier pass
       worte.forEach(function () { gw.push(""); fest.push(""); });
       var dg = 0, phase = "suchen", fokus = 0, ergebnisse = [], pruef = null;
+      var wartet = false;     // after a check with mistakes: it stays until space or a tap
 
       /* layout: word chips in rows, then the button */
       var SIZE = n > 10 ? 28 : 32, CH = 62, GAP = 12;
@@ -217,7 +218,18 @@
         phase = "zeigen"; api.ton(pruef.gut ? "gut" : "sanft");
         api.sag(pruef.gut ? api.wahl(["Alle gefunden!", "Super, Detektiv-Auge!", "Genau!"]) :
           (fehlt ? "Ein paar " + AR[t].mehr + " haben sich versteckt (gestrichelt). " : "") + (falsch ? "Rot: Das Wort ist kein " + AR[t].name + ". " : "") + MERK[t]);
-        api.warte(pruef.gut ? 1100 : (api.hilfe ? 3600 : 2600), naechsterDurchgang);
+        /* all right: on by itself. Mistakes: the check stays until the child goes on (a short moment first) */
+        if (pruef.gut) api.warte(1100, naechsterDurchgang);
+        else if (api.auto) api.warte(600, naechsterDurchgang);
+        else api.warte(600, function () {
+          if (phase !== "zeigen") return;
+          wartet = true; api.tasten({ pfeile: false, leer: "Weiter" });
+        });
+      }
+      function weiterNachPruefen() {
+        if (!wartet) return;
+        wartet = false; api.tasten({ pfeile: "alle", leer: "Wählen" });
+        naechsterDurchgang();
       }
       function naechsterDurchgang() {
         var t = durchgaenge[dg];
@@ -231,11 +243,12 @@
           text: a >= 0.999 ? api.wahl(["Fall gelöst!", "Alles gefunden!"]) : "Gut gesucht!",
           info: { arten: durchgaenge.length, a: a },
           erklaerung: a >= 0.999 ? "" : "So erkennst du sie: Nomen schreibt man gross, davor passt der, die, das oder ein, eine. Verben sagen, was jemand tut (auch «ist» und «hat»). Adjektive sagen, wie etwas ist. «der», «ein», «mit», «und», «sehr» sind andere Wörter.",
-          stumm: true, pause: 300
+          stumm: true, pause: 300, loesungGezeigt: true      // every check with mistakes waited for the child: no second «Weiter»
         });
       }
 
       api.taste(function (key, e) {
+        if (wartet) { if (key === " " && !e.repeat) weiterNachPruefen(); return; }
         if (phase !== "suchen") return;
         if (key === " ") { if (!e.repeat) waehle(fokus); return; }
         var neu = KD.nav(felder, fokus, key);
@@ -243,6 +256,7 @@
         else if (key === "ArrowDown" && fokus < n) { fokus = n; api.ton("tick"); }
       });
       api.tipp(function (x, y) {
+        if (wartet) { weiterNachPruefen(); return; }
         if (phase !== "suchen") return;
         for (var i = 0; i <= n; i++) { var f = felder[i]; if (api.drin(x, y, f.x - 4, f.y - 4, f.w + 8, f.h + 8)) { fokus = i; waehle(i); return; } }
       });
@@ -281,8 +295,9 @@
         var kn = felder[n];
         if (phase === "suchen") api.knopf(kn.x, kn.y, kn.w, kn.h, "Prüfen", { fokus: fokus === n, size: 24 });
         else if (pruef) {
-          api.karte(170, kn.y - 4, 460, 62, { fill: pruef.gut ? "#DFF2C8" : "#FFF0C2", radius: 18 });
-          api.text(pruef.gut ? "Alle " + AR[pruef.t].mehr + " gefunden!" : "Gestrichelt: übersehen · Rot: ist keins", 400, kn.y + 27, { size: 20, halo: false });
+          api.karte(170, kn.y - 4, 460, wartet ? 84 : 62, { fill: pruef.gut ? "#DFF2C8" : "#FFF0C2", radius: 18 });
+          api.text(pruef.gut ? "Alle " + AR[pruef.t].mehr + " gefunden!" : "Gestrichelt: übersehen · Rot: ist keins", 400, kn.y + (wartet ? 22 : 27), { size: 20, halo: false });
+          if (wartet) api.text("Weiter: Leertaste oder tippen", 400, kn.y + 56, { size: 15, farbe: "#7A5A48", halo: false });
         }
       });
 

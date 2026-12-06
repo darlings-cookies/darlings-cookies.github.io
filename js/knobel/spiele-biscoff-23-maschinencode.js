@@ -122,6 +122,7 @@
         fertig({
           richtig: geloest && k <= gut, anteil: anteil, wert: geloest ? k : 0, text: geloest ? (k === 1 ? "Volltreffer!" : "Code geknackt!") : "Nicht geknackt",
           info: { geloest: geloest, versuche: k, laenge: p.laenge },
+          loesung: !geloest,          // not cracked: the code stays on the safe until «Weiter»; cracked (in many tries): nothing to look at
           erklaerung: geloest ? "Geknackt in " + k + " Versuchen! Tipp für das nächste Mal: Probier so, dass jeder Versuch etwas Neues verrät." :
             "Der Code war: " + codeText + ". Tipp: Behalte, was schon sicher ist, und tausche nur die anderen Felder."
         });
@@ -214,7 +215,7 @@
         api.text(phase === "raten" ? "Versuch " + Math.min(max, zeilen.length + 1) + " von " + max : zeilen.length + (zeilen.length === 1 ? " Versuch" : " Versuche"), 666, 436, { size: 17 });
         api.knopf(PRUEF.x, PRUEF.y, PRUEF.w, PRUEF.h, "Prüfen!", { size: 22, fill: "#F2B632" });
         api.bildMalen("images/spiel/bb/biscoff-kurbelt.webp", 600, 530, 90, 70);
-        if (meldung && now < meldungBis) api.blase(meldung, 280, 586, { size: 19, max: 440 });
+        if (meldung && now < meldungBis) api.text(meldung, 280, 556, { size: 19, max: 440, platte: true });
       });
       api.sag(modus === "zahlen" ? "Hinweise als Zahlen: ✓ wie viele am richtigen Platz, ↔ wie viele richtig, aber woanders." : "✓ richtig hier, ↔ kommt vor, aber woanders, ✕ kommt nicht vor.");
       if (api.auto) api.warte(500, autoRaten);

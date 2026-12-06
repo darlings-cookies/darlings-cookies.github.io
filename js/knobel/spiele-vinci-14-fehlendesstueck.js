@@ -116,14 +116,15 @@
         gewaehlt = i; phase = "aufloesung";
         var gut = gleich(opt[i], aufgabe.loesung);
         api.sag("Die Regel: " + aufgabe.regel);
-        fertig({ richtig: gut, info: { stufe: api.stufe }, erklaerung: gut ? "" : "Die Regel: " + aufgabe.regel + " Das richtige Stück ist jetzt in der Lücke.", pause: gut ? 1300 : undefined });
+        fertig({ richtig: gut, info: { stufe: api.stufe }, erklaerung: gut ? "" : "Die Regel: " + aufgabe.regel + " Das richtige Stück ist jetzt in der Lücke.", pause: gut ? 1300 : undefined, weiter: true });   // the rule stays until «Weiter», also after a right answer
       }
       api.taste(function (key, e) {
         if (phase !== "wahl") return;
         if (key === " ") { if (!e.repeat) waehle(r.i); return; }
         r.bewege(key);
       });
-      var n = opt.length, ow = Math.min(112, 700 / n), ox0 = 400 - n * ow / 2, oy = 482, oh = ow;
+      /* the answers end above y 534: the engine's «Weiter» button (bottom right) never covers them */
+      var n = opt.length, ow = Math.min(112, 700 / n), ox0 = 400 - n * ow / 2, oy = 430, oh = ow;
       api.tipp(function (x, y) { for (var i = 0; i < n; i++) if (api.drin(x, y, ox0 + i * ow + 5, oy, ow - 10, oh - 10)) { r.i = i; waehle(i); return; } });
       if (api.auto) api.warte(1000, function () {
         var z = 0; opt.forEach(function (o, i) { if (gleich(o, aufgabe.loesung)) z = i; });
@@ -155,7 +156,7 @@
             else malElement(api, el, lx + cs / 2, ly + cs / 2, cs - 14);
           }
         }
-        api.figur("dough-vinci", 712, aufgabe.art === "reihe" ? 430 : 410, aufgabe.art === "reihe" ? 160 : 210, { src: "images/spiel/dv/dv-palette.webp" });
+        api.figur("dough-vinci", 712, aufgabe.art === "reihe" ? 420 : 410,aufgabe.art === "reihe" ? 160 : 210, { src: "images/spiel/dv/dv-palette.webp" });
         api.text(zeigeLoesung ? "Das richtige Stück ist jetzt in der Lücke. Die Regel steht unten." : (api.hilfe ? "Welches Stück passt in die Lücke?" : "Was gehört in die Lücke?"), 360, oy - 30, { size: zeigeLoesung ? 18 : 22, max: 470, platte: true });
         for (var j = 0; j < n; j++) {
           var ox = ox0 + j * ow + 5, f = "#FFFFFF";

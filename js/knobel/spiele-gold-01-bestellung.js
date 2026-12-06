@@ -155,11 +155,27 @@
         var anteile = bestellungen.map(function (b, i) { return wertung(b, antworten[i]); });
         var anteil = anteile.reduce(function (s, a) { return s + a; }, 0) / anteile.length;
         var alles = anteile.every(function (a) { return a === 1; });
-        fertig({
-          richtig: alles, anteil: anteil, wert: anzahl([].concat.apply([], bestellungen)),
-          info: { sachen: anzahl([].concat.apply([], bestellungen)), gaeste: p.kunden, ganz: alles },
-          erklaerung: alles ? "" : bestellungen.map(function (b, i) { return gaeste[i].name + " wollte: " + textBestellung(b) + "."; }).join(" ") +
-            (anteil >= 0.5 ? " Vieles hattest du richtig!" : " Tipp: Sag die Bestellung leise mit, zum Beispiel «zwei Gipfeli, ein Kakao».")
+        var fast = !alles && anteil >= 0.85;       // counts as right, so the engine would go on by itself
+        function melden() {
+          fertig({
+            richtig: alles, anteil: anteil, wert: anzahl([].concat.apply([], bestellungen)),
+            info: { sachen: anzahl([].concat.apply([], bestellungen)), gaeste: p.kunden, ganz: alles },
+            text: fast ? "Fast alles richtig!" : undefined, loesungGezeigt: fast, pause: fast ? 300 : undefined,
+            erklaerung: alles ? "" : bestellungen.map(function (b, i) { return gaeste[i].name + " wollte: " + textBestellung(b) + "."; }).join(" ") +
+              (anteil >= 0.5 ? " Vieles hattest du richtig!" : " Tipp: Sag die Bestellung leise mit, zum Beispiel «zwei Gipfeli, ein Kakao».")
+          });
+        }
+        /* a mistake: the solution (ordered / served) stays until the child goes on. Under 85 % the
+           engine waits with its «Weiter»; nearly right the game waits itself, the same way */
+        if (fast) aufWeiterWarten(melden); else melden();
+      }
+      var weiterWarten = null;
+      function aufWeiterWarten(fn) {
+        api.sag("Fast alles richtig! Schau, was anders war. Weiter: Leertaste oder tippen.");
+        api.warte(600, function () {             // a short moment first: no skipping by a double tap
+          api.tasten({ pfeile: false, leer: "Weiter" });
+          weiterWarten = function () { weiterWarten = null; fn(); };
+          if (api.auto) api.warte(600, function () { if (weiterWarten) weiterWarten(); });
         });
       }
       function autoSpielen() {
@@ -175,6 +191,7 @@
       }
 
       api.taste(function (key, e) {
+        if (weiterWarten) { if (key === " " && !e.repeat) weiterWarten(); return; }
         if (phase === "ablenkung") {
           if (key === "ArrowLeft") { ablenkung.i = Math.max(0, ablenkung.i - 1); api.ton("tick"); }
           else if (key === "ArrowRight") { ablenkung.i = Math.min(3, ablenkung.i + 1); api.ton("tick"); }
@@ -195,6 +212,7 @@
       function tasse(i) { return { x: 130 + i * 140, y: 250, w: 120, h: 130 }; }
 
       api.tipp(function (x, y) {
+        if (weiterWarten) { weiterWarten(); return; }
         if (phase === "ablenkung") { for (var t = 0; t < 4; t++) { var f0 = tasse(t); if (api.drin(x, y, f0.x, f0.y, f0.w, f0.h)) { ablenkung.i = t; waehleTasse(t); } } return; }
         if (phase !== "wahl") return;
         for (var i = 0; i < karte.length; i++) { var f = feld(i); if (api.drin(x, y, f.x, f.y, f.w, f.h)) { N.i = i; druecke(i); return; } }
@@ -279,6 +297,8 @@
             api.text(serviert + "×", x + w * 0.8 + 6, yy + 19, { size: 22, font: "display" });
           });
         });
+        /* the same «Weiter» as the engine's, while the game itself waits */
+        if (weiterWarten) api.knopf(596, 534, 188, 54, "Weiter ▶", { fokus: true, size: 24, fill: "#F2B632" });
       });
 
       api.sag(api.hilfe ? "Schau dir die Bestellung gut an: Was ist es, und wie viele?" : "Schau gut hin …");

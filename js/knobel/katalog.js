@@ -98,14 +98,12 @@
     { id: "wowar", raum: "gold", nr: 5, titel: "Wo war das nochmal?", kurz: "Plätze im Regal merken", art: "merken", icon: I + "roh-1-4.webp" },
     { id: "rueckgeld", raum: "gold", nr: 6, titel: "Passendes Rückgeld", kurz: "Genau zahlen und Rückgeld rechnen", art: "rechnen", icon: I + "roh-1-6.webp" },
 
-    { id: "spurensuche", raum: "noir", nr: 7, titel: "Spurensuche", kurz: "Die richtigen Spuren finden", art: "hinschauen", icon: I + "roh-2-1.webp" },
     { id: "nichtsoschnell", raum: "noir", nr: 8, titel: "Nicht so schnell!", kurz: "Nur beim richtigen Signal drücken", art: "bremsen", icon: I + "roh-2-3.webp" },
     { id: "fingerabdruck", raum: "noir", nr: 9, titel: "Der falsche Fingerabdruck", kurz: "Kleine Unterschiede entdecken", art: "hinschauen", icon: I + "roh-2-2.webp" },
     { id: "frischetat", raum: "noir", nr: 10, titel: "Auf frischer Tat", kurz: "Mehrere Kameras im Blick", art: "hinschauen", icon: I + "roh-2-4.webp" },
-    { id: "aktenwechsel", raum: "noir", nr: 11, titel: "Aktenwechsel", kurz: "Sortieren, wenn die Regel wechselt", art: "umdenken", icon: I + "roh-2-5.webp" },
+    /* «Aktenwechsel» (spiel 11) is hidden: too close to «Farbenchaos» (user 2026-12-06); the file js/knobel/spiele-noir-11-aktenwechsel.js stays */
     { id: "augenblick", raum: "noir", nr: 12, titel: "Der kurze Augenblick", kurz: "Kurz schauen, dann erinnern", art: "merken", icon: I + "roh-2-6.webp" },
 
-    { id: "kopfkunst", raum: "vinci", nr: 13, titel: "Kunst auf dem Kopf", kurz: "Gedrehte Bilder erkennen", art: "raum", icon: I + "roh-3-2.webp" },
     { id: "fehlendesstueck", raum: "vinci", nr: 14, titel: "Das fehlende Stück", kurz: "Muster zu Ende denken", art: "logik", icon: I + "roh-3-3.webp" },
     { id: "spiegelkunst", raum: "vinci", nr: 15, titel: "Spiegelkunst", kurz: "Die andere Hälfte ergänzen", art: "raum", icon: I + "roh-3-1.webp" },
     { id: "farbklecks", raum: "vinci", nr: 16, titel: "Der falsche Farbklecks", kurz: "Was passt nicht dazu?", art: "logik", icon: I + "roh-3-4.webp" },
@@ -119,10 +117,8 @@
     { id: "maschinencode", raum: "biscoff", nr: 23, titel: "Maschinen-Code", kurz: "Den Code mit Hinweisen knacken", art: "logik", icon: I + "roh-4-4.webp" },
     { id: "rueckwaerts", raum: "biscoff", nr: 24, titel: "Rückwärtsgang", kurz: "Reihen rückwärts wiedergeben", art: "merken", icon: I + "roh-4-2.webp" },
 
-    { id: "tanzschritte", raum: "churro", nr: 25, titel: "Tanzschritte", kurz: "Charming Churros Tanz nachmachen", art: "merken", icon: I + "roh-5-4.webp" },
     { id: "takt", raum: "churro", nr: 26, titel: "Im richtigen Takt", kurz: "Einen Rhythmus nachklopfen", art: "rhythmus", icon: I + "roh-5-5.webp" },
     { id: "spotlight", raum: "churro", nr: 27, titel: "Spotlight", kurz: "Schnell das Richtige erkennen", art: "tempo", icon: I + "roh-5-2.webp" },
-    { id: "buehnenwechsel", raum: "churro", nr: 28, titel: "Bühnenwechsel", kurz: "Neue Signale, neue Regeln", art: "umdenken", icon: I + "roh-5-6.webp" },
     { id: "vorhangauf", raum: "churro", nr: 29, titel: "Vorhang auf", kurz: "Nur auf die richtigen Zeichen reagieren", art: "bremsen", icon: I + "roh-5-3.webp" },
     { id: "doppelauftritt", raum: "churro", nr: 30, titel: "Doppelauftritt", kurz: "Zwei Dinge gleichzeitig", art: "rhythmus", icon: I + "roh-5-1.webp" },
 

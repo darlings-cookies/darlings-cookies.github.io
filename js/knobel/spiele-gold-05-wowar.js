@@ -121,15 +121,31 @@
       }
       function pruefe() {
         var ok = 0; dinge.forEach(function (_, i) { if (wo[i] === plaetze[i]) ok++; });
-        fertig({
-          richtig: ok === n, anteil: ok / n, wert: n, info: { dinge: n, gut: ok },
-          pause: ok === n ? 900 : 2200,
-          erklaerung: ok === n ? "" : ok + " von " + n + " Sachen stehen am richtigen Platz. Die Pfeile zeigen, wo die anderen hingehören." +
-            (ok < n / 2 ? " Tipp: Merk dir ein Bild, zum Beispiel «das Ei oben links, neben dem Käse»." : "")
+        var fast = ok < n && ok / n >= 0.85;       // counts as right, so the engine would go on by itself
+        function melden() {
+          fertig({
+            richtig: ok === n, anteil: ok / n, wert: n, info: { dinge: n, gut: ok },
+            text: fast ? "Fast alles richtig!" : undefined, loesungGezeigt: fast, pause: fast ? 300 : 900,
+            erklaerung: ok === n ? "" : ok + " von " + n + " Sachen stehen am richtigen Platz. Die Pfeile zeigen, wo die anderen hingehören." +
+              (ok < n / 2 ? " Tipp: Merk dir ein Bild, zum Beispiel «das Ei oben links, neben dem Käse»." : "")
+          });
+        }
+        /* a mistake: the arrows to the right places stay until the child goes on. Under 85 % the
+           engine waits with its «Weiter»; nearly right the game waits itself, the same way */
+        if (fast) aufWeiterWarten(melden); else melden();
+      }
+      var weiterWarten = null;
+      function aufWeiterWarten(fn) {
+        api.sag("Fast alles richtig! Die Pfeile zeigen, wo es hingehört. Weiter: Leertaste oder tippen.");
+        api.warte(600, function () {             // a short moment first: no skipping by a double tap
+          api.tasten({ pfeile: false, leer: "Weiter" });
+          weiterWarten = function () { weiterWarten = null; fn(); };
+          if (api.auto) api.warte(600, function () { if (weiterWarten) weiterWarten(); });
         });
       }
 
       api.taste(function (key, e) {
+        if (weiterWarten) { if (key === " " && !e.repeat) weiterWarten(); return; }
         if (phase !== "wahl") return;
         if (unten) {                                 // in the basket row
           var max = Math.max(0, korb.length - 1);
@@ -147,6 +163,7 @@
         if (cursor !== alt) api.ton("tick");
       });
       api.tipp(function (x, y) {
+        if (weiterWarten) { weiterWarten(); return; }
         if (phase !== "wahl") return;
         for (var i = 0; i < faecher; i++) { var f = fach(i); if (api.drin(x, y, f.x, f.y, f.w, f.h)) { cursor = i; stelle(i); return; } }
         korbFelder().forEach(function (k, j) {
@@ -221,6 +238,7 @@
           api.form("kreis", soll.x + soll.w / 2, soll.y + soll.h / 2, 9, "#FBE6AE", { dicke: 3 });
         });
         api.figur("golden-standard", 70, 595, 150, { pose: "auto" });
+        if (weiterWarten) api.knopf(596, 534, 188, 54, "Weiter ▶", { fokus: true, size: 24, fill: "#F2B632" });
       });
 
       api.sag(api.hilfe ? "Schau dir genau an, wo jede Sache steht." : "Merk dir die Plätze …");

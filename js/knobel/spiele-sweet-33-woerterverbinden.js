@@ -112,7 +112,7 @@
         if (phase !== "grund") return;
         phase = "ende"; KS.vorlesen.stop();
         var gut = gewaehlt === soll;
-        fertig({ richtig: gut, info: { art: A.art }, stumm: true, pause: 200 });
+        fertig({ richtig: gut, info: { art: A.art }, stumm: true, pause: 200, loesungGezeigt: true });   // the connection was shown with «Weiter»
       }
       function lies() { KS.vorlesen.sprich(A.vorlesen + " Die Wörter sind: " + reihe.join(", ") + "."); }
       api.taste(function (key, e) {

@@ -96,6 +96,7 @@
         fertig({
           richtig: stats.treffer === nZiel && stats.fehl === 0, anteil: anteil, info: stats,
           text: stats.treffer + " von " + nZiel + " erwischt!",
+          loesung: false,            // a watching game: nothing left to look at when the time is up
           erklaerung: anteil >= 0.65 ? "" : (stats.fehl > stats.verpasst
             ? "Du hast oft gemeldet, obwohl niemand sprühte. Tipp: Erst schauen, ob er wirklich die Spraydose hat."
             : "Dough Vinci ist ein paar Mal entwischt. Tipp: Lass die Augen über alle Bilder wandern, wie ein Detektiv.")

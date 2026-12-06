@@ -153,7 +153,7 @@
       }
       var minimal = wenigste(betrag, sorten, anzahl);
 
-      var phase = "wahl", gewaehlt = [];
+      var phase = "wahl", gewaehlt = [], loesungZeigen = false;
       var KN = ["Eins zurück", "Fertig"], sp = Math.min(5, sorten.length), N = nav(api, sorten.length, sp, KN.length);
       function summe() { return gewaehlt.reduce(function (s, v) { return s + v; }, 0); }
       function uebrig(v) { return anzahl ? anzahl[v] - gewaehlt.filter(function (g) { return g === v; }).length : 99; }
@@ -185,7 +185,11 @@
           (art !== "genau" ? " Rückgeld rechnen: " + fr(bezahlt) + " minus " + fr(preis) + " = " + fr(betrag) + "." : "") +
           (minimal ? " Zum Beispiel so: " + minimal.map(name).join(", ") + "." : "");
         else if (anteil < 1) erkl = "Der Betrag stimmt! Mit weniger Münzen geht es so: " + minimal.map(name).join(", ") + " (" + minimal.length + " Stück statt " + gewaehlt.length + ").";
+        /* not quite right: the picture shows how it goes (in place of the till); the engine keeps it
+           until the child presses «Weiter» */
+        loesungZeigen = !ok || anteil < 1;
         fertig({
+          loesung: loesungZeigen,
           richtig: ok && anteil === 1, anteil: anteil, wert: betrag, text: ok && anteil < 1 ? "Stimmt!" : undefined,
           info: { ok: ok, art: art, betrag: betrag },
           erklaerung: erkl || ""
@@ -274,6 +278,7 @@
           var ok = summe() === betrag;
           api.form(ok ? "stern" : "kreis", 590, 248, 13, ok ? "#F2B632" : "#FBE6AE", { dicke: 3 });
         }
+        if (loesungZeigen) { loesungMalen(); return; }
         /* the till */
         for (var i = 0; i < sorten.length; i++) {
           var f = fach(i), leer = anzahl && uebrig(sorten[i]) <= 0;
@@ -287,6 +292,24 @@
         var ky = knopfFeld(0).y - 18;
         if (ky < 520) { api.bildMalen("images/knobel/dinge/kassenschublade.webp", 14, ky, 150, 600 - ky - 6); api.bildMalen("images/knobel/dinge/geld.webp", 650, ky, 136, 600 - ky - 6); }
       });
+      /* the solution after a mistake: the amount (for change: the subtraction) and the fewest coins */
+      function loesungMalen() {
+        var s = summe(), ok = s === betrag;
+        api.karte(60, 318, 680, 204, { fill: "#FFFDF5", radius: 18 });
+        api.text(ok ? "Der Betrag stimmt! Mit weniger Stück geht es so:" : "So wäre es richtig:", 400, 346, { size: 22, font: "display" });
+        var zeile = ok ? fr(betrag) + " mit " + (minimal ? minimal.length : 0) + " Stück statt " + gewaehlt.length :
+          art === "genau" ? "Genau bezahlen: " + fr(betrag) : "Rückgeld: " + fr(bezahlt) + " − " + fr(preis) + " = " + fr(betrag);
+        api.text(zeile, 400, 384, { size: passend(api, zeile, 640, 22) });
+        if (!minimal) return;
+        var liste = minimal.slice().sort(function (a, b) { return b - a; });
+        var sc = 0.9, breite = function (v) { return v >= 1000 ? 92 * sc + 10 : MM[v] * 2.5 * sc + 10; };
+        var tot = liste.reduce(function (t, v) { return t + breite(v); }, 0);
+        if (tot > 640) { sc *= 640 / tot; tot = 640; }
+        var x = 400 - tot / 2;
+        liste.forEach(function (v) { var w = breite(v); geld(v, x + w / 2, 452, sc); x += w; });
+        var summeText = liste.map(name).join(" + ") + " = " + fr(betrag);
+        api.text(summeText, 400, 502, { size: passend(api, summeText, 640, 18), farbe: "#6B4A3A" });
+      }
     },
 
     auswertung: function (stats) {

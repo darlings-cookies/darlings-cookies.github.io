@@ -122,7 +122,7 @@
         gewaehlt = i; phase = "aufloesung";
         var gut = i === a.ziel;
         api.sag("Die Regel: " + a.text);
-        fertig({ richtig: gut, info: { stufe: api.stufe, regel: a.regel }, erklaerung: gut ? "" : "Die Regel: " + a.text + " (Grün umrandet.)", pause: gut ? 2200 : undefined });
+        fertig({ richtig: gut, info: { stufe: api.stufe, regel: a.regel }, erklaerung: gut ? "" : "Die Regel: " + a.text + " (Grün umrandet.)", pause: gut ? 2200 : undefined, weiter: true });   // the rule stays until «Weiter», also after a right answer
       }
       api.taste(function (key, e) { if (phase !== "wahl") return; if (key === " ") { if (!e.repeat) waehle(r.i); return; } r.bewege(key); });
       api.tipp(function (x, y) { for (var i = 0; i < n; i++) { var f = feld(i); if (api.drin(x, y, f.x, f.y, f.w, f.h)) { r.i = i; waehle(i); return; } } });

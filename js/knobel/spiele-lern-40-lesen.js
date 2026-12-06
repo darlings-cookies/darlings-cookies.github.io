@@ -200,7 +200,7 @@
           richtig: ergebnis.ok, anteil: ergebnis.anteil, wert: text.n,
           info: { text: text.id, art: frage.t, ok: ergebnis.ok, mitdenken: !!frage.s },
           erklaerung: ergebnis.ok ? "" : "Tipp: Lies die Frage genau und such ein wichtiges Wort daraus im Text. Die Antwort steht meistens ganz in der Nähe.",
-          stumm: true, pause: 200
+          stumm: true, pause: 200, loesungGezeigt: true      // the answer was shown in the text with «Weiter»: no second «Weiter»
         });
       }
 

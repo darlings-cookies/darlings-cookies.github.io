@@ -70,7 +70,19 @@
         }
         if (c.wechsel) stats.wechsel++;
         phase = "flug"; flug = { von: api.jetzt(), nach: soll, ok: ok };
-        api.warte(ok ? 380 : 1500, weiter);
+        if (ok) { api.warte(380, weiter); return; }
+        /* a slip: the card flies into the right folder and the reason stays until the child goes on
+           (space or a tap), so a child who needs time to read it gets that time */
+        api.warte(650, function () {
+          if (phase !== "flug") return;
+          phase = "erkl"; api.tasten({ pfeile: false, leer: "Weiter" });
+          if (api.auto) api.warte(600, erklWeiter);
+        });
+      }
+      function erklWeiter() {
+        if (phase !== "erkl") return;
+        meldung = ""; api.tasten({ pfeile: "alle", leer: false });
+        weiter();
       }
       function wort(c) {
         if (c.regel === "farbe") return FARBEN[c.farbe].name;
@@ -87,6 +99,7 @@
       function ende() {
         fertig({
           richtig: stats.richtig === n, anteil: stats.richtig / n, info: stats,
+          loesung: false,            // every slip already showed the right folder and waited for the child
           text: stats.richtig + " von " + n + " richtig sortiert!",
           erklaerung: stats.richtig / n >= 0.65 ? "" : "Schau vor jeder Karte kurz aufs Schild. Es sagt, ob Farbe, Form oder Anzahl zählt. Wechselt das Schild, gilt sofort die neue Regel."
         });
@@ -95,9 +108,10 @@
 
       api.taste(function (key, e) {
         if (e.repeat) return;
+        if (phase === "erkl") { if (key === " ") erklWeiter(); return; }
         if (key === "ArrowLeft") lege(0); else if (key === "ArrowDown") lege(1); else if (key === "ArrowRight") lege(2);
       });
-      api.tipp(function (x, y) { for (var o = 0; o < 3; o++) if (api.drin(x, y, ORDNER[o].x, 380, 200, 200)) { lege(o); return; } });
+      api.tipp(function (x, y) { if (phase === "erkl") { erklWeiter(); return; } for (var o = 0; o < 3; o++) if (api.drin(x, y, ORDNER[o].x, 380, 200, 200)) { lege(o); return; } });
 
       /* drawing */
       function zeichen(c, cx, cy, s) {
@@ -149,7 +163,7 @@
           api.text("Ordner " + (o + 1) + "  " + ["←", "↓", "→"][o], ox + 100, oy + 152, { size: 18 });
         }
         /* the card to sort, or flying */
-        if (phase === "karte" || phase === "flug") {
+        if (phase === "karte" || phase === "flug" || phase === "erkl") {
           var x = 320, y = 180, w = 160, h = 130;
           if (flug) { var t = api.ruhig ? 1 : Math.min(1, (now - flug.von) / 300); x = x + (ORDNER[flug.nach].x + 20 - x) * t; y = y + (380 - y) * t; }
           karteMalen(c, x, y, w, h);
@@ -158,7 +172,10 @@
           var tipp = "Diese Karte: " + FARBEN[c.farbe].name + ", " + FORMEN[c.form].name + ". Nach " + REGELN[c.regel] + " gehört sie in Ordner " + (ordnerFuer(c) + 1) + ".";
           api.text(tipp, 400, 340, { size: 18, max: 700 });
         }
-        if (meldung && now - meldungAb < 1500) { api.karte(150, 320, 500, 52, { fill: "#FFF0C2", radius: 26 }); api.text(meldung, 400, 346, { size: 18, max: 480 }); }
+        if (meldung && (phase === "flug" || phase === "erkl")) {
+          api.karte(150, 304, 500, phase === "erkl" ? 72 : 52, { fill: "#FFF0C2", radius: 26 }); api.text(meldung, 400, 330, { size: 18, max: 480 });
+          if (phase === "erkl") api.text("Weiter: Leertaste oder tippen", 400, 360, { size: 14, farbe: "#7A5A48" });
+        }
       });
       api.sag(api.hilfe ? "Das Schild sagt: Sortiere nach " + REGELN[folge[0].regel] + ". Pfeil links, unten oder rechts." : "Sortiere nach " + REGELN[folge[0].regel] + "!");
       if (api.auto) autoLeg();

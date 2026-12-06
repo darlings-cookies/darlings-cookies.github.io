@@ -186,7 +186,7 @@
       function weiter() {
         if (phase !== "geprueft") return;
         phase = "fertig";
-        fertig({ richtig: ok, anteil: ok ? 1 : (ergebnis.teil || 0), info: { text: text.id, t: frage.t, ok: ok, versuche: fehlversuche + 1 }, stumm: true, pause: 200 });
+        fertig({ richtig: ok, anteil: ok ? 1 : (ergebnis.teil || 0), info: { text: text.id, t: frage.t, ok: ok, versuche: fehlversuche + 1 }, stumm: true, pause: 200, loesungGezeigt: true });   // the answer was shown with «Weiter»
       }
       var WK = { x: 600, y: QY + 12, w: 164, h: 50 };
 

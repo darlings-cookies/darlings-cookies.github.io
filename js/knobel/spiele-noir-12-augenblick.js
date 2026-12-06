@@ -5,12 +5,17 @@
      «da»       Was lag auf dem Tisch?
      «wo»       Wo war … ? (den Platz auf dem Tisch wählen)
      «wieviel»  Wie viele … lagen da?
+     «hier»     Das Licht geht wieder an, ein paar Dinge sind weg. An der leeren
+                Stelle steht «?»: Was lag hier? (auf höheren Stufen 2 oder 3 Stellen
+                nacheinander; nach einem Fehler erscheint das Ding wieder an seinem
+                Platz, und das Spiel wartet auf «Weiter»)
      «fehlt»    Das Licht geht wieder an – was fehlt jetzt?
      «farbe»    Welche Farbe hatte der Farbtopf? (Farben mit Namen)
    Inspiriert von kurzer Wahrnehmung und visuellem Kurzzeitgedächtnis,
    kein Test.
    Schwierigkeit (eine Änderung pro Stufe): Anzahl Dinge, Fragearten,
-   Zeit zum Anschauen, Plätze auf dem Tisch, Anzahl Antworten.
+   Zeit zum Anschauen, Plätze auf dem Tisch, Anzahl Antworten, wie viele
+   Dinge bei «Was lag hier?» weg sind.
    ===================================================================== */
 (function () {
   "use strict";
@@ -39,7 +44,7 @@
   var ZAEHL = [ { src: G + "d-keks.webp", eins: "Keks", mehr: "Kekse" }, { src: G + "d-teigkugel.webp", eins: "Teigkugel", mehr: "Teigkugeln" } ];
   var TOEPFE = [ { f: "rot", src: D + "topf-rot.webp" }, { f: "blau", src: D + "topf-blau.webp" }, { f: "gelb", src: D + "topf-gelb.webp" },
                  { f: "weiss", src: D + "topf-weiss.webp" }, { f: "schwarz", src: D + "topf-schwarz.webp" }, { f: "violett", src: D + "topf-violett.webp" } ];
-  var TYPEN = ["da", "wo", "wieviel", "fehlt", "farbe"];
+  var TYPEN = ["da", "wo", "hier", "wieviel", "fehlt", "farbe"];
   var RASTER = { 6: [3, 2], 9: [3, 3], 12: [4, 3] };
   var BUERO = "images/spiel/cn/ort-buero.webp";
   var BILDER = DINGE.concat(ZAEHL, TOEPFE, [BUERO]);   // loaded when the game is opened
@@ -52,10 +57,10 @@
     intro: ["«Ein Detektiv hat nicht immer viel Zeit. Manchmal nur einen Augenblick.»",
             "«Ich leuchte kurz auf den Tisch. Dann: Licht aus, und ich frage dich etwas. Präg dir ein, was du kannst.»"],
     anleitung: ["Schau dir den Tisch gut an, solange das Licht brennt.", "Dann beantwortest du Choc Noirs Frage: Pfeiltasten und Leertaste, oder tippen."],
-    stufen: BC.leiter({ objekte: 4, plaetze: 6, zeit: 4000, typen: 1, optionen: 3 }, [
+    stufen: BC.leiter({ objekte: 4, plaetze: 6, zeit: 4000, typen: 1, optionen: 3, weg: 1 }, [
       { objekte: 5 }, { typen: 2 }, { zeit: 3300 }, { typen: 3 }, { plaetze: 9 }, { objekte: 6 }, { zeit: 2700 },
-      { optionen: 4 }, { typen: 4 }, { objekte: 7 }, { typen: 5 }, { zeit: 2200 }, { plaetze: 12 }, { objekte: 8 },
-      { zeit: 1800 }, { objekte: 9 }, { zeit: 1500 }
+      { optionen: 4 }, { typen: 4 }, { weg: 2 }, { objekte: 7 }, { typen: 5 }, { zeit: 2200 }, { typen: 6 },
+      { plaetze: 12 }, { objekte: 8 }, { weg: 3 }, { zeit: 1800 }, { objekte: 9 }, { zeit: 1500 }
     ]),
     runde: { versuche: 8 },
     ueben: { versuche: 2 },
@@ -79,6 +84,14 @@
 
       /* the question and its answers */
       var frage = "", antworten = [], richtig = 0, fehlt = null;
+      var weg = [], hi = 0, hierRichtig = 0;          // «Was lag hier?»: the cleared places, the one asked now
+      function hierFrage(j) {
+        hi = j; var s0 = weg[j];
+        frage = weg.length > 1 ? "Was lag hier? (" + (j + 1) + " von " + weg.length + ")" : "Was lag hier?";
+        var andere = api.mischen(weg.filter(function (x) { return x !== s0; }).map(function (x) { return x.ding; })).concat(draussen);
+        antworten = api.mischen([s0.ding].concat(andere.slice(0, p.optionen - 1)));
+        richtig = antworten.indexOf(s0.ding);
+      }
       if (typ === "da") {
         frage = "Was lag auf dem Tisch?";
         var wahr = api.wahl(drin);
@@ -93,6 +106,11 @@
         var zahlen = [1, 2, 3, 4, 5].slice(0, Math.max(p.optionen, 4) + 1);
         antworten = zahlen.map(function (z) { return { zahl: z }; });
         richtig = zahl - 1;
+      } else if (typ === "hier") {
+        var kand = api.mischen(szene.filter(function (s) { return s.ding.name; }));
+        weg = kand.slice(0, Math.max(1, Math.min(api.hilfe ? 1 : (p.weg || 1), kand.length - 1)));
+        weg.forEach(function (s) { s.weg = true; });
+        hierFrage(0);
       } else if (typ === "fehlt") {
         frage = "Was fehlt jetzt?";
         fehlt = api.wahl(szene.filter(function (s) { return s.ding.name; }));
@@ -117,13 +135,35 @@
         phase = "dunkel"; ab = api.jetzt(); api.ton("klick");
         api.warte(700, function () {
           phase = typ === "fehlt" ? "fehlt" : "frage"; ab = api.jetzt(); api.sag(frage);
-          if (api.auto) api.warte(700, function () { var i = api.trifft() ? richtig : (richtig + 1) % nA; r.i = i; waehle(i); });
+          if (api.auto) api.warte(700, autoAntwort);
         });
       }); });
+      function autoAntwort() { if (phase !== "frage" && phase !== "fehlt") return; var i = api.trifft() ? richtig : (richtig + 1) % nA; r.i = i; waehle(i); }
+      /* «Was lag hier?»: the next cleared place, or the end of the task */
+      function hierWeiter() {
+        if (hi + 1 < weg.length) {
+          hierFrage(hi + 1); gewaehlt = -1; r.i = 0; phase = "frage"; api.sag(frage);
+          if (api.auto) api.warte(700, autoAntwort);
+          return;
+        }
+        var alle = hierRichtig === weg.length;
+        phase = "ende";
+        fertig({ richtig: alle, anteil: hierRichtig / weg.length, info: { typ: typ, n: nDinge }, wert: alle ? nDinge : 0,
+                 pause: alle ? 1200 : 300, stumm: !alle, loesungGezeigt: true });
+      }
       function waehle(i) {
         if (phase !== "frage" && phase !== "fehlt") return;
         gewaehlt = i; phase = "loesung";
         var ok = i === richtig, erkl = "";
+        if (typ === "hier") {
+          var sw = weg[hi];
+          if (ok) { sw.zurueck = "gut"; hierRichtig++; api.ton("gut"); api.sag(api.wahl(["Genau!", "Richtig erinnert!", "Gutes Detektiv-Auge!"]) + " Da lag " + sw.ding.name + "."); api.warte(900, hierWeiter); }
+          else {
+            sw.zurueck = "gezeigt"; erklText = "Hier lag " + sw.ding.name + ". Die richtige Karte hat jetzt einen Stern."; erklAb = api.jetzt(); api.ton("sanft");
+            if (api.auto) api.warte(700, weiter);
+          }
+          return;
+        }
         if (!ok) {
           if (typ === "da") erkl = "Auf dem Tisch lag " + antworten[richtig].name + ". Die richtige Karte hat jetzt einen Stern.";
           else if (typ === "wo") erkl = "Der richtige Platz ist jetzt markiert.";
@@ -132,13 +172,15 @@
           else erkl = "Der Farbtopf war " + topf.f + ".";
         }
         if (ok) { fertig({ richtig: true, info: { typ: typ, n: nDinge }, wert: nDinge, pause: 1700 }); return; }
-        erklText = erkl; api.ton("sanft");                    // the solution stays visible; space goes on
+        erklText = erkl; erklAb = api.jetzt(); api.ton("sanft");   // the solution stays visible; space goes on
         if (api.auto) api.warte(700, weiter);
       }
-      var erklText = "";
+      var erklText = "", erklAb = 0;
       function weiter() {
-        if (!erklText) return;
-        erklText = ""; fertig({ richtig: false, info: { typ: typ, n: nDinge }, wert: 0, pause: 300, stumm: true });
+        if (!erklText || api.jetzt() - erklAb < 600) return;     // a short moment first: no skipping by a double tap
+        erklText = "";
+        if (typ === "hier") { hierWeiter(); return; }
+        fertig({ richtig: false, info: { typ: typ, n: nDinge }, wert: 0, pause: 300, stumm: true, loesungGezeigt: true });
       }
       api.taste(function (key, e) {
         if (erklText) { if (key === " " && !e.repeat) weiter(); return; }
@@ -161,7 +203,7 @@
         ctx.restore();
         if (alpha <= 0) return;
         szene.forEach(function (s) {
-          if (ohne && s === ohne) return;
+          if (ohne && (typeof ohne === "function" ? ohne(s) : s === ohne)) return;
           var f = platzFeld(s.platz), g = Math.min(f.w, f.h) * 0.78;
           ctx.save(); ctx.globalAlpha = alpha; ctx.translate(f.x + f.w / 2, f.y + f.h / 2); ctx.rotate(s.dreh);
           api.bildMalen(s.ding.src, -g / 2, -g / 2, g, g); ctx.restore();
@@ -199,6 +241,32 @@
           api.karte(150, 50, 500, 60, { fill: "#FFF6E1", radius: 26 }); api.text(frage, 400, 80, { size: 22, max: 470 });
           return;
         }
+        /* «Was lag hier?»: the table lit again (small, on top), the cleared places dashed, the asked one with «?» */
+        if (typ === "hier") {
+          ctx.save(); ctx.translate(400, 80); ctx.scale(0.55, 0.55); ctx.translate(-400, -TISCH.y);
+          tischMalen(1, function (s) { return s.weg && !s.zurueck; });
+          weg.forEach(function (s, j) {
+            var fw = platzFeld(s.platz);
+            if (s.zurueck) {
+              ctx.save(); ctx.lineWidth = 8; ctx.strokeStyle = s.zurueck === "gut" ? "#5FA04E" : "#3A1D12"; api.rund(fw.x + 6, fw.y + 6, fw.w - 12, fw.h - 12, 12); ctx.stroke(); ctx.restore();
+              if (s.zurueck === "gut") api.form("stern", fw.x + fw.w - 22, fw.y + 22, 18, "#F2B632", { dicke: 4 });
+              return;
+            }
+            var jetzt = j === hi;
+            ctx.save(); ctx.setLineDash([16, 12]); ctx.lineWidth = jetzt ? 8 : 5; ctx.strokeStyle = jetzt ? "#FFF6E1" : "rgba(255,246,225,0.55)";
+            api.rund(fw.x + 10, fw.y + 10, fw.w - 20, fw.h - 20, 14); ctx.stroke(); ctx.restore();
+            if (jetzt) api.text("?", fw.x + fw.w / 2, fw.y + fw.h / 2 + 4, { size: Math.min(fw.w, fw.h) * 0.5, font: "display", farbe: "#FFF6E1" });
+          });
+          ctx.restore();
+          api.karte(160, 300, 480, 56, { fill: "#FFF6E1", radius: 26 }); api.text(frage, 400, 328, { size: 22, max: 450 });
+          for (var h2 = 0; h2 < antworten.length; h2++) {
+            var fillH = zeigLoesung ? (h2 === richtig ? "#DFF2C8" : h2 === gewaehlt ? "#FFF0C2" : "#FFFFFF") : "#FFFFFF";
+            antwortMalen(h2, { fokus: !zeigLoesung && r.i === h2, fill: fillH });
+            var fh2 = antwortFeld(h2);
+            if (zeigLoesung && h2 === richtig) api.form("stern", fh2.x + fh2.w - 16, fh2.y + 16, 13, "#F2B632", { dicke: 3 });
+          }
+          return;
+        }
         /* the other questions: answers in a row (for «fehlt» the table is lit again, one thing gone) */
         if (typ === "fehlt" || zeigLoesung) {
           ctx.save(); ctx.translate(400, 80); ctx.scale(0.55, 0.55); ctx.translate(-400, -TISCH.y);
@@ -230,7 +298,7 @@
     auswertung: function (stats) {
       var arten = {};
       stats.versuche.forEach(function (r) { var a = arten[r.info.typ] = arten[r.info.typ] || [0, 0]; a[1]++; if (r.richtig) a[0]++; });
-      var namen = { da: "Was lag da?", wo: "Wo war es?", wieviel: "Wie viele?", fehlt: "Was fehlt?", farbe: "Welche Farbe?" };
+      var namen = { da: "Was lag da?", wo: "Wo war es?", hier: "Was lag hier?", wieviel: "Wie viele?", fehlt: "Was fehlt?", farbe: "Welche Farbe?" };
       var meist = stats.versuche.reduce(function (m, r) { return r.richtig ? Math.max(m, r.info.n) : m; }, 0);
       return {
         zeilen: [stats.richtig + " von " + stats.n + " Fragen richtig beantwortet."].concat(Object.keys(arten).map(function (k) { return namen[k] + " " + arten[k][0] + " von " + arten[k][1]; })),

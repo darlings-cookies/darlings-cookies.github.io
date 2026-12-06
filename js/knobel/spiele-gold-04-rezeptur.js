@@ -88,11 +88,27 @@
         ergebnis = ok;
         phase = "aufloesung";
         var alles = ok === folge.length;
-        fertig({
-          richtig: alles, anteil: ok / folge.length, wert: folge.length,
-          info: { laenge: folge.length, richtigePlaetze: ok },
-          erklaerung: alles ? "" : "Gold Standards Reihenfolge war: " + folge.map(function (z) { return z.name; }).join(", ") + ". " +
-            (ok ? ok + " von " + folge.length + " Zutaten hattest du am richtigen Platz." : "Tipp: Sag die Zutaten leise mit, während sie kommen.")
+        var fast = !alles && ok / folge.length >= 0.85;   // counts as right, so the engine would go on by itself
+        function melden() {
+          fertig({
+            richtig: alles, anteil: ok / folge.length, wert: folge.length,
+            info: { laenge: folge.length, richtigePlaetze: ok },
+            text: fast ? "Fast alles richtig!" : undefined, loesungGezeigt: fast, pause: fast ? 300 : undefined,
+            erklaerung: alles ? "" : "Gold Standards Reihenfolge war: " + folge.map(function (z) { return z.name; }).join(", ") + ". " +
+              (ok ? ok + " von " + folge.length + " Zutaten hattest du am richtigen Platz." : "Tipp: Sag die Zutaten leise mit, während sie kommen.")
+          });
+        }
+        /* a mistake: both recipes stay until the child goes on. Under 85 % the engine waits with its
+           «Weiter»; nearly right the game waits itself, the same way */
+        if (fast) aufWeiterWarten(melden); else melden();
+      }
+      var weiterWarten = null;
+      function aufWeiterWarten(fn) {
+        api.sag("Fast alles richtig! Schau, was anders war. Weiter: Leertaste oder tippen.");
+        api.warte(600, function () {             // a short moment first: no skipping by a double tap
+          api.tasten({ pfeile: false, leer: "Weiter" });
+          weiterWarten = function () { weiterWarten = null; fn(); };
+          if (api.auto) api.warte(600, function () { if (weiterWarten) weiterWarten(); });
         });
       }
       function autoSpielen() {
@@ -106,6 +122,7 @@
       }
 
       api.taste(function (key, e) {
+        if (weiterWarten) { if (key === " " && !e.repeat) weiterWarten(); return; }
         if (phase !== "wahl") return;
         if (key === " ") { if (!e.repeat) nimm(r.i); return; }
         r.bewege(key);
@@ -117,6 +134,7 @@
       function feld(i) { return { x: gx + (i % spalten) * fw, y: gy + Math.floor(i / spalten) * (fh + 8), w: fw - 10, h: fh }; }
       var zur = { x: 400 - 90, y: gy + zeilen * (fh + 8) + 8, w: 180, h: 50 };
       api.tipp(function (x, y) {
+        if (weiterWarten) { weiterWarten(); return; }
         if (phase !== "wahl") return;
         for (var i = 0; i < regal.length; i++) { var f = feld(i); if (api.drin(x, y, f.x, f.y, f.w, f.h)) { r.i = i; nimm(i); return; } }
         if (api.drin(x, y, zur.x, zur.y, zur.w, zur.h)) { r.i = regal.length; nimm(regal.length); }
@@ -160,12 +178,14 @@
           return;
         }
         /* choosing, and the solution afterwards */
-        api.text(phase === "aufloesung" ? "Dein Rezept" : "Deine Schüssel", 400, 26, { size: 22 });
-        slots(44, gewaehlt, phase === "aufloesung" ? folge : null);
-        if (phase === "aufloesung") {
-          api.text("Gold Standards Rezept", 400, 168 + 12, { size: 22 });
-          slots(196, folge, null);
-          api.figur("golden-standard", 700, 590, 170, { pose: "auto" });
+        var aufl = phase === "aufloesung", oy = aufl ? 70 : 0;   // the solution a bit lower: the feedback word sits at the top
+        api.text(aufl ? "Dein Rezept" : "Deine Schüssel", 400, 26 + oy, { size: 22 });
+        slots(44 + oy, gewaehlt, aufl ? folge : null);
+        if (aufl) {
+          api.text("Gold Standards Rezept", 400, 180 + oy, { size: 22 });
+          slots(196 + oy, folge, null);
+          api.figur("golden-standard", 110, 590, 170, { pose: "auto" });   // left: the «Weiter» button sits bottom right
+          if (weiterWarten) api.knopf(596, 534, 188, 54, "Weiter ▶", { fokus: true, size: 24, fill: "#F2B632" });
           return;
         }
         api.karte(gx - 16, gy - 16, spalten * fw + 22, zeilen * (fh + 8) + 20, { fill: "#C98A4B", radius: 18 });

@@ -129,7 +129,7 @@
       function abschliessen() {
         if (phase !== "loesung") return;
         phase = "ende"; KS.vorlesen.stop();
-        fertig({ richtig: false, anteil: fehler.pp.alle ? fehler.pp.gut / fehler.pp.alle : 0, info: { k: k }, stumm: true, pause: 200 });
+        fertig({ richtig: false, anteil: fehler.pp.alle ? fehler.pp.gut / fehler.pp.alle : 0, info: { k: k }, stumm: true, pause: 200, loesungGezeigt: true });   // the right order was shown with «Weiter»
       }
       function lies() { KS.vorlesen.sprich(reihe.map(function (idx) { return g.s[idx][1]; }).join(" ")); }
 

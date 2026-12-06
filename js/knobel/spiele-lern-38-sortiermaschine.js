@@ -101,6 +101,7 @@
 
       var nr = 0, it = null, phase = "start", ab = api.jetzt(), richtigN = 0, fehler = [];
       var flug = null, meldung = null, wackel = { N: -1e9, V: -1e9, A: -1e9 }, glanz = null;
+      var wartet = false;                             // after a mistake: the explanation stays until space or a tap
       var zeit = p.zeit * (api.hilfe ? 1.6 : 1);
       var warten = api.hilfe || api.ohneZeit;        // the word waits at the end of the belt
       var BAND = { x0: 168, x1: 690, y: 232 };
@@ -148,8 +149,18 @@
           glanz = { t: it.t, ab: api.jetzt(), hinweis: true };
           meldung = { gut: false, text: t ? erklaere(it) : "Durchgerutscht! " + erklaere(it) };
           phase = "pause";
-          api.warte(api.hilfe ? 3000 : 2300, function () { nr++; naechstes(); });
+          /* the right tin and the explanation stay until the child goes on (a short moment first: no skipping by a double tap) */
+          if (api.auto) api.warte(600, function () { nr++; naechstes(); });
+          else api.warte(600, function () {
+            if (phase !== "pause" || ladung[nr] !== it) return;
+            wartet = true; api.tasten({ pfeile: false, leer: "Weiter" });
+          });
         }
+      }
+      function weiterNachFehler() {
+        if (!wartet) return;
+        wartet = false; api.tasten({ pfeile: "alle", leer: false });
+        nr++; naechstes();
       }
       function schluss() {
         phase = "fertig";
@@ -159,17 +170,19 @@
           text: richtigN === n ? api.wahl(["Alles richtig sortiert!", "Perfekt sortiert!"]) : richtigN + " von " + n + " richtig sortiert!",
           info: { n: n, r: richtigN, fehler: fehler.map(function (x) { return x.w; }) },
           erklaerung: richtigN === n ? "" : "So erkennst du die Wortarten: Nomen schreibt man gross, davor passt der, die, das oder ein, eine (der Hund, eine Freude). Verben sagen, was jemand tut (laufen, läuft, lief). Adjektive sagen, wie etwas ist (klein, kleine).",
-          pause: 400
+          pause: 400, loesungGezeigt: true      // every mistake was explained and waited for the child: no second «Weiter»
         });
       }
 
       api.taste(function (key, e) {
+        if (wartet) { if (key === " " && !e.repeat) weiterNachFehler(); return; }
         if (phase !== "band" || e.repeat) return;
         if (key === "ArrowLeft") sortiere("N");
         else if (key === "ArrowDown") sortiere("V");
         else if (key === "ArrowRight") sortiere("A");
       });
       api.tipp(function (x, y) {
+        if (wartet) { weiterNachFehler(); return; }
         if (phase !== "band") return;
         ["N", "V", "A"].forEach(function (t) { if (api.drin(x, y, FORM[t].x - FW / 2, FY - 20, FW, FH + 30)) sortiere(t); });
       });
@@ -189,7 +202,7 @@
       function form(ctx, t, now) {
         var a = AR[t], cx = FORM[t].x, w = FW, h = FH, y = FY;
         var dw = now < wackel[t] ? Math.sin((wackel[t] - now) / 30) * 4 : 0;
-        var leuchtet = glanz && glanz.t === t && now - glanz.ab < 2400;
+        var leuchtet = glanz && glanz.t === t && (now - glanz.ab < 2400 || (glanz.hinweis && phase === "pause"));   // after a mistake: until «Weiter»
         ctx.save(); ctx.translate(cx + dw, 0);
         if (leuchtet) {
           ctx.fillStyle = glanz.hinweis ? "rgba(255,255,255,0.92)" : "rgba(223,242,200,0.95)"; api.rund(-w / 2 - 12, y - 30, w + 24, h + 42, 28); ctx.fill();
@@ -246,9 +259,10 @@
           ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0 + w1, 134); ctx.lineTo(x0 + w1 + w2, 134); ctx.stroke();
         }
         if (meldung) {
-          var mh = meldung.gut ? 50 : 72;
-          api.karte(130, 278, 540, mh, { fill: meldung.gut ? "#DFF2C8" : "#FFF0C2", radius: 18 });
-          api.text(meldung.text, 400, 278 + mh / 2, { size: meldung.gut ? 24 : 19, max: 500, halo: false });
+          var mh = meldung.gut ? 50 : 96, my = meldung.gut ? 278 : 258;     // a mistake: room for the «Weiter» line, still above the tins
+          api.karte(130, my, 540, mh, { fill: meldung.gut ? "#DFF2C8" : "#FFF0C2", radius: 18 });
+          api.text(meldung.text, 400, meldung.gut ? my + mh / 2 : my + 38, { size: meldung.gut ? 24 : 19, max: 500, halo: false });
+          if (wartet) api.text("Weiter: Leertaste oder tippen", 652, my + mh - 12, { size: 15, align: "right", farbe: "#7A5A48", halo: false });
           if (meldung.gut && glanz && !api.ruhig) {
             var g = (now - glanz.ab) / 600;
             if (g < 1) for (var s2 = 0; s2 < 5; s2++) { var wkl = s2 / 5 * Math.PI * 2 + g * 2; api.form("stern", FORM[glanz.t].x + Math.cos(wkl) * 70 * (0.5 + g), FY + 60 + Math.sin(wkl) * 50 * (0.5 + g), 10, "#F2B632", { dicke: 2 }); }

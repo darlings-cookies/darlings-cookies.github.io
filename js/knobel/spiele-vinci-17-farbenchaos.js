@@ -5,8 +5,10 @@
    Kind wählt den Topf mit der richtigen Farbe.
    Inspiriert von der «Stroop-Aufgabe», kein Test. Zwei Varianten mit
    eigenem Fortschritt:
-     «woerter»  ein Farbwort (ROT, BLAU …), gemalt in einer anderen Farbe:
-                Es zählt die Farbe der Schrift, nicht das Wort.
+     «woerter»  mit Lesen: gemischt Farbwörter (ROT, BLAU …, gemalt in einer
+                anderen Farbe) und Formen (Herz, Tropfen, Stern, Raute in einer
+                anderen Farbe): Es zählt die gemalte Farbe, nicht das Wort und
+                nicht die Form.
      «formen»   ohne Lesen: Jeder Topf hat ein eigenes Zeichen (Herz,
                 Tropfen, Stern, Raute). Eine Form erscheint in einer
                 Farbe: Es zählt die Farbe, nicht die Form.
@@ -36,7 +38,7 @@
     intro: ["«Ich habe meine Farben beschriftet. Leider … mit den falschen Farben. Kunst ist Chaos!»",
             "«Wähl immer den Topf mit der Farbe, die du SIEHST. Lass dich nicht reinlegen!»"],
     anleitung: ["Rundherum stehen vier Farbtöpfe. Jeder Pfeil zeigt zu einem Topf.", "Wähl den Topf mit der Farbe, die du siehst: Pfeiltaste drücken oder den Topf antippen."],
-    varianten: [{ id: "woerter", name: "Mit Farbwörtern" }, { id: "formen", name: "Ohne Lesen (Formen)" }],
+    varianten: [{ id: "woerter", name: "Mit Lesen (Wörter und Formen)" }, { id: "formen", name: "Ohne Lesen (nur Formen)" }],
     stufen: BC.leiter({ farben: 3, passend: 0.5, zeit: 0, wechsel: 0, bilder: 8 }, [
       { passend: 0.34 }, { farben: 4 }, { passend: 0.2 }, { zeit: 4200 }, { wechsel: 1 }, { zeit: 3400 },
       { passend: 0.1 }, { wechsel: 2 }, { zeit: 2800 }, { wechsel: 3 }, { zeit: 2300 }, { bilder: 10 }
@@ -58,7 +60,8 @@
         if (p.wechsel === 1 && i === Math.floor(n / 2)) regel = regel === "farbe" ? "wort" : "farbe";
         else if (p.wechsel === 2 && i > 0 && i % 3 === 0) regel = regel === "farbe" ? "wort" : "farbe";
         else if (p.wechsel === 3 && i > 0) regel = api.rnd() < 0.5 ? "farbe" : "wort";
-        bilder.push({ tinte: f, inhalt: w, regel: regel });
+        /* with reading: words and shapes mixed (about 4 in 10 are shapes); without: only shapes */
+        bilder.push({ tinte: f, inhalt: w, regel: regel, art: woerter && (api.hilfe || api.rnd() >= 0.4) ? "wort" : "form" });
       }
       var k = -1, ab = 0, antwort = null, stats = { richtig: 0, konflikt: 0, konfliktRichtig: 0, langsam: 0, n: n, wechsel: 0 }, timer = null, phase = "start";
 
@@ -99,10 +102,11 @@
         var anteil = stats.richtig / n;
         fertig({
           richtig: stats.richtig === n, anteil: anteil, info: stats, text: stats.richtig + " von " + n + "!",
+          loesung: false,             // a quick colour round: each right pot was shown right after each picture, nothing left to look at now
           erklaerung: anteil >= 0.65 ? "" : (stats.langsam > n / 3
             ? "Ein paar Bilder waren schneller weg als du. Das ist kein Problem: Genau hinschauen ist wichtiger als Tempo."
             : woerter
-              ? "Das Wort will dich reinlegen! Schau nur, mit welcher Farbe es gemalt ist. Ausser das Auge erscheint: Dann zählt das Wort."
+              ? "Das Wort und die Form wollen dich reinlegen! Schau nur, mit welcher Farbe gemalt ist. Ausser das Auge erscheint: Dann zählt das Wort oder die Form."
               : "Die Form will dich reinlegen! Schau nur auf die Farbe. Ausser das Auge erscheint: Dann zählt die Form.")
         });
       }
@@ -129,31 +133,32 @@
           api.text(f.wort, q[0], q[1] + 44, { size: 19 });
           api.text(PFEIL[f.taste], q[0] + 52, q[1] + 44, { size: 20, farbe: "#7A5A48" });
         });
-        /* the picture in the middle */
-        api.karte(255, 205, 290, 190, { fill: "#FFFFFF" });
+        /* the picture in the middle; with rule changes the rule sits big at the top of the card (inside it, covering nothing) */
+        api.karte(255, 200, 290, 200, { fill: "#FFFFFF" });
         if (phase === "zeigen" || phase === "antwort") {
-          var b = bilder[k], regelFarbe = b.regel === "farbe";
+          var b = bilder[k], regelFarbe = b.regel === "farbe", my = p.wechsel ? 326 : 300;
           if (p.wechsel) {
-            api.karte(330, 170, 140, 40, { fill: regelFarbe ? "#FFE9A8" : "#D9ECFF", radius: 20 });
-            api.bildMalen(regelFarbe ? "images/spiel/dv/pinsel-rund.webp" : "images/spiel/dv/auge.webp", 338, 172, 36, 36);
-            api.text(regelFarbe ? "Farbe!" : (woerter ? "Wort!" : "Form!"), 420, 190, { size: 20, font: "display" });
+            api.karte(272, 209, 256, 56, { fill: regelFarbe ? "#FFE9A8" : "#D9ECFF", radius: 28, schatten: false, dicke: 3 });
+            api.bildMalen(regelFarbe ? "images/spiel/dv/pinsel-rund.webp" : "images/spiel/dv/auge.webp", 282, 211, 50, 50);
+            api.text(regelFarbe ? "Farbe!" : (b.art === "wort" ? "Wort!" : "Form!"), 420, 238, { size: 34, font: "display" });
           }
-          if (woerter) {
-            ctx.save(); ctx.font = "400 78px \"Bagel Fat One\", sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.lineWidth = 7; ctx.strokeStyle = CHOC; ctx.lineJoin = "round"; ctx.strokeText(b.inhalt.wort, 400, 306);
-            ctx.fillStyle = b.tinte.farbe; ctx.fillText(b.inhalt.wort, 400, 306); ctx.restore();
-          } else api.form(b.inhalt.form, 400, 300, 70, b.tinte.farbe, { dicke: 5 });
-          if (antwort && antwort.langsam) api.text("Schon weg. Weiter geht's!", 400, 372, { size: 18 });
+          if (b.art === "wort") {
+            var gr = p.wechsel ? 70 : 78;
+            ctx.save(); ctx.font = "400 " + gr + "px \"Bagel Fat One\", sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.lineWidth = 7; ctx.strokeStyle = CHOC; ctx.lineJoin = "round"; ctx.strokeText(b.inhalt.wort, 400, my);
+            ctx.fillStyle = b.tinte.farbe; ctx.fillText(b.inhalt.wort, 400, my); ctx.restore();
+          } else api.form(b.inhalt.form, 400, my, p.wechsel ? 56 : 70, b.tinte.farbe, { dicke: 5 });
+          if (antwort && antwort.langsam) api.text("Schon weg. Weiter geht's!", 400, 384, { size: 16 });
         } else if (phase === "pause") api.text("…", 400, 300, { size: 40, font: "display" });
         api.text((Math.max(0, Math.min(n, k + 1))) + " / " + n, 740, 26, { size: 20, platte: true });
         if (zeit && phase === "zeigen") {
           var rest = Math.max(0, 1 - (now - ab) / zeit);
-          api.karte(300, 405, 200, 14, { fill: "#FFFFFF", schatten: false, radius: 7, dicke: 2 });
-          ctx.fillStyle = "#8FA24B"; api.rund(302, 407, 196 * rest, 10, 5); ctx.fill();
+          api.karte(300, 410, 200, 14, { fill: "#FFFFFF", schatten: false, radius: 7, dicke: 2 });
+          ctx.fillStyle = "#8FA24B"; api.rund(302, 412, 196 * rest, 10, 5); ctx.fill();
         }
       });
-      var satz = woerter ? "Wähl den Topf mit der Farbe der Schrift, nicht mit dem Wort!" : "Wähl den Topf mit der Farbe, nicht mit der Form!";
-      if (p.wechsel) satz += woerter ? " Beim Auge zählt das Wort." : " Beim Auge zählt die Form.";
+      var satz = woerter ? "Wähl den Topf mit der gemalten Farbe, nicht mit dem Wort und nicht mit der Form!" : "Wähl den Topf mit der Farbe, nicht mit der Form!";
+      if (p.wechsel) satz += woerter ? " Beim Auge zählt das Wort oder die Form." : " Beim Auge zählt die Form.";
       api.sag(api.hilfe ? (woerter ? "Hier steht ein Farbwort. Es ist aber in einer anderen Farbe gemalt. Die gemalte Farbe zählt!" : "Jeder Topf hat ein Zeichen. Die Form will dich reinlegen: Nur die Farbe zählt!") : satz);
       api.warte(500, naechstes);
     },

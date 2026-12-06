@@ -7,7 +7,7 @@
      NAMEN, ER                    Namen der sechs DARLINGS und «er»/«sie»
      kopf(api, wer, x, y, r, m)   rundes Kopfbild (m: 0 ruhig, 1 froh, 2 staunend, 3 traurig)
      vorlesen                     { kann, sprich(text), stop() } (Web Speech, de-CH/de)
-     varianten()                  [Lesen, Mit Vorlesen] (nur wenn der Browser vorlesen kann)
+     varianten()                  [Lesen] («Mit Vorlesen» ist abgeschaltet: klang zu roboterhaft)
      liste(api, cfg)              eine Auswahl mit Karten: Pfeile, Leertaste, Tippen
      umbruch(api, text, max, size)  Zeilen für einen Text
      wahrHinweis(api, text, …)    eine Erklärungs-Karte im Bild
@@ -66,7 +66,7 @@
   }
   if (SS) { waehleStimme(); if ("onvoiceschanged" in SS) SS.onvoiceschanged = waehleStimme; }
   var vorlesen = {
-    kann: !!(SS && window.SpeechSynthesisUtterance),
+    kann: false,        // switched off everywhere (user 2026-12-06: the computer voice sounds too robotic)
     sprich: function (text) {
       if (!vorlesen.kann) return;
       var E = window.Knobelfabrik && window.Knobelfabrik.einst;
@@ -82,9 +82,7 @@
     stop: function () { if (vorlesen.kann) try { SS.cancel(); } catch (e) {} }
   };
   function varianten() {
-    var l = [{ id: "lesen", name: "Selbst lesen" }];
-    if (vorlesen.kann) l.push({ id: "hoeren", name: "Mit Vorlesen" });
-    return l;
+    return [{ id: "lesen", name: "Selbst lesen" }];   // no «Mit Vorlesen» any more
   }
   /* stop reading when a game window closes */
   ["bc-ende", "bc-pause"].forEach(function (id) { var b = document.getElementById(id); if (b) b.addEventListener("click", function () { vorlesen.stop(); }); });

@@ -189,20 +189,40 @@
         else { fehler++; if (nachWechsel) wechselFehler++; api.ton("sanft"); witz = api.wahl(WITZE); witzBis = api.jetzt() + 1500; }
         nachWechsel = false;
         api.warte(gut ? (api.ruhig ? 250 : 450) : 1300, function () {
-          if (!gut) { phase = "korrektur"; ab = api.jetzt(); api.warte(api.ruhig ? 300 : 650, function () { phase = "leer"; api.warte(250, naechstes); }); }
+          if (!gut) { phase = "korrektur"; ab = api.jetzt(); api.warte(api.ruhig ? 300 : 650, erklaeren); }
           else { phase = "leer"; api.warte(150, naechstes); }
         });
+      }
+      /* after a wrong crate: the thing stays in the right crate with the reason, until the child goes on */
+      function erklaeren() {
+        phase = "erklaert"; ab = api.jetzt();
+        api.sag(grund() + " Weiter: Leertaste oder tippen.");
+        api.tasten({ pfeile: false, leer: "Weiter" });
+        if (api.auto) api.warte(600, weiterNachErklaerung);
+      }
+      function weiterNachErklaerung() {
+        if (phase !== "erklaert") return;
+        phase = "leer"; api.ton("klick");
+        api.tasten({ pfeile: regel.faecher === 3 ? "alle" : "lr", leer: false });
+        api.warte(150, naechstes);
+      }
+      function grund() {
+        var paar = regel.kombi ? FARBEN[regel.farbe].name + "e " + FORMEN[regel.form].mehr : "";
+        if (regel.kombi) return ziel === 0 ? "Das sind " + paar + ". Darum nach links." : "Nur " + paar + " gehören nach links. Das hier gehört nach rechts.";
+        return "Sortiert nach " + DIM_NAME[regel.dim] + ": " + wertName(regel.dim, ding[regel.dim]) + ". Darum diese Kiste.";
       }
       function ende() {
         phase = "ende";
         fertig({
           richtig: fehler === 0, anteil: richtigK / n, text: richtigK + " von " + n + "!",
           info: { richtig: richtigK, n: n, wechsel: wechselBei.length, wechselFehler: wechselFehler },
+          loesung: false,             // each wrong crate was already explained (and waited for) right away
           erklaerung: richtigK >= n * 0.65 ? "" : "Tipp: Schau nach jedem Rattern aufs Schild. Es sagt dir, wonach die Maschine jetzt sortiert. Die anderen Dinge auf dem Bild sind dann egal."
         });
       }
 
       api.taste(function (key, e) {
+        if (phase === "erklaert") { if (key === " " && !e.repeat && api.jetzt() - ab > 400) weiterNachErklaerung(); return; }
         if (e.repeat || phase !== "wahl") return;
         var nn = kisten();
         if (key === "ArrowLeft") schiebe(0);
@@ -210,6 +230,7 @@
         else if (key === "ArrowDown" && nn === 3) schiebe(1);
       });
       api.tipp(function (x, y) {
+        if (phase === "erklaert") { if (api.jetzt() - ab > 400) weiterNachErklaerung(); return; }
         if (phase !== "wahl" || y < 380) return;
         var nn = kisten(), best = 0, bd = 1e9;
         for (var kk = 0; kk < nn; kk++) { var dd = Math.abs(x - kisteX(kk)); if (dd < bd) { bd = dd; best = kk; } }
@@ -236,7 +257,7 @@
         /* the crates */
         var nn = kisten();
         for (var kk = 0; kk < nn; kk++) {
-          var kx = kisteX(kk), hell = (phase === "fliegt" && wahl === kk && wahl === ziel) || (phase === "korrektur" && kk === ziel);
+          var kx = kisteX(kk), hell = (phase === "fliegt" && wahl === kk && wahl === ziel) || ((phase === "korrektur" || phase === "erklaert") && kk === ziel);
           api.karte(kx - 112, 448, 224, 132, { fill: "#B97A45", radius: 14 });
           ctx.strokeStyle = "rgba(58,29,18,0.45)"; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(kx - 104, 492); ctx.lineTo(kx + 104, 492); ctx.moveTo(kx - 104, 536); ctx.lineTo(kx + 104, 536); ctx.stroke();
@@ -260,7 +281,7 @@
             var tk = Math.min(1, (now - ab) / (api.ruhig ? 1 : 600));
             var sx = 400 + (kisteX(wahl) - 400) * 0.4;
             x = sx + (kisteX(ziel) - sx) * tk; y = 340 + 150 * tk; s = 0.75 - 0.3 * tk; alpha = 1 - 0.5 * tk;
-          }
+          } else if (phase === "erklaert") { x = kisteX(ziel); y = 496; s = 0.5; }
           dingMalen(api, ding, x, y, s, alpha);
           if (phase === "wahl" && api.hilfe && now - ab > 2200) {
             var hx = kisteX(ziel); ctx.save(); ctx.globalAlpha = 0.5 + 0.5 * Math.sin(now / 200);
@@ -268,7 +289,11 @@
           }
         }
         api.text(Math.max(0, Math.min(n, k + 1)) + " / " + n, 740, 30, { size: 20, platte: true });
-        if (now < witzBis && witz) api.blase(witz, kisteX(Math.max(0, wahl)), 392, { size: 20, max: 300 });
+        if (now < witzBis && witz && phase !== "erklaert") api.text(witz, Math.max(180, Math.min(620, kisteX(Math.max(0, wahl)))), 352, { size: 20, max: 300, platte: true });
+        if (phase === "erklaert") {
+          api.text(grund(), 400, 292, { size: 22, max: 540, platte: true });
+          api.text("Weiter: Leertaste oder tippen", 400, 356, { size: 17, platte: "#FFE14A" });
+        }
         if (now < bannerBis && banner) {
           api.karte(110, 262, 580, 96, { fill: "#FFE14A", radius: 22 });
           api.text(banner, 400, 310, { size: 26, font: "display", max: 540 });

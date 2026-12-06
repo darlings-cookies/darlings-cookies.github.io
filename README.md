@@ -119,10 +119,10 @@ DARLING, each with six game stations:
 | Room | Host | Games |
 | --- | --- | --- |
 | 1 Gedächtnis & Zahlen | Gold Standard | 1–6 |
-| 2 Aufmerksamkeit & Konzentration | Choc Noir | 7–12 |
-| 3 Logik & räumliches Denken | Dough Vinci | 13–18 |
+| 2 Aufmerksamkeit & Konzentration | Choc Noir | 7–12 (7 «Spurensuche» removed, its «Was lag hier?» is now a question in 12; 11 «Aktenwechsel» hidden) |
+| 3 Logik & räumliches Denken | Dough Vinci | 13–18 (13 «Kunst auf dem Kopf» removed: its mirror/rotation ideas went into 9 «Der falsche Fingerabdruck») |
 | 4 Flexibles Denken & Planung | Biscoff Break | 19–24 |
-| 5 Tempo & Rhythmus | Charming Churro | 25–30 |
+| 5 Tempo & Rhythmus | Charming Churro | 25–30 (25 «Tanzschritte» and 28 «Bühnenwechsel» removed) |
 | 6 Sprache & soziales Denken | Sweetheart | 31–37 (37 = Lernwörter-Kartei, die 300 Lernwörter) |
 
 Games are always chosen freely: walk to a station, or open «Alle Spiele»

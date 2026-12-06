@@ -110,7 +110,7 @@
       while (!best && n++ < 80) { w = plan(api, p); best = kuerzeste(w); }
       var grenze = p.spielraum ? best.lang + p.spielraum : 0;
       var freunde = api.mischen(FREUNDE).slice(0, w.ziele.length);
-      var pfad = [[w.start.x, w.start.y]], phase = "planen", meldung = "", meldungBis = 0, lauf = 0, ab = 0, zeigBest = false;
+      var pfad = [[w.start.x, w.start.y]], phase = "planen", meldung = "", meldungBis = 0, lauf = 0, ab = 0, zeigBest = false, weiterAn = false;
       var cs = Math.floor(Math.min(590 / w.C, 470 / w.R)), ox = 20 + (590 - cs * w.C) / 2, oy = 78 + (470 - cs * w.R) / 2;
       var NEU = { x: 628, y: 470, w: 156, h: 52 };
 
@@ -141,23 +141,38 @@
         var s = pfad.length - 1, opt = best.lang;
         var anteil = s === opt ? 1 : s <= opt + 2 ? 0.85 : s <= opt + 5 ? 0.7 : 0.6;
         var abschluss = function () {
+          if (phase !== "zeigen" && phase !== "fertig") return;
+          phase = "fertig";
           fertig({
+            loesungGezeigt: s !== opt, pause: s !== opt ? 600 : undefined,   // the green way stayed until the child went on
             richtig: s === opt, anteil: anteil, wert: w.ziele.length,
             text: s === opt ? "Kürzester Weg!" : anteil >= 0.85 ? "Fast der kürzeste!" : "Alle beliefert!",
             info: { schritte: s, opt: opt, kurz: s === opt },
             erklaerung: anteil >= 0.85 ? "" : "Alle haben ihr Päckchen. Dein Weg: " + s + " Schritte. Der grüne Weg schafft es mit " + opt + ". Tipp: Überleg zuerst, in welcher Reihenfolge du die Freunde besuchst."
           });
         };
-        if (s !== opt) { zeigBest = true; phase = "zeigen"; api.sag("So ginge es mit " + opt + " Schritten."); api.warte(1800, abschluss); }
+        /* not the shortest: the green way stays until the child goes on (space or a tap) */
+        if (s !== opt) {
+          zeigBest = true; phase = "zeigen"; ab = api.jetzt(); weiterAn = false;
+          api.sag("So ginge es mit " + opt + " Schritten. Schau es dir in Ruhe an.");
+          api.warte(600, function () {
+            weiterAn = true;
+            api.sag("So ginge es mit " + opt + " Schritten. Weiter: Leertaste oder tippen.");
+            api.tasten({ pfeile: false, leer: "Weiter" });
+            if (api.auto) api.warte(600, abschluss);
+          });
+        }
         else { phase = "fertig"; abschluss(); }
       }
 
       api.taste(function (key, e) {
+        if (phase === "zeigen") { if (key === " " && !e.repeat && weiterAn) abschluss(); return; }
         if (phase !== "planen") return;
         if (key === " ") { if (!e.repeat) zurueck(); return; }
         if (TASTE[key] !== undefined) schritt(TASTE[key]);
       });
       api.tipp(function (tx, ty) {
+        if (phase === "zeigen") { if (weiterAn) abschluss(); return; }
         if (phase !== "planen") return;
         if (api.drin(tx, ty, NEU.x, NEU.y, NEU.w, NEU.h)) { pfad = [pfad[0]]; api.ton("klick"); sage("Neu planen!", 1000); return; }
         if (!api.drin(tx, ty, ox, oy, cs * w.C, cs * w.R)) return;
@@ -223,8 +238,12 @@
         });
         api.text("Schritte: " + (pfad.length - 1), 706, 400, { size: 20, font: "display" });
         if (grenze) api.text("höchstens " + grenze, 706, 428, { size: 16 });
-        api.knopf(NEU.x, NEU.y, NEU.w, NEU.h, "Neu planen", { size: 18 });
-        if (meldung && now < meldungBis) api.blase(meldung, 310, 590, { size: 19, max: 460 });
+        if (phase === "zeigen") {
+          /* the shortest way stays: «Weiter» instead of «Neu planen», and what the green line means */
+          if (weiterAn) api.knopf(NEU.x, NEU.y, NEU.w, NEU.h, "Weiter ▶", { fokus: true, size: 20, fill: "#F2B632" });
+          api.text("Grün: der kürzeste Weg, " + best.lang + " Schritte. Dein Weg: " + (pfad.length - 1) + ".", 310, 580, { size: 19, max: 560, platte: true });
+        } else if (phase === "planen") api.knopf(NEU.x, NEU.y, NEU.w, NEU.h, "Neu planen", { size: 18 });
+        if (meldung && now < meldungBis && phase === "planen") api.text(meldung, 310, 566, { size: 19, max: 460, platte: true });
       });
 
       api.sag(api.hilfe ? "Pfeile: ein Feld weiter. Bring Biscoff zu beiden Freunden. Leertaste nimmt einen Schritt zurück." : "Plan den Weg! Leertaste: einen Schritt zurück.");

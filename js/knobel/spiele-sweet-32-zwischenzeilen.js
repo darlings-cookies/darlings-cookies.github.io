@@ -224,7 +224,8 @@
         if (k >= fragen.length) {
           phase = "ende"; KS.vorlesen.stop();
           fertig({ richtig: richtig === fragen.length, anteil: richtig / fragen.length, info: { richtig: richtig, n: fragen.length, deutung: !!(g.d && p.bildlich) },
-                   text: richtig + " von " + fragen.length + "!", stumm: false, pause: 500 });
+                   text: richtig + " von " + fragen.length + "!", stumm: false, pause: 500,
+                   loesungGezeigt: true });   // every reason was shown with «Weiter», the child went on by itself
           return;
         }
         neueFrage();

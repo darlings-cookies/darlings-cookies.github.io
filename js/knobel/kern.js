@@ -50,6 +50,11 @@
          text: "…",                    // optional own feedback word instead of «Richtig!»
          erklaerung: "…",              // optional tip card with «Weiter»; only after 5 tasks in a row under 60 %
          stumm: true                   // optional: no feedback word (the game showed it)
+         loesung: true | false,        // not right: the game shows the solution in its picture, so it stays
+                                       // until the child presses «Weiter» (default: true when erklaerung is set)
+         loesungGezeigt: true,         // the game already showed the solution and waited for the child itself
+         weiter: true,                 // the game shows an explanation after every answer (right ones too): wait for «Weiter»
+         pause: 900                    // ms before the next task (when nothing waits for «Weiter»)
        });
      },
      auswertung: function (stats, api) {
@@ -587,7 +592,7 @@
     if (L.pausiert) return;
     if (L.taster) L.taster(key, e);
   };
-  Lauf.prototype.leeren = function () { this.timer = []; this.zeichner = null; this.taster = null; this.hoch = null; this.tipper = null; this.ziffern = false; };
+  Lauf.prototype.leeren = function () { this.timer = []; this.zeichner = null; this.taster = null; this.hoch = null; this.tipper = null; this.ziffern = false; this.weiterKnopf = null; };
 
   /* the frame loop */
   var vorher = 0;
@@ -617,6 +622,11 @@
       if (L.zeichner) L.zeichner(ctx, L.uhr, dt);
       else hintergrund(L.def.raum.bild, 0.55);
     } catch (err) { if (window.console) console.error(err); }
+    if (L.weiterKnopf) {                 // the solution is on screen: the child goes on when ready
+      ctx.save(); ctx.globalAlpha = 0.97;
+      knopfMalen(W - 204, H - 66, 188, 54, "Weiter ▶", { fokus: true, size: 24, fill: "#F2B632" });
+      ctx.restore();
+    }
     if (!L.toast && L.spaeter && L.uhr >= L.spaeter.ab) {
       var sp = L.spaeter; L.spaeter = null;
       if (L.phase === "haupt") { L.toast = { text: sp.text, gut: true, ab: L.uhr, dauer: 1700 }; ton("gut"); }
@@ -894,14 +904,38 @@
         } else {
           L.timer = [];
           var warte = r.pause !== undefined ? r.pause : 900;
-          if (!gut && r.erklaerung && !r.loesungGezeigt) warte = Math.max(warte, 1800);   // no tip card: the solution stays a moment longer (unless the game already showed it and waited)
           /* r.frage: { titel, satz, knopf }: the game waits for the child before the next task
              (e.g. after a whole memory board); also after the practice task, not after the last one */
           var voll = o.anzahl && L.liste.length >= o.anzahl + (o.zaehlt ? Math.min(L.extra, o.anzahl) : 0);
-          if (r.frage && (!voll || o.ueben)) {
-            var fr = r.frage;
-            L.timer.push({ bei: L.uhr + warte, fn: function () { if (lauf === L) zwischenkarte(fr.titel, fr.satz, naechster, fr.knopf || "Ja, los!", "ermutigt"); } });
-          } else L.timer.push({ bei: L.uhr + warte, fn: naechster });
+          var danach = function () {
+            if (lauf !== L) return;
+            if (r.frage && (!voll || o.ueben)) zwischenkarte(r.frage.titel, r.frage.satz, naechster, r.frage.knopf || "Ja, los!", "ermutigt");
+            else naechster();
+          };
+          /* the solution stays until the child goes on («Weiter», space or a tap anywhere): a child who
+             needs time gets it, the others skip at once. Used when the answer was not right and the game
+             shows the solution in its picture: r.loesung true, or by default when it gives an
+             explanation. r.loesung false: nothing to look at (e.g. a missed beat). r.loesungGezeigt: the
+             game already showed the solution and waited for the child itself. */
+          var loesungWarten = !r.loesungGezeigt && (r.weiter === true || (!gut && (r.loesung !== undefined ? !!r.loesung : !!r.erklaerung)));
+          /* r.weiter: the game shows an explanation after every answer (also a right one), e.g. the rule */
+          if (loesungWarten) {
+            var weg = false;
+            var weiterNach = function () {
+              if (weg || lauf !== L) return; weg = true;
+              L.weiterKnopf = null; L.taster = null; L.tipper = null;
+              danach();
+            };
+            L.timer.push({ bei: L.uhr + 600, fn: function () {        // a short moment first: no skipping by a double tap
+              if (lauf !== L) return;
+              L.weiterKnopf = true;
+              if (!r.weiter || !gut) sagEl.textContent = "Schau dir die Lösung in Ruhe an. Weiter: Leertaste oder tippen.";
+              L.taster = function (key, e) { if (key === " " && !(e && e.repeat)) weiterNach(); };
+              L.tipper = function () { weiterNach(); };
+              tastenZeigen({ pfeile: false, leer: "Weiter" });
+              if (L.auto) L.timer.push({ bei: L.uhr + 700, fn: weiterNach });
+            } });
+          } else L.timer.push({ bei: L.uhr + warte, fn: danach });
         }
       });
     }

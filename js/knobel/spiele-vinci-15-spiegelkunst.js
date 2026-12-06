@@ -19,6 +19,23 @@
     { name: "Gelb", farbe: "#F2B632", zeichen: "streifen", strich: "images/knobel/dinge/strich-gelb.webp" }
   ];
 
+  /* the solution stays until the child goes on (space or a tap anywhere), like the engine's «Weiter»;
+     in test mode (?auto=1) it goes on by itself */
+  function aufWeiter(api, los) {
+    var w = { an: false, weg: false };
+    function weiter() { if (w.weg) return; w.weg = true; w.an = false; los(); }
+    api.taste(function () {}); api.tipp(function () {});
+    api.warte(600, function () {
+      w.an = true;
+      api.sag("Schau dir die Lösung in Ruhe an. Weiter: Leertaste oder tippen.");
+      api.taste(function (key, e) { if (key === " " && !(e && e.repeat)) weiter(); });
+      api.tipp(function () { weiter(); });
+      api.tasten({ pfeile: false, leer: "Weiter" });
+      if (api.auto) api.warte(600, weiter);
+    });
+    return w;
+  }
+
   BC.spiel({
     id: "spiegelkunst",
     fokus: "Spiegelbilder im Kopf bauen",
@@ -74,7 +91,7 @@
       for (r = 0; r < N; r++) { gemalt.push([]); for (c = 0; c < N; c++) gemalt[r].push(0); }
       /* the cursor starts on the side to paint */
       var cur = achse === "senkrecht" ? [0, N - 1] : achse === "waagrecht" ? [N - 1, 0] : [0, N - 1];
-      var aufFertig = false, phase = "malen";
+      var aufFertig = false, phase = "malen", warten = null;
       var cs = Math.min(56, 440 / N), gx = 400 - N * cs / 2 + 70, gy = 300 - N * cs / 2 - 10;
       var fk = { x: gx + N * cs / 2 - 80, y: gy + N * cs + 14, w: 160, h: 50 };
       if (gy < 18) { gy = 18; fk.y = gy + N * cs + 10; }
@@ -97,12 +114,16 @@
         }
         var anteil = zuMalen ? Math.max(0, (gut - falsch) / zuMalen) : 1;
         var alles = gut === zuMalen && !falsch;
-        fertig({
+        var erg = {
           richtig: alles, anteil: anteil, wert: zuMalen, info: { stufe: api.stufe, gut: gut, zuMalen: zuMalen, falsch: falsch },
           text: alles ? "Perfekt gespiegelt!" : undefined,
           erklaerung: alles ? "" : gut + " von " + zuMalen + " Feldern richtig" + (falsch ? ", " + falsch + " zu viel oder in der falschen Farbe" : "") + ". Die Kreise zeigen, wo die Felder hingehören. Tipp: Zähl von der Spiegellinie aus. Ein Feld direkt an der Linie bleibt auch drüben direkt an der Linie.",
           pause: alles ? 1500 : undefined
-        });
+        };
+        /* almost right (85 % or more) counts as good for the engine, which then goes on at once:
+           the circles stay here until the child goes on */
+        if (!alles && anteil >= 0.85) { warten = aufWeiter(api, function () { erg.loesungGezeigt = true; erg.pause = 600; fertig(erg); }); return; }
+        fertig(erg);
       }
       api.taste(function (key, e) {
         if (phase !== "malen") return;
@@ -185,6 +206,7 @@
           for (var f = 1; f <= nFarben; f++) { malFeld(30 + (f - 1) * 44, 64, 40, f); }
           api.text("leer", 30 + nFarben * 44 + 22, 84, { size: 15 });
         }
+        if (warten && warten.an) api.knopf(596, 534, 188, 54, "Weiter ▶", { fokus: true, size: 24, fill: "#F2B632" });
         if (api.hilfe && phase === "malen") api.text("Die blaue Linie ist der Spiegel.", 400 + 70, gy + N * cs + 84 > 590 ? 586 : gy + N * cs + 84, { size: 18 });
       });
       api.sag(api.hilfe ? "Mal die weisse Seite so an, wie Dough Vincis Hälfte im Spiegel aussieht. Leertaste malt, nochmal Leertaste löscht." : "Mal die andere Hälfte wie im Spiegel. Dann «Fertig».");

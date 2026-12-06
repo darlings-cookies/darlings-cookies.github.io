@@ -137,6 +137,7 @@
       function aufgeben() {
         if (phase !== "legen") return;
         phase = "fertig"; zeigeLoesung = true;
+        if (halt) { halt = null; modus = "fach"; }      // the piece in the hand goes back, so the menu does not hide the solution
         var b = belegtOhne(null), drin = Object.keys(b).filter(function (q) { return ziel[q] && b[q]; }).length;
         fertig({ richtig: false, anteil: Math.min(0.8, drin / zielN), info: { stufe: api.stufe, teile: nT },
           erklaerung: "So hätte es gepasst (siehe Leinwand). Es gibt oft mehrere Lösungen. Tipp: Fang mit dem grössten Teil oder mit einer Ecke an." + (p.extra ? " Ein Teil war zu viel." : "") });
@@ -238,7 +239,7 @@
         if (phase === "legen") api.knopf(loesKnopf.x, loesKnopf.y, loesKnopf.w, loesKnopf.h, "Lösung zeigen", { fokus: modus === "fach" && cur === nT, size: 18 });
         if (p.extra && phase === "legen") api.text("Ein Teil ist zu viel!", fx + fw / 2, loesKnopf.y + 66, { size: 16, farbe: "#7A5A48" });
         api.figur("dough-vinci", 735, 598, 95, { src: "images/spiel/dv/dv-idee.webp" });
-        if (meldung && now < meldungBis) api.blase(meldung, bx + G * cs / 2, by + 40, { size: 19, max: 360 });
+        if (meldung && now < meldungBis) api.text(meldung, bx + G * cs / 2, by + 8, { size: 19, max: 360, platte: true });
       });
       api.sag(api.hilfe ? "Nimm ein Teil aus dem Fach, schieb es auf den dunklen Umriss und leg es hin. Füll den ganzen Umriss." : "Füll den dunklen Umriss mit den Teilen.");
     },

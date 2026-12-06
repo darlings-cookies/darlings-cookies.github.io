@@ -151,7 +151,7 @@
           k++;
           if (k >= F.length) {
             phase = "ende"; KS.vorlesen.stop();
-            fertig({ richtig: richtig === F.length, anteil: richtig / F.length, info: { r: richtig, n: F.length, figuren: s.figs.length }, text: richtig + " von " + F.length + "!", pause: 500 });
+            fertig({ richtig: richtig === F.length, anteil: richtig / F.length, info: { r: richtig, n: F.length, figuren: s.figs.length }, text: richtig + " von " + F.length + "!", pause: 500, loesungGezeigt: true });   // every reason was shown with «Weiter»
             return;
           }
           phase = "frage"; neueFrage();

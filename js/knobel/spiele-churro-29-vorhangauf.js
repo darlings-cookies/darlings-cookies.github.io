@@ -1,15 +1,15 @@
 /* =====================================================================
    Knobelfabrik · Raum 5 (Charming Churro) · Spiel 29: «Vorhang auf»
    Churros grosser Auftritt: Sie wechselt in einem fort ihre Posen. Das
-   Publikum (das Kind) klatscht nur, wenn sie sich verbeugt (Knicks).
-   Später gibt es Posen, die einem Knicks ähneln, ein Schild «Applaus!»,
+   Publikum (das Kind) klatscht nur, wenn sie sich verbeugt.
+   Später gibt es Posen, die einer Verbeugung ähneln, ein Schild «Applaus!»,
    das man nicht beachten soll, und eine Zusatzregel: Nur klatschen, wenn
-   der Knicks direkt nach dem Trommelwirbel kommt.
+   die Verbeugung direkt nach dem Trommelwirbel kommt.
    Dranbleiben und nur auf die wichtigen Zeichen reagieren. Inspiriert von
    Daueraufmerksamkeits-Aufgaben, kein Test.
    Zwei Varianten mit eigenem Fortschritt: «tempo» und «gemuetlich»
    (deutlich langsamer).
-   Schwierigkeit (eine Änderung pro Stufe): Tempo, Anteil der Knickse,
+   Schwierigkeit (eine Änderung pro Stufe): Tempo, Anteil der Verbeugungen,
    ähnliche Posen, das Applaus-Schild, die Trommel-Regel.
    ===================================================================== */
 (function () {
@@ -70,7 +70,7 @@
     var st = { n: liste.length, treffer: 0, verpasst: 0, fehl: 0, gewartet: 0, ziele: 0, aehnlich: 0, schild: 0 };
     function naechste() {
       if (akt) {                                   // the item that just ended
-        if (akt.ziel && !geklatscht) { st.verpasst++; melde(opts.tutorial ? "Das war ein Knicks!" : "Knicks verpasst …", false); }
+        if (akt.ziel && !geklatscht) { st.verpasst++; melde(opts.tutorial ? "Das war eine Verbeugung!" : "Verbeugung verpasst …", false); }
         else if (!akt.ziel && !geklatscht) st.gewartet++;
       }
       k++; geklatscht = false;
@@ -94,10 +94,10 @@
       if (akt.ziel) { st.treffer++; melde(api.wahl(["Applaus!", "Bravo!", "Genau!"]), true); api.ton("pop"); }
       else {
         st.fehl++;
-        if (akt.schild) { st.schild++; melde("Das Schild trickst! Nur beim Knicks klatschen.", false); }
-        else if (akt.pose === KNICKS && akt.ohneTrommel) melde("Knicks, aber ohne Trommelwirbel davor.", false);
-        else if (AEHNLICH.indexOf(akt.pose) >= 0) { st.aehnlich++; melde("Fast! Das war " + akt.pose.name + ", kein Knicks.", false); }
-        else melde("Das war kein Knicks.", false);
+        if (akt.schild) { st.schild++; melde("Das Schild trickst! Nur bei einer Verbeugung klatschen.", false); }
+        else if (akt.pose === KNICKS && akt.ohneTrommel) melde("Verbeugung, aber ohne Trommelwirbel davor.", false);
+        else if (AEHNLICH.indexOf(akt.pose) >= 0) { st.aehnlich++; melde("Fast! Das war " + akt.pose.name + ", keine Verbeugung.", false); }
+        else melde("Das war keine Verbeugung.", false);
         api.ton("sanft");
       }
     }
@@ -129,8 +129,8 @@
       api.karte(0, 500, api.W, 100, { fill: "#3A1D12", radius: 0, schatten: false, rand: "#3A1D12" });
       for (var x = 40; x < api.W; x += 70) api.form("kreis", x, 560 + (klatschJetzt && !api.ruhig ? -6 : 0), 26, "#7A4A36", { dicke: 3, rand: "#2A140C" });
       api.knopf(300, 512, 200, 64, klatschJetzt ? "Klatsch!" : "Klatschen", { size: 22, fill: klatschJetzt ? "#FFE14A" : "#FFFFFF" });
-      if (meldung) api.blase(meldung, 400, 140, { size: 22, max: 460 });
-      if (opts.regel) platte(api, opts.regel, 380, 30, 17);
+      if (meldung) api.text(meldung, 400, 106, { size: 22, max: 460, platte: true });   // a plain note, not a speech bubble: nobody on stage says it
+      if (opts.regel) platte(api, opts.regel, 376, 30, 16);
       platte(api, Math.max(0, Math.min(liste.length, k + 1)) + " / " + liste.length, 748, 30, 16);
     });
     api.mitBildern(ALLE_POSEN, function () { api.warte(opts.start || 800, naechste); });
@@ -142,7 +142,7 @@
     fokus: "Dranbleiben und nur auf das richtige Zeichen reagieren",
     intro: ["«Vorhang auf für meinen grossen Auftritt, Darling! Du bist mein Publikum.»",
             "«Aber geklatscht wird erst, wenn ich mich verbeuge. Nicht vorher! Eine Diva hat ihre Regeln.»"],
-    anleitung: ["Klatsch (Leertaste oder tippen), wenn Charming Churro einen Knicks macht.", "Bei allen anderen Posen: einfach zuschauen."],
+    anleitung: ["Klatsch (Leertaste oder tippen), wenn Charming Churro sich verbeugt.", "Bei allen anderen Posen: einfach zuschauen."],
     varianten: [{ id: "tempo", name: "Mit Tempo" }, { id: "gemuetlich", name: "Gemütlich" }],
     stufen: BC.leiter({ isi: 1500, ziel: 0.28, lock: 0, schild: 0, ax: 0 }, [
       { isi: 1350 }, { lock: 1 }, { ziel: 0.22 }, { isi: 1200 }, { schild: 1 }, { isi: 1080 }, { ziel: 0.18 },
@@ -155,28 +155,29 @@
     tutorial: function (api, fertig) {
       var A = ANDERE;
       var liste = [
-        { pose: KNICKS, ziel: true, warte: 3200, satz: "Das ist der Knicks: Charming Churro verbeugt sich. Jetzt klatschen!" },
-        { pose: A[2], ziel: false, warte: 2600, satz: "Ein Sprung. Kein Knicks: nur zuschauen." },
+        { pose: KNICKS, ziel: true, warte: 3200, satz: "Das ist die Verbeugung: Charming Churro verbeugt sich. Jetzt klatschen!" },
+        { pose: A[2], ziel: false, warte: 2600, satz: "Ein Sprung. Keine Verbeugung: nur zuschauen." },
         { pose: A[3], ziel: false, warte: 2400, satz: "Ein Wirbel. Auch nicht klatschen." },
-        { pose: KNICKS, ziel: true, warte: 2800, satz: "Knicks! Klatschen!" },
-        { pose: AEHNLICH[0], ziel: false, warte: 2800, satz: "Achtung: Der Dip sieht ähnlich aus. Aber das ist kein Knicks." }
+        { pose: KNICKS, ziel: true, warte: 2800, satz: "Verbeugung! Klatschen!" },
+        { pose: AEHNLICH[0], ziel: false, warte: 2800, satz: "Achtung: Der Dip sieht ähnlich aus. Aber das ist keine Verbeugung." }
       ];
-      show(api, api.p, liste, { tutorial: true, isi: 2600, start: 900, regel: "Nur beim Knicks klatschen" }, function () { api.sag("Wunderbar! Du bist ein tolles Publikum."); api.warte(900, fertig); });
+      show(api, api.p, liste, { tutorial: true, isi: 2600, start: 900, regel: "Nur bei einer Verbeugung klatschen" }, function () { api.sag("Wunderbar! Du bist ein tolles Publikum."); api.warte(900, fertig); });
     },
 
     versuch: function (api, p, fertig) {
       var n = api.ueben ? 12 : 24, liste = plane(api, p, n);
-      var regel = p.ax ? "Nur klatschen, wenn der Knicks direkt nach dem Trommelwirbel kommt" : "Nur beim Knicks klatschen";
-      api.sag(p.ax ? "Neue Regel: Klatsch nur, wenn nach dem Trommelwirbel ein Knicks kommt." : "Klatsch nur beim Knicks!");
+      var regel = p.ax ? "Nur klatschen, wenn die Verbeugung direkt nach dem Trommelwirbel kommt" : "Nur bei einer Verbeugung klatschen";
+      api.sag(p.ax ? "Neue Regel: Klatsch nur, wenn nach dem Trommelwirbel eine Verbeugung kommt." : "Klatsch nur bei einer Verbeugung!");
       show(api, p, liste, { regel: regel }, function (st) {
         var ok = st.treffer + st.gewartet, anteil = ok / st.n;
         fertig({
           richtig: ok === st.n, anteil: anteil, info: st, text: ok + " von " + st.n + "!",
+          loesung: false,             // a show of quick decisions: nothing left on the stage to look at
           erklaerung: anteil >= 0.65 ? "" : (st.fehl > st.verpasst
-            ? (st.schild ? "Das Applaus-Schild wollte dich reinlegen. Klatsch nur, wenn Charming Churro selbst einen Knicks macht." :
-               st.aehnlich ? "Ein paar Posen sehen aus wie ein Knicks. Schau auf die Beine: Beim Knicks sind sie gekreuzt und gebeugt." :
-               "Du hast oft geklatscht, obwohl kein Knicks kam. Tipp: Erst hinschauen, dann klatschen.")
-            : "Ein paar Knickse sind dir entwischt. Tipp: Halte den Finger bereit und schau die ganze Zeit auf Charming Churro. Du kannst auch «Gemütlich» spielen.")
+            ? (st.schild ? "Das Applaus-Schild wollte dich reinlegen. Klatsch nur, wenn Charming Churro sich selbst verbeugt." :
+               st.aehnlich ? "Ein paar Posen sehen aus wie eine Verbeugung. Schau auf die Beine: Bei der Verbeugung sind sie gekreuzt und gebeugt." :
+               "Du hast oft geklatscht, obwohl keine Verbeugung kam. Tipp: Erst hinschauen, dann klatschen.")
+            : "Ein paar Verbeugungen sind dir entwischt. Tipp: Halte den Finger bereit und schau die ganze Zeit auf Charming Churro. Du kannst auch «Gemütlich» spielen.")
         });
       });
     },
@@ -186,7 +187,7 @@
       stats.versuche.forEach(function (r) { Object.keys(s).forEach(function (k) { s[k] += (r.info && r.info[k]) || 0; }); });
       var ok = s.treffer + s.gewartet;
       return {
-        zeilen: ["Knickse beklatscht: " + s.treffer + " von " + s.ziele + ".",
+        zeilen: ["Verbeugungen beklatscht: " + s.treffer + " von " + s.ziele + ".",
                  "Richtig nur zugeschaut: " + s.gewartet + " von " + (s.n - s.ziele) + ".",
                  "Verpasst: " + s.verpasst + " · Zu früh geklatscht: " + s.fehl + "."],
         bestes: s.n ? { wert: Math.round(ok / s.n * 100), text: ok + " von " + s.n + " richtig entschieden (in einer Vorstellung)", hoeher: true } : null

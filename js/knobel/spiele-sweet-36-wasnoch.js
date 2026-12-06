@@ -160,7 +160,7 @@
           var anteil = (sortRichtig + punkte2) / (saetze.length + 1);
           var okAn = erkl.filter(function (e, i) { return an[i] && e[1]; }).length;
           fertig({ richtig: anteil >= 0.99, anteil: anteil, info: { sort: sortRichtig, sortN: saetze.length, erkl: okAn, widerspruch: erkl.filter(function (e, i) { return an[i] && !e[1]; }).length },
-                   text: "Gut überlegt!", pause: 400 });
+                   text: "Gut überlegt!", pause: 400, loesungGezeigt: true });   // every reason was shown with «Weiter»
         }
       }
       function sprichSatz() { if (hoeren && !api.auto) KS.vorlesen.sprich(saetze[k][0] + " Tatsache oder Vermutung?"); if (api.auto) api.warte(350, function () { if (phase !== "sort") return; var soll = saetze[k][1] ? 0 : 1; var i = api.trifft() ? soll : 1 - soll; wahl.r.i = i; sortiere(i); }); }

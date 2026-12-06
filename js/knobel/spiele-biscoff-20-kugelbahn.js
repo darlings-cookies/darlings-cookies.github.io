@@ -176,12 +176,13 @@
       function knopfPos(i) { return { x: 604, y: 74 + i * 70, w: 176, h: 58 }; }
 
       function z(x, y) { return b.zellen[x + "," + y]; }
-      function sage(t, ms) { meldung = t; meldungBis = api.jetzt() + (ms || 2600); }
+      function sage(t, ms) { meldung = t; meldungBis = ms === Infinity ? Infinity : api.jetzt() + (ms || 2600); }
+      function stillWennBleibt() { if (meldungBis === Infinity) { meldung = ""; meldungBis = 0; } }   // a message that waited for the next change
       function feld(x, y) {
         if (phase !== "bauen") return;
         var c = z(x, y);
         if (c && (c.fest || c.art !== "rohr")) { api.ton("sanft"); sage(c.art === "kiste" ? "Die Kiste bleibt, wo sie ist." : c.art === "rohr" ? "Dieses Teil ist festgeschraubt." : c.art === "start" ? "Das ist der Trichter. Hier startet die Kugel." : c.art === "weiche" ? "Die Weiche ist fest. Sie schickt die Kugeln abwechselnd nach links und rechts." : "Das ist ein Becher. Hier soll die Kugel ankommen."); return; }
-        crash = null;
+        crash = null; stillWennBleibt();
         if (!c) {
           if (!inv[typ]) { var anders = typ === "kurve" ? "gerade" : "kurve"; if (inv[anders]) typ = anders; else { api.ton("sanft"); sage("Alle Teile sind verbaut. Dreh ein Teil weiter, dann kommt es zurück."); return; } }
           inv[typ]--; b.zellen[x + "," + y] = { art: "rohr", typ: typ, o: 0 }; api.ton("pop");
@@ -193,7 +194,7 @@
       }
       function testen() {
         if (phase !== "bauen") return;
-        tests++; crash = null;
+        tests++; crash = null; stillWennBleibt();
         if (b.weiche) z(b.weiche.x, b.weiche.y).zu = 0;
         var anzahl = b.weiche ? 2 : 1, laeufe = [];
         for (var i = 0; i < anzahl; i++) laeufe.push(rollen(b));
@@ -205,12 +206,12 @@
         var L = lauf.laeufe[lauf.i], dauer = api.ruhig ? 300 : Math.max(500, L.punkte.length * 210);
         lauf.dauer = dauer; ab = api.jetzt();
         api.warte(dauer + 150, function () {
-          if (L.ende !== "ziel") { phase = "bauen"; crash = L.bei; api.ton("sanft"); sage(GRUND[L.ende] + " Bau um und teste nochmal.", 4200); if (api.auto) autoBauen(true); return; }
+          if (L.ende !== "ziel") { phase = "bauen"; crash = L.bei; api.ton("sanft"); sage(GRUND[L.ende] + " Bau um und teste nochmal.", Infinity); if (api.auto) autoBauen(true); return; }
           api.ton("pop");
           lauf.i++;
           if (lauf.i < lauf.laeufe.length) { naechsteKugel(); return; }
           var getroffen = {}; lauf.laeufe.forEach(function (l) { getroffen[l.ziel] = 1; });
-          if (Object.keys(getroffen).length < b.ziele.length) { phase = "bauen"; api.ton("sanft"); sage("Beide Kugeln sind im gleichen Becher gelandet. Die Weiche wechselt doch ab … schau, wohin sie zeigt.", 4200); return; }
+          if (Object.keys(getroffen).length < b.ziele.length) { phase = "bauen"; api.ton("sanft"); sage("Beide Kugeln sind im gleichen Becher gelandet. Die Weiche wechselt doch ab … schau, wohin sie zeigt.", Infinity); return; }
           geschafft();
         });
       }
@@ -373,7 +374,7 @@
         });
         api.bildMalen("images/spiel/bb/biscoff-schraubt.webp", 610, 430, 170, 160);
         api.text("Tests: " + tests, 694, 424, { size: 17 });
-        if (meldung && now < meldungBis) api.blase(meldung, 300, 590, { size: 19, max: 470 });
+        if (meldung && now < meldungBis) api.text(meldung, 300, 560, { size: 19, max: 470, platte: true });
       });
 
       api.sag(api.hilfe ? "Die blassen Teile zeigen, was in die Lücken gehört. Setz sie hinein und teste!" : "Lücken füllen, drehen, testen. Pfeile bewegen, Leertaste setzt und dreht.");

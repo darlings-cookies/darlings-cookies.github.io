@@ -116,7 +116,7 @@
         else if (key === "ArrowRight" && wahl < opts.length - 1) { wahl++; api.ton("tick"); }
         else if (key === " " && !e.repeat) waehle(wahl);
       });
-      function zahlFeld(i) { var w = 120, g = 24, tot = opts.length * w + (opts.length - 1) * g; return { x: 400 - tot / 2 + i * (w + g), y: 450, w: w, h: 100 }; }
+      function zahlFeld(i) { var w = 120, g = 24, tot = opts.length * w + (opts.length - 1) * g; return { x: 400 - tot / 2 + i * (w + g), y: 426, w: w, h: 100 }; }   // above the «Weiter» button (bottom right)
       api.tipp(function (x, y) {
         if (phase !== "frage") return;
         for (var i = 0; i < opts.length; i++) { var f = zahlFeld(i); if (api.drin(x, y, f.x, f.y, f.w, f.h)) { wahl = i; waehle(i); } }
