@@ -401,7 +401,7 @@
             ] },
             { id: "t1cc", wer: "cc", at: [868, 748], flip: true, name: "mit Charming Churro reden", t: [
               { w: "cc", m: 1, t: "Sweetheart, Darling! Hast du das Plakat gesehen? Ich übe schon meine Siegerpose." },
-              { w: "cc", m: 1, t: "So: ein Arm hoch, ein Zwinkern … und dann ein kleiner Knicks. Zu viel?" },
+              { w: "cc", m: 1, t: "So: ein Arm hoch, ein Zwinkern … und dann eine kleine Verbeugung. Zu viel?" },
               { w: "sh", p: "spricht", t: "Für einen Löffel? Genau richtig." }
             ] },
             { id: "t1bb", wer: "bb", at: [522, 958], b: 0, name: "mit Biscoff reden", t: [
