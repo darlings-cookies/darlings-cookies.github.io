@@ -63,6 +63,7 @@
      Verb blue) in the German games; the room and its areas use teal, red, green and violet. */
   if (MIT_LERNRAUM) RAEUME.push({
     id: LERNRAUM.id, nr: 7, host: LERNRAUM.symbol, ohneHost: true, hostName: "", titel: LERNRAUM.name,
+    fokusNeutral: true,          // keyboard focus is a white ring, never yellow (yellow = Adjektiv)
     farbe: "#2E9C8F", bild: "images/knobel/schulzimmer/zimmer.webp",
     gruss: "Willkommen im " + LERNRAUM.name + "!",
     bereiche: [
@@ -135,15 +136,10 @@
     { id: "lernwoerter", raum: MIT_LERNRAUM ? LERNRAUM.id : "sweet", bereich: "deutsch", nr: 37, titel: "Lernwörter-Kartei", kurz: "Die 300 Lernwörter üben", art: "woerter", icon: "images/spiel/sh/ab/sh-schreibt.webp" }
   ];
   if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_BALD);
-  /* room 7, area «Mathe»: own generated tasks (files js/knobel/spiele-lern-44 … 50) */
+  /* room 7, area «Mathe»: two speed memories with own generated tasks (js/knobel/spiele-lern-45, 46) */
   var LERN_MATHE = [
-    { id: "rechnen1000", raum: LERNRAUM.id, bereich: "mathe", nr: 44, titel: "Rechnen bis 1000", kurz: "Plus, Minus und fehlende Zahlen", art: "mathe", icon: "images/spiel/bb/maschine.webp" },
-    { id: "einmaleins", raum: LERNRAUM.id, bereich: "mathe", nr: 45, titel: "Einmaleins-Rakete", kurz: "Kleines Einmaleins und Zehnereinmaleins", art: "mathe", icon: "images/knobel/figuren/gs-tafel.webp" },
-    { id: "teilen", raum: LERNRAUM.id, bereich: "mathe", nr: 46, titel: "Kekse teilen", kurz: "Durch rechnen", art: "mathe", icon: "images/spiel/gs/dinge/d-box.webp" },
-    { id: "geld", raum: LERNRAUM.id, bereich: "mathe", nr: 47, titel: "Franken und Rappen", kurz: "Geld umwandeln und ergänzen", art: "mathe", icon: "images/knobel/dinge/geld.webp" },
-    { id: "masse", raum: LERNRAUM.id, bereich: "mathe", nr: 48, titel: "Messen und Wägen", kurz: "Gewichte, Längen und der Messbecher", art: "mathe", icon: "images/knobel/dinge/becher.webp" },
-    { id: "formen", raum: LERNRAUM.id, bereich: "mathe", nr: 49, titel: "Formen und Körper", kurz: "Formen benennen, Körper erkennen", art: "mathe", icon: "images/knobel/dinge/tangram-1.webp" },
-    { id: "koordinaten", raum: LERNRAUM.id, bereich: "mathe", nr: 50, titel: "Schatzkarte", kurz: "Felder im Raster finden", art: "mathe", icon: "images/knobel/dinge/karte-schatz.webp" }
+    { id: "einmaleins", raum: LERNRAUM.id, bereich: "mathe", nr: 44, titel: "Einmaleins-Memory", kurz: "Mal-Aufgaben und Ergebnisse finden", art: "mathe", icon: "images/knobel/figuren/gs-tafel.webp" },
+    { id: "teilen", raum: LERNRAUM.id, bereich: "mathe", nr: 45, titel: "Dividieren-Memory", kurz: "Durch-Aufgaben und Ergebnisse finden", art: "mathe", icon: "images/spiel/gs/dinge/d-box.webp" }
   ];
   if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_MATHE);
   /* the painted host poses and faces in images/knobel/figuren/ */
@@ -164,7 +160,7 @@
   RAEUME.forEach(function (r) { RAUM_ID[r.id] = r; });
 
   /* lernwoerter: the card box of «Lernwörter-Kartei» { k: { nr: { f, tage, n, falsch, naechst } }, wahl } */
-  function leer() { return { v: 1, spiele: {}, entdeckt: {}, raeume: {}, tage: {}, sticker: {}, zuletzt: [], selbst: 0, geuebt: 0, nochmalSchwer: {}, einst: {}, lernwoerter: {}, englisch: {} }; }
+  function leer() { return { v: 1, spiele: {}, entdeckt: {}, raeume: {}, tage: {}, sticker: {}, zuletzt: [], selbst: 0, geuebt: 0, nochmalSchwer: {}, einst: {}, lernwoerter: {}, englisch: {}, mathe: {} }; }
   /* how many Lernwörter count as «Kann ich!» (right on three different days) */
   function kannIch(save) {
     var k = (save.lernwoerter && save.lernwoerter.k) || {};
@@ -246,8 +242,8 @@
         text: "100 Lernwörter sitzen. Sweetheart ist ganz gerührt.", wie: "Übe in der «Lernwörter-Kartei», bis 100 Wörter «Kann ich!» sind." },
       { id: "mathe", name: "Mathe-Sternensammler*in!", bild: "images/knobel/sticker/sternensammler.webp", wer: "", da: MIT_LERNRAUM && runden(save, function (s) { return s.art === "mathe"; }) >= 5,
         text: "Fünf Runden Mathe im Schulzimmer. Rechnen macht stark!", wie: "Spiel fünf Runden Mathe im Schulzimmer." },
-      { id: "mathevielfalt", name: "Mathe-Entdecker*in!", bild: "images/knobel/sticker/clever-geloest.webp", wer: "", da: MIT_LERNRAUM && verschiedene(save, function (s) { return s.art === "mathe"; }) >= 4,
-        text: "Vier verschiedene Mathe-Spiele ausprobiert.", wie: "Probier vier verschiedene Mathe-Spiele im Schulzimmer aus." },
+      { id: "mathevielfalt", name: "Mathe-Entdecker*in!", bild: "images/knobel/sticker/clever-geloest.webp", wer: "", da: MIT_LERNRAUM && verschiedene(save, function (s) { return s.art === "mathe"; }) >= 2,
+        text: "Beide Mathe-Memorys ausprobiert: Mal und Durch.", wie: "Spiel das Einmaleins-Memory und das Dividieren-Memory im Schulzimmer." },
       { id: "alles", name: "Abenteuerpass komplett!", bild: "images/knobel/sticker/pass-komplett.webp", wer: "", da: entdeckt >= SPIELE.length,
         text: "Alle " + SPIELE.length + " Spiele der Knobelfabrik entdeckt. Und es gibt immer noch etwas zu lernen.", wie: "Entdeck alle " + SPIELE.length + " Spiele in der Knobelfabrik." }
     ];

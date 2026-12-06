@@ -143,21 +143,24 @@
       male: function (fokusAn) {
         for (var i = 0; i < n; i++) {
           var f = feld(i), it = cfg.items[i], m = cfg.mark ? cfg.mark(i) : null;
-          var fill = m === "gut" ? "#DFF2C8" : m === "falsch" ? "#FFE3C4" : m === "an" ? "#FFE9A8" : m === "aus" ? "#EFE6D6" : "#FFFFFF";
+          /* api.neutral (Schulzimmer): a chosen card stays white, with a thick line and a star (no colour) */
+          var an = m === "an", neutralAn = an && api.neutral;
+          var fill = m === "gut" ? "#DFF2C8" : m === "falsch" ? "#FFE3C4" : an ? (api.neutral ? "#FFFFFF" : "#FFE9A8") : m === "aus" ? "#EFE6D6" : "#FFFFFF";
           var fokus = fokusAn !== false && aktiv() && r.i === i;
           var links = 0;
           if (it.wer || it.bild || it.form) {
             links = Math.min(fh - 16, 64);
-            api.karte(f.x, f.y, f.w, f.h, { fill: fill, fokus: fokus, radius: 14 });
+            api.karte(f.x, f.y, f.w, f.h, { fill: fill, fokus: fokus, radius: 14, dicke: neutralAn ? 7 : 4 });
             if (it.wer) kopf(api, it.wer, f.x + 14 + links / 2, f.y + f.h / 2, links / 2 - 2, it.m || 0);
             else if (it.bild) api.bildMalen(it.bild, f.x + 10, f.y + 8, links + 4, f.h - 16);
             else api.form(it.form, f.x + 14 + links / 2, f.y + f.h / 2, links / 2 - 6, it.farbe || "#F2B632");
             if (it.text) textKarte(api, it.text, f.x + links + 12, f.y + 4, f.w - links - 16, f.h - 8, { size: cfg.size || 22, fill: "rgba(0,0,0,0)", schatten: false, dicke: 0.01, rand: "rgba(0,0,0,0)" });
           } else {
-            textKarte(api, it.text, f.x, f.y, f.w, f.h, { size: cfg.size || 22, fill: fill, fokus: fokus });
+            textKarte(api, it.text, f.x, f.y, f.w, f.h, { size: cfg.size || 22, fill: fill, fokus: fokus, dicke: neutralAn ? 7 : 4 });
           }
           if (m === "gut") api.form("stern", f.x + f.w - 16, f.y + 14, 12, "#F2B632", { dicke: 3 });
           else if (m === "falsch") api.form("kreis", f.x + f.w - 16, f.y + 14, 10, "#FBE6AE", { dicke: 3 });
+          else if (neutralAn) api.form("stern", f.x + f.w - 18, f.y + 17, 13, "#FFFFFF", { dicke: 3 });
           else if (m === "an") api.form("herz", f.x + f.w - 16, f.y + 16, 11, "#E2574C", { dicke: 3 });
         }
       }

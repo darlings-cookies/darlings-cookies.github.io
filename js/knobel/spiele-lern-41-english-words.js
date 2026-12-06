@@ -7,7 +7,9 @@
    - Bild → englisches Wort (nur wo ein gemaltes Bild genau passt)
    - Sätze: die richtige Übersetzung wählen (ab Stufe 4), einen englischen
      Satz aus Wort-Kärtchen bauen (ab Stufe 5)
-   Falsche Antworten kommen aus derselben Unit und sind gleicher Art (Wort
+   Eine Runde = jeder Eintrag der gewählten Units genau einmal (so viele
+   Fragen, wie die Units Einträge haben), plus die falsch beantworteten
+   noch einmal. Falsche Antworten kommen aus derselben Unit und sind gleicher Art (Wort
    oder Satz). Karteikasten pro Eintrag (save.englisch.k) wie bei den
    Lernwörtern: «Kann ich!» = an drei verschiedenen Tagen richtig. Eine
    falsch beantwortete Karte kommt in derselben Runde noch einmal.
@@ -17,7 +19,6 @@
   var BC = window.Knobelfabrik, KS = window.KnobelSweet, EH = window.KnobelEnglischHilfe, K = window.KnobelKatalog;
   if (!BC || !KS || !EH || !K || !K.spiel("english-words")) return;
   var RAUM = K.raum(K.spiel("english-words").raum), BILD = RAUM.bild;
-  var PRO_RUNDE = 10;
   var LOB = ["Great!", "Well done!", "Super!", "Yes!", "Perfect!"];
 
   /* a sentence that can be built from word cards: no «…», no «/», 3 to max words */
@@ -41,13 +42,14 @@
     return l;
   }
 
-  /* the round: cards are chosen one by one (the level decides whether sentences come) */
-  var RUNDE = null;     // { genutzt: [id], wieder: [{ id, ab }], pos }
+  /* the round: every entry of the chosen units once (due ones first), wrong ones come back */
+  var RUNDE = null;     // { genutzt: [id], wieder: [{ id, ab }], pos, n }
   function naechste(p, api) {
     var R = RUNDE;
-    for (var i = 0; i < R.wieder.length; i++) if (R.wieder[i].ab <= R.pos || R.pos >= PRO_RUNDE - 1) return { e: EH.eintrag(R.wieder.splice(i, 1)[0].id), wieder: true };
-    var pool = EH.pool(function (e) { return (p.saetze || !e.satz) && R.genutzt.indexOf(e.id) === -1; });
-    if (!pool.length) pool = EH.pool(function (e) { return p.saetze || !e.satz; });
+    var neuDa = EH.pool(function (e) { return R.genutzt.indexOf(e.id) === -1; }).length;
+    for (var i = 0; i < R.wieder.length; i++) if (R.wieder[i].ab <= R.pos || !neuDa) return { e: EH.eintrag(R.wieder.splice(i, 1)[0].id), wieder: true };
+    var pool = EH.pool(function (e) { return R.genutzt.indexOf(e.id) === -1; });
+    if (!pool.length) pool = EH.pool();
     var l = EH.faellig(4, pool);
     var e = api.wahl(l.slice(0, Math.min(l.length, 2)));
     R.genutzt.push(e.id);
@@ -61,18 +63,22 @@
             "Du wählst nur aus: Was heisst das auf Deutsch? Wie heisst das auf Englisch? Später baust du auch ganze Sätze."],
     anleitung: ["Lies das Wort und wähl die richtige Übersetzung.", "Pfeiltasten und Leertaste, oder tippen."],
     bilder: [BILD].concat(EH.EINTRAEGE.filter(function (e) { return e.bild; }).map(function (e) { return e.bild; })),
-    stufen: BC.leiter({ opt: 3, de2en: 0, saetze: 0, bauen: 0, extra: 0 }, [
-      { opt: 4 }, { de2en: 1 }, { saetze: 1 }, { bauen: 5 }, { bauen: 9 }, { extra: 1 }
+    stufen: BC.leiter({ opt: 3, de2en: 0, bauen: 0, extra: 0 }, [
+      { opt: 4 }, { de2en: 1 }, { bauen: 5 }, { bauen: 9 }, { extra: 1 }
     ]),
-    runde: { versuche: PRO_RUNDE },
+    stufeOhneSatz: true,             // other kinds of questions, not «harder»: no «Jetzt wird's kniffliger»
+    runde: { versuche: 10 },         // replaced in rundeStart: as many questions as the units have entries
     ueben: { versuche: 1 },
     tasten: { pfeile: "alle", leer: "Wählen" },
 
-    rundeStart: function (o) { RUNDE = o.zaehlt ? { genutzt: [], wieder: [], pos: 0 } : null; },
+    rundeStart: function (o) {
+      RUNDE = o.zaehlt ? { genutzt: [], wieder: [], pos: 0 } : null;
+      if (o.zaehlt && !BC.q("versuche")) o.anzahl = EH.pool().length;      // the whole unit (or units)
+    },
 
     startExtra: function (h) {
       var z = EH.zaehle(EH.pool());
-      var w = EH.unitWahl(h, "«Kann ich!»: " + z.kann + " · Am Üben: " + z.ueben + " · Neu: " + z.neu);
+      var w = EH.unitWahl(h, "Eine Runde: alle " + EH.pool().length + " Wörter und Sätze der gewählten Units. «Kann ich!»: " + z.kann + " · Am Üben: " + z.ueben + " · Neu: " + z.neu);
       w.appendChild(h.knopf("Meine Wörter", function () { liste(h); }, "btn--plain bc-chipknopf"));
       return w;
     },

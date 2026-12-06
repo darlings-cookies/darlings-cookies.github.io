@@ -2,9 +2,10 @@
    Schulzimmer · Deutsch · Spiel 38: «Sortiermaschine»
    Wörter kommen auf dem Förderband aus der Maschine, eins nach dem
    anderen, wie Guetzli. Das Kind sortiert jedes in eine von drei
-   Backformen: Nomen (braun, mit Hut: der grosse Anfangsbuchstabe),
-   Verb (blau, mit Beinen: ein Tun-Wort), Adjektiv (gelb, mit Pinsel:
-   ein Wie-Wort). Tasten: ← Nomen, ↓ Verb, → Adjektiv. Oder tippen.
+   Backformen: Nomen (braun: der, die, das oder ein, eine), Verb (blau:
+   ein Tun-Wort), Adjektiv (gelb: ein Wie-Wort). Keine Zeichen, und das
+   Wort selbst hat keinen farbigen Rand (gelb = Adjektiv): die Farbe
+   zeigt sich erst in der Backform. Tasten: ← Nomen, ↓ Verb, → Adjektiv.
    Schwierigkeit (eine Änderung pro Stufe): Wörter pro Ladung, Tempo des
    Bandes, Wortschatz (Grundformen → Formen wie «läuft», «grosse»,
    Mehrzahl → knifflige Wörter wie «das Laufen», «lief», «grösser»,
@@ -61,7 +62,7 @@
 
   function erklaere(it) {
     var w = "«" + it.w + "»";
-    if (it.t === "N") return w + " ist ein Nomen. " + (it.w.indexOf(" ") > 0 ? "Hier steht es mit Begleiter und gross geschrieben." : "Es trägt einen Hut: den grossen Anfangsbuchstaben.");
+    if (it.t === "N") return w + " ist ein Nomen. " + (it.w.indexOf(" ") > 0 ? "Hier steht es mit Begleiter und gross geschrieben." : "Man schreibt es gross, und davor passt der, die, das oder ein, eine.");
     if (it.t === "V") return w + " ist ein Verb, ein Tun-Wort. Es sagt, was jemand tut" + (/^(lief|sprang|las|schrieb|sang|rannte|fiel|ging|kam|sah|half|fand|warf|trank|ass|schlief|lachte|spielte|kaufte|dachte)$/.test(it.w) ? " (hier: getan hat)." : ".");
     return w + " ist ein Adjektiv, ein Wie-Wort. Es sagt, wie etwas ist.";
   }
@@ -71,7 +72,7 @@
     fokus: "Nomen, Verben und Adjektive erkennen",
     intro: ["Die Sortiermaschine rattert! Auf dem Band kommen Wörter heraus, eins nach dem anderen.",
             "Sortier jedes Wort in die richtige Backform: Nomen, Verb oder Adjektiv."],
-    anleitung: ["Nomen tragen einen Hut (grosser Anfangsbuchstabe), Verben haben Beine (Tun-Wort), Adjektive einen Pinsel (Wie-Wort).",
+    anleitung: ["Vor ein Nomen passt der, die, das oder ein, eine. Verben sind Tun-Wörter, Adjektive Wie-Wörter.",
                 "← Nomen · ↓ Verb · → Adjektiv. Oder tipp auf die Backform."],
     bilder: [KD.RAUM, "images/knobel/schulzimmer/sortiermaschine.webp"],
     stufen: BC.leiter({ woerter: 3, zeit: 8500, pool: "a" }, [
@@ -157,7 +158,7 @@
           richtig: richtigN === n, anteil: richtigN / n, wert: n,
           text: richtigN === n ? api.wahl(["Alles richtig sortiert!", "Perfekt sortiert!"]) : richtigN + " von " + n + " richtig sortiert!",
           info: { n: n, r: richtigN, fehler: fehler.map(function (x) { return x.w; }) },
-          erklaerung: richtigN === n ? "" : "So erkennst du die Wortarten: Nomen tragen einen Hut, sie fangen gross an (der Hund, die Freude). Verben sagen, was jemand tut (laufen, läuft, lief). Adjektive sagen, wie etwas ist (klein, kleine).",
+          erklaerung: richtigN === n ? "" : "So erkennst du die Wortarten: Nomen schreibt man gross, davor passt der, die, das oder ein, eine (der Hund, eine Freude). Verben sagen, was jemand tut (laufen, läuft, lief). Adjektive sagen, wie etwas ist (klein, kleine).",
           pause: 400
         });
       }
@@ -180,9 +181,7 @@
         var bw = Math.max(120, ctx.measureText(w).width + 44); ctx.restore();
         var bh = 62, sc = o.skala || 1;
         ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.globalAlpha = o.alpha === undefined ? 1 : o.alpha;
-        api.karte(-bw / 2, -bh / 2, bw, bh, { fill: "#F6DDB0", radius: 26, fokus: o.fokus });
-        ctx.fillStyle = "#6B3E22";
-        [[-bw / 2 + 12, -14], [bw / 2 - 13, 12], [-bw / 2 + 16, 15], [bw / 2 - 16, -15]].forEach(function (d) { ctx.beginPath(); ctx.arc(d[0], d[1], 3.2, 0, Math.PI * 2); ctx.fill(); });
+        api.karte(-bw / 2, -bh / 2, bw, bh, { fill: "#FFFFFF", radius: 26 });          // white: no colour of a word type
         api.text(w, 0, 2, { size: 30 });
         ctx.restore();
         return bw;
@@ -192,14 +191,17 @@
         var dw = now < wackel[t] ? Math.sin((wackel[t] - now) / 30) * 4 : 0;
         var leuchtet = glanz && glanz.t === t && now - glanz.ab < 2400;
         ctx.save(); ctx.translate(cx + dw, 0);
-        if (leuchtet) { ctx.fillStyle = glanz.hinweis ? "rgba(255,225,74,0.9)" : "rgba(223,242,200,0.95)"; api.rund(-w / 2 - 12, y - 30, w + 24, h + 42, 28); ctx.fill(); }
+        if (leuchtet) {
+          ctx.fillStyle = glanz.hinweis ? "rgba(255,255,255,0.92)" : "rgba(223,242,200,0.95)"; api.rund(-w / 2 - 12, y - 30, w + 24, h + 42, 28); ctx.fill();
+          if (glanz.hinweis) { ctx.save(); ctx.setLineDash([10, 7]); ctx.lineWidth = 4; ctx.strokeStyle = "#3A1D12"; api.rund(-w / 2 - 12, y - 30, w + 24, h + 42, 28); ctx.stroke(); ctx.restore(); }
+        }
         /* the baking tin: a little trapezoid with a rim in the type's colour */
         ctx.beginPath(); ctx.moveTo(-w / 2, y); ctx.lineTo(w / 2, y); ctx.lineTo(w / 2 - 18, y + h); ctx.lineTo(-w / 2 + 18, y + h); ctx.closePath();
         ctx.fillStyle = a.hell; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "#3A1D12"; ctx.stroke();
         api.karte(-w / 2 - 8, y - 16, w + 16, 26, { fill: a.farbe, radius: 12, schatten: false, dicke: 4 });
-        KD.symbol(api, t, 0, y + 54, 58);
-        api.text(a.name, 0, y + 112, { size: 28, font: "display", farbe: "#3A1D12" });
-        api.text(t === "N" ? "Hut" : t === "V" ? "Tun-Wort" : "Wie-Wort", 0, y + 140, { size: 16, fett: false });
+        api.text(a.name, 0, y + 62, { size: 32, font: "display", farbe: "#3A1D12" });
+        if (t === "N") { api.text("der, die, das", 0, y + 104, { size: 17, fett: false }); api.text("oder ein, eine", 0, y + 128, { size: 17, fett: false }); }
+        else api.text(t === "V" ? "Tun-Wort" : "Wie-Wort", 0, y + 112, { size: 18, fett: false });
         /* which key */
         ctx.beginPath(); ctx.arc(0, y + h + 2, 15, 0, Math.PI * 2); ctx.fillStyle = "#FFF6E1"; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
         api.text(t === "N" ? "←" : t === "V" ? "↓" : "→", 0, y + h + 3, { size: 18, halo: false });
@@ -212,7 +214,7 @@
         api.karte(BAND.x0 - 10, BAND.y, BAND.x1 - BAND.x0 + 90, 30, { fill: "#5A4A44", radius: 15 });
         var lauf = api.ruhig || phase !== "band" ? 0 : (now / 18) % 28;
         ctx.save(); api.rund(BAND.x0 - 6, BAND.y + 4, BAND.x1 - BAND.x0 + 82, 22, 11); ctx.clip();
-        ctx.fillStyle = "rgba(255,225,74,0.55)";
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
         for (var sx = BAND.x0 - 28 + lauf; sx < BAND.x1 + 90; sx += 28) { ctx.beginPath(); ctx.moveTo(sx, BAND.y + 26); ctx.lineTo(sx + 10, BAND.y + 26); ctx.lineTo(sx + 20, BAND.y + 4); ctx.lineTo(sx + 10, BAND.y + 4); ctx.closePath(); ctx.fill(); }
         ctx.restore();
         [BAND.x0 + 8, BAND.x1 + 66].forEach(function (rx) { ctx.beginPath(); ctx.arc(rx, BAND.y + 15, 11, 0, Math.PI * 2); ctx.fillStyle = "#D3D5DC"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#3A1D12"; ctx.stroke(); });
@@ -225,7 +227,7 @@
         if (phase === "band" && it) {
           var x = wortX(), ueberEnde = api.jetzt() - ab > zeit;
           if (ueberEnde && !warten) durch();
-          wortKarte(ctx, it.w, x, BAND.y - 30, { fokus: true });
+          wortKarte(ctx, it.w, x, BAND.y - 30);
         } else if (flug) {
           var t = Math.min(1, (now - flug.ab) / 280), fx = flug.von + (flug.nach - flug.von) * t;
           var fy = flug.fall ? (BAND.y - 30) + 160 * t * t : (BAND.y - 30) + (FY + 40 - (BAND.y - 30)) * t;
@@ -238,9 +240,8 @@
           var vor = s.slice(0, s.indexOf(it.w)), wort = it.w, nach = s.slice(s.indexOf(it.w) + it.w.length);
           var w1 = ctx.measureText(vor).width, w2 = ctx.measureText(wort).width, w3 = ctx.measureText(nach).width, x0 = 490 - (w1 + w2 + w3) / 2;
           ctx.restore();
-          ctx.fillStyle = "#FFE14A"; api.rund(x0 + w1 - 4, 99, w2 + 8, 32, 8); ctx.fill();
           api.text(vor, x0, 115, { size: 23, align: "left", halo: false });
-          api.text(wort, x0 + w1, 115, { size: 23, align: "left", halo: false });
+          api.text(wort, x0 + w1, 115, { size: 23, align: "left", halo: false });          // the word: underlined (no colour)
           api.text(nach, x0 + w1 + w2, 115, { size: 23, align: "left", halo: false });
           ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0 + w1, 134); ctx.lineTo(x0 + w1 + w2, 134); ctx.stroke();
         }

@@ -1,9 +1,10 @@
 /* =====================================================================
    Schulzimmer · Deutsch · Spiel 39: «Satz-Detektiv»
    Ein kurzer Satz. Der Auftrag: «Finde alle Verben» (oder Nomen,
-   Adjektive). Das Kind tippt die Wörter an, sie leuchten in der Farbe
-   der Wortart (Nomen braun mit Hut, Verb blau mit Beinen, Adjektiv gelb
-   mit Pinsel), dann «Prüfen». Auf höheren Stufen werden im selben Satz
+   Adjektive). Das Kind tippt die Wörter an (gewählt = dicker Rand und
+   ein Stern, keine Farbe), dann «Prüfen». Erst dann bekommen die richtigen
+   Wörter die Farbe ihrer Wortart (Nomen braun, Verb blau, Adjektiv gelb).
+   Keine Zeichen (Hut, Beine, Pinsel). Auf höheren Stufen werden im selben Satz
    nacheinander zwei oder alle drei Wortarten gesucht, und die Sätze
    werden länger.
    Begleiter, Fürwörter, Vorwörter, Bindewörter, «sehr», «heute» …
@@ -106,7 +107,7 @@
   var ALLE = { 1: [], 2: [], 3: [] };
   [1, 2, 3].forEach(function (st) { SAETZE[st].forEach(function (s) { ALLE[st].push({ roh: s, worte: zerlege(s) }); }); });
   /* the hint in the plural, for «Finde alle …» */
-  var MERK = { N: "Nomen tragen einen Hut: den grossen Anfangsbuchstaben.", V: "Verben sagen, was jemand tut oder was geschieht.", A: "Adjektive sagen, wie etwas ist." };
+  var MERK = { N: "Nomen schreibt man gross. Davor passt der, die, das oder ein, eine.", V: "Verben sagen, was jemand tut oder was geschieht.", A: "Adjektive sagen, wie etwas ist." };
   function hat(satz, t) { return satz.worte.some(function (x) { return x.t === t; }); }
   var zuletzt = [];
 
@@ -173,7 +174,7 @@
         felder.push({ x: 290, y: 492, w: 220, h: 58, knopf: true });
       })();
 
-      function auftrag() { var t = durchgaenge[dg]; return "Finde alle " + AR[t].mehr + "!"; }
+      function auftrag() { var t = durchgaenge[Math.min(dg, durchgaenge.length - 1)]; return "Finde alle " + AR[t].mehr + "!"; }
       function ansagen() {
         var t = durchgaenge[dg];
         api.sag(auftrag() + (api.hilfe ? " " + MERK[t] : "") + (durchgaenge.length > 1 ? " (Auftrag " + (dg + 1) + " von " + durchgaenge.length + ")" : ""));
@@ -215,7 +216,7 @@
         pruef = { t: t, gut: falsch === 0 && fehlt === 0, falsch: falsch, fehlt: fehlt };
         phase = "zeigen"; api.ton(pruef.gut ? "gut" : "sanft");
         api.sag(pruef.gut ? api.wahl(["Alle gefunden!", "Super, Detektiv-Auge!", "Genau!"]) :
-          (fehlt ? "Ein paar " + AR[t].mehr + " haben sich versteckt (gestrichelt). " : "") + (falsch ? "Orange: Das Wort ist kein " + AR[t].name + ". " : "") + MERK[t]);
+          (fehlt ? "Ein paar " + AR[t].mehr + " haben sich versteckt (gestrichelt). " : "") + (falsch ? "Rot: Das Wort ist kein " + AR[t].name + ". " : "") + MERK[t]);
         api.warte(pruef.gut ? 1100 : (api.hilfe ? 3600 : 2600), naechsterDurchgang);
       }
       function naechsterDurchgang() {
@@ -229,7 +230,7 @@
           richtig: a >= 0.999, anteil: a, wert: durchgaenge.length,
           text: a >= 0.999 ? api.wahl(["Fall gelöst!", "Alles gefunden!"]) : "Gut gesucht!",
           info: { arten: durchgaenge.length, a: a },
-          erklaerung: a >= 0.999 ? "" : "So erkennst du sie: Nomen tragen einen Hut, sie fangen gross an. Verben sagen, was jemand tut (auch «ist» und «hat»). Adjektive sagen, wie etwas ist. «der», «ein», «mit», «und», «sehr» sind andere Wörter.",
+          erklaerung: a >= 0.999 ? "" : "So erkennst du sie: Nomen schreibt man gross, davor passt der, die, das oder ein, eine. Verben sagen, was jemand tut (auch «ist» und «hat»). Adjektive sagen, wie etwas ist. «der», «ein», «mit», «und», «sehr» sind andere Wörter.",
           stumm: true, pause: 300
         });
       }
@@ -250,25 +251,27 @@
       api.zeichne(function (ctx, now) {
         api.hintergrund(KD.RAUM, 0.6);
         var t = durchgaenge[Math.min(dg, durchgaenge.length - 1)], a = AR[t];
-        /* the order: sign, word, colour */
-        api.karte(110, 22, 580, 92, { fill: a.hell, radius: 22 });
-        KD.symbol(api, t, 168, 68, 56);
-        api.text(auftrag(), 430, 56, { size: 34, font: "display", halo: false });
-        api.text(t === "N" ? "Sie tragen einen Hut: grosser Anfangsbuchstabe." : t === "V" ? "Tun-Wörter: Was tut jemand? Was geschieht?" : "Wie-Wörter: Wie ist etwas?", 430, 94, { size: 17, fett: false, halo: false });
+        /* the order: words only, on a neutral card (the colour of the word type only shows after «Prüfen») */
+        api.karte(110, 22, 580, 92, { fill: "#FFFDF5", radius: 22 });
+        api.text(auftrag(), 400, 56, { size: 34, font: "display", halo: false });
+        api.text(t === "N" ? "Davor passt der, die, das oder ein, eine." : t === "V" ? "Tun-Wörter: Was tut jemand? Was geschieht?" : "Wie-Wörter: Wie ist etwas?", 400, 94, { size: 17, fett: false, halo: false });
         if (durchgaenge.length > 1) api.text("Auftrag " + (Math.min(dg, durchgaenge.length - 1) + 1) + " von " + durchgaenge.length, 774, 140, { size: 17, align: "right", platte: true });
 
         worte.forEach(function (w, i) {
-          var f = felder[i], typ = fest[i] || gw[i], fill = "#FFFFFF", rand = "#3A1D12", dicke = 4;
+          /* chosen (not yet checked): white with a thick dark line and a star. The colour of the word type
+             only after «Prüfen», on the words that really are of that type (and from earlier passes) */
+          var f = felder[i], gewaehlt = gw[i] && !fest[i], richtigGeprueft = pruef && gw[i] === pruef.t && w.t === pruef.t;
+          var typ = fest[i] || (richtigGeprueft ? pruef.t : ""), fill = "#FFFFFF", rand = "#3A1D12", dicke = gewaehlt ? 7 : 4;
           if (typ) { fill = AR[typ].hell; rand = AR[typ].dunkel; dicke = 5; }
           var falschGewaehlt = pruef && gw[i] === pruef.t && w.t !== pruef.t;
           var uebersehen = pruef && !fest[i] && w.t === pruef.t && gw[i] !== pruef.t;
-          if (falschGewaehlt) { fill = "#FFE3C4"; rand = "#E0823A"; }
+          if (falschGewaehlt) { fill = "#F8D3CC"; rand = "#B8452F"; dicke = 5; }
           api.karte(f.x, f.y, f.w, f.h, { fill: fill, rand: rand, dicke: dicke, radius: 14, fokus: phase === "suchen" && fokus === i, schatten: !fest[i] });
           if (uebersehen) {
             ctx.save(); ctx.setLineDash([8, 6]); ctx.lineWidth = 4; ctx.strokeStyle = AR[pruef.t].farbe; api.rund(f.x - 7, f.y - 7, f.w + 14, f.h + 14, 18); ctx.stroke(); ctx.restore();
           }
           api.text(w.w, f.x + f.w / 2, f.y + f.h / 2 + 2, { size: SIZE, halo: false });
-          if (typ && !falschGewaehlt) KD.symbol(api, typ, f.x + f.w - 4, f.y + 2, 24);
+          if (gewaehlt && !pruef) api.form("stern", f.x + f.w - 4, f.y + 2, 11, "#FFFFFF", { dicke: 2.5 });
           /* after «Prüfen»: what was right, what was missing, what it really is */
           if (pruef) {
             if (gw[i] === pruef.t && w.t === pruef.t) api.form("stern", f.x + 10, f.y + 6, 10, "#F2B632", { dicke: 2 });
@@ -276,17 +279,11 @@
           }
         });
         var kn = felder[n];
-        if (phase === "suchen") api.knopf(kn.x, kn.y, kn.w, kn.h, "Prüfen", { fokus: fokus === n, size: 24, fill: fokus === n ? "#FFE14A" : "#F2B632" });
+        if (phase === "suchen") api.knopf(kn.x, kn.y, kn.w, kn.h, "Prüfen", { fokus: fokus === n, size: 24 });
         else if (pruef) {
           api.karte(170, kn.y - 4, 460, 62, { fill: pruef.gut ? "#DFF2C8" : "#FFF0C2", radius: 18 });
-          api.text(pruef.gut ? "Alle " + AR[pruef.t].mehr + " gefunden!" : "Gestrichelt: übersehen · Orange: ist keins", 400, kn.y + 27, { size: 20, halo: false });
+          api.text(pruef.gut ? "Alle " + AR[pruef.t].mehr + " gefunden!" : "Gestrichelt: übersehen · Rot: ist keins", 400, kn.y + 27, { size: 20, halo: false });
         }
-        /* a small legend of the three signs */
-        ["N", "V", "A"].forEach(function (k, j) {
-          var lx = 28 + j * 120;
-          KD.symbol(api, k, lx + 12, 580, 22);
-          api.text(AR[k].name, lx + 28, 580, { size: 15, align: "left", platte: AR[k].hell });
-        });
       });
 
       ansagen();

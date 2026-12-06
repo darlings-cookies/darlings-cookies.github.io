@@ -376,12 +376,18 @@
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
+  /* the Schulzimmer keeps its colours for meanings (Nomen brown, Verb blue, Adjektiv yellow):
+     there the keyboard focus is a neutral white ring with a dark line, never yellow */
+  function neutral() { return !!(lauf && lauf.def.raum && lauf.def.raum.fokusNeutral); }
   function karte(x, y, w, h, o) {
     o = o || {};
     var r = o.radius === undefined ? 16 : o.radius;
     ctx.save(); if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
     if (o.schatten !== false) { ctx.fillStyle = "rgba(58,29,18,0.85)"; rund(x + 4, y + 5, w, h, r); ctx.fill(); }
-    if (o.fokus) { ctx.fillStyle = "#FFE14A"; rund(x - 7, y - 7, w + 14, h + 14, r + 6); ctx.fill(); }
+    if (o.fokus && neutral()) {           // a room that keeps colours for meanings (Schulzimmer): a white ring with a dark line
+      ctx.fillStyle = "#FFFFFF"; rund(x - 10, y - 10, w + 20, h + 20, r + 8); ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = CHOC; rund(x - 8, y - 8, w + 16, h + 16, r + 7); ctx.stroke();
+    } else if (o.fokus) { ctx.fillStyle = "#FFE14A"; rund(x - 7, y - 7, w + 14, h + 14, r + 6); ctx.fill(); }
     ctx.fillStyle = o.fill || PAPER; rund(x, y, w, h, r); ctx.fill();
     ctx.lineWidth = o.dicke || 4; ctx.strokeStyle = o.rand || CHOC; ctx.stroke();
     ctx.restore();
@@ -430,7 +436,7 @@
   }
   function knopfMalen(x, y, w, h, s, o) {
     o = o || {};
-    karte(x, y, w, h, { fill: o.fill || (o.fokus ? "#FFE14A" : "#FFFFFF"), fokus: o.fokus, radius: h / 2.2 });
+    karte(x, y, w, h, { fill: o.fill || (o.fokus && !neutral() ? "#FFE14A" : "#FFFFFF"), fokus: o.fokus, radius: h / 2.2 });
     text(s, x + w / 2, y + h / 2 + 1, { size: o.size || 22, font: "display" });
   }
   function blase(s, x, y, o) {
@@ -533,7 +539,7 @@
   Lauf.prototype.api = function () {
     var L = this, def = L.def;
     var a = {
-      W: W, H: H, ctx: ctx, variante: L.variante, auto: L.auto, ruhig: ruhig(), gross: !!E.gross,
+      W: W, H: H, ctx: ctx, variante: L.variante, auto: L.auto, ruhig: ruhig(), gross: !!E.gross, neutral: !!def.raum.fokusNeutral,
       trifft: function () { return Z.rnd() < L.treffer; },
       zeichne: function (fn) { L.zeichner = fn; },
       taste: function (fn) { L.taster = fn; },
@@ -666,8 +672,10 @@
       ph.appendChild(el("span", "bc-fw", "Aufgabe "));
       ph.appendChild(document.createTextNode(jetzt + " von " + gesamt));
       var dots = el("span", "bc-punkte"); dots.setAttribute("aria-hidden", "true");
-      for (var i = 0; i < gesamt; i++) dots.appendChild(el("i", i < fertigN ? "is-fertig" : ""));
-      ph.appendChild(dots);
+      if (gesamt <= 20) {                // a long round (e.g. a whole English unit): the numbers only
+        for (var i = 0; i < gesamt; i++) dots.appendChild(el("i", i < fertigN ? "is-fertig" : ""));
+        ph.appendChild(dots);
+      }
       ph.setAttribute("aria-label", "Aufgabe " + jetzt + " von " + gesamt);
     }
     ph.hidden = !ph.textContent;
@@ -743,8 +751,10 @@
       if (document.activeElement === minus && minus.disabled) plus.focus({ preventScroll: true });
       if (document.activeElement === plus && plus.disabled) minus.focus({ preventScroll: true });
     }
-    var minus = knopf("leichter", function () { stufeVon(-1); zeigen(); }, "btn--plain bc-chipknopf");
-    var plus = knopf("schwerer", function () { stufeVon(1); zeigen(); }, "btn--plain bc-chipknopf");
+    /* def.stufeOhneSatz: the levels are not «harder» (e.g. other English words): plain arrows */
+    var minus = knopf(def.stufeOhneSatz ? "◀" : "leichter", function () { stufeVon(-1); zeigen(); }, "btn--plain bc-chipknopf");
+    var plus = knopf(def.stufeOhneSatz ? "▶" : "schwerer", function () { stufeVon(1); zeigen(); }, "btn--plain bc-chipknopf");
+    if (def.stufeOhneSatz) { minus.setAttribute("aria-label", "eine Stufe zurück"); plus.setAttribute("aria-label", "eine Stufe weiter"); }
     z.appendChild(minus);
     var s = el("span", "bc-stufe"); s.appendChild(zahl); s.appendChild(el("span", "", " von " + max)); z.appendChild(s);
     z.appendChild(plus);
@@ -851,7 +861,7 @@
           L.g.versuche++;
           var d = anpassen(def, L.g, anteil);
           /* one Stufe up: a short message right after the task's own feedback (going down: no message) */
-          if (d > 0) L.spaeter = { text: "Stufe " + (L.g.stufe + 1) + "! Jetzt wird's kniffliger.", ab: L.uhr + 1150 };
+          if (d > 0) L.spaeter = { text: "Stufe " + (L.g.stufe + 1) + "!" + (def.stufeOhneSatz ? "" : " Jetzt wird's kniffliger."), ab: L.uhr + 1150 };
           stufeAnzeigen();
           speichern();
         }
@@ -885,7 +895,13 @@
           L.timer = [];
           var warte = r.pause !== undefined ? r.pause : 900;
           if (!gut && r.erklaerung) warte = Math.max(warte, 1800);   // no tip card: the solution stays a moment longer
-          L.timer.push({ bei: L.uhr + warte, fn: naechster });
+          /* r.frage: { titel, satz, knopf }: the game waits for the child before the next task
+             (e.g. after a whole memory board); also after the practice task, not after the last one */
+          var voll = o.anzahl && L.liste.length >= o.anzahl + (o.zaehlt ? Math.min(L.extra, o.anzahl) : 0);
+          if (r.frage && (!voll || o.ueben)) {
+            var fr = r.frage;
+            L.timer.push({ bei: L.uhr + warte, fn: function () { if (lauf === L) zwischenkarte(fr.titel, fr.satz, naechster, fr.knopf || "Ja, los!", "ermutigt"); } });
+          } else L.timer.push({ bei: L.uhr + warte, fn: naechster });
         }
       });
     }

@@ -231,8 +231,9 @@
           if (seiteVon(F, t) !== seite) return;
           var r = tokRect(F, t);
           if (o.beleg && imBeleg(t)) { ctx.fillStyle = "rgba(255,225,74,0.75)"; ctx.fillRect(r.x - 4, r.y + 2, r.w + 12, r.h - 2); }   // a marker stroke, also over the space
-          if (o.gewaehlt === i) { api.karte(r.x - 2, r.y, r.w + 4, r.h, { fill: o.gewaehltFarbe || "#D3E4FA", radius: 8, schatten: false, dicke: 3 }); }
-          if (o.fokusTok === i) { ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = "#E8B21E"; api.rund(r.x - 4, r.y - 1, r.w + 8, r.h + 2, 9); ctx.stroke(); ctx.restore(); }
+          /* chosen word: white with a thick dark line and a star (no colour before «Lösung prüfen») */
+          if (o.gewaehlt === i) { api.karte(r.x - 2, r.y, r.w + 4, r.h, { fill: o.gewaehltFarbe || "#FFFFFF", radius: 8, schatten: false, dicke: o.gewaehltFarbe ? 3 : 5 }); if (!o.gewaehltFarbe) api.form("stern", r.x + r.w + 2, r.y + 2, 8, "#FFFFFF", { dicke: 2 }); }
+          if (o.fokusTok === i) { ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = "#3A1D12"; ctx.setLineDash([6, 4]); api.rund(r.x - 5, r.y - 2, r.w + 10, r.h + 4, 9); ctx.stroke(); ctx.restore(); }
           if (o.ziele && o.ziele.indexOf(i) !== -1) { ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(r.x, r.y + r.h - 1); ctx.lineTo(r.x + r.w, r.y + r.h - 1); ctx.stroke(); }
           api.text(t.s, r.x + 3, r.y + r.h / 2 + 1, { size: F.L.size, align: "left", fett: false, halo: false });
         });
@@ -241,7 +242,7 @@
       function knoepfe() {
         felder.forEach(function (f, i) {
           if (!f.knopf) return;
-          api.knopf(f.x, f.y, f.w, f.h, f.knopf, { fokus: fokus === i, size: f.w < 100 ? 26 : 22, fill: fokus === i ? "#FFE14A" : f.gelb ? "#F2B632" : "#FFFFFF" });
+          api.knopf(f.x, f.y, f.w, f.h, f.knopf, { fokus: fokus === i, size: f.w < 100 ? 26 : 22, fill: f.gelb ? "#F2B632" : "#FFFFFF" });
         });
       }
       function frageKarte(y, h) {
@@ -269,14 +270,16 @@
           }
           frageKarte(10, 96);
           felder.forEach(function (f, i) {
-            if (f.art === "mc") karteText(f.x, f.y, f.w, f.h, mcItems[f.i].text, { fill: wahl === f.i ? "#D3E4FA" : "#FFFFFF", fokus: fokus === i, rand: wahl === f.i ? "#1D4C8C" : undefined, dicke: wahl === f.i ? 5 : 4 });
+            /* chosen: thick dark line and a star in the corner, no colour */
+            if (f.art === "mc") { karteText(f.x, f.y, f.w, f.h, mcItems[f.i].text, { fokus: fokus === i, dicke: wahl === f.i ? 7 : 4 }); if (wahl === f.i) api.form("stern", f.x + f.w - 22, f.y + 20, 14, "#FFFFFF", { dicke: 3 }); }
             else if (f.art === "sn") {
-              karteText(f.x, f.y, f.w, f.h, f.i === 0 ? "stimmt" : "stimmt nicht", { fill: wahl === f.i ? "#D3E4FA" : "#FFFFFF", fokus: fokus === i, size: 32, font: "display", rand: wahl === f.i ? "#1D4C8C" : undefined, dicke: wahl === f.i ? 5 : 4 });
+              karteText(f.x, f.y, f.w, f.h, f.i === 0 ? "stimmt" : "stimmt nicht", { fokus: fokus === i, size: 32, font: "display", dicke: wahl === f.i ? 7 : 4 });
+              if (wahl === f.i) api.form("stern", f.x + f.w - 24, f.y + 22, 14, "#FFFFFF", { dicke: 3 });
               api.form(f.i === 0 ? "stern" : "kreuz", f.x + 30, f.y + 30, 13, f.i === 0 ? "#F2B632" : "#E0823A", { dicke: 3 });
             } else if (f.art === "ord") {
               var pos = ordnung.indexOf(f.i);
-              karteText(f.x, f.y, f.w, f.h, ordItems[f.i].text, { fill: pos >= 0 ? "#D3E4FA" : "#FFFFFF", fokus: fokus === i, size: 21 });
-              ctx.beginPath(); ctx.arc(76, f.y + f.h / 2, 26, 0, Math.PI * 2); ctx.fillStyle = pos >= 0 ? "#F2B632" : "rgba(255,246,225,0.9)"; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "#3A1D12"; ctx.stroke();
+              karteText(f.x, f.y, f.w, f.h, ordItems[f.i].text, { fokus: fokus === i, size: 21, dicke: pos >= 0 ? 7 : 4 });
+              ctx.beginPath(); ctx.arc(76, f.y + f.h / 2, 26, 0, Math.PI * 2); ctx.fillStyle = pos >= 0 ? "#FFFFFF" : "rgba(255,246,225,0.9)"; ctx.fill(); ctx.lineWidth = pos >= 0 ? 6 : 4; ctx.strokeStyle = "#3A1D12"; ctx.stroke();
               api.text(pos >= 0 ? String(pos + 1) : "?", 76, f.y + f.h / 2 + 2, { size: 26, font: "display", halo: false });
             }
           });

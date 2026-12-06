@@ -3,27 +3,29 @@
    Kurze englische Texte (js/knobel/englisch-lesen.js, 3 pro Unit) mit
    Fragen, die man nur antippt: Auswahl, «right / wrong», ein Wort im Text
    antippen, drei Sätze in die richtige Reihenfolge bringen.
-   Antippen = prüfen: Die Antwort wird markiert, und die Stelle im Text,
-   wo die Antwort steht, leuchtet gelb. Dann «Weiter».
+   Antippen = prüfen. Falsch: «Try again!», die falsche Antwort wird
+   durchgestrichen und das Kind versucht es nochmal (keine Lösung sofort).
+   Erst nach drei falschen Versuchen (Wort antippen, Reihenfolge) zeigt
+   das Spiel die Lösung. Richtig: die Stelle im Text leuchtet gelb, «Weiter».
    Eine Aufgabe = eine Frage; eine Runde = 10 Fragen (2–3 Texte).
-   Die Frage gibt es auch auf Deutsch («Deutsch»-Knopf), auf den ersten
-   Stufen ist das Deutsch von Anfang an zu sehen.
-   Schwierigkeit: längere Texte (lv 1–3), später ohne deutsche Hilfe.
+   Die Frage gibt es auch auf Deutsch («Deutsch»-Knopf).
+   Nur die Texte der Stufen lv 2 und 3 (die Lehrerin wollte diese
+   Schwierigkeit): Stufe 1 = lv 2, Stufe 2 = lv 2 und 3. Ohne deutsche Hilfe.
    ===================================================================== */
 (function () {
   "use strict";
   var BC = window.Knobelfabrik, KS = window.KnobelSweet, EH = window.KnobelEnglischHilfe, K = window.KnobelKatalog, TEXTE = window.KnobelEnglischLesen;
   if (!BC || !KS || !EH || !K || !TEXTE || !K.spiel("english-reading")) return;
   var RAUM = K.raum(K.spiel("english-reading").raum), BILD = RAUM.bild;
-  var PRO_RUNDE = 10;
+  var PRO_RUNDE = 10, MIN_LV = 2, VERSUCHE = 3;
   var LOB = ["Right!", "Great!", "Well done!", "Yes!"];
 
   function norm(w) { return String(w).toLowerCase().replace(/^[“”"«»(]+|[“”"«».,!?:;)]+$/g, ""); }
   function texteDa() { var u = EH.units(); return TEXTE.filter(function (t) { return u.indexOf(t.unit) !== -1; }); }
   function waehleText(lv, api) {
-    var g = EH.box().gelesen, l = texteDa().filter(function (t) { return t.lv <= lv; });
-    if (!l.length) l = texteDa();
-    if (!l.length) l = TEXTE;
+    var g = EH.box().gelesen, l = texteDa().filter(function (t) { return t.lv >= MIN_LV && t.lv <= lv; });
+    if (!l.length) l = texteDa().filter(function (t) { return t.lv >= MIN_LV; });
+    if (!l.length) l = TEXTE.filter(function (t) { return t.lv >= MIN_LV; });
     l = api.mischen(l).sort(function (a, b) {
       var ga = g[a.id] || 0, gb = g[b.id] || 0;
       if (!ga !== !gb) return ga ? 1 : -1;                    // unread first
@@ -42,7 +44,8 @@
             "Lies den Text. Dann beantworte die Fragen, nur mit Antippen. Danach siehst du, wo die Antwort im Text steht."],
     anleitung: ["Lies den Text in Ruhe.", "Dann tipp die richtige Antwort an. «Deutsch» zeigt die Frage auf Deutsch."],
     bilder: [BILD],
-    stufen: BC.leiter({ lv: 1, de: 1 }, [{ lv: 2 }, { de: 0 }, { lv: 3 }]),
+    stufen: BC.leiter({ lv: 2, de: 0 }, [{ lv: 3 }]),
+    stufeOhneSatz: true,             // no «Jetzt wird's kniffliger»
     runde: { versuche: PRO_RUNDE },
     ueben: { versuche: 1 },
     tasten: { pfeile: "alle", leer: "Wählen" },
@@ -65,11 +68,12 @@
         }
         text = RUNDE.text; frage = text.fragen[RUNDE.qi++];
       } else {
-        text = api.wahl(TEXTE.filter(function (t) { return t.lv === 1; }));
+        text = api.wahl(TEXTE.filter(function (t) { return t.lv === MIN_LV; }));
         frage = text.fragen.filter(function (f) { return f.t === "mc"; })[0];
       }
       var deutsch = !!p.de || api.hilfe;
       var phase = "frage", ok = null, gewaehlt = -1, ctx = api.ctx;
+      var fehlversuche = 0, weg = {}, nochmal = false;        // wrong tries: crossed-out answers, «Try again!»
 
       var L = null, items = [], richtigI = -1, reihe = [], lob = api.wahl(LOB);
       if (frage.t === "mc") {
@@ -138,8 +142,8 @@
               if (phase !== "frage") return items[i].nr === reihe.indexOf(i) ? "gut" : "falsch";
               return k >= 0 ? "an" : null;
             }
-            if (phase === "frage") return null;
-            if (i === richtigI) return "gut"; if (i === gewaehlt) return "falsch"; return "aus";
+            if (phase === "frage") return weg[i] ? "falsch" : null;
+            if (i === richtigI) return "gut"; return "aus";
           },
           bei: function (i) {
             if (frage.t === "order") {
@@ -149,22 +153,32 @@
               if (reihe.length === items.length) pruefe();
               return;
             }
+            if (weg[i]) { api.ton("tick"); return; }
             gewaehlt = i; pruefe();
           }
         });
       }
       var tapFokus = 0;                                         // tap questions: the focused word
+      /* right on the 1st try = 1, 2nd = 0.5, later = 0.25; wrong: try again, the solution only after 3 wrong tries */
       function pruefe() {
-        if (frage.t === "order") {
-          var stimmt = reihe.filter(function (it, k) { return items[it].nr === k; }).length;
-          ok = stimmt === items.length; ergebnis(ok, stimmt / items.length);
-          return;
-        }
-        if (frage.t === "tap") { ok = norm(woerter[gewaehlt]) === frage.wort; ergebnis(ok, 0); return; }
-        ok = gewaehlt === richtigI; ergebnis(ok, 0);
+        var gut;
+        if (frage.t === "order") gut = reihe.every(function (it, k) { return items[it].nr === k; });
+        else if (frage.t === "tap") gut = norm(woerter[gewaehlt]) === frage.wort;
+        else gut = gewaehlt === richtigI;
+        if (gut) { ok = fehlversuche === 0; ergebnis(true, fehlversuche === 1 ? 0.5 : 0.25); return; }
+        fehlversuche++;
+        var auswahl = frage.t === "mc" || frage.t === "rw";
+        if (!auswahl && fehlversuche >= VERSUCHE) { ok = false; ergebnis(false, 0); return; }
+        /* try again */
+        if (auswahl) weg[gewaehlt] = true;
+        else if (frage.t === "tap") weg["w" + gewaehlt] = true;
+        else reihe = [];
+        nochmal = true; api.ton("sanft");
+        api.sag("Nicht ganz. Versuch es nochmal!" + (frage.t === "order" ? " Tipp die Sätze nochmal der Reihe nach an." : ""));
+        if (api.auto) api.warte(500, autoZug);
       }
       function ergebnis(gut, teil) {
-        phase = "geprueft"; api.ton(gut ? "gut" : "sanft");
+        phase = "geprueft"; nochmal = false; api.ton(gut ? "gut" : "sanft");
         api.sag(gut ? lob + " Gelb siehst du, wo es im Text steht." : "Gelb siehst du, wo die Antwort im Text steht. Weiter: Leertaste oder tippen.");
         ergebnis.teil = teil;
         if (api.auto) api.warte(600, weiter);
@@ -172,7 +186,7 @@
       function weiter() {
         if (phase !== "geprueft") return;
         phase = "fertig";
-        fertig({ richtig: ok, anteil: ok ? 1 : (ergebnis.teil || 0), info: { text: text.id, t: frage.t, ok: ok }, stumm: true, pause: 200 });
+        fertig({ richtig: ok, anteil: ok ? 1 : (ergebnis.teil || 0), info: { text: text.id, t: frage.t, ok: ok, versuche: fehlversuche + 1 }, stumm: true, pause: 200 });
       }
       var WK = { x: 600, y: QY + 12, w: 164, h: 50 };
 
@@ -185,7 +199,7 @@
           return;
         }
         if (frage.t === "tap") {
-          if (key === " ") { if (!ev.repeat) { gewaehlt = tapFokus; pruefe(); } return; }
+          if (key === " ") { if (!ev.repeat) { if (weg["w" + tapFokus]) { api.ton("tick"); return; } gewaehlt = tapFokus; pruefe(); } return; }
           var t = toks[tapFokus], alt = tapFokus;
           if (key === "ArrowRight" && tapFokus < woerter.length - 1) tapFokus++;
           else if (key === "ArrowLeft" && tapFokus > 0) tapFokus--;
@@ -207,7 +221,7 @@
         if (phase !== "frage") return;
         if (api.drin(x, y, DK.x, DK.y, DK.w, DK.h)) { deutsch = !deutsch; api.ton("klick"); return; }
         if (frage.t === "tap") {
-          for (var i = 0; i < woerter.length; i++) { var r = tokRect(i); if (api.drin(x, y, r.x, r.y, r.w, r.h)) { tapFokus = i; gewaehlt = i; pruefe(); return; } }
+          for (var i = 0; i < woerter.length; i++) { var r = tokRect(i); if (api.drin(x, y, r.x, r.y, r.w, r.h)) { tapFokus = i; if (weg["w" + i]) { api.ton("tick"); return; } gewaehlt = i; pruefe(); return; } }
           return;
         }
         if (L) { oben = false; L.tipp(x, y); }
@@ -220,22 +234,26 @@
         api.karte(24, TY, 752, textH, { fill: "#FFFDF5", radius: 18 });
         var gelb = phase !== "frage" ? belegWoerter() : [];
         gelb.forEach(function (i) { var r = tokRect(i); api.rund(r.x, r.y + 2, r.w + 4, r.h - 4, 6); ctx.fillStyle = frage.t === "tap" ? "#DFF2C8" : "#FFE14A"; ctx.fill(); });
-        if (frage.t === "tap" && phase !== "frage" && !ok && gewaehlt >= 0) { var rr = tokRect(gewaehlt); api.rund(rr.x, rr.y + 2, rr.w + 4, rr.h - 4, 6); ctx.fillStyle = "#FFD3A8"; ctx.fill(); }
-        if (frage.t === "tap" && phase === "frage" && !oben) {
-          var fr = tokRect(tapFokus); ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = "#E0A42A"; api.rund(fr.x - 1, fr.y + 1, fr.w + 6, fr.h - 2, 7); ctx.stroke(); ctx.restore();
+        if (frage.t === "tap") Object.keys(weg).forEach(function (k) {            // words tapped wrongly: crossed out
+          var rr = tokRect(Number(k.slice(1))); api.rund(rr.x, rr.y + 2, rr.w + 4, rr.h - 4, 6); ctx.fillStyle = "#FFD3A8"; ctx.fill();
+          ctx.save(); ctx.strokeStyle = "#9A4A1E"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(rr.x + 2, rr.y + rr.h / 2 + 1); ctx.lineTo(rr.x + rr.w + 2, rr.y + rr.h / 2 + 1); ctx.stroke(); ctx.restore();
+        });
+        if (frage.t === "tap" && phase === "frage" && !oben) {        // the focused word: a neutral dark ring (no colour)
+          var fr = tokRect(tapFokus); ctx.save(); ctx.lineWidth = 3.5; ctx.strokeStyle = "#3A1D12"; api.rund(fr.x - 1, fr.y + 1, fr.w + 6, fr.h - 2, 7); ctx.stroke(); ctx.restore();
         }
         woerter.forEach(function (w, i) { var q = toks[i]; api.text(w, q.x, TY + 10 + q.zeile * LH + LH / 2, { size: S, align: "left" }); });
         /* the question */
         api.karte(24, QY, 752, QH, { fill: phase === "frage" ? "#FFF6E1" : ok ? "#DFF2C8" : "#FFE3C4", radius: 16 });   // after the answer: green or orange
         var qText = (frage.t === "rw" ? "Right or wrong? " : "") + frage.q, zweite = phase !== "frage" || deutsch;
         api.text(qText, 40, zweite ? QY + 25 : QY + 37, { size: qText.length > 48 ? 18 : 22, align: "left" });
-        if (phase !== "frage") api.text(ok ? "★ " + lob : "Not quite. Schau, was gelb ist.", 40, QY + 56, { size: 19, align: "left", font: "display", farbe: ok ? "#2F6B2A" : "#9A4A1E" });
+        if (phase !== "frage") api.text(ok ? "★ " + lob : fehlversuche && ergebnis.teil ? "★ " + lob + " Schau, wo es steht (gelb)." : "Not quite. Schau, was gelb ist.", 40, QY + 56, { size: 19, align: "left", font: "display", farbe: ok || ergebnis.teil ? "#2F6B2A" : "#9A4A1E" });
+        else if (nochmal) api.text("Not quite. Try again! (Versuch es nochmal.)", 40, QY + 56, { size: 19, align: "left", font: "display", farbe: "#9A4A1E" });
         else if (deutsch) api.text((frage.t === "rw" ? "Stimmt das? " : "") + frage.qde, 40, QY + 56, { size: 17, align: "left", farbe: "#7A4A2A", fett: false, max: 600 });
-        if (phase === "frage") api.knopf(DK.x, DK.y, DK.w, DK.h, deutsch ? "Deutsch ✓" : "Deutsch", { fokus: phase === "frage" && oben, size: 17, fill: deutsch ? "#FFE9A8" : undefined });
+        if (phase === "frage") api.knopf(DK.x, DK.y, DK.w, DK.h, deutsch ? "Deutsch ✓" : "Deutsch", { fokus: phase === "frage" && oben, size: 17 });
         /* the answers */
         if (frage.t === "tap") {
-          if (phase === "frage") api.text("Tipp das Wort im Text an.", 400, AY + 26, { size: 20, platte: true });
-          else api.text(ok ? "Right! «" + frage.wort + "»" : "Das Wort ist «" + frage.wort + "».", 400, AY + 26, { size: 22, platte: ok ? "#DFF2C8" : "#FFE3C4" });
+          if (phase === "frage") api.text(nochmal ? "Try again! Tipp ein anderes Wort an." : "Tipp das Wort im Text an.", 400, AY + 26, { size: 20, platte: true });
+          else api.text(ergebnis.teil || ok ? "Right! «" + frage.wort + "»" : "Das Wort ist «" + frage.wort + "».", 400, AY + 26, { size: 22, platte: ergebnis.teil || ok ? "#DFF2C8" : "#FFE3C4" });
         } else if (L) {
           L.male(phase === "frage" && !oben);
           if (frage.t === "order") items.forEach(function (it, i) {
@@ -251,8 +269,9 @@
       api.sag(api.hilfe ? "Lies den Text. Dann tipp die richtige Antwort an. Mit «Deutsch» siehst du die Frage auf Deutsch." :
         frage.t === "tap" ? "Tipp das Wort im Text an." : frage.t === "order" ? "Tipp die Sätze in der richtigen Reihenfolge an." : "Lies und tipp die Antwort an.");
 
-      if (api.auto) api.warte(700, function () {
-        var gut = api.trifft();
+      function autoZug() {
+        if (phase !== "frage") return;
+        var gut = api.trifft() || fehlversuche > 0;
         if (frage.t === "tap") {
           var ziel = -1; woerter.forEach(function (w, i) { if (ziel < 0 && norm(w) === frage.wort) ziel = i; });
           gewaehlt = gut ? ziel : (ziel + 1) % woerter.length; tapFokus = gewaehlt; pruefe();
@@ -263,13 +282,14 @@
         } else {
           L.r.i = gut ? richtigI : (richtigI + 1) % items.length; L.taste(" ", { repeat: false });
         }
-      });
+      }
+      if (api.auto) api.warte(700, autoZug);
     },
 
     auswertung: function (stats) {
       var l = stats.versuche.filter(function (r) { return r.info; });
       var gut = l.filter(function (r) { return r.info.ok; }).length;
-      var zeilen = [l.length + (l.length === 1 ? " Frage" : " Fragen") + " beantwortet, " + gut + " davon richtig."];
+      var zeilen = [l.length + (l.length === 1 ? " Frage" : " Fragen") + " beantwortet, " + gut + " davon gleich beim ersten Versuch richtig."];
       if (RUNDE && RUNDE.texte.length) zeilen.push("Gelesen: " + RUNDE.texte.map(function (t) { return "«" + t + "»"; }).join(", ") + ".");
       var da = texteDa(), g = EH.box().gelesen;
       zeilen.push("Texte in deinen Units: " + da.filter(function (t) { return g[t.id]; }).length + " von " + da.length + " gelesen.");
