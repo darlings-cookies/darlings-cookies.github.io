@@ -121,7 +121,7 @@
 
     versuch: function (api, p, fertig) {
       var hoeren = api.variante === "hoeren";
-      var s = api.wahl(S.filter(function (x) { return p.fein || !x.fein; }));
+      var s = api.frisch(S.filter(function (x) { return p.fein || !x.fein; }));
       var saetze = api.mischen(s.f).slice(0, api.hilfe ? 2 : p.saetze);
       var nOk = p.erkl >= 6 ? 4 : p.erkl - 1, nNein = p.erkl - nOk;
       var erkl = api.mischen(api.mischen(s.e.filter(function (e) { return e[1]; })).slice(0, nOk).concat(api.mischen(s.e.filter(function (e) { return !e[1]; })).slice(0, nNein)));
