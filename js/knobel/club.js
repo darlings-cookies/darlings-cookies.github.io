@@ -30,6 +30,7 @@
   var hochLage = false;
   function boden() {
     if (!hochLage) return BODEN;
+    if (ort === HALLE && SIEBEN) { var hh = BODEN_HOCH.halle; return { oben: hh.oben, unten: 1290, links: hh.links, rechts: hh.rechts }; }   // the hall is taller with the seventh door
     if (ort === HALLE || !ort.hochUnten) return BODEN_HOCH[ort === HALLE ? "halle" : "raum"];
     var r = BODEN_HOCH.raum; return { oben: r.oben, unten: ort.hochUnten, links: r.links, rechts: r.rechts };
   }
@@ -42,11 +43,15 @@
   /* ---------- the places ---------- */
   var HALLE = { id: "halle", titel: "Eingangshalle", bild: "images/spiel/dv/ort-galerie.webp", punkte: [] };
   var X6 = [130, 318, 506, 694, 882, 1070];
+  /* seven rooms (the preview with room 7, js/knobel/katalog.js): seven narrower doors in a row;
+     upright phones: the seventh door in the front row between «World» and «Alle Spiele» */
+  var X7 = [120, 280, 440, 600, 760, 920, 1080], SIEBEN = K.RAEUME.length > 6;
   K.RAEUME.forEach(function (r, i) {
-    HALLE.punkte.push({ art: "tuer", raum: r, x: X6[i], y: 556, hx: [110, 310, 510][i % 3], hy: i < 3 ? 520 : 840, name: r.titel });
+    if (i === 6) { HALLE.punkte.push({ art: "tuer", raum: r, x: X7[6], y: 556, hx: 310, hy: 1120, name: r.titel }); return; }
+    HALLE.punkte.push({ art: "tuer", raum: r, x: SIEBEN ? X7[i] : X6[i], y: 556, hx: [110, 310, 510][i % 3], hy: i < 3 ? 520 : 840, name: r.titel });
   });
-  HALLE.punkte.push({ art: "brett", x: 1050, y: 712, hx: 460, hy: 1120, name: "Alle Spiele" });
-  HALLE.punkte.push({ art: "welt", x: 140, y: 712, hx: 160, hy: 1120, name: "Zur DARLINGS World" });
+  HALLE.punkte.push({ art: "brett", x: 1050, y: 712, hx: SIEBEN ? 510 : 460, hy: 1120, name: "Alle Spiele" });
+  HALLE.punkte.push({ art: "welt", x: 140, y: 712, hx: SIEBEN ? 110 : 160, hy: 1120, name: "Zur DARLINGS World" });
 
   var RAEUME = {};
   var STATION_XY = [[420, 548], [690, 548], [960, 548], [555, 728], [825, 728], [1095, 728]];
@@ -55,7 +60,22 @@
      upright phones: a fourth row with one station in the middle (the room is a bit taller there) */
   var STATION_XY7 = [[400, 548], [610, 548], [820, 548], [1030, 548], [505, 728], [715, 728], [925, 728]];
   var STATION_HOCH7 = [[175, 850], [445, 850], [175, 1050], [445, 1050], [175, 1250], [445, 1250], [310, 1440]];
+  /* a room with areas instead of a host (room 7): one big station per area, a sign with the
+     room's name, «Startseite» and «Mehr Spiele in der Knobelfabrik» (= the entrance hall) */
+  var BEREICH_XY = { 3: [[430, 540], [640, 540], [850, 540]], 4: [[380, 540], [570, 540], [760, 540], [950, 540]] };
+  var BEREICH_HOCH = { 3: [[175, 900], [445, 900], [310, 1130]], 4: [[175, 900], [445, 900], [175, 1130], [445, 1130]] };
+  function bereichsRaum(r) {
+    var ort = { id: r.id, raum: r, titel: "Raum " + r.nr + " · " + r.titel, bild: r.bild, punkte: [], ohneHost: true, hochUnten: 1300 };
+    var n = r.bereiche.length > 3 ? 4 : 3, xy = BEREICH_XY[n], hh = BEREICH_HOCH[n];
+    r.bereiche.slice(0, 4).forEach(function (be, i) {
+      ort.punkte.push({ art: "bereich", bereich: be, x: xy[i][0], y: xy[i][1], hx: hh[i][0], hy: hh[i][1], name: be.titel });
+    });
+    ort.punkte.push({ art: "halle", text: "Mehr Spiele in der Knobelfabrik", x: 90, y: 726, hx: 150, hy: 1280, name: "Mehr Spiele in der Knobelfabrik" });
+    ort.punkte.push({ art: "start", x: 1117, y: 726, hx: 470, hy: 1280, name: "Startseite" });
+    return ort;
+  }
   K.RAEUME.forEach(function (r) {
+    if (r.bereiche) { RAEUME[r.id] = bereichsRaum(r); return; }
     var ort = { id: r.id, raum: r, titel: "Raum " + r.nr + " · " + r.titel, bild: r.bild, punkte: [] };
     ort.punkte.push({ art: "host", x: 150, y: 640, hx: 120, hy: 640, name: "Hallo, " + r.hostName });
     var spiele = K.SPIELE.filter(function (s) { return s.raum === r.id; }), xy = spiele.length > 6 ? STATION_XY7 : STATION_XY, hh = spiele.length > 6 ? STATION_HOCH7 : STATION_HOCH;
@@ -78,12 +98,13 @@
     var s = startPunkt(); held.x = s.x; held.y = s.y; ziel = null; zielPunkt = null; blase = null;
   }
   function startPunkt() {
-    if (hochLage) return ort === HALLE ? { x: 310, y: 1000 } : { x: 330, y: 700 };
-    return ort === HALLE ? { x: 600, y: 700 } : { x: 330, y: 736 };
+    if (hochLage) return ort === HALLE ? { x: 310, y: SIEBEN ? 1260 : 1000 } : ort.ohneHost ? { x: 310, y: 1295 } : { x: 330, y: 700 };
+    return ort === HALLE ? { x: 600, y: 700 } : ort.ohneHost ? { x: 600, y: 736 } : { x: 330, y: 736 };
   }
   /* where the walker stands to use a point: in front of it; on an upright phone beside a game
      station (between the two columns), so the walker never hides the station */
   function stand(p) {
+    if (hochLage && p.art === "bereich") return { x: p.x + (p.x < 310 ? 122 : -122), y: p.y - 16 };
     if (hochLage && p.art === "station") return { x: p.x + (p.x < 310 ? 112 : -112), y: p.y - 16 };
     return { x: p.x, y: Math.min(boden().unten, p.y + 26) };
   }
@@ -112,7 +133,9 @@
     document.getElementById("bc-hud-halle").hidden = o === HALLE;
     if (o !== HALLE) {
       var s = BC.save(); if (!s.raeume[o.id]) { s.raeume[o.id] = Date.now(); BC.speichern(); }
-      var hp = hostPunkt(); blase = { text: o.raum.gruss, bis: performance.now() + 4200, x: hp.x, y: hp.y - 280 };
+      var hp = hostPunkt();
+      if (hp) blase = { text: o.raum.gruss, bis: performance.now() + 4200, x: hp.x, y: hp.y - 280 };
+      else blase = { text: o.raum.gruss, bis: performance.now() + 4200, x: hochLage ? 310 : 600, y: hochLage ? 640 : 300 };   // no host: the greeting under the room's sign
     }
     zeigeHinweis();
   }
@@ -158,6 +181,7 @@
   function trefferBox(p) {
     if (p.art === "tuer") return [p.x - 85, p.y - 306, 170, 330];
     if (p.art === "station") return [p.x - 75, p.y - 170, 150, 200];
+    if (p.art === "bereich") return [p.x - 95, p.y - 210, 190, 240];
     if (p.art === "host") return [p.x - 100, p.y - 290, 200, 310];
     return [p.x - 90, p.y - 120, 180, 150];
   }
@@ -169,12 +193,44 @@
     if (p.art === "tuer") geheZu(RAEUME[p.raum.id]);
     else if (p.art === "halle") geheZu(HALLE, HALLE.punkte.filter(function (q) { return q.art === "tuer" && q.raum.id === ort.id; })[0]);
     else if (p.art === "welt") window.location.href = "welt.html";
+    else if (p.art === "start") window.location.href = window.KNOBEL_STARTSEITE || "index.html";   // the preview page points to the preview homepage
+    else if (p.art === "bereich") bereichOeffnen(p);
     else if (p.art === "brett") brett();
     else if (p.art === "host") blase = { text: ort.raum.gruss, bis: performance.now() + 4200, x: p.x, y: p.y - 280 };
     else if (p.art === "station") {
       if (BC.spiele[p.spiel.id]) BC.starte(p.spiel.id);
       else blase = { text: "«" + p.spiel.titel + "» kommt bald!", bis: performance.now() + 2600, x: p.x, y: p.y - 200 };
     }
+  }
+
+  /* ---------- an area of room 7: its games (one game: it starts at once) ---------- */
+  function bereichsSpiele(raumId, bereichId) { return K.SPIELE.filter(function (s) { return s.raum === raumId && s.bereich === bereichId; }); }
+  function bereichOeffnen(p) {
+    var be = p.bereich, alle = bereichsSpiele(ort.id, be.id), da = alle.filter(function (s) { return !!BC.spiele[s.id]; });
+    if (!da.length) { blase = { text: "«" + be.titel + "» kommt bald!", bis: performance.now() + 2600, x: p.x, y: p.y - 230 }; return; }
+    if (alle.length === 1) { BC.starte(da[0].id); return; }
+    BC.ui.oeffne(function (box) {
+      box.className = "bc-karte bc-karte--brett";
+      box.appendChild(BC.el("h2", "bc-titel", be.titel));
+      box.appendChild(BC.el("p", "bc-klein", "Such dir aus, was du üben möchtest."));
+      var gitter = BC.el("div", "bc-brett__gitter");
+      alle.forEach(function (s) { gitter.appendChild(kachel(s)); });
+      box.appendChild(gitter);
+      var r = BC.el("div", "bc-knoepfe"); r.appendChild(BC.knopf("Zurück", function () { BC.ui.zu(); }, "btn--plain")); box.appendChild(r);
+      var erst = box.querySelector(".bc-kachel:not([disabled])"); if (erst) erst.classList.add("is-start");
+    }, nachPanel);
+  }
+  /* a game tile (the board and the areas) */
+  function kachel(s, start) {
+    var da = !!BC.spiele[s.id], st = da ? BC.stand(s.id) : null;
+    var k = BC.knopf("", function () { if (da) BC.starte(s.id); }, "bc-kachel" + (da ? "" : " is-bald") + (start ? " is-start" : ""));
+    k.disabled = !da;
+    var i = document.createElement("img"); i.src = s.icon; i.alt = ""; i.loading = "lazy"; k.appendChild(i);
+    k.appendChild(BC.el("span", "bc-kachel__nr", String(s.nr)));
+    k.appendChild(BC.el("span", "bc-kachel__titel", s.titel));
+    k.appendChild(BC.el("span", "bc-kachel__stand", !da ? "bald" : st && st.gespielt ? "Stufe " + st.stufe + " · " + st.runden + (st.runden === 1 ? " Runde" : " Runden") : "Neu"));
+    k.title = s.kurz;
+    return k;
   }
 
   /* ---------- the board: all games ---------- */
@@ -190,20 +246,12 @@
         var sek = BC.el("section", "bc-brett__raum"); sek.style.setProperty("--farbe", r.farbe);
         var kopf = BC.el("div", "bc-brett__kopf");
         kopf.appendChild(kopfBild(r.host));
-        var kt = BC.el("div", "bc-brett__titel"); kt.appendChild(BC.el("b", "", "Raum " + r.nr + " · " + r.titel)); kt.appendChild(BC.el("span", "bc-klein", "mit " + r.hostName)); kopf.appendChild(kt);
+        var kt = BC.el("div", "bc-brett__titel"); kt.appendChild(BC.el("b", "", "Raum " + r.nr + " · " + r.titel)); kt.appendChild(BC.el("span", "bc-klein", r.hostName ? "mit " + r.hostName : r.bereiche.map(function (be) { return be.titel; }).join(" · "))); kopf.appendChild(kt);
         kopf.appendChild(BC.knopf("Raum besuchen", function () { BC.ui.zu(); geheZu(RAEUME[r.id]); }, "btn--plain bc-chipknopf"));
         sek.appendChild(kopf);
         var gitter = BC.el("div", "bc-brett__gitter");
-        K.SPIELE.filter(function (s) { return s.raum === r.id; }).forEach(function (s) {
-          var da = !!BC.spiele[s.id], st = da ? BC.stand(s.id) : null;
-          var k = BC.knopf("", function () { if (da) BC.starte(s.id); }, "bc-kachel" + (da ? "" : " is-bald") + (fokusRaum === r.id && s.nr % 6 === 1 ? " is-start" : ""));
-          k.disabled = !da;
-          var i = document.createElement("img"); i.src = s.icon; i.alt = ""; i.loading = "lazy"; k.appendChild(i);
-          k.appendChild(BC.el("span", "bc-kachel__nr", String(s.nr)));
-          k.appendChild(BC.el("span", "bc-kachel__titel", s.titel));
-          k.appendChild(BC.el("span", "bc-kachel__stand", !da ? "bald" : st && st.gespielt ? "Stufe " + st.stufe + " · " + st.runden + (st.runden === 1 ? " Runde" : " Runden") : "Neu"));
-          k.title = s.kurz;
-          gitter.appendChild(k);
+        K.SPIELE.filter(function (s) { return s.raum === r.id; }).forEach(function (s, i) {
+          gitter.appendChild(kachel(s, fokusRaum === r.id && i === 0));
         });
         sek.appendChild(gitter); box.appendChild(sek);
       });
@@ -220,7 +268,7 @@
     if (was === "brett") { var id = letztesSpiel(); brett(id ? K.spiel(id).raum : null); return; }
     if (was === "raum") {
       var sid = letztesSpiel(), s = sid ? K.spiel(sid) : null;
-      if (s) { var o = RAEUME[s.raum]; geheZu(o, o.punkte.filter(function (p) { return p.spiel === s; })[0]); blase = null; }
+      if (s) { var o = RAEUME[s.raum]; geheZu(o, o.punkte.filter(function (p) { return p.spiel === s || (p.bereich && p.bereich.id === s.bereich); })[0]); blase = null; }
     }
     nachPanel();
   });
@@ -284,11 +332,11 @@
     ctx.fillStyle = "rgba(255,246,225,0.12)"; ctx.fillRect(0, 0, cw, ch);
   }
   function zeichneTuer(p, nah) {
-    var r = p.raum, w = 166, h = 228, x = p.x - w / 2, y = p.y - 264;
+    var r = p.raum, w = SIEBEN ? 150 : 166, h = 228, x = p.x - w / 2, y = p.y - 264, gr = SIEBEN ? 16 : 17;
     schild(x, y, w, h, r.farbe, nah);
     bildIn("images/" + r.host + ".webp", x + 14, y + 20, w - 28, 100);   // room for three title lines on the card
-    schrift("Raum " + r.nr, p.x, y + 134, 17, w - 16, "#6A4435");
-    schriftOben(r.titel, p.x, y + 150, 17, w - 14, CHOC);
+    schrift("Raum " + r.nr, p.x, y + 134, gr, w - 16, "#6A4435");
+    schriftOben(r.titel, p.x, y + 150, gr, w - 12, CHOC);
     ctx.fillStyle = "rgba(58,29,18,0.35)"; ctx.beginPath(); ctx.ellipse(p.x, p.y + 14, 62, 13, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = r.farbe; ctx.beginPath(); ctx.ellipse(p.x, p.y + 10, 56, 11, 0, 0, Math.PI * 2); ctx.fill();
   }
@@ -328,10 +376,41 @@
     schrift("Zur DARLINGS World", p.x, y + 60, 20, w - 16, CHOC, true);
   }
   function zeichneHallenTuer(p, nah) {
+    if (p.text) { wegweiser(p, nah, "← " + p.text, ort.raum.farbe); return; }
     var w = 150, h = 96, x = p.x - 40, y = p.y - h - 40;
     ctx.fillStyle = "#7A4A2A"; ctx.fillRect(p.x + 30, y + h - 4, 10, 44);
     schild(x, y, w, h, "#F2B632", nah);
     schrift("← Zur Eingangshalle", x + w / 2, y + 54, 17, w - 14, CHOC, true);
+  }
+  /* room 7: a big signpost centred on its point («Startseite», «Mehr Spiele in der Knobelfabrik») */
+  function wegweiser(p, nah, text, farbe) {
+    var w = 150, h = 104, x = Math.max(8, Math.min(LW - w - 8, p.x - w / 2)), y = p.y - h - 40, mx = x + w / 2;
+    ctx.fillStyle = "#7A4A2A"; ctx.fillRect(mx - 5, y + h - 4, 10, 44);
+    schild(x, y, w, h, farbe, nah);
+    schrift(text, mx, y + 58, 19, w - 18, CHOC, true);
+  }
+  /* room 7: one big station per area (Lernwörter, Mathe, Lesen, English) */
+  function zeichneBereich(p, nah) {
+    var be = p.bereich, alle = bereichsSpiele(ort.id, be.id), da = alle.filter(function (s) { return !!BC.spiele[s.id]; }).length;
+    var w = 172, h = 168, x = p.x - w / 2, y = p.y - h - 50;
+    ctx.fillStyle = "#7A4A2A"; ctx.fillRect(p.x - 46, y + h - 4, 10, 54); ctx.fillRect(p.x + 36, y + h - 4, 10, 54);
+    ctx.fillStyle = "rgba(40,20,10,0.28)"; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 64, 11, 0, 0, Math.PI * 2); ctx.fill();
+    schild(x, y, w, h, be.farbe, nah);
+    ctx.save(); if (!da) ctx.globalAlpha = 0.45;
+    bildIn(be.icon, x + 14, y + 22, w - 28, h - 34);
+    ctx.restore();
+    var lw = w + 28;
+    ctx.fillStyle = "rgba(255,246,225,0.96)"; rund(p.x - lw / 2, p.y - 50 + 2, lw, 42, 12); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = CHOC; ctx.stroke();
+    schrift(be.titel + (da ? "" : " · bald"), p.x, p.y - 29 + 2, 22, lw - 12, CHOC, true);
+  }
+  /* room 7: the sign with the room's name (instead of a host) */
+  function zeichneRaumSchild() {
+    var mx = hochLage ? 310 : 600, w = 520, h = 72, x = mx - w / 2, y = hochLage ? 420 : 120;
+    ctx.strokeStyle = CHOC; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x + 70, y - 70); ctx.lineTo(x + 70, y + 4); ctx.moveTo(x + w - 70, y - 70); ctx.lineTo(x + w - 70, y + 4); ctx.stroke();
+    schild(x, y, w, h, ort.raum.farbe, false);
+    schrift(ort.raum.titel, mx, y + 43, 32, w - 30, CHOC, true);
   }
   function zeichneWillkommen() {                  // the sign hanging over the six doors
     var mx = hochLage ? 310 : 600, w = hochLage ? 560 : 580, h = 72, x = mx - w / 2, y = hochLage ? 112 : 196;
@@ -397,7 +476,7 @@
       setzeLage(cw < ch);
       var dpr = canvas.width / Math.max(1, canvas.getBoundingClientRect().width);
       var oben = (ortEl.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 50) * dpr, unten = 12 * dpr;   // room for the hint line too
-      var f = hochLage ? (ort === HALLE ? [0, 620, 100, 1150] : [0, 620, 330, (ort.hochUnten || 1270) + 5]) :(ort === HALLE ? [0, 1200, 186, 745] : [0, 1200, 290, 745]);
+      var f = hochLage ? (ort === HALLE ? [0, 620, 100, SIEBEN ? 1300 : 1150] : [0, 620, 330, (ort.hochUnten || 1270) + 5]) :(ort === HALLE ? [0, 1200, 186, 745] : [0, 1200, 290, 745]);
       var fw = f[1] - f[0], fh = f[3] - f[2], platz = Math.max(100, ch - oben - unten);
       skala = Math.min(cw / fw, platz / fh);
       ox = (cw - fw * skala) / 2 - f[0] * skala; oy = oben + (platz - fh * skala) / 2 - f[2] * skala;
@@ -414,6 +493,7 @@
     dinge.push({ y: held.y, held: true });
     dinge.sort(function (a, c) { return a.y - c.y; });
     if (ort === HALLE) { zeichneWillkommen(); ort.punkte.forEach(function (p) { if (p.art === "tuer") zeichneTuer(p, p === nah); }); }
+    else if (ort.ohneHost) zeichneRaumSchild();
     dinge.forEach(function (d) {
       if (d.held) { zeichneHeld(now); return; }
       var p = d.p;
@@ -421,12 +501,17 @@
       else if (p.art === "brett") zeichneBrett(p, p === nah);
       else if (p.art === "welt") zeichneWelt(p, p === nah);
       else if (p.art === "halle") zeichneHallenTuer(p, p === nah);
+      else if (p.art === "bereich") zeichneBereich(p, p === nah);
+      else if (p.art === "start") wegweiser(p, p === nah, "Startseite", ort.raum.farbe);
       else if (p.art === "host") zeichneHost(p);
     });
     if (blase && now < blase.bis) blaseMalen(blase.text, blase.x, blase.y); else blase = null;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     /* upright phones: no name tag over the walker, it would cover the next door (the doors carry their names) */
-    if (nah && !held.geht && !BC.ui.offen() && !BC.offen() && !(TOUCH && hochLage)) labelMalen((TOUCH ? "Antippen: " : "Leertaste: ") + (nah.art === "station" && !BC.spiele[nah.spiel.id] ? nah.name + " (bald)" : nah.name));
+    if (nah && !held.geht && !BC.ui.offen() && !BC.offen() && !(TOUCH && hochLage)) labelMalen((TOUCH ? "Antippen: " : "Leertaste: ") + ((nah.art === "station" && !BC.spiele[nah.spiel.id]) || (nah.art === "bereich" && bereichBald(nah)) ? nah.name + " (bald)" : nah.name));
+  }
+  function bereichBald(p) {
+    return !bereichsSpiele(ort.id, p.bereich.id).some(function (s) { return !!BC.spiele[s.id]; });
   }
 
   /* ---------- the loop ---------- */
