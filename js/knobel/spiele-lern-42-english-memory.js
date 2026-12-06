@@ -58,7 +58,7 @@
         en[a] = de[b] = true; wahl.push({ a: e.en, b: e.de, la: "EN", lb: "DE" });
       });
       SM.brett(api, p, fertig, {
-        paare: wahl, key: schluessel(wahl.length, p.saetze), best: EH.box().best, runde: RUNDE, lob: "Pair!", bild: BILD, size: 24, eineZeile: p.saetze ? 17 : true,
+        paare: wahl, key: schluessel(wahl.length, p.saetze), best: EH.box().best, runde: RUNDE, lob: "Pair!", bild: BILD, size: 24, eineZeile: 15,
         sag: api.hilfe ? "Tipp ein englisches Wort an und dann das deutsche Wort dazu. Pfeiltasten und Leertaste gehen auch." :
           "Los! Finde alle " + wahl.length + " Paare. Ein falsches Paar gibt 3 Sekunden dazu."
       });

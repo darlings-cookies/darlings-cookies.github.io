@@ -107,9 +107,17 @@
     var size = o.size || 22, pad = o.pad || 14, links = o.links ? (o.links + pad) : pad, z, gross = api.gross ? 1.12 : 1;
     /* o.eineZeile: rather a smaller font than a broken line («10 · 10» never splits); a number = the
        smallest font for one line (below it the text may wrap), true = always one line */
-    var start = size, eine = o.eineZeile === true ? 13 : (o.eineZeile || 0);
-    if (eine) for (size = start; size >= eine; size -= 1) { z = umbruch(api, text, w - links - pad, size, o.fett); if (z.length === 1 && size * gross * 1.22 <= h - 10) break; }
-    if (!eine || size < eine) for (size = start; size >= 13; size -= 1) { z = umbruch(api, text, w - links - pad, size, o.fett); if (z.length * size * gross * 1.22 <= h - 10) break; }
+    /* every line must really fit: a single long word («Süssigkeiten», «Fischstäbchen») can not be
+       broken, so it makes the font smaller too (down to 10 for a narrow phone card) */
+    var max = w - links - pad;
+    function breitOk(zeilen, gr) {
+      var c = api.ctx; c.save(); c.font = (o.fett === false ? "400 " : "700 ") + gr * gross + "px Andika, Verdana, sans-serif";
+      var ok = zeilen.every(function (t) { return c.measureText(t).width <= max; }); c.restore(); return ok;
+    }
+    var start = size, eine = o.eineZeile === true ? 10 : (o.eineZeile || 0), fertig = false;
+    if (eine) for (size = start; size >= eine; size -= 1) { z = umbruch(api, text, max, size, o.fett); if (z.length === 1 && size * gross * 1.22 <= h - 10 && breitOk(z, size)) { fertig = true; break; } }
+    if (!fertig) for (size = start; size >= 10; size -= 1) { z = umbruch(api, text, max, size, o.fett); if (z.length * size * gross * 1.22 <= h - 10 && breitOk(z, size)) { fertig = true; break; } }
+    if (!fertig) { size = 10; z = umbruch(api, text, max, size, o.fett); if (window.__knobel) (window.__ueberlauf = window.__ueberlauf || []).push(String(text)); }   // for checks
     var lh = size * gross * 1.22, y0 = y + h / 2 - (z.length - 1) * lh / 2;
     z.forEach(function (t, i) { api.text(t, o.mitte === false ? x + links : x + links + (w - links - pad) / 2, y0 + i * lh, { size: size, align: o.mitte === false ? "left" : "center", fett: o.fett, farbe: o.farbe }); });
   }
