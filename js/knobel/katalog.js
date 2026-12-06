@@ -99,10 +99,10 @@
     { id: "rueckgeld", raum: "gold", nr: 6, titel: "Passendes Rückgeld", kurz: "Genau zahlen und Rückgeld rechnen", art: "rechnen", icon: I + "rueckgeld.webp" },
 
     { id: "nichtsoschnell", raum: "noir", nr: 8, titel: "Nicht so schnell!", kurz: "Nur beim richtigen Signal drücken", art: "bremsen", icon: I + "nichtsoschnell.webp" },
-    { id: "fingerabdruck", raum: "noir", nr: 9, titel: "Der falsche Fingerabdruck", kurz: "Kleine Unterschiede entdecken", art: "hinschauen", icon: I + "roh-2-2.webp" },
+    { id: "fingerabdruck", raum: "noir", nr: 9, titel: "Der falsche Fingerabdruck", kurz: "Kleine Unterschiede entdecken", art: "hinschauen", icon: I + "fingerabdruck.webp" },
     { id: "frischetat", raum: "noir", nr: 10, titel: "Auf frischer Tat", kurz: "Mehrere Kameras im Blick", art: "hinschauen", icon: I + "roh-2-4.webp" },
     /* «Aktenwechsel» (spiel 11) is hidden: too close to «Farbenchaos» (user 2026-12-06); the file js/knobel/spiele-noir-11-aktenwechsel.js stays */
-    { id: "augenblick", raum: "noir", nr: 12, titel: "Der kurze Augenblick", kurz: "Kurz schauen, dann erinnern", art: "merken", icon: I + "roh-2-6.webp" },
+    { id: "augenblick", raum: "noir", nr: 12, titel: "Der kurze Augenblick", kurz: "Kurz schauen, dann erinnern", art: "merken", icon: I + "augenblick.webp" },
 
     { id: "fehlendesstueck", raum: "vinci", nr: 14, titel: "Das fehlende Stück", kurz: "Muster zu Ende denken", art: "logik", icon: I + "roh-3-3.webp" },
     { id: "spiegelkunst", raum: "vinci", nr: 15, titel: "Spiegelkunst", kurz: "Die andere Hälfte ergänzen", art: "raum", icon: I + "spiegelkunst.webp" },
@@ -124,8 +124,8 @@
 
     { id: "wortschatz", raum: "sweet", nr: 31, titel: "Wortschatzkiste", kurz: "Wörter aus Buchstaben bauen", art: "woerter", icon: I + "wortschatz.webp" },
     { id: "zwischenzeilen", raum: "sweet", nr: 32, titel: "Zwischen den Zeilen", kurz: "Was kann man daraus schliessen?", art: "woerter", icon: I + "zwischenzeilen.webp" },
-    { id: "woerterverbinden", raum: "sweet", nr: 33, titel: "Wörter verbinden", kurz: "Was haben die Wörter gemeinsam?", art: "woerter", icon: I + "roh-6-3.webp" },
-    { id: "geschichte", raum: "sweet", nr: 34, titel: "Die verlorene Geschichte", kurz: "Eine Geschichte ordnen", art: "logik", icon: I + "roh-6-1.webp" },
+    { id: "woerterverbinden", raum: "sweet", nr: 33, titel: "Wörter verbinden", kurz: "Was haben die Wörter gemeinsam?", art: "woerter", icon: I + "woerterverbinden.webp" },
+    { id: "geschichte", raum: "sweet", nr: 34, titel: "Die verlorene Geschichte", kurz: "Eine Geschichte ordnen", art: "logik", icon: I + "geschichte.webp" },
     { id: "andereaugen", raum: "sweet", nr: 35, titel: "Mit anderen Augen", kurz: "Wer weiss was?", art: "andere", icon: I + "andereaugen.webp" },
     { id: "wasnoch", raum: "sweet", nr: 36, titel: "Was könnte noch sein?", kurz: "Mehrere Erklärungen finden", art: "andere", icon: I + "wasnoch.webp" },
     /* in the preview it lives in room 7 (area «Lernwörter»); on the live site in Sweetheart's room */
@@ -148,7 +148,7 @@
   var NEU = [
     { id: "kellner", raum: "gold", nr: 1, titel: "Der vergessliche Kellner", kurz: "Bestellungen merken, auch wenn etwas dazwischenkommt", art: "merken", icon: I + "kellner.webp", ersetzt: "bestellung" },
     { id: "bekannt", raum: "noir", nr: 12.1, titel: "Kommt mir bekannt vor!", kurz: "Beweisstücke wiedererkennen", art: "merken", icon: I + "bekannt.webp" },
-    { id: "blitzcode", raum: "noir", nr: 12.2, titel: "Blitzcode", kurz: "Geheime Zeichen entschlüsseln", art: "tempo", icon: I + "roh-2-5.webp" },
+    { id: "blitzcode", raum: "noir", nr: 12.2, titel: "Blitzcode", kurz: "Geheime Zeichen entschlüsseln", art: "tempo", icon: I + "blitzcode.webp" },
     { id: "wegbeschreibung", raum: "noir", nr: 12.3, titel: "Geheime Wegbeschreibung", kurz: "Einen Weg merken und ohne Karte finden", art: "planen", icon: I + "roh-4-5.webp", ersetzt: "kuerzesterweg" },
     { id: "unsichtbar", raum: "biscoff", nr: 24.1, titel: "Die unsichtbare Maschine", kurz: "Veränderungen im Kopf mitverfolgen", art: "merken", icon: I + "unsichtbar.webp" }
   ];
