@@ -109,7 +109,7 @@
 
     { id: "fehlendesstueck", raum: "vinci", nr: 14, titel: "Das fehlende Stück", kurz: "Muster zu Ende denken", art: "logik", icon: I + "fehlendesstueck.webp" },
     { id: "spiegelkunst", raum: "vinci", nr: 15, titel: "Spiegelkunst", kurz: "Die andere Hälfte ergänzen", art: "raum", icon: I + "spiegelkunst.webp" },
-    { id: "farbklecks", raum: "vinci", nr: 16, titel: "Der falsche Farbklecks", kurz: "Was passt nicht dazu?", art: "logik", icon: I + "roh-3-4.webp" },
+    { id: "farbklecks", raum: "vinci", nr: 16, titel: "Der falsche Farbklecks", kurz: "Was passt nicht dazu?", art: "logik", icon: I + "farbklecks.webp" },
     { id: "farbenchaos", raum: "vinci", nr: 17, titel: "Farbenchaos", kurz: "Auf die Farbe achten, nicht auf die Form", art: "bremsen", icon: I + "farbenchaos.webp" },
     { id: "meisterwerk", raum: "vinci", nr: 18, titel: "Meisterwerk in Teilen", kurz: "Formen zusammensetzen", art: "raum", icon: I + "meisterwerk.webp" },
 
