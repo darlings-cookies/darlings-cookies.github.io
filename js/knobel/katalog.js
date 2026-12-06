@@ -79,7 +79,7 @@
     { id: "lesen", raum: LERNRAUM.id, bereich: "deutsch", nr: 40, titel: "Lesen", kurz: "Texte lesen und Fragen beantworten", art: "woerter", icon: "images/knobel/schulzimmer/lesen.webp" },
     { id: "english-words", raum: LERNRAUM.id, bereich: "english", nr: 41, titel: "English Words", kurz: "Vocabulary Units 1–6", art: "woerter", icon: "images/knobel/schulzimmer/english-words.webp" },
     { id: "english-memory", raum: LERNRAUM.id, bereich: "english", nr: 42, titel: "Englisch-Memory", kurz: "Schnelles Memory mit englischen Wörtern", art: "woerter", icon: "images/knobel/schulzimmer/speed-memory.webp" },
-    { id: "english-reading", raum: LERNRAUM.id, bereich: "english", nr: 43, titel: "English Reading", kurz: "Englische Texte lesen", art: "woerter", icon: "images/knobel/figuren/dv-erzaehlt.webp" }
+    { id: "english-reading", raum: LERNRAUM.id, bereich: "english", nr: 43, titel: "English Reading", kurz: "Englische Texte lesen", art: "woerter", icon: "images/knobel/schulzimmer/english-reading.webp" }
   ];
 
   var ARTEN = {
@@ -92,51 +92,51 @@
   var I = "images/knobel/icons/";     // the painted board icons (one per game)
   var SPIELE = [
     { id: "bestellung", raum: "gold", nr: 1, titel: "Bestellung bitte!", kurz: "Bestellungen merken", art: "merken", icon: I + "roh-1-2.webp" },
-    { id: "inventur", raum: "gold", nr: 2, titel: "Keksinventur", kurz: "Kekse in Kisten mitzählen", art: "rechnen", icon: I + "roh-1-3.webp" },
-    { id: "rechenkette", raum: "gold", nr: 3, titel: "Rechenkette", kurz: "Im Kopf weiterrechnen", art: "rechnen", icon: I + "roh-1-1.webp" },
-    { id: "rezeptur", raum: "gold", nr: 4, titel: "Die geheime Rezeptur", kurz: "Zutaten in der richtigen Reihenfolge", art: "merken", icon: I + "roh-1-5.webp" },
-    { id: "wowar", raum: "gold", nr: 5, titel: "Wo war das nochmal?", kurz: "Plätze im Regal merken", art: "merken", icon: I + "roh-1-4.webp" },
-    { id: "rueckgeld", raum: "gold", nr: 6, titel: "Passendes Rückgeld", kurz: "Genau zahlen und Rückgeld rechnen", art: "rechnen", icon: I + "roh-1-6.webp" },
+    { id: "inventur", raum: "gold", nr: 2, titel: "Keksinventur", kurz: "Kekse in Kisten mitzählen", art: "rechnen", icon: I + "inventur.webp" },
+    { id: "rechenkette", raum: "gold", nr: 3, titel: "Rechenkette", kurz: "Im Kopf weiterrechnen", art: "rechnen", icon: I + "rechenkette.webp" },
+    { id: "rezeptur", raum: "gold", nr: 4, titel: "Die geheime Rezeptur", kurz: "Zutaten in der richtigen Reihenfolge", art: "merken", icon: I + "rezeptur.webp" },
+    { id: "wowar", raum: "gold", nr: 5, titel: "Wo war das nochmal?", kurz: "Plätze im Regal merken", art: "merken", icon: I + "wowar.webp" },
+    { id: "rueckgeld", raum: "gold", nr: 6, titel: "Passendes Rückgeld", kurz: "Genau zahlen und Rückgeld rechnen", art: "rechnen", icon: I + "rueckgeld.webp" },
 
-    { id: "nichtsoschnell", raum: "noir", nr: 8, titel: "Nicht so schnell!", kurz: "Nur beim richtigen Signal drücken", art: "bremsen", icon: I + "roh-2-3.webp" },
+    { id: "nichtsoschnell", raum: "noir", nr: 8, titel: "Nicht so schnell!", kurz: "Nur beim richtigen Signal drücken", art: "bremsen", icon: I + "nichtsoschnell.webp" },
     { id: "fingerabdruck", raum: "noir", nr: 9, titel: "Der falsche Fingerabdruck", kurz: "Kleine Unterschiede entdecken", art: "hinschauen", icon: I + "roh-2-2.webp" },
     { id: "frischetat", raum: "noir", nr: 10, titel: "Auf frischer Tat", kurz: "Mehrere Kameras im Blick", art: "hinschauen", icon: I + "roh-2-4.webp" },
     /* «Aktenwechsel» (spiel 11) is hidden: too close to «Farbenchaos» (user 2026-12-06); the file js/knobel/spiele-noir-11-aktenwechsel.js stays */
     { id: "augenblick", raum: "noir", nr: 12, titel: "Der kurze Augenblick", kurz: "Kurz schauen, dann erinnern", art: "merken", icon: I + "roh-2-6.webp" },
 
     { id: "fehlendesstueck", raum: "vinci", nr: 14, titel: "Das fehlende Stück", kurz: "Muster zu Ende denken", art: "logik", icon: I + "roh-3-3.webp" },
-    { id: "spiegelkunst", raum: "vinci", nr: 15, titel: "Spiegelkunst", kurz: "Die andere Hälfte ergänzen", art: "raum", icon: I + "roh-3-1.webp" },
+    { id: "spiegelkunst", raum: "vinci", nr: 15, titel: "Spiegelkunst", kurz: "Die andere Hälfte ergänzen", art: "raum", icon: I + "spiegelkunst.webp" },
     { id: "farbklecks", raum: "vinci", nr: 16, titel: "Der falsche Farbklecks", kurz: "Was passt nicht dazu?", art: "logik", icon: I + "roh-3-4.webp" },
     { id: "farbenchaos", raum: "vinci", nr: 17, titel: "Farbenchaos", kurz: "Auf die Farbe achten, nicht auf die Form", art: "bremsen", icon: I + "roh-3-6.webp" },
-    { id: "meisterwerk", raum: "vinci", nr: 18, titel: "Meisterwerk in Teilen", kurz: "Formen zusammensetzen", art: "raum", icon: I + "roh-3-5.webp" },
+    { id: "meisterwerk", raum: "vinci", nr: 18, titel: "Meisterwerk in Teilen", kurz: "Formen zusammensetzen", art: "raum", icon: I + "meisterwerk.webp" },
 
-    { id: "allesverdreht", raum: "biscoff", nr: 19, titel: "Alles verdreht", kurz: "Die Maschine sortiert plötzlich anders", art: "umdenken", icon: I + "roh-4-1.webp" },
-    { id: "kugelbahn", raum: "biscoff", nr: 20, titel: "Die Kugelbahn", kurz: "Eine Bahn bauen, die ans Ziel führt", art: "planen", icon: I + "roh-4-3.webp" },
-    { id: "tassenchaos", raum: "biscoff", nr: 21, titel: "Tassenchaos", kurz: "Unter welcher Tasse ist es?", art: "merken", icon: I + "roh-4-6.webp" },
+    { id: "allesverdreht", raum: "biscoff", nr: 19, titel: "Alles verdreht", kurz: "Die Maschine sortiert plötzlich anders", art: "umdenken", icon: I + "allesverdreht.webp" },
+    { id: "kugelbahn", raum: "biscoff", nr: 20, titel: "Die Kugelbahn", kurz: "Eine Bahn bauen, die ans Ziel führt", art: "planen", icon: I + "kugelbahn.webp" },
+    { id: "tassenchaos", raum: "biscoff", nr: 21, titel: "Tassenchaos", kurz: "Unter welcher Tasse ist es?", art: "merken", icon: I + "tassenchaos.webp" },
     { id: "kuerzesterweg", raum: "biscoff", nr: 22, titel: "Der kürzeste Weg", kurz: "Einen guten Weg planen", art: "planen", icon: I + "roh-4-5.webp" },
-    { id: "maschinencode", raum: "biscoff", nr: 23, titel: "Maschinen-Code", kurz: "Den Code mit Hinweisen knacken", art: "logik", icon: I + "roh-4-4.webp" },
-    { id: "rueckwaerts", raum: "biscoff", nr: 24, titel: "Rückwärtsgang", kurz: "Reihen rückwärts wiedergeben", art: "merken", icon: I + "roh-4-2.webp" },
+    { id: "maschinencode", raum: "biscoff", nr: 23, titel: "Maschinen-Code", kurz: "Den Code mit Hinweisen knacken", art: "logik", icon: I + "maschinencode.webp" },
+    { id: "rueckwaerts", raum: "biscoff", nr: 24, titel: "Rückwärtsgang", kurz: "Reihen rückwärts wiedergeben", art: "merken", icon: I + "rueckwaerts.webp" },
 
     { id: "takt", raum: "churro", nr: 26, titel: "Im richtigen Takt", kurz: "Einen Rhythmus nachklopfen", art: "rhythmus", icon: I + "roh-5-5.webp" },
     { id: "spotlight", raum: "churro", nr: 27, titel: "Spotlight", kurz: "Schnell das Richtige erkennen", art: "tempo", icon: I + "roh-5-2.webp" },
     { id: "vorhangauf", raum: "churro", nr: 29, titel: "Vorhang auf", kurz: "Nur auf die richtigen Zeichen reagieren", art: "bremsen", icon: I + "roh-5-3.webp" },
-    { id: "doppelauftritt", raum: "churro", nr: 30, titel: "Doppelauftritt", kurz: "Zwei Dinge gleichzeitig", art: "rhythmus", icon: I + "roh-5-1.webp" },
+    { id: "doppelauftritt", raum: "churro", nr: 30, titel: "Doppelauftritt", kurz: "Zwei Dinge gleichzeitig", art: "rhythmus", icon: I + "doppelauftritt.webp" },
 
-    { id: "wortschatz", raum: "sweet", nr: 31, titel: "Wortschatzkiste", kurz: "Wörter aus Buchstaben bauen", art: "woerter", icon: I + "roh-6-2.webp" },
-    { id: "zwischenzeilen", raum: "sweet", nr: 32, titel: "Zwischen den Zeilen", kurz: "Was kann man daraus schliessen?", art: "woerter", icon: I + "roh-6-4.webp" },
+    { id: "wortschatz", raum: "sweet", nr: 31, titel: "Wortschatzkiste", kurz: "Wörter aus Buchstaben bauen", art: "woerter", icon: I + "wortschatz.webp" },
+    { id: "zwischenzeilen", raum: "sweet", nr: 32, titel: "Zwischen den Zeilen", kurz: "Was kann man daraus schliessen?", art: "woerter", icon: I + "zwischenzeilen.webp" },
     { id: "woerterverbinden", raum: "sweet", nr: 33, titel: "Wörter verbinden", kurz: "Was haben die Wörter gemeinsam?", art: "woerter", icon: I + "roh-6-3.webp" },
     { id: "geschichte", raum: "sweet", nr: 34, titel: "Die verlorene Geschichte", kurz: "Eine Geschichte ordnen", art: "logik", icon: I + "roh-6-1.webp" },
-    { id: "andereaugen", raum: "sweet", nr: 35, titel: "Mit anderen Augen", kurz: "Wer weiss was?", art: "andere", icon: I + "roh-6-5.webp" },
-    { id: "wasnoch", raum: "sweet", nr: 36, titel: "Was könnte noch sein?", kurz: "Mehrere Erklärungen finden", art: "andere", icon: I + "roh-6-6.webp" },
+    { id: "andereaugen", raum: "sweet", nr: 35, titel: "Mit anderen Augen", kurz: "Wer weiss was?", art: "andere", icon: I + "andereaugen.webp" },
+    { id: "wasnoch", raum: "sweet", nr: 36, titel: "Was könnte noch sein?", kurz: "Mehrere Erklärungen finden", art: "andere", icon: I + "wasnoch.webp" },
     /* in the preview it lives in room 7 (area «Lernwörter»); on the live site in Sweetheart's room */
-    { id: "lernwoerter", raum: MIT_LERNRAUM ? LERNRAUM.id : "sweet", bereich: "deutsch", nr: 37, titel: "Lernwörter-Kartei", kurz: "Die 300 Lernwörter üben", art: "woerter", icon: "images/spiel/sh/ab/sh-schreibt.webp" }
+    { id: "lernwoerter", raum: MIT_LERNRAUM ? LERNRAUM.id : "sweet", bereich: "deutsch", nr: 37, titel: "Lernwörter-Kartei", kurz: "Die 300 Lernwörter üben", art: "woerter", icon: "images/knobel/schulzimmer/lernwoerter.webp" }
   ];
   if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_BALD);
   /* room 7, area «Mathe»: speed memories with own generated tasks (js/knobel/spiele-lern-44, 45, 46) */
   var LERN_MATHE = [
     { id: "einmaleins", raum: LERNRAUM.id, bereich: "mathe", nr: 44, titel: "Einmaleins-Memory", kurz: "Mal-Aufgaben und Ergebnisse finden", art: "mathe", icon: "images/knobel/schulzimmer/einmaleins.webp" },
     { id: "teilen", raum: LERNRAUM.id, bereich: "mathe", nr: 45, titel: "Dividieren-Memory", kurz: "Durch-Aufgaben und Ergebnisse finden", art: "mathe", icon: "images/knobel/schulzimmer/dividieren.webp" },
-    { id: "plus", raum: LERNRAUM.id, bereich: "mathe", nr: 46, titel: "Plus-Memory", kurz: "Plus bis 100 oder bis 1000", art: "mathe", icon: "images/knobel/schulzimmer/mathe.webp" },
+    { id: "plus", raum: LERNRAUM.id, bereich: "mathe", nr: 46, titel: "Plus-Memory", kurz: "Plus bis 100 oder bis 1000", art: "mathe", icon: "images/knobel/schulzimmer/plus.webp" },
     { id: "minus", raum: LERNRAUM.id, bereich: "mathe", nr: 47, titel: "Minus-Memory", kurz: "Minus bis 100 oder bis 1000", art: "mathe", icon: "images/knobel/schulzimmer/minus.webp" }
   ];
   if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_MATHE);
@@ -146,13 +146,13 @@
      Icons are placeholders until the user paints new ones. */
   var MIT_NEU = typeof window !== "undefined" && window.KNOBEL_NEU === true;
   var NEU = [
-    { id: "kellner", raum: "gold", nr: 1, titel: "Der vergessliche Kellner", kurz: "Bestellungen merken, auch wenn etwas dazwischenkommt", art: "merken", icon: I + "roh-1-2.webp", ersetzt: "bestellung" },
-    { id: "bekannt", raum: "noir", nr: 12.1, titel: "Kommt mir bekannt vor!", kurz: "Beweisstücke wiedererkennen", art: "merken", icon: I + "roh-2-1.webp" },
+    { id: "kellner", raum: "gold", nr: 1, titel: "Der vergessliche Kellner", kurz: "Bestellungen merken, auch wenn etwas dazwischenkommt", art: "merken", icon: I + "kellner.webp", ersetzt: "bestellung" },
+    { id: "bekannt", raum: "noir", nr: 12.1, titel: "Kommt mir bekannt vor!", kurz: "Beweisstücke wiedererkennen", art: "merken", icon: I + "bekannt.webp" },
     { id: "blitzcode", raum: "noir", nr: 12.2, titel: "Blitzcode", kurz: "Geheime Zeichen entschlüsseln", art: "tempo", icon: I + "roh-2-5.webp" },
     { id: "wegbeschreibung", raum: "noir", nr: 12.3, titel: "Geheime Wegbeschreibung", kurz: "Einen Weg merken und ohne Karte finden", art: "planen", icon: I + "roh-4-5.webp", ersetzt: "kuerzesterweg" },
-    { id: "unsichtbar", raum: "biscoff", nr: 24.1, titel: "Die unsichtbare Maschine", kurz: "Veränderungen im Kopf mitverfolgen", art: "merken", icon: I + "roh-5-6.webp" }
+    { id: "unsichtbar", raum: "biscoff", nr: 24.1, titel: "Die unsichtbare Maschine", kurz: "Veränderungen im Kopf mitverfolgen", art: "merken", icon: I + "unsichtbar.webp" }
   ];
-  if (MIT_NEU) SPIELE = SPIELE.filter(function (s) { return !NEU.some(function (n) { return n.ersetzt === s.id; }); }).concat(NEU);
+  if (MIT_NEU) SPIELE = SPIELE.filter(function (s) { return !NEU.some(function (n) { return n.ersetzt === s.id; }); }).concat(NEU).sort(function (a, b) { return a.nr - b.nr; });   // a new game takes the place (and number) of the one it replaces
   /* the painted host poses and faces in images/knobel/figuren/ */
   var KURZ = { "golden-standard": "gs", "choc-noir": "cn", "dough-vinci": "dv", "biscoff-break": "bb", "charming-churro": "cc", "the-sweetheart": "sh" };
   var POSEN = ["denkt", "erklaert", "jubelt", "ermutigt", "wartet"];
@@ -285,7 +285,7 @@
           text: "30 englische Wörter und Sätze sitzen: «Kann ich!»", wie: "Übe in «English Words», bis 30 Einträge «Kann ich!» sind." },
         { id: "speedmemory", name: "Blitz-Memory!", bild: "images/knobel/schulzimmer/speed-memory.webp", wer: "", da: runden(save, function (s) { return s.id === "english-memory"; }) >= 3,
           text: "Drei Runden «Englisch-Memory» gespielt. Schnell und genau!", wie: "Spiel drei Runden «Englisch-Memory»." },
-        { id: "reading6", name: "Reading-Star!", bild: "images/knobel/figuren/dv-erzaehlt.webp", wer: "", da: Object.keys(en.gelesen || {}).length >= 6,
+        { id: "reading6", name: "Reading-Star!", bild: "images/knobel/schulzimmer/english-reading.webp", wer: "", da: Object.keys(en.gelesen || {}).length >= 6,
           text: "Sechs englische Texte gelesen.", wie: "Lies sechs Texte in «English Reading»." });
     }
     if (!MIT_LERNRAUM) liste = liste.filter(function (s) { return s.id !== "mathe" && s.id !== "mathevielfalt"; });   // Schulzimmer stickers only with room 7

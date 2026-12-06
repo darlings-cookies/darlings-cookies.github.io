@@ -14,9 +14,8 @@
    ganze Spur offen da (★ = gleich, Bogen zum Partner) bis «Weiter».
    «Üben ohne Zeitdruck» (und die Anleitung): Jedes Beweisstück wartet.
    Leertaste = «Kenn ich!», Pfeil nach unten = «Neu».
-   Bilder: Koffer, Tresor, Akte, Paket, Geld, Tasse, Schatzkarte, Schere
-   (gemalte Bilder); Schlüssel, Lupe, Fussspur, Fingerabdruck sind hier
-   gezeichnet (davon gibt es keine Bilder).
+   Bilder (alle gemalt): Schlüssel, Lupe, Fussspur, Fingerabdruck, Koffer,
+   Tresor, Akte, Paket, Geld, Tasse, Schatzkarte, Schere.
    Schwierigkeit (eine Änderung pro Stufe; der Wechsel auf «vor 2» und
    «vor 3» macht gleichzeitig wieder langsam): Anzahl Arten, Zeigezeit,
    Pause, Länge, «vor 2», Köder (gleich wie vor 1 statt vor 2), «vor 3».
@@ -26,10 +25,10 @@
   var BC = window.Knobelfabrik;
   var KD = "images/knobel/dinge/";
   var DINGE = [
-    { id: "schluessel", name: "Schlüssel" },
-    { id: "lupe", name: "Lupe" },
-    { id: "fuss", name: "Fussspur" },
-    { id: "finger", name: "Fingerabdruck" },
+    { id: "schluessel", name: "Schlüssel", src: KD + "schluessel.webp" },
+    { id: "lupe", name: "Lupe", src: KD + "lupe.webp" },
+    { id: "fuss", name: "Fussspur", src: KD + "fussspur.webp" },
+    { id: "finger", name: "Fingerabdruck", src: KD + "fingerabdruck.webp" },
     { id: "koffer", name: "Koffer", src: KD + "koffer.webp" },
     { id: "tresor", name: "Tresor", src: KD + "tresor.webp" },
     { id: "akte", name: "Akte", src: KD + "ordner-zu.webp" },
@@ -40,7 +39,7 @@
     { id: "schere", name: "Schere", src: "images/spiel/dv/schere.webp" }
   ];
   var BUERO = "images/spiel/cn/ort-buero.webp", LUPE = "images/spiel/dv/cn-lupe.webp", NOTIZ = "images/spiel/dv/cn-notiz.webp";
-  var BILDER = DINGE.filter(function (d) { return d.src; }).map(function (d) { return d.src; }).concat([BUERO, LUPE, NOTIZ]);
+  var BILDER = DINGE.map(function (d) { return d.src; }).concat([BUERO, LUPE, NOTIZ]);
   var CHOC = "#3A1D12", PAPER = "#FFF6E1";
   var ZAHLWORT = ["", "eins", "zwei", "drei"];
   function regel(n) { return n === 1 ? "Gleich wie das letzte?" : "Gleich wie vor " + ZAHLWORT[n] + "?"; }
@@ -258,47 +257,7 @@
         malDing(d, x + w / 2, y + 8 + s / 2, s);
         if (o.name) api.text(d.name, x + w / 2, y + h - 18, { size: o.nameSize || 20, font: "display", max: w - 10 });
       }
-      function malDing(d, cx, cy, s) {
-        if (d.src) { api.bildMalen(d.src, cx - s / 2, cy - s / 2, s, s); return; }
-        ctx.save(); ctx.translate(cx, cy); ctx.scale(s / 200, s / 200);
-        ctx.lineWidth = 8; ctx.strokeStyle = CHOC; ctx.lineJoin = "round"; ctx.lineCap = "round";
-        if (d.id === "schluessel") {
-          ctx.rotate(-0.55);
-          ctx.beginPath();                         // shaft and two teeth
-          ctx.moveTo(-30, -12); ctx.lineTo(86, -12); ctx.lineTo(86, 12); ctx.lineTo(80, 12); ctx.lineTo(80, 36); ctx.lineTo(62, 36);
-          ctx.lineTo(62, 12); ctx.lineTo(52, 12); ctx.lineTo(52, 28); ctx.lineTo(36, 28); ctx.lineTo(36, 12); ctx.lineTo(-30, 12); ctx.closePath();
-          ctx.fillStyle = "#F2B632"; ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.arc(-58, 0, 42, 0, Math.PI * 2); ctx.arc(-58, 0, 17, 0, Math.PI * 2, true);
-          ctx.fillStyle = "#F2B632"; ctx.fill("evenodd"); ctx.stroke();
-          ctx.beginPath(); ctx.arc(-58, 0, 30, -2.4, -1.2); ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 6; ctx.stroke();
-        } else if (d.id === "lupe") {
-          ctx.save(); ctx.translate(-14, -14); ctx.rotate(Math.PI / 4);
-          ctx.beginPath(); api.rund(52, -15, 66, 30, 12); ctx.fillStyle = "#8A4F2A"; ctx.fill(); ctx.stroke();
-          ctx.restore();
-          ctx.beginPath(); ctx.arc(-24, -24, 62, 0, Math.PI * 2); ctx.fillStyle = "#B9C2CC"; ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.arc(-24, -24, 46, 0, Math.PI * 2); ctx.fillStyle = "#CFEAF6"; ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.arc(-24, -24, 32, 3.4, 4.5); ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 9; ctx.stroke();
-        } else if (d.id === "fuss") {
-          [[-40, 24, -0.18], [40, -26, 0.18]].forEach(function (s) {
-            ctx.save(); ctx.translate(s[0], s[1]); ctx.rotate(s[2]);
-            ctx.beginPath(); ctx.ellipse(0, -26, 28, 44, 0, 0, Math.PI * 2); ctx.fillStyle = "#4E5D78"; ctx.fill(); ctx.stroke();
-            ctx.beginPath(); ctx.ellipse(0, 50, 21, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.strokeStyle = "#A9B6CC"; ctx.lineWidth = 5;
-            [-46, -28, -10].forEach(function (yy) { ctx.beginPath(); ctx.moveTo(-14, yy); ctx.lineTo(14, yy); ctx.stroke(); });
-            ctx.beginPath(); ctx.moveTo(-10, 48); ctx.lineTo(10, 48); ctx.stroke();
-            ctx.restore(); ctx.strokeStyle = CHOC; ctx.lineWidth = 8;
-          });
-        } else if (d.id === "finger") {
-          ctx.beginPath(); ctx.ellipse(0, 0, 66, 84, 0, 0, Math.PI * 2); ctx.fillStyle = "#F6D9C6"; ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = "#A6402E"; ctx.lineWidth = 6;
-          for (var k = 1; k <= 5; k++) {
-            var g = 0.35 + k * 0.5;
-            ctx.beginPath(); ctx.ellipse(0, 8, 10 * k + 2, 13 * k + 2, 0, g, g + Math.PI * 1.65); ctx.stroke();
-          }
-          ctx.strokeStyle = CHOC; ctx.lineWidth = 8;
-        }
-        ctx.restore();
-      }
+      function malDing(d, cx, cy, s) { api.bildMalen(d.src, cx - s / 2, cy - s / 2, s, s); }
 
       var TR = { w: 86, h: 116, y: 200, gap: 14 };
       var AKT = { x: 470, y: 128, w: 232, h: 270 };

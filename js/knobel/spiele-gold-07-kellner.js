@@ -42,7 +42,7 @@
   var GAST_KOEPFE = ["choc-noir", "dough-vinci", "biscoff-break", "charming-churro"].map(function (id) { return "images/spiel/sh/" + id + "-kopf.webp"; });
   var CAFE = "images/spiel/gs/ort-cafe.webp";
   var TABLETT = "images/knobel/dinge/tablett.webp", SPUELE = D + "station-spuele.webp", REGAL = D + "deko-regal.webp";
-  var BILDER = KARTE.concat(GAST_KOEPFE, ["images/the-sweetheart.webp", CAFE, TABLETT, SPUELE, REGAL]);   // loaded when the game is opened
+  var BILDER = KARTE.concat(GAST_KOEPFE, ["images/the-sweetheart.webp", CAFE, TABLETT, SPUELE, REGAL, D + "d-gipfeli.webp"]);   // loaded when the game is opened
   var GAESTE = [
     { id: "choc-noir", name: "Choc Noir" }, { id: "dough-vinci", name: "Dough Vinci" },
     { id: "biscoff-break", name: "Biscoff" }, { id: "the-sweetheart", name: "Sweetheart" },
@@ -310,19 +310,19 @@
         m.zeichne = function (ctx, now) {
           SP.forEach(function (sx) { ctx.save(); ctx.globalAlpha = 0.45; api.rund(sx - 64, 120, 128, 420, 20); ctx.fillStyle = CREME; ctx.fill(); ctx.restore(); });
           api.karte(640, 22, 140, 56, { fill: CREME, radius: 16, dicke: 3 });
-          api.bildMalen(D + "d-croissant.webp", 650, 28, 58, 44);
+          api.bildMalen(D + "d-gipfeli.webp", 650, 28, 58, 44);
           api.text(String(gefangen), 738, 51, { size: 30, font: "display" });
           teile.forEach(function (t) {
             if (!t.start || now < t.start || t.status === "drin" || m.fertig) return;
             var y = Y0 + (now - t.start) / fall * (YF - Y0);
             if (t.status === "weg" && y > 640) return;
             ctx.save(); if (t.status === "weg") ctx.globalAlpha = Math.max(0, 1 - (y - YF) / 140);
-            api.bildMalen(D + "d-croissant.webp", SP[t.bahn] - 50, y - 36, 100, 72);
+            api.bildMalen(D + "d-gipfeli.webp", SP[t.bahn] - 50, y - 36, 100, 72);
             ctx.restore();
           });
           var tx = SP[korb];
           api.bildMalen(TABLETT, tx - 82, YF + 2, 164, 92);
-          if (now - blitz < 450) api.bildMalen(D + "d-croissant.webp", tx - 44, YF - 14, 88, 64);   // it lands on the tray
+          if (now - blitz < 450) api.bildMalen(D + "d-gipfeli.webp", tx - 44, YF - 14, 88, 64);   // it lands on the tray
           if (now - blitz < 500) {
             var hoch = api.ruhig ? 0 : (now - blitz) / 500 * 30;
             api.text("+1", tx, YF - 6 - hoch, { size: 28, font: "display", farbe: "#4E8A3A" });
