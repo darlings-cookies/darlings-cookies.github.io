@@ -76,8 +76,8 @@
   var LERN_BALD = [
     { id: "sortiermaschine", raum: LERNRAUM.id, bereich: "deutsch", nr: 38, titel: "Sortiermaschine", kurz: "Nomen, Verben und Adjektive sortieren", art: "woerter", icon: "images/knobel/schulzimmer/sortiermaschine.webp" },
     { id: "satzdetektiv", raum: LERNRAUM.id, bereich: "deutsch", nr: 39, titel: "Satz-Detektiv", kurz: "Wortarten im Satz finden", art: "woerter", icon: "images/knobel/schulzimmer/satzdetektiv.webp" },
-    { id: "lesen", raum: LERNRAUM.id, bereich: "deutsch", nr: 40, titel: "Lesen", kurz: "Texte lesen und Fragen beantworten", art: "woerter", icon: "images/knobel/figuren/sh-liest.webp" },
-    { id: "english-words", raum: LERNRAUM.id, bereich: "english", nr: 41, titel: "English Words", kurz: "Vocabulary Units 1–6", art: "woerter", icon: "images/knobel/figuren/cc-erklaert.webp" },
+    { id: "lesen", raum: LERNRAUM.id, bereich: "deutsch", nr: 40, titel: "Lesen", kurz: "Texte lesen und Fragen beantworten", art: "woerter", icon: "images/knobel/schulzimmer/lesen.webp" },
+    { id: "english-words", raum: LERNRAUM.id, bereich: "english", nr: 41, titel: "English Words", kurz: "Vocabulary Units 1–6", art: "woerter", icon: "images/knobel/schulzimmer/english-words.webp" },
     { id: "english-memory", raum: LERNRAUM.id, bereich: "english", nr: 42, titel: "Englisch-Memory", kurz: "Schnelles Memory mit englischen Wörtern", art: "woerter", icon: "images/knobel/schulzimmer/speed-memory.webp" },
     { id: "english-reading", raum: LERNRAUM.id, bereich: "english", nr: 43, titel: "English Reading", kurz: "Englische Texte lesen", art: "woerter", icon: "images/knobel/figuren/dv-erzaehlt.webp" }
   ];
@@ -134,12 +134,25 @@
   if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_BALD);
   /* room 7, area «Mathe»: speed memories with own generated tasks (js/knobel/spiele-lern-44, 45, 46) */
   var LERN_MATHE = [
-    { id: "einmaleins", raum: LERNRAUM.id, bereich: "mathe", nr: 44, titel: "Einmaleins-Memory", kurz: "Mal-Aufgaben und Ergebnisse finden", art: "mathe", icon: "images/knobel/figuren/gs-tafel.webp" },
-    { id: "teilen", raum: LERNRAUM.id, bereich: "mathe", nr: 45, titel: "Dividieren-Memory", kurz: "Durch-Aufgaben und Ergebnisse finden", art: "mathe", icon: "images/spiel/gs/dinge/d-box.webp" },
+    { id: "einmaleins", raum: LERNRAUM.id, bereich: "mathe", nr: 44, titel: "Einmaleins-Memory", kurz: "Mal-Aufgaben und Ergebnisse finden", art: "mathe", icon: "images/knobel/schulzimmer/einmaleins.webp" },
+    { id: "teilen", raum: LERNRAUM.id, bereich: "mathe", nr: 45, titel: "Dividieren-Memory", kurz: "Durch-Aufgaben und Ergebnisse finden", art: "mathe", icon: "images/knobel/schulzimmer/dividieren.webp" },
     { id: "plus", raum: LERNRAUM.id, bereich: "mathe", nr: 46, titel: "Plus-Memory", kurz: "Plus bis 100 oder bis 1000", art: "mathe", icon: "images/knobel/schulzimmer/mathe.webp" },
-    { id: "minus", raum: LERNRAUM.id, bereich: "mathe", nr: 47, titel: "Minus-Memory", kurz: "Minus bis 100 oder bis 1000", art: "mathe", icon: "images/knobel/dinge/kassenschublade.webp" }
+    { id: "minus", raum: LERNRAUM.id, bereich: "mathe", nr: 47, titel: "Minus-Memory", kurz: "Minus bis 100 oder bis 1000", art: "mathe", icon: "images/knobel/schulzimmer/minus.webp" }
   ];
   if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_MATHE);
+
+  /* ---------- new games, hidden preview only (knobelfabrik-vorschau.html sets window.KNOBEL_NEU) ----------
+     «ersetzt»: the live game this one takes the place of (it is left out in the preview).
+     Icons are placeholders until the user paints new ones. */
+  var MIT_NEU = typeof window !== "undefined" && window.KNOBEL_NEU === true;
+  var NEU = [
+    { id: "kellner", raum: "gold", nr: 1, titel: "Der vergessliche Kellner", kurz: "Bestellungen merken, auch wenn etwas dazwischenkommt", art: "merken", icon: I + "roh-1-2.webp", ersetzt: "bestellung" },
+    { id: "bekannt", raum: "noir", nr: 12.1, titel: "Kommt mir bekannt vor!", kurz: "Beweisstücke wiedererkennen", art: "merken", icon: I + "roh-2-1.webp" },
+    { id: "blitzcode", raum: "noir", nr: 12.2, titel: "Blitzcode", kurz: "Geheime Zeichen entschlüsseln", art: "tempo", icon: I + "roh-2-5.webp" },
+    { id: "wegbeschreibung", raum: "noir", nr: 12.3, titel: "Geheime Wegbeschreibung", kurz: "Einen Weg merken und ohne Karte finden", art: "planen", icon: I + "roh-4-5.webp", ersetzt: "kuerzesterweg" },
+    { id: "unsichtbar", raum: "biscoff", nr: 24.1, titel: "Die unsichtbare Maschine", kurz: "Veränderungen im Kopf mitverfolgen", art: "merken", icon: I + "roh-5-6.webp" }
+  ];
+  if (MIT_NEU) SPIELE = SPIELE.filter(function (s) { return !NEU.some(function (n) { return n.ersetzt === s.id; }); }).concat(NEU);
   /* the painted host poses and faces in images/knobel/figuren/ */
   var KURZ = { "golden-standard": "gs", "choc-noir": "cn", "dough-vinci": "dv", "biscoff-break": "bb", "charming-churro": "cc", "the-sweetheart": "sh" };
   var POSEN = ["denkt", "erklaert", "jubelt", "ermutigt", "wartet"];
@@ -284,6 +297,6 @@
     raum: function (id) { return RAUM_ID[id] || null; },
     spiel: function (id) { return NACH_ID[id] || null; },
     lesen: lesen, leer: leer, sticker: sticker, pose: pose, KURZ: KURZ, kannIch: kannIch,
-    LERNRAUM: LERNRAUM, mitLernraum: MIT_LERNRAUM
+    LERNRAUM: LERNRAUM, mitLernraum: MIT_LERNRAUM, mitNeu: MIT_NEU
   };
 })();
