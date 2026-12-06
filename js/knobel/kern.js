@@ -72,6 +72,7 @@
      api.zeichne(fn)         fn(ctx, now, dt) every frame (now = game clock in ms)
      api.taste(fn)           fn(key, event) for "ArrowLeft/Right/Up/Down" and " "
      api.tasteHoch(fn)       fn(key) when a key is let go
+     api.ziffern()           this task also receives the digit keys, "Backspace" and "Enter" (number pads)
      api.tipp(fn)            fn(x, y) taps/clicks in logical pixels
      api.warte(ms, fn)       a timer on the game clock (stops during pause)
      api.mehr()              one more task in the counted round (at most as many as the round has)
@@ -265,7 +266,9 @@
   var PFEILE = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1 };
   var basis = null, basisHoch = null;      // the club (walking) when nothing else is open
   document.addEventListener("keydown", function (e) {
-    if (e.key !== " " && !PFEILE[e.key]) return;
+    /* digits, Backspace and Enter only for a task that asked for them (api.ziffern(), number games) */
+    var ziffer = !!(lauf && lauf.ziffern && lauf.taster && /^([0-9]|Backspace|Delete|Enter)$/.test(e.key));
+    if (e.key !== " " && !PFEILE[e.key] && !ziffer) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     e.preventDefault();
     if (lauf) { lauf.tasteRein(e.key, e); return; }
@@ -533,6 +536,7 @@
       trifft: function () { return Z.rnd() < L.treffer; },
       zeichne: function (fn) { L.zeichner = fn; },
       taste: function (fn) { L.taster = fn; },
+      ziffern: function (an) { L.ziffern = an !== false; },   // this task also gets "0"–"9", "Backspace", "Enter" in api.taste
       tasteHoch: function (fn) { L.hoch = fn; },
       tipp: function (fn) { L.tipper = fn; },
       warte: function (ms, fn) { var t = { bei: L.uhr + ms, fn: fn, lauf: L.nr }; L.timer.push(t); return t; },
@@ -576,7 +580,7 @@
     if (L.pausiert) return;
     if (L.taster) L.taster(key, e);
   };
-  Lauf.prototype.leeren = function () { this.timer = []; this.zeichner = null; this.taster = null; this.hoch = null; this.tipper = null; };
+  Lauf.prototype.leeren = function () { this.timer = []; this.zeichner = null; this.taster = null; this.hoch = null; this.tipper = null; this.ziffern = false; };
 
   /* the frame loop */
   var vorher = 0;

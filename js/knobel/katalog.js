@@ -84,7 +84,7 @@
   var ARTEN = {
     merken: "Merken", rechnen: "Rechnen", hinschauen: "Genau hinschauen", bremsen: "Bremsen und warten",
     logik: "Logisch denken", raum: "Räumlich denken", umdenken: "Umdenken", planen: "Planen",
-    tempo: "Schnell schauen", rhythmus: "Rhythmus", woerter: "Wörter", andere: "Andere verstehen"
+    tempo: "Schnell schauen", rhythmus: "Rhythmus", woerter: "Wörter", andere: "Andere verstehen", mathe: "Mathe"
   };
 
   /* All 37 games (36 + the «Lernwörter-Kartei»). A game is playable once its file has called Knobelfabrik.spiel({ id: … }). */
@@ -135,6 +135,17 @@
     { id: "lernwoerter", raum: MIT_LERNRAUM ? LERNRAUM.id : "sweet", bereich: "deutsch", nr: 37, titel: "Lernwörter-Kartei", kurz: "Die 300 Lernwörter üben", art: "woerter", icon: "images/spiel/sh/ab/sh-schreibt.webp" }
   ];
   if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_BALD);
+  /* room 7, area «Mathe»: own generated tasks (files js/knobel/spiele-lern-44 … 50) */
+  var LERN_MATHE = [
+    { id: "rechnen1000", raum: LERNRAUM.id, bereich: "mathe", nr: 44, titel: "Rechnen bis 1000", kurz: "Plus, Minus und fehlende Zahlen", art: "mathe", icon: "images/spiel/bb/maschine.webp" },
+    { id: "einmaleins", raum: LERNRAUM.id, bereich: "mathe", nr: 45, titel: "Einmaleins-Rakete", kurz: "Kleines Einmaleins und Zehnereinmaleins", art: "mathe", icon: "images/knobel/figuren/gs-tafel.webp" },
+    { id: "teilen", raum: LERNRAUM.id, bereich: "mathe", nr: 46, titel: "Kekse teilen", kurz: "Durch rechnen", art: "mathe", icon: "images/spiel/gs/dinge/d-box.webp" },
+    { id: "geld", raum: LERNRAUM.id, bereich: "mathe", nr: 47, titel: "Franken und Rappen", kurz: "Geld umwandeln und ergänzen", art: "mathe", icon: "images/knobel/dinge/geld.webp" },
+    { id: "masse", raum: LERNRAUM.id, bereich: "mathe", nr: 48, titel: "Messen und Wägen", kurz: "Gewichte, Längen und der Messbecher", art: "mathe", icon: "images/knobel/dinge/becher.webp" },
+    { id: "formen", raum: LERNRAUM.id, bereich: "mathe", nr: 49, titel: "Formen und Körper", kurz: "Formen benennen, Körper erkennen", art: "mathe", icon: "images/knobel/dinge/tangram-1.webp" },
+    { id: "koordinaten", raum: LERNRAUM.id, bereich: "mathe", nr: 50, titel: "Schatzkarte", kurz: "Felder im Raster finden", art: "mathe", icon: "images/knobel/dinge/karte-schatz.webp" }
+  ];
+  if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_MATHE);
   /* the painted host poses and faces in images/knobel/figuren/ */
   var KURZ = { "golden-standard": "gs", "choc-noir": "cn", "dough-vinci": "dv", "biscoff-break": "bb", "charming-churro": "cc", "the-sweetheart": "sh" };
   var POSEN = ["denkt", "erklaert", "jubelt", "ermutigt", "wartet"];
@@ -233,9 +244,14 @@
         text: "20 Lernwörter sitzen: «Kann ich!»", wie: "Übe in der «Lernwörter-Kartei», bis 20 Wörter «Kann ich!» sind." },
       { id: "lern100", name: "100 Lernwörter!", bild: "images/knobel/sticker/ziele-erreicht.webp", wer: "the-sweetheart", da: kannIch(save) >= 100,
         text: "100 Lernwörter sitzen. Sweetheart ist ganz gerührt.", wie: "Übe in der «Lernwörter-Kartei», bis 100 Wörter «Kann ich!» sind." },
+      { id: "mathe", name: "Mathe-Sternensammler*in!", bild: "images/knobel/sticker/sternensammler.webp", wer: "", da: MIT_LERNRAUM && runden(save, function (s) { return s.art === "mathe"; }) >= 5,
+        text: "Fünf Runden Mathe im Schulzimmer. Rechnen macht stark!", wie: "Spiel fünf Runden Mathe im Schulzimmer." },
+      { id: "mathevielfalt", name: "Mathe-Entdecker*in!", bild: "images/knobel/sticker/clever-geloest.webp", wer: "", da: MIT_LERNRAUM && verschiedene(save, function (s) { return s.art === "mathe"; }) >= 4,
+        text: "Vier verschiedene Mathe-Spiele ausprobiert.", wie: "Probier vier verschiedene Mathe-Spiele im Schulzimmer aus." },
       { id: "alles", name: "Abenteuerpass komplett!", bild: "images/knobel/sticker/pass-komplett.webp", wer: "", da: entdeckt >= SPIELE.length,
         text: "Alle " + SPIELE.length + " Spiele der Knobelfabrik entdeckt. Und es gibt immer noch etwas zu lernen.", wie: "Entdeck alle " + SPIELE.length + " Spiele in der Knobelfabrik." }
     ];
+    if (!MIT_LERNRAUM) liste = liste.filter(function (s) { return s.id !== "mathe" && s.id !== "mathevielfalt"; });   // Schulzimmer stickers only with room 7
     return liste;
   }
 
