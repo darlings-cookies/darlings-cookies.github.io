@@ -578,7 +578,8 @@ html.mit-lernraum .top__nav a { white-space: nowrap; }
 @media (max-width: 1000px) { html.mit-lernraum .top__nav { gap: 12px; } html.mit-lernraum .top__nav a { font-size: 0.95rem; } }
 @media (min-width: 720px) { html.mit-lernraum .eingang__grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1180px) { html.mit-lernraum .eingang__grid { grid-template-columns: repeat(4, 1fr); } }
-.eingang__bild--lern img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+.eingang__bild--lern { display: flex; align-items: center; justify-content: center; padding: 12px; background: url("../images/knobel/schulzimmer/zimmer.webp") 50% 40% / cover; }
+.eingang__bild--lern img { height: 100%; width: auto; max-width: 70%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(58,29,18,0.35)); }
 .eingang__karte {
   position: relative; display: flex; flex-direction: column; overflow: hidden;
   background: var(--white); color: var(--choc); text-decoration: none;

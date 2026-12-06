@@ -57,27 +57,27 @@
   var LERNRAUM = {
     name: "Schulzimmer",
     id: "lern",
-    symbol: "spiel/gs/dinge/deko-tafel"
+    symbol: "knobel/schulzimmer/tafel"
   };
   /* Colours: brown, yellow and blue stay free for the word types (Nomen brown, Adjektiv yellow,
      Verb blue) in the German games; the room and its areas use teal, red, green and violet. */
   if (MIT_LERNRAUM) RAEUME.push({
     id: LERNRAUM.id, nr: 7, host: LERNRAUM.symbol, ohneHost: true, hostName: "", titel: LERNRAUM.name,
-    farbe: "#2E9C8F", bild: "images/spiel/cn/ort-bibliothek.webp",
-    gruss: "Willkommen im " + LERNRAUM.name + "! Hier übst du, was ihr gerade in der Schule lernt.",
+    farbe: "#2E9C8F", bild: "images/knobel/schulzimmer/zimmer.webp",
+    gruss: "Willkommen im " + LERNRAUM.name + "!",
     bereiche: [
-      { id: "deutsch", titel: "Deutsch", icon: "images/spiel/sh/ab/sh-schreibt.webp", farbe: "#D94B3B" },
-      { id: "mathe", titel: "Mathe", icon: "images/knobel/figuren/gs-tafel.webp", farbe: "#5FA04E" },
-      { id: "english", titel: "English", icon: "images/knobel/figuren/cc-erklaert.webp", farbe: "#8A5BB8" }
+      { id: "deutsch", titel: "Deutsch", icon: "images/knobel/schulzimmer/deutsch.webp", farbe: "#D94B3B" },
+      { id: "mathe", titel: "Mathe", icon: "images/knobel/schulzimmer/mathe.webp", farbe: "#5FA04E" },
+      { id: "english", titel: "English", icon: "images/knobel/schulzimmer/english.webp", farbe: "#8A5BB8" }
     ]
   });
   /* the room's games that are not built yet: shown as «bald» in their area (preview only) */
   var LERN_BALD = [
-    { id: "sortiermaschine", raum: LERNRAUM.id, bereich: "deutsch", nr: 38, titel: "Sortiermaschine", kurz: "Nomen, Verben und Adjektive sortieren", art: "woerter", icon: "images/knobel/dinge/sortiermaschine.webp" },
-    { id: "satzdetektiv", raum: LERNRAUM.id, bereich: "deutsch", nr: 39, titel: "Satz-Detektiv", kurz: "Wortarten im Satz finden", art: "woerter", icon: "images/knobel/figuren/cn-erklaert.webp" },
+    { id: "sortiermaschine", raum: LERNRAUM.id, bereich: "deutsch", nr: 38, titel: "Sortiermaschine", kurz: "Nomen, Verben und Adjektive sortieren", art: "woerter", icon: "images/knobel/schulzimmer/sortiermaschine.webp" },
+    { id: "satzdetektiv", raum: LERNRAUM.id, bereich: "deutsch", nr: 39, titel: "Satz-Detektiv", kurz: "Wortarten im Satz finden", art: "woerter", icon: "images/knobel/schulzimmer/satzdetektiv.webp" },
     { id: "lesen", raum: LERNRAUM.id, bereich: "deutsch", nr: 40, titel: "Lesen", kurz: "Texte lesen und Fragen beantworten", art: "woerter", icon: "images/knobel/figuren/sh-liest.webp" },
     { id: "english-words", raum: LERNRAUM.id, bereich: "english", nr: 41, titel: "English Words", kurz: "Vocabulary Units 1–6", art: "woerter", icon: "images/knobel/figuren/cc-erklaert.webp" },
-    { id: "english-memory", raum: LERNRAUM.id, bereich: "english", nr: 42, titel: "Speed Memory", kurz: "Schnelles Memory mit englischen Wörtern", art: "woerter", icon: "images/knobel/dinge/karte-schatz.webp" },
+    { id: "english-memory", raum: LERNRAUM.id, bereich: "english", nr: 42, titel: "Speed Memory", kurz: "Schnelles Memory mit englischen Wörtern", art: "woerter", icon: "images/knobel/schulzimmer/speed-memory.webp" },
     { id: "english-reading", raum: LERNRAUM.id, bereich: "english", nr: 43, titel: "English Reading", kurz: "Englische Texte lesen", art: "woerter", icon: "images/knobel/figuren/dv-erzaehlt.webp" }
   ];
 
