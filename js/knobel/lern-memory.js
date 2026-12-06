@@ -1,5 +1,5 @@
 /* =====================================================================
-   Schulzimmer: das «Speed Memory» für «Speed Memory» (English),
+   Schulzimmer: das Memory auf Zeit für «Englisch-Memory»,
    «Einmaleins-Memory» und «Dividieren-Memory». Geladen nach kern.js.
 
    Alle Karten liegen offen: nichts umdrehen, nichts auswendig merken.

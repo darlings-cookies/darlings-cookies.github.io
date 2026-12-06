@@ -78,7 +78,7 @@
     { id: "satzdetektiv", raum: LERNRAUM.id, bereich: "deutsch", nr: 39, titel: "Satz-Detektiv", kurz: "Wortarten im Satz finden", art: "woerter", icon: "images/knobel/schulzimmer/satzdetektiv.webp" },
     { id: "lesen", raum: LERNRAUM.id, bereich: "deutsch", nr: 40, titel: "Lesen", kurz: "Texte lesen und Fragen beantworten", art: "woerter", icon: "images/knobel/figuren/sh-liest.webp" },
     { id: "english-words", raum: LERNRAUM.id, bereich: "english", nr: 41, titel: "English Words", kurz: "Vocabulary Units 1–6", art: "woerter", icon: "images/knobel/figuren/cc-erklaert.webp" },
-    { id: "english-memory", raum: LERNRAUM.id, bereich: "english", nr: 42, titel: "Speed Memory", kurz: "Schnelles Memory mit englischen Wörtern", art: "woerter", icon: "images/knobel/schulzimmer/speed-memory.webp" },
+    { id: "english-memory", raum: LERNRAUM.id, bereich: "english", nr: 42, titel: "Englisch-Memory", kurz: "Schnelles Memory mit englischen Wörtern", art: "woerter", icon: "images/knobel/schulzimmer/speed-memory.webp" },
     { id: "english-reading", raum: LERNRAUM.id, bereich: "english", nr: 43, titel: "English Reading", kurz: "Englische Texte lesen", art: "woerter", icon: "images/knobel/figuren/dv-erzaehlt.webp" }
   ];
 
@@ -259,7 +259,7 @@
         { id: "english30", name: "English-Profi!", bild: "images/knobel/schulzimmer/english.webp", wer: "", da: enKann >= 30,
           text: "30 englische Wörter und Sätze sitzen: «Kann ich!»", wie: "Übe in «English Words», bis 30 Einträge «Kann ich!» sind." },
         { id: "speedmemory", name: "Blitz-Memory!", bild: "images/knobel/schulzimmer/speed-memory.webp", wer: "", da: runden(save, function (s) { return s.id === "english-memory"; }) >= 3,
-          text: "Drei Runden «Speed Memory» gespielt. Schnell und genau!", wie: "Spiel drei Runden «Speed Memory»." },
+          text: "Drei Runden «Englisch-Memory» gespielt. Schnell und genau!", wie: "Spiel drei Runden «Englisch-Memory»." },
         { id: "reading6", name: "Reading-Star!", bild: "images/knobel/figuren/dv-erzaehlt.webp", wer: "", da: Object.keys(en.gelesen || {}).length >= 6,
           text: "Sechs englische Texte gelesen.", wie: "Lies sechs Texte in «English Reading»." });
     }

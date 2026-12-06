@@ -1,5 +1,5 @@
 /* =====================================================================
-   Schulzimmer · English · Spiel 42: «Speed Memory»
+   Schulzimmer · English · Spiel 42: «Englisch-Memory»
    Ein Memory auf Zeit mit englisch–deutschen Paaren aus den gewählten
    Units. Alle Karten liegen offen (nichts umdrehen, nichts merken): zwei
    antippen, die zusammengehören (dog – Hund). Ein falsches Paar gibt

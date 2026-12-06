@@ -1,6 +1,6 @@
 /* =====================================================================
    Schulzimmer · English: gemeinsame Helfer für «English Words»,
-   «Speed Memory» und «English Reading». Geladen nach js/knobel/kern.js,
+   «Englisch-Memory» und «English Reading». Geladen nach js/knobel/kern.js,
    js/knobel/sweet-hilfe.js und js/knobel/englisch-units.js.
 
    window.KnobelEnglischHilfe = {
