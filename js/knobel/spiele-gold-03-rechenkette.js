@@ -40,7 +40,7 @@
     fokus: "Im Kopf weiterrechnen und die Zahl behalten",
     intro: ["«Meine Rechenkette! Eine Zahl, dann eine Rechnung nach der anderen.»",
             "«Das Ergebnis wische ich immer weg. Du rechnest immer mit deinem letzten Ergebnis weiter, im Kopf. Keine Uhr, kein Stress!»"],
-    anleitung: ["Merk dir die Startzahl. Das «?» an der Tafel ist immer deine Zahl.", "Du rechnest immer mit deinem letzten Ergebnis weiter. Mit «Weiter» kommt die nächste Rechnung. Wenn Gold Standard fragt, wählst du deine Zahl."],
+    anleitung: ["Merk dir die Startzahl. Im Kästchen an der Tafel steht «dein letztes Ergebnis»: damit rechnest du.", "Du rechnest immer mit deinem letzten Ergebnis weiter. Mit «Weiter» kommt die nächste Rechnung. Wenn Gold Standard fragt, wählst du deine Zahl."],
     stufen: BC.leiter({ schritte: 3, bereich: 10, ops: 1, abfrage: 1 }, [
       { schritte: 4 }, { bereich: 20 }, { abfrage: 2 }, { ops: 2 }, { schritte: 5 }, { bereich: 50 },
       { ops: 3 }, { abfrage: 0 }, { schritte: 6 }, { bereich: 100 }, { ops: 4 }, { schritte: 7 }
@@ -68,12 +68,12 @@
           opts = [v];
           api.mischen(kand).forEach(function (x) { if (x >= 0 && opts.indexOf(x) === -1 && opts.length < 4) opts.push(x); });
           opts = api.mischen(opts);
-          api.sag(api.hilfe ? "Rechne " + (k === 0 ? startZahl : "deine Zahl") + " " + s.art + " " + s.n + " und wähl das Ergebnis." :
+          api.sag(api.hilfe ? "Rechne " + (k === 0 ? startZahl : "dein letztes Ergebnis") + " " + s.art + " " + s.n + " und wähl das Ergebnis." :
             (k === 0 ? "Die Startzahl " : "Dein letztes Ergebnis ") + s.art + " " + s.n + ": Welche Zahl hast du jetzt?");
           if (api.auto) api.warte(700, function () { var z = api.trifft() ? opts.indexOf(v) : (opts.indexOf(v) + 1) % opts.length; wahl = z; antworte(z); });
         } else {
           phase = "rechnen";
-          var s2 = kette[k], mit = k === 0 ? "Rechne mit der Startzahl: Startzahl " : "Rechne mit deinem letzten Ergebnis weiter: deine Zahl ";
+          var s2 = kette[k], mit = k === 0 ? "Rechne mit der Startzahl: Startzahl " : "Rechne mit deinem letzten Ergebnis weiter: dein letztes Ergebnis ";
           api.sag(mit + s2.art + " " + s2.n + ". Merk dir das Ergebnis, dann «Weiter».");
           if (api.auto) api.warte(700, function () { if (phase === "rechnen") naechster(); });
         }
@@ -146,16 +146,24 @@
         }
         if (phase === "ende") { kreide("Fertig!", 400, 170, 72); return; }
         var s = kette[k];
-        /* the old number is wiped: only a question mark is left, and the board says what it stands for */
-        api.text((k + 1) + ". Rechnung", 400, 80, { size: 18, farbe: "#FFF6E1", fett: false });
-        kreide("?", 290, 146, 72);
-        kreide(s.art + " " + s.n, 470, 146, 80);
-        /* a small chalk arrow from «deine Zahl» up to the «?» */
-        ctx.save(); ctx.strokeStyle = "#FFF6E1"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round";
-        ctx.beginPath(); ctx.moveTo(290, 202); ctx.lineTo(290, 186); ctx.moveTo(283, 193); ctx.lineTo(290, 186); ctx.lineTo(297, 193); ctx.stroke(); ctx.restore();
-        api.text(k === 0 ? (api.hilfe ? "die Startzahl " + startZahl : "die Startzahl") : "deine Zahl", 290, 216, { size: 17, farbe: "#FFF6E1" });
-        var zeile = k === 0 ? "Rechne mit der Startzahl." : "Rechne mit deinem letzten Ergebnis weiter.";
-        api.text(zeile, 400, 248, { size: k === 0 ? 20 : 18, farbe: "#FFF6E1", fett: false });
+        /* the old number is wiped: a chalk box says what goes there («dein letztes Ergebnis»), then the
+           calculation and «= ?»: [dein letztes Ergebnis] − 7 = ? */
+        api.text((k + 1) + ". Rechnung", 400, 82, { size: 18, farbe: "#FFF6E1", fett: false });
+        ctx.save(); ctx.strokeStyle = "#FFF6E1"; ctx.lineWidth = 4; ctx.lineJoin = "round";
+        api.rund(180, 118, 196, 92, 14); ctx.stroke(); ctx.restore();
+        if (k === 0) {
+          api.text("die Startzahl", 278, api.hilfe ? 150 : 164, { size: 24, farbe: "#FFF6E1" });
+          if (api.hilfe) api.text("(" + startZahl + ")", 278, 184, { size: 22, farbe: "#FFF6E1" });
+        } else {
+          api.text("dein letztes", 278, 148, { size: 24, farbe: "#FFF6E1" });
+          api.text("Ergebnis", 278, 180, { size: 24, farbe: "#FFF6E1" });
+        }
+        /* «− 7 = ?» in one line, as big as fits next to the box */
+        var rechnung = s.art + " " + s.n + "  =  ?", gr = 64;
+        ctx.save();
+        for (; gr > 34; gr -= 2) { ctx.font = "400 " + gr * (api.gross ? 1.12 : 1) + "px \"Bagel Fat One\", sans-serif"; if (ctx.measureText(rechnung).width <= 228) break; }
+        ctx.restore();
+        kreide(rechnung, 508, 162, gr);
         if (phase === "rechnen") {
           api.knopf(WEITER.x, WEITER.y, WEITER.w, WEITER.h, "Weiter", { fokus: true });
           api.text("Rechne im Kopf und merk dir das Ergebnis.", 490, 500, { size: 22, platte: true });
