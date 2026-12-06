@@ -10,7 +10,7 @@
      RAEUME     the six training rooms (id, host, title, colour, picture);
                 with window.KNOBEL_LERNRAUM = true (preview page) also room 7,
                 the «Schulzimmer» (no host character, areas instead, see LERNRAUM below)
-     SPIELE     all 37 games (id, raum, nr, titel, kurz, art, icon)
+     SPIELE     all games (id, raum, nr, titel, kurz, art, icon)
      ARTEN      the kinds of thinking a game practises (names for children)
      raum(id), spiel(id)
      lesen()    the save (or an empty one)
@@ -91,7 +91,7 @@
   /* All 37 games (36 + the «Lernwörter-Kartei»). A game is playable once its file has called Knobelfabrik.spiel({ id: … }). */
   var I = "images/knobel/icons/";     // the painted board icons (one per game)
   var SPIELE = [
-    { id: "bestellung", raum: "gold", nr: 1, titel: "Bestellung bitte!", kurz: "Bestellungen merken", art: "merken", icon: I + "roh-1-2.webp" },
+    { id: "kellner", raum: "gold", nr: 1, titel: "Der vergessliche Kellner", kurz: "Bestellungen merken, auch wenn etwas dazwischenkommt", art: "merken", icon: I + "kellner.webp" },
     { id: "inventur", raum: "gold", nr: 2, titel: "Keksinventur", kurz: "Kekse in Kisten mitzählen", art: "rechnen", icon: I + "inventur.webp" },
     { id: "rechenkette", raum: "gold", nr: 3, titel: "Rechenkette", kurz: "Im Kopf weiterrechnen", art: "rechnen", icon: I + "rechenkette.webp" },
     { id: "rezeptur", raum: "gold", nr: 4, titel: "Die geheime Rezeptur", kurz: "Zutaten in der richtigen Reihenfolge", art: "merken", icon: I + "rezeptur.webp" },
@@ -100,26 +100,29 @@
 
     { id: "nichtsoschnell", raum: "noir", nr: 8, titel: "Nicht so schnell!", kurz: "Nur beim richtigen Signal drücken", art: "bremsen", icon: I + "nichtsoschnell.webp" },
     { id: "fingerabdruck", raum: "noir", nr: 9, titel: "Der falsche Fingerabdruck", kurz: "Kleine Unterschiede entdecken", art: "hinschauen", icon: I + "fingerabdruck.webp" },
-    { id: "frischetat", raum: "noir", nr: 10, titel: "Auf frischer Tat", kurz: "Mehrere Kameras im Blick", art: "hinschauen", icon: I + "roh-2-4.webp" },
+    { id: "frischetat", raum: "noir", nr: 10, titel: "Auf frischer Tat", kurz: "Mehrere Kameras im Blick", art: "hinschauen", icon: I + "frischetat.webp" },
     /* «Aktenwechsel» (spiel 11) is hidden: too close to «Farbenchaos» (user 2026-12-06); the file js/knobel/spiele-noir-11-aktenwechsel.js stays */
     { id: "augenblick", raum: "noir", nr: 12, titel: "Der kurze Augenblick", kurz: "Kurz schauen, dann erinnern", art: "merken", icon: I + "augenblick.webp" },
+    { id: "bekannt", raum: "noir", nr: 12.1, titel: "Kommt mir bekannt vor!", kurz: "Beweisstücke wiedererkennen", art: "merken", icon: I + "bekannt.webp" },
+    { id: "blitzcode", raum: "noir", nr: 12.2, titel: "Blitzcode", kurz: "Geheime Zeichen entschlüsseln", art: "tempo", icon: I + "blitzcode.webp" },
+    { id: "wegbeschreibung", raum: "noir", nr: 12.3, titel: "Geheime Wegbeschreibung", kurz: "Einen Weg merken und ohne Karte finden", art: "planen", icon: I + "wegbeschreibung.webp" },
 
-    { id: "fehlendesstueck", raum: "vinci", nr: 14, titel: "Das fehlende Stück", kurz: "Muster zu Ende denken", art: "logik", icon: I + "roh-3-3.webp" },
+    { id: "fehlendesstueck", raum: "vinci", nr: 14, titel: "Das fehlende Stück", kurz: "Muster zu Ende denken", art: "logik", icon: I + "fehlendesstueck.webp" },
     { id: "spiegelkunst", raum: "vinci", nr: 15, titel: "Spiegelkunst", kurz: "Die andere Hälfte ergänzen", art: "raum", icon: I + "spiegelkunst.webp" },
     { id: "farbklecks", raum: "vinci", nr: 16, titel: "Der falsche Farbklecks", kurz: "Was passt nicht dazu?", art: "logik", icon: I + "roh-3-4.webp" },
-    { id: "farbenchaos", raum: "vinci", nr: 17, titel: "Farbenchaos", kurz: "Auf die Farbe achten, nicht auf die Form", art: "bremsen", icon: I + "roh-3-6.webp" },
+    { id: "farbenchaos", raum: "vinci", nr: 17, titel: "Farbenchaos", kurz: "Auf die Farbe achten, nicht auf die Form", art: "bremsen", icon: I + "farbenchaos.webp" },
     { id: "meisterwerk", raum: "vinci", nr: 18, titel: "Meisterwerk in Teilen", kurz: "Formen zusammensetzen", art: "raum", icon: I + "meisterwerk.webp" },
 
     { id: "allesverdreht", raum: "biscoff", nr: 19, titel: "Alles verdreht", kurz: "Die Maschine sortiert plötzlich anders", art: "umdenken", icon: I + "allesverdreht.webp" },
     { id: "kugelbahn", raum: "biscoff", nr: 20, titel: "Die Kugelbahn", kurz: "Eine Bahn bauen, die ans Ziel führt", art: "planen", icon: I + "kugelbahn.webp" },
     { id: "tassenchaos", raum: "biscoff", nr: 21, titel: "Tassenchaos", kurz: "Unter welcher Tasse ist es?", art: "merken", icon: I + "tassenchaos.webp" },
-    { id: "kuerzesterweg", raum: "biscoff", nr: 22, titel: "Der kürzeste Weg", kurz: "Einen guten Weg planen", art: "planen", icon: I + "roh-4-5.webp" },
     { id: "maschinencode", raum: "biscoff", nr: 23, titel: "Maschinen-Code", kurz: "Den Code mit Hinweisen knacken", art: "logik", icon: I + "maschinencode.webp" },
     { id: "rueckwaerts", raum: "biscoff", nr: 24, titel: "Rückwärtsgang", kurz: "Reihen rückwärts wiedergeben", art: "merken", icon: I + "rueckwaerts.webp" },
+    { id: "unsichtbar", raum: "biscoff", nr: 24.1, titel: "Die unsichtbare Maschine", kurz: "Veränderungen im Kopf mitverfolgen", art: "merken", icon: I + "unsichtbar.webp" },
 
-    { id: "takt", raum: "churro", nr: 26, titel: "Im richtigen Takt", kurz: "Einen Rhythmus nachklopfen", art: "rhythmus", icon: I + "roh-5-5.webp" },
-    { id: "spotlight", raum: "churro", nr: 27, titel: "Spotlight", kurz: "Schnell das Richtige erkennen", art: "tempo", icon: I + "roh-5-2.webp" },
-    { id: "vorhangauf", raum: "churro", nr: 29, titel: "Vorhang auf", kurz: "Nur auf die richtigen Zeichen reagieren", art: "bremsen", icon: I + "roh-5-3.webp" },
+    { id: "takt", raum: "churro", nr: 26, titel: "Im richtigen Takt", kurz: "Einen Rhythmus nachklopfen", art: "rhythmus", icon: I + "takt.webp" },
+    { id: "spotlight", raum: "churro", nr: 27, titel: "Spotlight", kurz: "Schnell das Richtige erkennen", art: "tempo", icon: I + "spotlight.webp" },
+    { id: "vorhangauf", raum: "churro", nr: 29, titel: "Vorhang auf", kurz: "Nur auf die richtigen Zeichen reagieren", art: "bremsen", icon: I + "vorhangauf.webp" },
     { id: "doppelauftritt", raum: "churro", nr: 30, titel: "Doppelauftritt", kurz: "Zwei Dinge gleichzeitig", art: "rhythmus", icon: I + "doppelauftritt.webp" },
 
     { id: "wortschatz", raum: "sweet", nr: 31, titel: "Wortschatzkiste", kurz: "Wörter aus Buchstaben bauen", art: "woerter", icon: I + "wortschatz.webp" },
@@ -141,18 +144,6 @@
   ];
   if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_MATHE);
 
-  /* ---------- new games, hidden preview only (knobelfabrik-vorschau.html sets window.KNOBEL_NEU) ----------
-     «ersetzt»: the live game this one takes the place of (it is left out in the preview).
-     Icons are placeholders until the user paints new ones. */
-  var MIT_NEU = typeof window !== "undefined" && window.KNOBEL_NEU === true;
-  var NEU = [
-    { id: "kellner", raum: "gold", nr: 1, titel: "Der vergessliche Kellner", kurz: "Bestellungen merken, auch wenn etwas dazwischenkommt", art: "merken", icon: I + "kellner.webp", ersetzt: "bestellung" },
-    { id: "bekannt", raum: "noir", nr: 12.1, titel: "Kommt mir bekannt vor!", kurz: "Beweisstücke wiedererkennen", art: "merken", icon: I + "bekannt.webp" },
-    { id: "blitzcode", raum: "noir", nr: 12.2, titel: "Blitzcode", kurz: "Geheime Zeichen entschlüsseln", art: "tempo", icon: I + "blitzcode.webp" },
-    { id: "wegbeschreibung", raum: "noir", nr: 12.3, titel: "Geheime Wegbeschreibung", kurz: "Einen Weg merken und ohne Karte finden", art: "planen", icon: I + "roh-4-5.webp", ersetzt: "kuerzesterweg" },
-    { id: "unsichtbar", raum: "biscoff", nr: 24.1, titel: "Die unsichtbare Maschine", kurz: "Veränderungen im Kopf mitverfolgen", art: "merken", icon: I + "unsichtbar.webp" }
-  ];
-  if (MIT_NEU) SPIELE = SPIELE.filter(function (s) { return !NEU.some(function (n) { return n.ersetzt === s.id; }); }).concat(NEU).sort(function (a, b) { return a.nr - b.nr; });   // a new game takes the place (and number) of the one it replaces
   /* the painted host poses and faces in images/knobel/figuren/ */
   var KURZ = { "golden-standard": "gs", "choc-noir": "cn", "dough-vinci": "dv", "biscoff-break": "bb", "charming-churro": "cc", "the-sweetheart": "sh" };
   var POSEN = ["denkt", "erklaert", "jubelt", "ermutigt", "wartet"];
@@ -297,6 +288,6 @@
     raum: function (id) { return RAUM_ID[id] || null; },
     spiel: function (id) { return NACH_ID[id] || null; },
     lesen: lesen, leer: leer, sticker: sticker, pose: pose, KURZ: KURZ, kannIch: kannIch,
-    LERNRAUM: LERNRAUM, mitLernraum: MIT_LERNRAUM, mitNeu: MIT_NEU
+    LERNRAUM: LERNRAUM, mitLernraum: MIT_LERNRAUM
   };
 })();
