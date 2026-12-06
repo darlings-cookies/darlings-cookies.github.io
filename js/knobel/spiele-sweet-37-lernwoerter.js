@@ -365,7 +365,7 @@
       api.zeichne(function (ctx, now) {
         api.hintergrund(BILD, 0.66);
         var oben = wiederholt ? "Wiederholung · Nr. " + nr
-          : RUNDE && !api.ueben ? "Karte " + Math.min(RUNDE.erste, PRO_RUNDE) + " von " + PRO_RUNDE + " · Nr. " + nr : (api.ueben ? "Übungskarte · Nr. " + nr : "Nr. " + nr);
+          : (api.ueben ? "Übungskarte · Nr. " + nr : "Nr. " + nr);   // the round's progress is in the header
         if (wiederholt) { api.karte(400 - 130, 8, 260, 32, { fill: "#FFE3C4", radius: 16, schatten: false, dicke: 3 }); api.text(oben, 400, 24, { size: 17 }); }
         else api.text(oben, 400, 24, { size: 17, platte: true });
         /* the sentence: with the word while it shows, then with the gap (or the word when done) */

@@ -55,7 +55,7 @@
     fokus: "Bewegungen in der richtigen Reihenfolge merken",
     intro: ["«Darling! Ich tanze dir eine kleine Choreografie vor. Jeder Schritt hat seine eigene Taste.»",
             "«Schau genau hin, hör auf die Töne, und dann: Bühne frei für dich!»"],
-    anleitung: ["Schau zu, welche Schritte Churro tanzt.", "Dann tanzt du sie nach: Pfeiltasten und Leertaste, oder auf die Knöpfe tippen."],
+    anleitung: ["Schau zu, welche Schritte Charming Churro tanzt.", "Dann tanzt du sie nach: Pfeiltasten und Leertaste, oder auf die Knöpfe tippen."],
     stufen: BC.leiter({ laenge: 2, zeigen: 1200, arten: 3, hinweis: 1 }, [
       { laenge: 3 }, { zeigen: 1050 }, { arten: 4 }, { laenge: 4 }, { arten: 5 }, { zeigen: 920 },
       { laenge: 5 }, { hinweis: 0 }, { zeigen: 820 }, { laenge: 6 }, { zeigen: 720 },
@@ -72,14 +72,14 @@
         if (i >= lern.length) { meldung = "Bravo, Darling! Jetzt kennst du die ersten Schritte."; jetzt = { src: CC + "kusshand.webp", k: 0.95 }; api.ton("tusch"); api.warte(1600, fertig); return; }
         var s = lern[i]; jetzt = s; ab = api.jetzt(); api.note(s.ton, 260, "triangle");
         meldung = s.name + ": " + (s.key === " " ? "Leertaste" : "diese Pfeiltaste") + "!"; wartet = true;
-        api.sag("Churro zeigt: " + s.name + ". Drück die Taste dazu.");
+        api.sag("Charming Churro zeigt: " + s.name + ". Drück die Taste dazu.");
         if (api.auto) api.warte(800, function () { druecke(s.key); });
       }
       function druecke(key) {
         if (!wartet) return;
         var s = lern[i];
         if (key === s.key) { wartet = false; meldung = "Genau so!"; api.ton("gut"); i++; api.warte(900, naechster); }
-        else { var f = SCHRITTE.filter(function (x) { return x.key === key; })[0]; meldung = (f ? "Das war «" + f.name + "». " : "") + "Schau aufs Zeichen unter Churro."; api.ton("sanft"); }
+        else { var f = SCHRITTE.filter(function (x) { return x.key === key; })[0]; meldung = (f ? "Das war «" + f.name + "». " : "") + "Schau aufs Zeichen unter Charming Churro."; api.ton("sanft"); }
       }
       api.taste(function (key, e) { if (!e.repeat) druecke(key); });
       api.tipp(function (x, y) { var t = knopfBei(api, x, y, 3); if (t) druecke(t.key); });
@@ -130,8 +130,8 @@
         fertig({
           richtig: alles, anteil: ok / folge.length, wert: folge.length, info: { laenge: folge.length, richtigePlaetze: ok },
           text: alles ? api.wahl(["Wunderbar!", "Applaus!", "Bravo, Darling!"]) : undefined,
-          erklaerung: alles ? "" : "Churros Tanz war: " + folge.map(function (s) { return s.kurz; }).join(" · ") + ". " +
-            (erst >= 0 ? "Bei Schritt " + (erst + 1) + " hat Churro etwas anderes getanzt. " : "") +
+          erklaerung: alles ? "" : "Charming Churros Tanz war: " + folge.map(function (s) { return s.kurz; }).join(" · ") + ". " +
+            (erst >= 0 ? "Bei Schritt " + (erst + 1) + " hat Charming Churro etwas anderes getanzt. " : "") +
             "Tipp: Sag die Schritte leise mit, zum Beispiel «links, Sprung, Knicks»."
         });
       }
@@ -177,7 +177,7 @@
           api.karte(x2 - 92, 452, n * sw2 + 100, h2 * 2 + 26, { fill: "rgba(255,246,225,0.82)", radius: 16, schatten: false });
           api.text("Du", x2 - 46, 458 + h2 / 2, { size: 20, font: "display" });
           reihe(api, getanzt, x2, 458, sw2, folge, n);
-          api.text("Churro", x2 - 46, 470 + h2 * 1.5, { size: 20, font: "display" });
+          api.text("Charming Churro", x2 - 46, 470 + h2 * 1.5, { size: 20, font: "display" });
           reihe(api, folge, x2, 470 + h2, sw2, null, n);
           pose(api, { src: CC + "kusshand.webp", k: 0.95 }, 700, 596, 210);
           return;
@@ -190,7 +190,7 @@
         api.knopf(615, 330, 160, 50, "Eins zurück", { size: 18 });
       });
 
-      api.sag(api.hilfe ? "Schau gut zu: Churro tanzt dir die Schritte vor." : "Schau gut zu …");
+      api.sag(api.hilfe ? "Schau gut zu: Charming Churro tanzt dir die Schritte vor." : "Schau gut zu …");
       api.mitBildern(SCHRITTE.concat([STEHT]), function () { api.warte(api.hilfe ? 900 : 600, zeigeNaechsten); });
     },
 

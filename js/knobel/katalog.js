@@ -118,7 +118,7 @@
     { id: "maschinencode", raum: "biscoff", nr: 23, titel: "Maschinen-Code", kurz: "Den Code mit Hinweisen knacken", art: "logik", icon: I + "roh-4-4.webp" },
     { id: "rueckwaerts", raum: "biscoff", nr: 24, titel: "Rückwärtsgang", kurz: "Reihen rückwärts wiedergeben", art: "merken", icon: I + "roh-4-2.webp" },
 
-    { id: "tanzschritte", raum: "churro", nr: 25, titel: "Tanzschritte", kurz: "Churros Tanz nachmachen", art: "merken", icon: I + "roh-5-4.webp" },
+    { id: "tanzschritte", raum: "churro", nr: 25, titel: "Tanzschritte", kurz: "Charming Churros Tanz nachmachen", art: "merken", icon: I + "roh-5-4.webp" },
     { id: "takt", raum: "churro", nr: 26, titel: "Im richtigen Takt", kurz: "Einen Rhythmus nachklopfen", art: "rhythmus", icon: I + "roh-5-5.webp" },
     { id: "spotlight", raum: "churro", nr: 27, titel: "Spotlight", kurz: "Schnell das Richtige erkennen", art: "tempo", icon: I + "roh-5-2.webp" },
     { id: "buehnenwechsel", raum: "churro", nr: 28, titel: "Bühnenwechsel", kurz: "Neue Signale, neue Regeln", art: "umdenken", icon: I + "roh-5-6.webp" },
@@ -212,7 +212,7 @@
       { id: "tueftler", name: "Clever gelöst!", bild: "images/knobel/sticker/clever-geloest.webp", wer: "biscoff-break", da: verschiedene(save, imRaum("biscoff")) >= 2,
         text: "Ausprobieren, umbauen, nochmal versuchen. So tüftelt man!", wie: "Spiel zwei verschiedene Spiele in Biscoffs Werkstatt." },
       { id: "rhythmus", name: "Musik-Meister*in!", bild: "images/knobel/sticker/musik-meister.webp", wer: "charming-churro", da: runden(save, imRaum("churro")) >= 3,
-        text: "Drei Runden auf Churros Bühne. Bravo, Darling!", wie: "Spiel drei Runden auf Churros Bühne." },
+        text: "Drei Runden auf Charming Churros Bühne. Bravo, Darling!", wie: "Spiel drei Runden auf Charming Churros Bühne." },
       { id: "woerter", name: "Wortentdecker*in", bild: "images/knobel/sticker/kopf-sweetheart.webp", wer: "the-sweetheart", da: runden(save, function (s) { return s.art === "woerter"; }) >= 2,
         text: "Du hast mit Wörtern geknobelt.", wie: "Spiel zwei Runden mit Wörtern bei Sweetheart." },
       { id: "perspektive", name: "Herzens-Darling!", bild: "images/knobel/sticker/herzens-darling.webp", wer: "the-sweetheart", da: verschiedene(save, function (s) { return s.art === "andere"; }) >= 1,

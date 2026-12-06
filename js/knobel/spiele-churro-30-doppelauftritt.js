@@ -168,7 +168,7 @@
     fokus: "Zwei Aufgaben gleichzeitig im Blick behalten",
     intro: ["«Ein Doppelauftritt, Darling! Ich bleibe im Scheinwerferlicht und klatsche gleichzeitig im Takt.»",
             "«Zuerst üben wir beides einzeln. Dann zusammen. Das ist hohe Bühnenkunst!»"],
-    anleitung: ["← →: Churro ins Licht bringen.", "Leertaste: bei jedem Trommelschlag klatschen. Beides zusammen!"],
+    anleitung: ["← →: Charming Churro ins Licht bringen.", "Leertaste: bei jedem Trommelschlag klatschen. Beides zusammen!"],
     varianten: [{ id: "ton", name: "Takt hören" }, { id: "sehen", name: "Takt sehen" }],
     stufen: BC.leiter({ spuren: 3, wechsel: 2700, bpm: 66, muster: 0, tol: 240 }, [
       { wechsel: 2400 }, { bpm: 74 }, { spuren: 4 }, { wechsel: 2100 }, { tol: 210 }, { bpm: 82 }, { muster: 1 },
@@ -181,7 +181,7 @@
     tutorial: function (api, fertig) {
       /* each task alone, then both */
       var teile = [
-        { licht: true, takt: false, dauer: 9000, titel: "Nur das Licht: ← →", satz: "Teil 1: Bring Churro mit ← und → immer ins Scheinwerferlicht." },
+        { licht: true, takt: false, dauer: 9000, titel: "Nur das Licht: ← →", satz: "Teil 1: Bring Charming Churro mit ← und → immer ins Scheinwerferlicht." },
         { licht: false, takt: true, dauer: 8000, titel: "Nur der Takt: Leertaste", satz: "Teil 2: Klatsch bei jedem Trommelschlag. Leertaste oder tippen." },
         { licht: true, takt: true, dauer: 10000, titel: "Beides zusammen!", satz: "Teil 3: Jetzt beides. Licht und Takt!" }
       ], i = 0;

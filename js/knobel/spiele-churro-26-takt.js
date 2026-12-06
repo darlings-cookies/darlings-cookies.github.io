@@ -38,7 +38,7 @@
     fokus: "Einen Rhythmus hören oder sehen und nachklopfen",
     intro: ["«Willkommen im Cinnamon Jazz Club, Darling! Ich klatsche dir einen Rhythmus vor.»",
             "«Du klatschst ihn nach: mit der Leertaste. Nicht zu schnell, nicht zu langsam. Genau im Takt!»"],
-    anleitung: ["Hör zu (oder schau auf die Lichter), wie Churro klatscht.", "Dann klatschst du gleich: Leertaste oder tippen."],
+    anleitung: ["Hör zu (oder schau auf die Lichter), wie Charming Churro klatscht.", "Dann klatschst du gleich: Leertaste oder tippen."],
     varianten: [{ id: "hoeren", name: "Hören und klatschen" }, { id: "sehen", name: "Sehen und klatschen" }],
     stufen: BC.leiter({ n: 3, kom: 0, bpm: 84, tol: 0.3 }, [
       { n: 4 }, { kom: 1 }, { tol: 0.26 }, { n: 5 }, { bpm: 94 }, { kom: 2 }, { n: 6 },
@@ -98,10 +98,10 @@
         var alles = m === n && ok === n - 1;
         var erkl = "";
         if (!alles) {
-          if (!m) erkl = "Du hast noch nicht geklatscht. Nach Churros Rhythmus bist du dran: Leertaste oder tippen.";
+          if (!m) erkl = "Du hast noch nicht geklatscht. Nach Charming Churros Rhythmus bist du dran: Leertaste oder tippen.";
           else if (m < n) erkl = "Es waren " + n + " Schläge. Du hast " + m + " Mal geklatscht. Tipp: Zähl die Schläge leise mit.";
           else if (m > n) erkl = "Es waren nur " + n + " Schläge. Du hast " + m + " Mal geklatscht. Tipp: Zähl die Schläge leise mit.";
-          else erkl = hinweis + " Tipp: Wipp mit dem Kopf mit, während Churro klatscht. So spürst du die Abstände.";
+          else erkl = hinweis + " Tipp: Wipp mit dem Kopf mit, während Charming Churro klatscht. So spürst du die Abstände.";
         }
         fertig({ richtig: alles, anteil: anteil, wert: n, info: { n: n, ok: alles ? 1 : 0, abstaende: n - 1, gut: ok }, erklaerung: erkl, pause: 1400 });
       }
@@ -142,7 +142,7 @@
           api.form("kreis", 430, 230, r, puls > 0.05 ? "#FFE9A8" : "#FFF6E1", { dicke: 5 });
           api.form("stern", 430, 230, 26 + puls * 14, phase === "du" ? "#F2B632" : "#E9B9AE", { dicke: 3 });
         }
-        var titel = phase === "vor" ? (sehen ? "Schau auf die Lichter …" : "Hör gut zu …") : phase === "spielt" ? (sehen ? "Churro klatscht: schau hin!" : "Churro klatscht …") : phase === "du" || phase === "warten" ? "Jetzt du!" : "";
+        var titel = phase === "vor" ? (sehen ? "Schau auf die Lichter …" : "Hör gut zu …") : phase === "spielt" ? (sehen ? "Charming Churro klatscht: schau hin!" : "Charming Churro klatscht …") : phase === "du" || phase === "warten" ? "Jetzt du!" : "";
         if (titel) schild(titel, 430, 62, 30);
         if (phase === "du") schild(taps.length + " / " + (api.hilfe || p.n <= 4 ? zeiten.length : "?"), 430, 362, 24);
 
@@ -159,7 +159,7 @@
         if (phase === "aufloesung" && ergebnis) {
           var gesamt = Math.max(dauer, ergebnis.ich.length ? ergebnis.ich[ergebnis.ich.length - 1] : 0);
           api.karte(215, 380, 565, 170, { fill: "rgba(255,246,225,0.95)", radius: 22 });
-          api.text("Churro", 262, 428, { size: 18 }); api.text("Du", 262, 498, { size: 18 });
+          api.text("Charming Churro", 236, 400, { size: 16, align: "left" }); api.text("Du", 236, 470, { size: 16, align: "left" });   // labels above their rows
           zeiten.forEach(function (t) { api.form("kreis", lx(t, gesamt) + 20, 428, 13, "#F2B632", { dicke: 3 }); });
           ergebnis.ich.forEach(function (t, j) {
             var gut = ergebnis.marken[j];
@@ -172,7 +172,7 @@
         }
       });
 
-      api.sag(api.hilfe ? (sehen ? "Schau auf die Lichter: So klatscht Churro. Danach bist du dran." : "Hör zu: So klatscht Churro. Danach bist du dran.") :
+      api.sag(api.hilfe ? (sehen ? "Schau auf die Lichter: So klatscht Charming Churro. Danach bist du dran." : "Hör zu: So klatscht Charming Churro. Danach bist du dran.") :
         (sehen ? "Schau gut hin …" : !BC.einst.ton ? "Der Ton ist aus. Tipp: Ton an, oder «Sehen und klatschen» wählen." : "Hör gut zu …"));
       api.warte(api.hilfe ? 1100 : 800, vorspielen);
     },

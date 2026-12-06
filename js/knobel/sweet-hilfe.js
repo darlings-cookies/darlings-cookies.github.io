@@ -19,7 +19,7 @@
   "use strict";
   var RAUM = "images/knobel/orte/raum-sweetheart.webp";
   var NAMEN = { gs: "Gold Standard", dv: "Dough Vinci", cn: "Choc Noir", bb: "Biscoff", cc: "Charming Churro", sh: "Sweetheart" };
-  var KURZ = { gs: "Gold Standard", dv: "Dough Vinci", cn: "Choc Noir", bb: "Biscoff", cc: "Churro", sh: "Sweetheart" };
+  var KURZ = { gs: "Gold Standard", dv: "Dough Vinci", cn: "Choc Noir", bb: "Biscoff", cc: "Charming Churro", sh: "Sweetheart" };
   var ER = { gs: "er", dv: "er", cn: "er", bb: "er", cc: "sie", sh: "er" };
   var IHN = { gs: "ihn", dv: "ihn", cn: "ihn", bb: "ihn", cc: "sie", sh: "ihn" };
   var IHM = { gs: "ihm", dv: "ihm", cn: "ihm", bb: "ihm", cc: "ihr", sh: "ihm" };

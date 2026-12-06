@@ -43,7 +43,7 @@
     fokus: "Schnell sehen, worauf es ankommt",
     intro: ["«Licht aus, Spot an, Darling! Ich suche ein ganz bestimmtes Zeichen auf meiner Bühne.»",
             "«Das Licht ist nur ganz kurz an. Merk dir, wo mein Zeichen steht. Lieber richtig als schnell!»"],
-    anleitung: ["Schau dir oben an, welches Zeichen Churro sucht.", "Wenn das Licht ausgeht: Zeig mit den Pfeiltasten, wo es war, und drück die Leertaste. Oder tipp darauf."],
+    anleitung: ["Schau dir oben an, welches Zeichen Charming Churro sucht.", "Wenn das Licht ausgeht: Zeig mit den Pfeiltasten, wo es war, und drück die Leertaste. Oder tipp darauf."],
     stufen: BC.leiter({ n: 3, aehnlich: 0, licht: 1600, fehlt: 0 }, [
       { n: 4 }, { licht: 1350 }, { aehnlich: 1 }, { n: 5 }, { licht: 1150 }, { n: 6 }, { aehnlich: 2 },
       { licht: 950 }, { fehlt: 0.2 }, { n: 7 }, { licht: 800 }, { n: 8 }, { licht: 650 }, { licht: 520 }, { licht: 420 }
@@ -129,10 +129,10 @@
         var hell = phase === "licht" || phase === "zeigen" || phase === "suche";
         ctx.fillStyle = hell ? "rgba(20,10,30,0.45)" : "rgba(20,10,30,0.82)"; ctx.fillRect(0, 0, api.W, api.H);
         /* what Churro looks for */
-        api.karte(250, 18, 300, 112, { fill: "#FFF6E1", radius: 22 });
-        api.text("Churro sucht:", 345, 46, { size: 20 });
-        zeichen(api, ziel, 470, 74, 34, "#FFFFFF");
-        api.text(FNAME[ziel.form] + (ziel.marke ? " " + MNAME[ziel.marke] : ""), 345, 92, { size: 18, max: 170 });
+        api.karte(205, 18, 390, 112, { fill: "#FFF6E1", radius: 22 });
+        api.text("Charming Churro sucht:", 345, 46, { size: 20, max: 250 });
+        zeichen(api, ziel, 525, 74, 34, "#FFFFFF");
+        api.text(FNAME[ziel.form] + (ziel.marke ? " " + MNAME[ziel.marke] : ""), 345, 92, { size: 18, max: 250 });
         api.figur("charming-churro", 728, 596, 150, { src: "images/spiel/cc/churro-" + (phase === "zeigen" ? "kusshand" : "offen") + ".webp" });
 
         for (var j = 0; j < n; j++) {
@@ -168,7 +168,7 @@
         if (phase === "zeigen" && zielPlatz < 0) api.text("Es war gar nicht dabei.", 400, 430, { size: 22, farbe: "#FFF6E1" });
       });
 
-      api.sag(api.hilfe ? "Schau dir genau an, welches Zeichen Churro sucht. Dann Leertaste: Licht an!" : "Merk dir das Zeichen. Dann Leertaste: Licht an!");
+      api.sag(api.hilfe ? "Schau dir genau an, welches Zeichen Charming Churro sucht. Dann Leertaste: Licht an!" : "Merk dir das Zeichen. Dann Leertaste: Licht an!");
       if (api.auto) api.warte(500, starte);
     },
 

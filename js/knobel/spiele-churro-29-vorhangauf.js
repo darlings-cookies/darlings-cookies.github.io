@@ -142,7 +142,7 @@
     fokus: "Dranbleiben und nur auf das richtige Zeichen reagieren",
     intro: ["«Vorhang auf für meinen grossen Auftritt, Darling! Du bist mein Publikum.»",
             "«Aber geklatscht wird erst, wenn ich mich verbeuge. Nicht vorher! Eine Diva hat ihre Regeln.»"],
-    anleitung: ["Klatsch (Leertaste oder tippen), wenn Churro einen Knicks macht.", "Bei allen anderen Posen: einfach zuschauen."],
+    anleitung: ["Klatsch (Leertaste oder tippen), wenn Charming Churro einen Knicks macht.", "Bei allen anderen Posen: einfach zuschauen."],
     varianten: [{ id: "tempo", name: "Mit Tempo" }, { id: "gemuetlich", name: "Gemütlich" }],
     stufen: BC.leiter({ isi: 1500, ziel: 0.28, lock: 0, schild: 0, ax: 0 }, [
       { isi: 1350 }, { lock: 1 }, { ziel: 0.22 }, { isi: 1200 }, { schild: 1 }, { isi: 1080 }, { ziel: 0.18 },
@@ -155,7 +155,7 @@
     tutorial: function (api, fertig) {
       var A = ANDERE;
       var liste = [
-        { pose: KNICKS, ziel: true, warte: 3200, satz: "Das ist der Knicks: Churro verbeugt sich. Jetzt klatschen!" },
+        { pose: KNICKS, ziel: true, warte: 3200, satz: "Das ist der Knicks: Charming Churro verbeugt sich. Jetzt klatschen!" },
         { pose: A[2], ziel: false, warte: 2600, satz: "Ein Sprung. Kein Knicks: nur zuschauen." },
         { pose: A[3], ziel: false, warte: 2400, satz: "Ein Wirbel. Auch nicht klatschen." },
         { pose: KNICKS, ziel: true, warte: 2800, satz: "Knicks! Klatschen!" },
@@ -173,10 +173,10 @@
         fertig({
           richtig: ok === st.n, anteil: anteil, info: st, text: ok + " von " + st.n + "!",
           erklaerung: anteil >= 0.65 ? "" : (st.fehl > st.verpasst
-            ? (st.schild ? "Das Applaus-Schild wollte dich reinlegen. Klatsch nur, wenn Churro selbst einen Knicks macht." :
+            ? (st.schild ? "Das Applaus-Schild wollte dich reinlegen. Klatsch nur, wenn Charming Churro selbst einen Knicks macht." :
                st.aehnlich ? "Ein paar Posen sehen aus wie ein Knicks. Schau auf die Beine: Beim Knicks sind sie gekreuzt und gebeugt." :
                "Du hast oft geklatscht, obwohl kein Knicks kam. Tipp: Erst hinschauen, dann klatschen.")
-            : "Ein paar Knickse sind dir entwischt. Tipp: Halte den Finger bereit und schau die ganze Zeit auf Churro. Du kannst auch «Gemütlich» spielen.")
+            : "Ein paar Knickse sind dir entwischt. Tipp: Halte den Finger bereit und schau die ganze Zeit auf Charming Churro. Du kannst auch «Gemütlich» spielen.")
         });
       });
     },
