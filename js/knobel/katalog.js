@@ -132,10 +132,12 @@
     { id: "lernwoerter", raum: MIT_LERNRAUM ? LERNRAUM.id : "sweet", bereich: "deutsch", nr: 37, titel: "Lernwörter-Kartei", kurz: "Die 300 Lernwörter üben", art: "woerter", icon: "images/spiel/sh/ab/sh-schreibt.webp" }
   ];
   if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_BALD);
-  /* room 7, area «Mathe»: two speed memories with own generated tasks (js/knobel/spiele-lern-45, 46) */
+  /* room 7, area «Mathe»: speed memories with own generated tasks (js/knobel/spiele-lern-44, 45, 46) */
   var LERN_MATHE = [
     { id: "einmaleins", raum: LERNRAUM.id, bereich: "mathe", nr: 44, titel: "Einmaleins-Memory", kurz: "Mal-Aufgaben und Ergebnisse finden", art: "mathe", icon: "images/knobel/figuren/gs-tafel.webp" },
-    { id: "teilen", raum: LERNRAUM.id, bereich: "mathe", nr: 45, titel: "Dividieren-Memory", kurz: "Durch-Aufgaben und Ergebnisse finden", art: "mathe", icon: "images/spiel/gs/dinge/d-box.webp" }
+    { id: "teilen", raum: LERNRAUM.id, bereich: "mathe", nr: 45, titel: "Dividieren-Memory", kurz: "Durch-Aufgaben und Ergebnisse finden", art: "mathe", icon: "images/spiel/gs/dinge/d-box.webp" },
+    { id: "plus", raum: LERNRAUM.id, bereich: "mathe", nr: 46, titel: "Plus-Memory", kurz: "Plus bis 100 oder bis 1000", art: "mathe", icon: "images/knobel/schulzimmer/mathe.webp" },
+    { id: "minus", raum: LERNRAUM.id, bereich: "mathe", nr: 47, titel: "Minus-Memory", kurz: "Minus bis 100 oder bis 1000", art: "mathe", icon: "images/knobel/dinge/kassenschublade.webp" }
   ];
   if (MIT_LERNRAUM) SPIELE = SPIELE.concat(LERN_MATHE);
   /* the painted host poses and faces in images/knobel/figuren/ */
@@ -151,6 +153,16 @@
     if (k === "bb" && name === "denkt") name = "wartet";       // Biscoff «denkt» has eyelash flicks on the closed eyes: not used
     return "images/knobel/figuren/" + k + "-" + (POSEN.indexOf(name) !== -1 ? name : "wartet") + ".webp";
   }
+  /* the numbers shown on the games: always 1, 2, 3 … room by room, without gaps (removed or hidden
+     games leave none); the order inside a room follows the old numbers */
+  (function () {
+    var z = 0;
+    RAEUME.forEach(function (r) {
+      SPIELE.filter(function (s) { return s.raum === r.id; })
+            .sort(function (a, b) { return a.nr - b.nr; })
+            .forEach(function (s) { s.nr = ++z; });
+    });
+  })();
   var NACH_ID = {}, RAUM_ID = {};
   SPIELE.forEach(function (s) { NACH_ID[s.id] = s; });
   RAEUME.forEach(function (r) { RAUM_ID[r.id] = r; });
@@ -239,7 +251,7 @@
       { id: "mathe", name: "Mathe-Sternensammler*in!", bild: "images/knobel/sticker/sternensammler.webp", wer: "", da: MIT_LERNRAUM && runden(save, function (s) { return s.art === "mathe"; }) >= 5,
         text: "Fünf Runden Mathe im Schulzimmer. Rechnen macht stark!", wie: "Spiel fünf Runden Mathe im Schulzimmer." },
       { id: "mathevielfalt", name: "Mathe-Entdecker*in!", bild: "images/knobel/sticker/clever-geloest.webp", wer: "", da: MIT_LERNRAUM && verschiedene(save, function (s) { return s.art === "mathe"; }) >= 2,
-        text: "Beide Mathe-Memorys ausprobiert: Mal und Durch.", wie: "Spiel das Einmaleins-Memory und das Dividieren-Memory im Schulzimmer." },
+        text: "Zwei verschiedene Mathe-Memorys ausprobiert.", wie: "Spiel zwei verschiedene Mathe-Memorys im Schulzimmer." },
       { id: "alles", name: "Abenteuerpass komplett!", bild: "images/knobel/sticker/pass-komplett.webp", wer: "", da: entdeckt >= SPIELE.length,
         text: "Alle " + SPIELE.length + " Spiele der Knobelfabrik entdeckt. Und es gibt immer noch etwas zu lernen.", wie: "Entdeck alle " + SPIELE.length + " Spiele in der Knobelfabrik." }
     ];
