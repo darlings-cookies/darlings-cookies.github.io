@@ -169,7 +169,7 @@
       { wechsel: 0.3 }, { vorlauf: 1050 }, { inkong: 0.5 }, { fenster: 3100 }, { regeln: 3 }, { wechsel: 0.4 },
       { hinweis: 0 }, { vorlauf: 800 }, { fenster: 2600 }, { wechsel: 0.5 }, { inkong: 0.7 }, { vorlauf: 600 }, { fenster: 2100 }
     ]),
-    runde: { versuche: 5 },
+    runde: { versuche: 5, aufgaben: 5 },
     ueben: { versuche: 1 },
     tasten: { pfeile: "lr", leer: false },
 

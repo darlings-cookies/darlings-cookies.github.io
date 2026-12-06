@@ -115,7 +115,7 @@
       { dinge: 10 }, { dims: 3 }, { wechsel: 2 }, { ansage: 0 }, { faecher: 3 }, { dims: 4 },
       { wechsel: 3 }, { dinge: 12 }, { kombi: 1 }, { wechsel: 4 }, { dinge: 14 }
     ]),
-    runde: { versuche: 4 },
+    runde: { versuche: 4, aufgaben: 6 },
     ueben: { versuche: 1 },
     tasten: { pfeile: "lr", leer: false },
 

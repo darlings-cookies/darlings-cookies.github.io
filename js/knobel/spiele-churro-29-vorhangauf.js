@@ -148,7 +148,7 @@
       { isi: 1350 }, { lock: 1 }, { ziel: 0.22 }, { isi: 1200 }, { schild: 1 }, { isi: 1080 }, { ziel: 0.18 },
       { ax: 1 }, { lock: 2 }, { isi: 980 }, { isi: 880 }, { ziel: 0.15 }, { isi: 800 }
     ]),
-    runde: { versuche: 3 },
+    runde: { versuche: 3, aufgaben: 4 },
     ueben: { versuche: 1 },
     tasten: { pfeile: false, leer: "Klatschen" },
 

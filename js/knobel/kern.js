@@ -76,6 +76,7 @@
      api.warte(ms, fn)       a timer on the game clock (stops during pause)
      api.mehr()              one more task in the counted round (at most as many as the round has)
      api.frisch(liste)       one item of a fixed list, not repeating the last ones (for stories, scenes)
+     def.runde.aufgaben      optional: fewer tasks per round for games with long tasks (default 10)
      def.rundeStart(o)       optional: called when a round of tasks starts (o.zaehlt = the main round,
                              o.anzahl = its number of tasks; a game with rundeStart keeps
                              def.runde.versuche, every other game has RUNDE_AUFGABEN = 10)
@@ -815,7 +816,7 @@
     var test = Number(q("versuche")) || 0;            // ?versuche=3: a short round for testing
     /* every round has RUNDE_AUFGABEN tasks; only a game that prepares its own fixed list of
        tasks (def.rundeStart) keeps its own number (def.runde.versuche) */
-    var anzahl = def.rundeStart ? (r.versuche || RUNDE_AUFGABEN) : RUNDE_AUFGABEN;
+    var anzahl = def.rundeStart ? (r.versuche || RUNDE_AUFGABEN) : (r.aufgaben || RUNDE_AUFGABEN);   // runde.aufgaben: a shorter round for games with long tasks
     runde({ anzahl: test || anzahl, sekunden: 0, zaehlt: true }, ergebnis);
   }
 

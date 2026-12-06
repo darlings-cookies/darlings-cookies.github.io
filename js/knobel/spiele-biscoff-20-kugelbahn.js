@@ -157,7 +157,7 @@
       { zeilen: 5 }, { laenge: 8 }, { luecken: 6 }, { hindernis: 5 }, { weiche: 1 }, { extra: 2 },
       { spalten: 7 }, { luecken: 8 }, { laenge: 10 }
     ]),
-    runde: { versuche: 4 },
+    runde: { versuche: 4, aufgaben: 4 },
     ueben: { versuche: 1 },
     tasten: { pfeile: "alle", leer: "Setzen" },
 

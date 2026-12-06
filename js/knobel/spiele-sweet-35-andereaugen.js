@@ -130,7 +130,7 @@
     stufen: BC.leiter({ figuren: 2, behaelter: 2, umzuege: 1, fragen: 2, erzaehlen: 0, zweite: 0 }, [
       { fragen: 3 }, { behaelter: 3 }, { figuren: 3 }, { umzuege: 2 }, { erzaehlen: 1 }, { figuren: 4 }, { fragen: 4 }, { zweite: 1 }
     ]),
-    runde: { versuche: 4 },
+    runde: { versuche: 4, aufgaben: 5 },
     ueben: { versuche: 1 },
     tasten: { pfeile: "alle", leer: "Weiter" },
 

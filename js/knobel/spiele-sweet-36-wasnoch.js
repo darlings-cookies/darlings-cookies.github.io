@@ -115,7 +115,7 @@
     stufen: BC.leiter({ saetze: 2, erkl: 4, mind: 2, fein: 0 }, [
       { saetze: 3 }, { erkl: 5 }, { mind: 3 }, { saetze: 4 }, { erkl: 6 }, { fein: 1 }
     ]),
-    runde: { versuche: 3 },
+    runde: { versuche: 3, aufgaben: 5 },
     ueben: { versuche: 1 },
     tasten: { pfeile: "alle", leer: "Wählen" },
 

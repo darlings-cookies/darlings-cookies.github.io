@@ -174,7 +174,7 @@
       { wechsel: 2400 }, { bpm: 74 }, { spuren: 4 }, { wechsel: 2100 }, { tol: 210 }, { bpm: 82 }, { muster: 1 },
       { wechsel: 1800 }, { spuren: 5 }, { bpm: 90 }, { tol: 180 }, { wechsel: 1550 }, { bpm: 98 }, { wechsel: 1350 }
     ]),
-    runde: { versuche: 4 },
+    runde: { versuche: 4, aufgaben: 6 },
     ueben: { versuche: 1 },
     tasten: { pfeile: "lr", leer: "Klatschen" },
 

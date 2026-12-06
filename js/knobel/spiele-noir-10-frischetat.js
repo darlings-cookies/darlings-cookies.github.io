@@ -49,7 +49,7 @@
       { leute: 5 }, { kameras: 3 }, { dauer: 3000 }, { aehnlich: 1 }, { kameras: 4 }, { ziele: 4 },
       { leute: 8 }, { dauer: 2500 }, { kameras: 6 }, { leute: 11 }, { dauer: 2100 }, { ziele: 5 }
     ]),
-    runde: { versuche: 3 },          // three watches of about 25 seconds
+    runde: { versuche: 3, aufgaben: 5 },          // three watches of about 25 seconds
     ueben: { versuche: 1 },
     tasten: { pfeile: "alle", leer: "Melden!" },
 

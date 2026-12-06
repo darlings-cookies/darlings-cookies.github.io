@@ -42,7 +42,7 @@
       { anzeige: 1300 }, { go: 0.75 }, { isiMin: 550 }, { anzeige: 1100 }, { aehnlich: 1 }, { isiMax: 1200 },
       { anzeige: 950 }, { go: 0.8 }, { isiMin: 450 }, { anzeige: 800 }, { isiMax: 1000 }, { anzeige: 700 }, { anzeige: 620 }
     ]),
-    runde: { versuche: 6 },          // six blocks of ten
+    runde: { versuche: 6, aufgaben: 6 },          // six blocks of ten
     ueben: { versuche: 1 },
     tasten: { pfeile: false, leer: "Erwischt!" },
 

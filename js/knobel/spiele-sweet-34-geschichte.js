@@ -66,7 +66,7 @@
     stufen: BC.leiter({ karten: 3, hilfe: 2, kausal: 0 }, [
       { karten: 4 }, { hilfe: 1 }, { karten: 5 }, { hilfe: 0 }, { karten: 6 }, { kausal: 1 }
     ]),
-    runde: { versuche: 4 },
+    runde: { versuche: 4, aufgaben: 5 },
     ueben: { versuche: 1 },
     tasten: { pfeile: "ud", leer: "Nehmen" },
 

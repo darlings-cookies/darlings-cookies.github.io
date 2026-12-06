@@ -63,7 +63,7 @@
       { tipp: 0 }, { symbole: 5 }, { laenge: 4 }, { notizen: 0 }, { symbole: 6 }, { doppelt: 1 },
       { versuche: 7 }, { laenge: 5 }, { symbole: 7 }, { versuche: 6 }
     ]),
-    runde: { versuche: 4 },
+    runde: { versuche: 4, aufgaben: 4 },
     ueben: { versuche: 1 },
     tasten: { pfeile: "alle", leer: "Prüfen" },
 

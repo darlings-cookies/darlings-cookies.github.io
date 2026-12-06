@@ -40,7 +40,7 @@
       { ziel: 3 }, { buchstaben: 7 }, { thema: 1 }, { min: 4 }, { ziel: 4 }, { buchstaben: 8 },
       { thema: 2 }, { min: 5 }, { buchstaben: 9 }, { ziel: 5 }
     ]),
-    runde: { versuche: 3 },
+    runde: { versuche: 3, aufgaben: 4 },
     ueben: { versuche: 1 },
     tasten: { pfeile: "alle", leer: "Wählen" },
 
