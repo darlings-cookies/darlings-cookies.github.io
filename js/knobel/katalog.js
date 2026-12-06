@@ -236,6 +236,14 @@
       { id: "alles", name: "Abenteuerpass komplett!", bild: "images/knobel/sticker/pass-komplett.webp", wer: "", da: entdeckt >= SPIELE.length,
         text: "Alle " + SPIELE.length + " Spiele der Knobelfabrik entdeckt. Und es gibt immer noch etwas zu lernen.", wie: "Entdeck alle " + SPIELE.length + " Spiele in der Knobelfabrik." }
     ];
+    /* the Schulzimmer's German games (preview only): before the last sticker */
+    if (MIT_LERNRAUM) liste.splice(liste.length - 1, 0,
+      { id: "sortierprofi", name: "Sortier-Profi!", bild: "images/knobel/schulzimmer/sortiermaschine.webp", wer: "", da: runden(save, function (s) { return s.id === "sortiermaschine"; }) >= 3,
+        text: "Drei Runden an der Sortiermaschine: Nomen, Verben und Adjektive am richtigen Platz.", wie: "Spiel drei Runden «Sortiermaschine» im Schulzimmer." },
+      { id: "satzdetektiv", name: "Satz-Detektiv!", bild: "images/knobel/schulzimmer/satzdetektiv.webp", wer: "", da: runden(save, function (s) { return s.id === "satzdetektiv"; }) >= 3,
+        text: "Drei Fälle gelöst: Du findest jede Wortart im Satz.", wie: "Spiel drei Runden «Satz-Detektiv» im Schulzimmer." },
+      { id: "leseratte", name: "Leseratte!", bild: "images/knobel/sticker/wissens-entdecker.webp", wer: "", da: runden(save, function (s) { return s.id === "lesen"; }) >= 3,
+        text: "Drei Runden gelesen und nachgedacht.", wie: "Spiel drei Runden «Lesen» im Schulzimmer." });
     return liste;
   }
 
