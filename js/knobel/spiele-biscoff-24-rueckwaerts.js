@@ -11,6 +11,11 @@
               «von klein nach gross»
      «toene»  Lampen, die leuchten und klingen; später manchmal:
               «von tief nach hoch» (die Lampen stehen von tief nach hoch)
+   Nach der Eingabe läuft die Maschine wirklich rückwärts: Ein Ding nach
+   dem anderen fährt in der richtigen Reihenfolge heraus und legt sich in
+   die Reihe «So kommt es heraus», während oben die eigene Reihe Platz für
+   Platz verglichen wird. Bei Fehlern langsam, und danach wartet das Spiel
+   auf «Weiter», damit man die Lösung in Ruhe ansehen kann.
    Schwierigkeit (eine Änderung pro Stufe): Länge, Zeigezeit, Auswahl,
    doppelte Dinge, Umsortier-Regel.
    ===================================================================== */
@@ -92,11 +97,40 @@
         if (art === "toene") api.note(pool[i2].lampe.hz, 260, "triangle", 0.18); else api.ton("pop");
         if (gewaehlt.length === soll.length) { phase = "warten"; api.warte(350, pruefe); }
       }
+      /* the machine plays it backwards: one thing after the other comes out in the right order */
+      var rk = -1, gezeigt = 0, rAb = 0, D = 1000, okN = 0, alles = false;
       function pruefe() {
-        var ok = 0; soll.forEach(function (x, j) { if (gewaehlt[j] === x) ok++; });
+        okN = 0; soll.forEach(function (x, j) { if (gewaehlt[j] === x) okN++; });
+        alles = okN === soll.length;
+        D = (alles ? 700 : 1200) * (api.hilfe ? 1.2 : 1);
+        phase = "rueck"; rk = -1; gezeigt = 0;
+        api.sag(sortieren ? "Die Maschine zeigt es dir: " + auftrag : "Rückwärtsgang! Die Maschine spielt alles rückwärts ab.");
+        api.ton("klick");
+        api.warte(api.ruhig ? 300 : 700, rueckNaechstes);
+      }
+      function rueckNaechstes() {
+        rk++;
+        if (rk >= soll.length) { rueckEnde(); return; }
+        rAb = api.jetzt();
+        var d = soll[rk];
+        if (art === "toene") api.note(d.lampe.hz, Math.min(600, D * 0.6), "triangle", 0.2); else api.ton("pop");
+        api.warte(api.ruhig ? 0 : D * 0.65, function () {
+          gezeigt = rk + 1;
+          api.warte(api.ruhig ? D : D * 0.35, rueckNaechstes);
+        });
+      }
+      function rueckEnde() {
+        if (alles) { phase = "rueckFertig"; api.warte(1200, abschluss); return; }
+        phase = "warten";
+        api.sag("So kommt es heraus. Schau es dir in Ruhe an. Weiter: Leertaste oder tippen.");
+        if (api.auto) api.warte(600, abschluss);
+      }
+      function abschluss() {
+        if (phase !== "warten" && phase !== "rueckFertig") return;
         phase = "aufloesung";
-        var alles = ok === soll.length;
+        var ok = okN;
         fertig({
+          loesungGezeigt: true, pause: 300,
           richtig: alles, anteil: ok / soll.length, wert: folge.length,
           info: { laenge: folge.length, plaetze: ok, n: soll.length, regel: sortieren || kaputt >= 0 },
           erklaerung: alles ? "" : (sortieren ? (art === "zahlen" ? "Von klein nach gross wäre: " : "Von tief nach hoch wäre: ") : "Rückwärts wäre: ") +
@@ -114,6 +148,7 @@
       }
 
       api.taste(function (key, e) {
+        if (phase === "warten") { if (key === " " && !e.repeat) abschluss(); return; }
         if (phase !== "wahl") return;
         if (key === " ") { if (!e.repeat) nimm(r.i); return; }
         r.bewege(key);
@@ -123,6 +158,7 @@
       function feld(i3) { return { x: gx + (i3 % spalten) * fw, y: gy + Math.floor(i3 / spalten) * (fh + 10), w: fw - 10, h: fh }; }
       var zur = { x: 310, y: gy + zeilen * (fh + 10) + 6, w: 180, h: 48 };
       api.tipp(function (x, y) {
+        if (phase === "warten") { abschluss(); return; }
         if (phase !== "wahl") return;
         for (var i4 = 0; i4 < pool.length; i4++) { var f = feld(i4); if (api.drin(x, y, f.x, f.y, f.w, f.h)) { r.i = i4; nimm(i4); return; } }
         if (api.drin(x, y, zur.x, zur.y, zur.w, zur.h)) { r.i = pool.length; nimm(pool.length); }
@@ -139,12 +175,12 @@
           api.form(d.lampe.f, x0 + w / 2, y0 + h / 2, Math.min(w, h) * 0.28, an || !o.matt ? d.lampe.c : "#D8CCBB", { dicke: 3 });
         } else api.bildMalen(d.src, x0 + 6, y0 + 6, w - 12, h - 12);
       }
-      function slots(y, liste, vergleich) {
+      function slots(y, liste, vergleich, bis) {
         var n = soll.length, sw = Math.min(80, 680 / n), x0 = 400 - n * sw / 2;
         for (var j = 0; j < n; j++) {
           var x = x0 + j * sw, d = liste[j];
           if (d) {
-            var gut = vergleich ? vergleich[j] === d : null;
+            var gut = vergleich && (bis === undefined || j < bis) ? vergleich[j] === d : null;
             ding(null, d, x + 3, y, sw - 6, sw * 0.9, { fill: gut === null ? "#FFFFFF" : gut ? "#DFF2C8" : "#FFF0C2", schatten: false, an: true });
             if (gut !== null) api.form(gut ? "stern" : "kreis", x + sw - 12, y + 6, 10, gut ? "#F2B632" : "#FBE6AE", { dicke: 3 });
           } else {
@@ -184,6 +220,35 @@
             api.text("Rückwärtsgang!", 400, 98, { size: 30, font: "display" });
             api.text(auftrag, 400, 140, { size: 20 });
           } else api.text(api.hilfe ? "Schau gut zu!" : "Was fährt hinein?", 300, 90, { size: 26, font: "display" });
+          return;
+        }
+        /* the machine plays it backwards: your row on top (compared place by place), the right row below */
+        if (phase === "rueck" || phase === "warten" || phase === "rueckFertig") {
+          api.text("Deine Reihe", 400, 20, { size: 20 });
+          slots(38, gewaehlt, soll, gezeigt);
+          api.bildMalen(MASCHINE, 556, 128, 220, 228);
+          ctx.fillStyle = "#6B4A35"; api.rund(40, 300, 540, 38, 10); ctx.fill(); ctx.strokeStyle = "#3A1D12"; ctx.lineWidth = 4; ctx.stroke();
+          var laeuft = phase === "rueck" && !api.ruhig, off2 = laeuft ? 30 - (now / 10) % 30 : 0;      // the belt runs the other way
+          ctx.strokeStyle = "rgba(255,246,225,0.3)"; ctx.lineWidth = 3;
+          for (var xb = 44 + off2; xb < 576; xb += 30) { ctx.beginPath(); ctx.moveTo(xb, 304); ctx.lineTo(xb, 334); ctx.stroke(); }
+          api.text(sortieren ? auftrag : "Rückwärtsgang!", 290, 150, { size: 30, font: "display" });
+          var akt = phase === "rueck" && rk >= 0 && rk < soll.length && gezeigt <= rk ? soll[rk] : null;
+          if (art === "toene") {
+            pool.forEach(function (d2, j3) {
+              var lx = 110 + j3 * (360 / Math.max(1, pool.length - 1));
+              ding(null, d2, lx - 28, 200, 56, 56, { an: phase === "rueck" && soll[rk] === d2 && api.jetzt() - rAb < D * 0.8, matt: true, schatten: false });
+            });
+          } else if (akt) {
+            var t2 = Math.min(1, (now - rAb) / Math.max(1, D * 0.65)), w2 = 120, h2 = art === "zahlen" ? 96 : 112;
+            var x2 = 450 - 390 * t2;
+            ding(null, akt, x2, 300 - h2 + 6, w2, h2, {});
+          }
+          api.text("So kommt es heraus", 400, 384, { size: 20 });
+          slots(402, soll.slice(0, gezeigt), null);
+          if (phase === "warten") {
+            api.text(okN + " von " + soll.length + " am richtigen Platz", 400, 494, { size: 19, platte: true });
+            api.knopf(300, 522, 200, 52, "Weiter", { fokus: true, size: 22, fill: "#F2B632" });
+          } else if (phase === "rueckFertig") api.text("Alles richtig!", 400, 500, { size: 26, font: "display", platte: "#DFF2C8" });
           return;
         }
         /* choosing and the solution */

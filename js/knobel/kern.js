@@ -894,7 +894,7 @@
         } else {
           L.timer = [];
           var warte = r.pause !== undefined ? r.pause : 900;
-          if (!gut && r.erklaerung) warte = Math.max(warte, 1800);   // no tip card: the solution stays a moment longer
+          if (!gut && r.erklaerung && !r.loesungGezeigt) warte = Math.max(warte, 1800);   // no tip card: the solution stays a moment longer (unless the game already showed it and waited)
           /* r.frage: { titel, satz, knopf }: the game waits for the child before the next task
              (e.g. after a whole memory board); also after the practice task, not after the last one */
           var voll = o.anzahl && L.liste.length >= o.anzahl + (o.zaehlt ? Math.min(L.extra, o.anzahl) : 0);
