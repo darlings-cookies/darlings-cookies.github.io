@@ -58,7 +58,7 @@
       var l = aufgaben(p, api.variante, api, n);
       SM.brett(api, p, fertig, {
         paare: l, key: "teilen|" + (api.variante || "klein") + "|" + p.r + "|" + l.length, best: best(), runde: RUNDE,
-        lob: "Paar!", bild: BILD, size: 34, farbeA: "#FFFFFF", farbeB: "#FFF6E1",
+        lob: "Paar!", bild: BILD, size: 34, eineZeile: true, farbeA: "#FFFFFF", farbeB: "#FFF6E1",
         sag: api.hilfe ? "Tipp eine Durch-Aufgabe an und dann das Ergebnis dazu. Pfeiltasten und Leertaste gehen auch." :
           "Los! Finde alle " + l.length + " Paare: Aufgabe und Ergebnis."
       });

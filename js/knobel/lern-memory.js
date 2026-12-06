@@ -42,12 +42,21 @@
        the number of columns that gives the biggest cards */
     var W = api.W, H = api.H, hoch = H > W, oben = hoch ? 140 : 84;
     var gx = 16, gy = oben, gw = W - 32, gh = H - oben - 14, ab = n > 16 ? 10 : 14;
-    var sp = 4, zeilen = 4, cw = 160, ch = 110, wert = -1;
+    /* how wide the longest text is at font size 10 (a whole card text on one line; with wrapping
+       allowed, e.g. English sentences, the longest word) */
+    var breit10 = 1;
+    api.ctx.save(); api.ctx.font = "700 " + 10 * (api.gross ? 1.12 : 1) + "px Andika, Verdana, sans-serif";
+    karten.forEach(function (k) {
+      (cfg.eineZeile === true ? [k.text] : String(k.text).split(" ")).forEach(function (t) { breit10 = Math.max(breit10, api.ctx.measureText(t).width); });
+    });
+    api.ctx.restore();
+    var gross = cfg.size || 26, sp = 4, zeilen = 4, cw = 160, ch = 110, wert = -1;
     for (var s2 = 2; s2 <= 8; s2++) {
       var z2 = Math.ceil(n / s2); if (z2 > 9 || (s2 > 2 && Math.ceil(n / (s2 - 1)) === z2)) continue;   // no column that leaves the rows the same
       var w2 = (gw - ab * (s2 - 1)) / s2, h2 = Math.min(130, w2 * 0.9, (gh - ab * (z2 - 1)) / z2), w3 = Math.min(w2, 240);
-      var g2 = Math.min(w3, h2 * 1.6);
-      if (g2 > wert + 0.5) { wert = g2; sp = s2; zeilen = z2; cw = w3; ch = h2; }
+      /* the font the cards would get: as big as the text fits, a little less for a half-empty last row */
+      var g2 = Math.min(gross, (w3 - 30) / breit10 * 10, (h2 - 12) / 1.3) * (n % s2 ? 0.92 : 1);
+      if (g2 > wert + 0.2) { wert = g2; sp = s2; zeilen = z2; cw = w3; ch = h2; }
     }
     gy += Math.max(0, (gh - (zeilen * ch + (zeilen - 1) * ab)) / 2);
     function feld(i) {
@@ -126,7 +135,7 @@
       for (var i = 0; i < n; i++) {
         var f = feld(i), k = karten[i], fk = phase === "spiel" && fokus === i && !k.weg, gew = erste === i;
         var fill = k.weg ? "#DFF2C8" : istRot && rot.indexOf(i) !== -1 ? "#F8D3CC" : k.seite === "a" ? (cfg.farbeA || "#FFFFFF") : (cfg.farbeB || "#FFF6E1");
-        KS.textKarte(api, k.text, f.x, f.y, f.w, f.h, { size: cfg.size || 26, fill: fill, fokus: fk, alpha: k.weg ? 0.55 : 1, dicke: gew ? 7 : 4 });
+        KS.textKarte(api, k.text, f.x, f.y, f.w, f.h, { size: cfg.size || 26, eineZeile: cfg.eineZeile, links: k.label && f.h < 80 ? 16 : 0, fill: fill, fokus: fk, alpha: k.weg ? 0.55 : 1, dicke: gew ? 7 : 4 });
         if (k.label) api.text(k.label, f.x + 18, f.y + 14, { size: 13, farbe: k.seite === "a" ? "#2D5FA8" : "#B8452F" });
         if (gew) api.form("stern", f.x + f.w - 18, f.y + 17, 14, "#FFFFFF", { dicke: 3 });
       }

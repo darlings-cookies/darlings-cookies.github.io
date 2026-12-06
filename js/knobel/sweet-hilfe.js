@@ -105,7 +105,11 @@
     o = o || {};
     api.karte(x, y, w, h, { fill: o.fill || "#FFFFFF", fokus: o.fokus, radius: o.radius || 14, rand: o.rand, dicke: o.dicke, schatten: o.schatten, alpha: o.alpha });
     var size = o.size || 22, pad = o.pad || 14, links = o.links ? (o.links + pad) : pad, z, gross = api.gross ? 1.12 : 1;
-    for (; size >= 13; size -= 1) { z = umbruch(api, text, w - links - pad, size, o.fett); if (z.length * size * gross * 1.22 <= h - 10) break; }
+    /* o.eineZeile: rather a smaller font than a broken line («10 · 10» never splits); a number = the
+       smallest font for one line (below it the text may wrap), true = always one line */
+    var start = size, eine = o.eineZeile === true ? 13 : (o.eineZeile || 0);
+    if (eine) for (size = start; size >= eine; size -= 1) { z = umbruch(api, text, w - links - pad, size, o.fett); if (z.length === 1 && size * gross * 1.22 <= h - 10) break; }
+    if (!eine || size < eine) for (size = start; size >= 13; size -= 1) { z = umbruch(api, text, w - links - pad, size, o.fett); if (z.length * size * gross * 1.22 <= h - 10) break; }
     var lh = size * gross * 1.22, y0 = y + h / 2 - (z.length - 1) * lh / 2;
     z.forEach(function (t, i) { api.text(t, o.mitte === false ? x + links : x + links + (w - links - pad) / 2, y0 + i * lh, { size: size, align: o.mitte === false ? "left" : "center", fett: o.fett, farbe: o.farbe }); });
   }

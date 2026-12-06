@@ -86,7 +86,7 @@
         }
         SM.brett(api, p, fertig, {
           paare: l, key: id + "|" + (api.variante || "bis100") + "|" + p.r + "|" + l.length, best: best(), runde: RUNDE,
-          lob: "Paar!", bild: BILD, size: gross ? 28 : 32, farbeA: "#FFFFFF", farbeB: "#FFF6E1",
+          lob: "Paar!", bild: BILD, size: gross ? 28 : 32, eineZeile: true, farbeA: "#FFFFFF", farbeB: "#FFF6E1",
           sag: api.hilfe ? "Tipp eine " + name + "-Aufgabe an und dann das Ergebnis dazu. Pfeiltasten und Leertaste gehen auch." :
             "Los! Finde alle " + l.length + " Paare: Aufgabe und Ergebnis."
         });
