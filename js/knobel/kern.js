@@ -75,7 +75,10 @@
      api.tipp(fn)            fn(x, y) taps/clicks in logical pixels
      api.warte(ms, fn)       a timer on the game clock (stops during pause)
      api.mehr()              one more task in the counted round (at most as many as the round has)
-     def.rundeStart(o)       optional: called when a round of tasks starts (o.zaehlt = the main round)
+     api.frisch(liste)       one item of a fixed list, not repeating the last ones (for stories, scenes)
+     def.rundeStart(o)       optional: called when a round of tasks starts (o.zaehlt = the main round,
+                             o.anzahl = its number of tasks; a game with rundeStart keeps
+                             def.runde.versuche, every other game has RUNDE_AUFGABEN = 10)
      def.startExtra(hilfe)   optional: an element for the start card; hilfe.neu() rebuilds the card
                              in place (no jump), hilfe.karte(bauen) shows another card, hilfe.zurueck()
      api.jetzt()             the game clock in ms
@@ -128,6 +131,7 @@
   var Q = location.search;
   function q(name) { var m = new RegExp("[?&]" + name + "=([^&]*)").exec(Q); return m ? decodeURIComponent(m[1]) : ""; }
 
+  var RUNDE_AUFGABEN = 10;    // tasks in a counted round, in every game
   var CONFIG = {
     fenster: 8,          // how many recent results count
     mindest: 6,          // at least this many before a change
@@ -531,6 +535,15 @@
       tipp: function (fn) { L.tipper = fn; },
       warte: function (ms, fn) { var t = { bei: L.uhr + ms, fn: fn, lauf: L.nr }; L.timer.push(t); return t; },
       mehr: function () { L.extra = (L.extra || 0) + 1; },   // one more task in this round (e.g. a card comes back)
+      /* one item from a fixed list, not one of the last ones picked while this game is open
+         (so a round of 10 does not show the same story twice) */
+      frisch: function (liste) {
+        var alt = L.frisch || (L.frisch = []);
+        var neu = liste.filter(function (x) { return alt.indexOf(x) === -1; });
+        var x = Z.wahl(neu.length ? neu : liste);
+        alt.push(x); while (alt.length > Math.min(10, Math.max(0, liste.length - 1))) alt.shift();
+        return x;
+      },
       halt: function (t) { var i = L.timer.indexOf(t); if (i >= 0) L.timer.splice(i, 1); },
       jetzt: function () { return L.uhr; },
       sag: function (s) { sagEl.textContent = s || ""; },
@@ -591,6 +604,10 @@
       if (L.zeichner) L.zeichner(ctx, L.uhr, dt);
       else hintergrund(L.def.raum.bild, 0.55);
     } catch (err) { if (window.console) console.error(err); }
+    if (!L.toast && L.spaeter && L.uhr >= L.spaeter.ab) {
+      var sp = L.spaeter; L.spaeter = null;
+      if (L.phase === "haupt") { L.toast = { text: sp.text, gut: true, ab: L.uhr, dauer: 1700 }; ton("gut"); }
+    }
     if (L.toast) {
       var t = L.toast, alt = L.uhr - t.ab;
       if (alt > t.dauer) L.toast = null;
@@ -630,7 +647,22 @@
     var L = lauf; if (!L) return;
     document.getElementById("bc-spiel-stufe").textContent = "Stufe " + (L.g.stufe + 1);
     var ph = document.getElementById("bc-spiel-phase");
-    ph.textContent = { tutorial: "So geht's" }[L.phase] || "";
+    ph.textContent = "";
+    ph.classList.remove("bc-chip--fortschritt");
+    ph.removeAttribute("aria-label");
+    if (L.phase === "tutorial" || L.phase === "ueben") ph.textContent = "Übungsrunde";
+    else if (L.phase === "haupt" && L.rundeO && L.rundeO.zaehlt && L.rundeO.anzahl) {
+      /* «Aufgabe 3 von 6» with one dot per task (filled = done) */
+      var o = L.rundeO, gesamt = o.anzahl + Math.min(L.extra || 0, o.anzahl), fertigN = (L.liste || []).length;
+      var jetzt = Math.max(1, Math.min(gesamt, fertigN + (L.zwischen ? 0 : 1)));
+      ph.classList.add("bc-chip--fortschritt");
+      ph.appendChild(el("span", "bc-fw", "Aufgabe "));
+      ph.appendChild(document.createTextNode(jetzt + " von " + gesamt));
+      var dots = el("span", "bc-punkte"); dots.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < gesamt; i++) dots.appendChild(el("i", i < fertigN ? "is-fertig" : ""));
+      ph.appendChild(dots);
+      ph.setAttribute("aria-label", "Aufgabe " + jetzt + " von " + gesamt);
+    }
     ph.hidden = !ph.textContent;
   }
 
@@ -775,23 +807,27 @@
   function haupt() {
     var L = lauf, def = L.def; karteWeg(); L.phase = "haupt"; stufeAnzeigen();
     sagEl.textContent = (def.anleitung || []).slice(-1)[0] || "";
-    var r = def.runde || { versuche: 8 };
+    var r = def.runde || { versuche: RUNDE_AUFGABEN };
     L.stufeStart = L.g.stufe;
     if (L.g.letzte !== null && L.g.letzte < CONFIG.tief) save.nochmalSchwer[def.id] = 1;   // back to a game that was tricky last time
     var test = Number(q("versuche")) || 0;            // ?versuche=3: a short round for testing
-    runde({ anzahl: test || r.versuche || 0, sekunden: test ? 0 : (r.sekunden || 0), zaehlt: true }, ergebnis);
+    /* every round has RUNDE_AUFGABEN tasks; only a game that prepares its own fixed list of
+       tasks (def.rundeStart) keeps its own number (def.runde.versuche) */
+    var anzahl = def.rundeStart ? (r.versuche || RUNDE_AUFGABEN) : RUNDE_AUFGABEN;
+    runde({ anzahl: test || anzahl, sekunden: 0, zaehlt: true }, ergebnis);
   }
 
   /* a series of tasks */
   function runde(o, danach) {
     var L = lauf, def = L.def;
-    L.leeren(); L.liste = []; L.rundeStart = L.uhr; L.rundeO = o; L.extra = 0;
+    L.leeren(); L.liste = []; L.rundeStart = L.uhr; L.rundeO = o; L.extra = 0; L.spaeter = null; L.zwischen = false;
     if (def.rundeStart) def.rundeStart(o);            // a game can prepare its own list of tasks
     function naechster() {
       if (lauf !== L) return;
       var genug = o.anzahl ? L.liste.length >= o.anzahl + (o.zaehlt ? Math.min(L.extra, o.anzahl) : 0) :(o.sekunden && (L.uhr - L.rundeStart) / 1000 >= o.sekunden);
       if (genug) { L.leeren(); danach(); return; }
-      L.leeren(); L.nr = (L.nr || 0) + 1;
+      L.leeren(); L.nr = (L.nr || 0) + 1; L.zwischen = false;
+      if (o.zaehlt) stufeAnzeigen();
       var stufe = o.stufe !== undefined ? o.stufe : L.g.stufe;
       var api = L.api(); api.hilfe = !!o.hilfe; api.ueben = !!o.ueben; api.stufe = stufe; api.p = def.stufen[stufe];
       api.ohneZeit = (!!o.ueben && !!E.ohneZeit) || !!o.hilfe;
@@ -803,11 +839,13 @@
         r = r || {};
         var anteil = r.anteil !== undefined ? Math.max(0, Math.min(1, r.anteil)) : (r.richtig ? 1 : 0);
         r.anteil = anteil; r.stufe = stufe;
-        L.liste.push(r);
+        L.liste.push(r); L.zwischen = true;
         if (o.zaehlt) {
           L.g.versuche++;
           var d = anpassen(def, L.g, anteil);
-          if (d) stufeAnzeigen();
+          /* one Stufe up: a short message right after the task's own feedback (going down: no message) */
+          if (d > 0) L.spaeter = { text: "Stufe " + (L.g.stufe + 1) + "! Jetzt wird's kniffliger.", ab: L.uhr + 1150 };
+          stufeAnzeigen();
           speichern();
         }
         var gut = r.richtig || anteil >= 0.85;
@@ -877,7 +915,8 @@
       (aus.zeilen || []).forEach(function (z) { t.appendChild(el("p", "bc-zeile", z)); });
       if (aus.bestes && aus.bestes.text) t.appendChild(el("p", "bc-zeile" + (neuBest ? " is-neu" : ""), (neuBest ? "Neue persönliche Bestleistung! " : "Deine Bestleistung: ") + (neuBest ? aus.bestes.text : (L.g.bestes ? L.g.bestes.text : aus.bestes.text))));
       var d = L.g.stufe - L.stufeStart;
-      t.appendChild(el("p", "bc-zeile", "Stufe " + (L.g.stufe + 1) + (d > 0 ? ". Das Spiel wird jetzt etwas kniffliger." : d < 0 ? ". Das Spiel ist jetzt etwas leichter. So übst du in deinem Tempo." : ". Genau richtig für dich.")));
+      t.appendChild(el("p", "bc-zeile" + (d > 0 ? " is-neu" : ""), d > 0 ? "Du bist von Stufe " + (L.stufeStart + 1) + " auf Stufe " + (L.g.stufe + 1) + " gestiegen."
+        : d < 0 ? "Wir üben noch etwas auf Stufe " + (L.g.stufe + 1) + ". So übst du in deinem Tempo." : "Stufe " + (L.g.stufe + 1) + ". Genau richtig für dich."));
       kopf.appendChild(t); box.appendChild(kopf);
       /* the buttons right under the result, so «Nochmal» is on screen without scrolling */
       var r = el("div", "bc-knoepfe"); r.id = "bc-ergebnis-knoepfe"; box.appendChild(r);

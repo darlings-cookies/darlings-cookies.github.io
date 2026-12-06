@@ -114,12 +114,18 @@ html.bc-spielt { overflow: hidden; }
 .bc-spiel__kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 4px 8px; width: min(100%, 1100px); align-self: center; box-sizing: border-box; }
 .bc-spiel__titel strong, .bc-spiel__titel span { overflow-wrap: anywhere; }
 .bc-spiel__kopf .bc-rundkopf { width: 44px; height: 44px; }
-.bc-spiel__titel { display: flex; flex-direction: column; line-height: 1.15; flex: 1 1 160px; min-width: 0; }
+.bc-spiel__titel { display: flex; flex-direction: column; line-height: 1.15; flex: 1 1 130px; min-width: 0; }
 .bc-spiel__titel span { font-size: 0.8rem; opacity: 1; font-weight: 700; }
 .bc-spiel__titel strong { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.1rem, 2.6vw, 1.5rem); }
 .bc-chip { padding: 2px 12px; background: var(--paper); color: var(--choc); border: 3px solid var(--choc); border-radius: 999px; font-weight: 700; white-space: nowrap; }
 .bc-chip[hidden] { display: none; }
 .bc-chip--phase { background: var(--mustard); }
+/* «Aufgabe 3 von 6» with one dot per task in the header (never on the game itself) */
+.bc-chip--fortschritt { display: inline-flex; align-items: center; gap: 0; background: var(--paper); }
+.bc-punkte { display: inline-flex; gap: 3px; margin-left: 8px; }
+.bc-punkte i { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--choc); background: var(--paper); box-sizing: border-box; }
+.bc-punkte i.is-fertig { background: var(--mustard); }
+@media (max-width: 960px) { .bc-fw { display: none; } }   /* narrower: «3 von 10» and the dots, so the buttons stay in one row */
 .bc-rund {
   min-height: 40px; padding: 4px 14px; cursor: pointer; white-space: nowrap;
   background: var(--paper); color: var(--choc); border: 3px solid var(--choc); border-radius: 999px; box-shadow: 0 3px 0 #000;
@@ -166,6 +172,8 @@ html.tasten-touch:not(.tasten-an) .bc-spiel { padding-bottom: max(6px, env(safe-
   .bc-spiel__titel span { display: none; }
   .bc-rund { min-height: 34px; padding: 2px 10px; font-size: 0.82rem; }
   .bc-chip { padding: 1px 8px; font-size: 0.85rem; }
+  .bc-punkte { gap: 2px; margin-left: 6px; }
+  .bc-punkte i { width: 7px; height: 7px; }
 }
 @media (max-height: 520px) { .bc-spiel__sag { display: none; } .bc-spiel__kopf { padding-bottom: 4px; } .bc-spiel__titel span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .bc-kachel, .btn { transition: none; } }

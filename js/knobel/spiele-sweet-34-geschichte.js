@@ -73,7 +73,7 @@
     versuch: function (api, p, fertig) {
       var hoeren = api.variante === "hoeren";
       var pool = GESCHICHTEN.filter(function (g) { return p.kausal || !g.kausal; });
-      var g = api.wahl(pool), v = huelle(g);
+      var g = api.frisch(pool), v = huelle(g);
       var k = Math.min(api.hilfe ? 3 : p.karten, g.s.length), start = api.zahl(0, g.s.length - k);
       var teil = []; for (var i = 0; i < k; i++) teil.push(start + i);
       var reihe = api.mischen(teil);

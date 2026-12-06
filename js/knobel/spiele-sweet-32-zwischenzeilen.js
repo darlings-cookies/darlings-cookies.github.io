@@ -170,7 +170,7 @@
     versuch: function (api, p, fertig) {
       var hoeren = api.variante === "hoeren";
       var pool = G.filter(function (g) { return g.z.length <= p.zeilen && (p.bildlich || !g.d) && g.a.some(function (a) { return p.kat === 3 || a[0] !== W; }); });
-      var g = api.wahl(pool);
+      var g = api.frisch(pool);
       /* the sentences: only clear ones for this level, with at least one «wahr» if three buttons */
       var arten = p.kat === 3 ? [F, W, U] : [F, U];
       var auswahl = api.mischen(g.a.filter(function (a) { return arten.indexOf(a[0]) !== -1; }));
