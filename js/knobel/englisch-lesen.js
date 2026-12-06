@@ -19,14 +19,14 @@ window.KnobelEnglischLesen = [
       { t: "mc", q: "Which languages does Mia speak?", qde: "Welche Sprachen spricht Mia?", a: ["German and English", "French and Italian", "German and French"], r: 0, beleg: "I speak German and English." },
       { t: "rw", q: "Lily is Mia’s best friend.", qde: "Lily ist Mias beste Freundin.", r: true, beleg: "My best friend is Lily." }
     ] },
-  { id: "u1b", unit: 1, lv: 2, titel: "Charming Churro’s family",
-    text: "This is Charming Churro. She lives with her family in a big house. Her grandmother and her grandfather live there too. Charming Churro has a sister and two cousins. Her aunt is from Italy. She speaks Italian and German. Her uncle speaks French. At dinner the family speaks three languages!",
+  { id: "u1b", unit: 1, lv: 2, titel: "Lena’s family",
+    text: "This is Lena. She lives with her family in a big house. Her grandmother and her grandfather live there too. Lena has a sister and two cousins. Her aunt is from Italy. She speaks Italian and German. Her uncle speaks French. At dinner the family speaks three languages!",
     fragen: [
-      { t: "mc", q: "Who lives with Charming Churro?", qde: "Wer wohnt bei Charming Churro?", a: ["her grandmother and her grandfather", "her teacher", "her best friend"], r: 0, beleg: "Her grandmother and her grandfather live there too." },
-      { t: "rw", q: "Charming Churro has a brother.", qde: "Charming Churro hat einen Bruder.", r: false, beleg: "Charming Churro has a sister and two cousins." },
+      { t: "mc", q: "Who lives with Lena?", qde: "Wer wohnt bei Lena?", a: ["her grandmother and her grandfather", "her teacher", "her best friend"], r: 0, beleg: "Her grandmother and her grandfather live there too." },
+      { t: "rw", q: "Lena has a brother.", qde: "Lena hat einen Bruder.", r: false, beleg: "Lena has a sister and two cousins." },
       { t: "mc", q: "Where is her aunt from?", qde: "Woher kommt ihre Tante?", a: ["Italy", "France", "Switzerland"], r: 0, beleg: "Her aunt is from Italy." },
       { t: "tap", q: "Tap the word for «Onkel».", qde: "Tippe das Wort für «Onkel» an.", wort: "uncle" },
-      { t: "order", q: "Put the sentences in the right order.", qde: "Bring die Sätze in die richtige Reihenfolge.", s: ["This is Charming Churro.", "Her aunt is from Italy.", "At dinner the family speaks three languages!"] }
+      { t: "order", q: "Put the sentences in the right order.", qde: "Bring die Sätze in die richtige Reihenfolge.", s: ["This is Lena.", "Her aunt is from Italy.", "At dinner the family speaks three languages!"] }
     ] },
   { id: "u1c", unit: 1, lv: 3, titel: "Leo’s map",
     text: "Leo has a new map. On the map he finds Switzerland, England, France and Italy. “Where are you from?” asks his teacher. “I am from Switzerland,” says Leo. “My grandmother is from England. She speaks English with me.” Leo has a flag on his bedroom wall. It is red and white. His cat Mimi sleeps under the flag every day.",
@@ -74,21 +74,21 @@ window.KnobelEnglischLesen = [
       { t: "mc", q: "What is the brother’s favourite food?", qde: "Was ist das Lieblingsessen des Bruders?", a: ["bread with egg", "cheese", "carrots"], r: 0, beleg: "His favourite food is bread with egg." }
     ] },
   { id: "u3b", unit: 3, lv: 2, titel: "Gold Standard goes shopping",
-    text: "Gold Standard has a shopping list: bread, cheese, six eggs and a tomato. In the supermarket he asks, “Can you help me, please? Where are the eggs?” The man says, “The eggs are next to the cheese.” Gold Standard buys all the food. At home he puts the cheese in the fridge and the bread on the table.",
+    text: "Gold Standard has a shopping list: bread, cheese, six eggs and a tomato. In the supermarket he asks, “Can you help me, please? Where are the eggs?” The man says, “The eggs are next to the cheese.” Gold Standard buys all the food. In the café he puts the cheese in the fridge and the bread on the table.",
     fragen: [
       { t: "mc", q: "What is on the shopping list?", qde: "Was steht auf der Einkaufsliste?", a: ["bread, cheese, eggs and a tomato", "sweets and crisps", "apples and bananas"], r: 0, beleg: "bread, cheese, six eggs and a tomato" },
       { t: "mc", q: "Where are the eggs?", qde: "Wo sind die Eier?", a: ["next to the cheese", "in the fridge", "under the table"], r: 0, beleg: "The eggs are next to the cheese." },
       { t: "rw", q: "Gold Standard puts the bread in the fridge.", qde: "Gold Standard legt das Brot in den Kühlschrank.", r: false, beleg: "the bread on the table" },
       { t: "tap", q: "Tap the word for «Supermarkt».", qde: "Tippe das Wort für «Supermarkt» an.", wort: "supermarket" }
     ] },
-  { id: "u3c", unit: 3, lv: 3, titel: "A party for Choc Noir",
-    text: "Choc Noir has a party. He wants sweets, crisps and orange juice. In the supermarket he finds the crisps and the orange juice, but where are the sweets? “Do you have sweets?” he asks. “Yes, they are next to the bread,” says the woman. “Thanks a lot!” At home Choc Noir puts the ice-cream in the freezer and the crisps in the cupboard. Then his friends come. They eat and laugh.",
+  { id: "u3c", unit: 3, lv: 3, titel: "A party for Sam",
+    text: "Sam has a party. He wants sweets, crisps and orange juice. In the supermarket he finds the crisps and the orange juice, but where are the sweets? “Do you have sweets?” he asks. “Yes, they are next to the bread,” says the woman. “Thanks a lot!” At home Sam puts the ice-cream in the freezer and the crisps in the cupboard. Then his friends come. They eat and laugh.",
     fragen: [
-      { t: "mc", q: "What does Choc Noir want for the party?", qde: "Was möchte Choc Noir für das Fest?", a: ["sweets, crisps and orange juice", "bread and cheese", "fish fingers"], r: 0, beleg: "He wants sweets, crisps and orange juice." },
+      { t: "mc", q: "What does Sam want for the party?", qde: "Was möchte Sam für das Fest?", a: ["sweets, crisps and orange juice", "bread and cheese", "fish fingers"], r: 0, beleg: "He wants sweets, crisps and orange juice." },
       { t: "mc", q: "Where are the sweets?", qde: "Wo sind die Süssigkeiten?", a: ["next to the bread", "in the fridge", "on the table"], r: 0, beleg: "they are next to the bread" },
-      { t: "rw", q: "Choc Noir puts the crisps in the freezer.", qde: "Choc Noir legt die Chips in den Tiefkühler.", r: false, beleg: "the crisps in the cupboard" },
+      { t: "rw", q: "Sam puts the crisps in the freezer.", qde: "Sam legt die Chips in den Tiefkühler.", r: false, beleg: "the crisps in the cupboard" },
       { t: "tap", q: "Tap the word for «Tiefkühler».", qde: "Tippe das Wort für «Tiefkühler» an.", wort: "freezer" },
-      { t: "order", q: "Put the sentences in the right order.", qde: "Bring die Sätze in die richtige Reihenfolge.", s: ["Choc Noir has a party.", "Then his friends come.", "They eat and laugh."] }
+      { t: "order", q: "Put the sentences in the right order.", qde: "Bring die Sätze in die richtige Reihenfolge.", s: ["Sam has a party.", "Then his friends come.", "They eat and laugh."] }
     ] },
 
   { id: "u4a", unit: 4, lv: 1, titel: "A snowy day",
@@ -109,13 +109,13 @@ window.KnobelEnglischLesen = [
       { t: "order", q: "Put the sentences in the right order.", qde: "Bring die Sätze in die richtige Reihenfolge.", s: ["In summer it’s hot and sunny.", "But then the wind comes.", "Now she is warm again."] }
     ] },
   { id: "u4c", unit: 4, lv: 3, titel: "The weather today",
-    text: "What’s the weather like today? In Zurich it’s cold and rainy. It’s 8 degrees. In Cairo it’s hot and sunny. It’s 30 degrees. In London it’s windy. People put on a coat. In the mountains it’s snowy. Children build a snowman. Dough Vinci is in Cairo. He takes off his pullover and paints the sun.",
+    text: "What’s the weather like today? In Zurich it’s cold and rainy. It’s 8 degrees. In Cairo it’s hot and sunny. It’s 30 degrees. In London it’s windy. People put on a coat. In the mountains it’s snowy. Children build a snowman. Jonas is in Cairo. He takes off his pullover and paints the sun.",
     fragen: [
       { t: "mc", q: "What’s the weather like in Zurich?", qde: "Wie ist das Wetter in Zürich?", a: ["cold and rainy", "hot and sunny", "snowy"], r: 0, beleg: "In Zurich it’s cold and rainy." },
       { t: "mc", q: "How many degrees is it in Cairo?", qde: "Wie viel Grad ist es in Kairo?", a: ["30", "8", "25"], r: 0, beleg: "It’s 30 degrees." },
       { t: "rw", q: "In London it’s windy.", qde: "In London ist es windig.", r: true, beleg: "In London it’s windy." },
       { t: "tap", q: "Tap the word for «Sonne».", qde: "Tippe das Wort für «Sonne» an.", wort: "sun" },
-      { t: "rw", q: "Dough Vinci puts on his pullover.", qde: "Dough Vinci zieht seinen Pullover an.", r: false, beleg: "He takes off his pullover" }
+      { t: "rw", q: "Jonas puts on his pullover.", qde: "Jonas zieht seinen Pullover an.", r: false, beleg: "He takes off his pullover" }
     ] },
 
   { id: "u5a", unit: 5, lv: 1, titel: "My morning",
@@ -126,12 +126,12 @@ window.KnobelEnglischLesen = [
       { t: "rw", q: "At noon the child is eating dinner.", qde: "Am Mittag isst das Kind das Abendessen.", r: false, beleg: "At noon I am eating lunch at school." },
       { t: "order", q: "Put the sentences in the right order.", qde: "Bring die Sätze in die richtige Reihenfolge.", s: ["I am getting up.", "I am eating breakfast.", "At night I am sleeping."] }
     ] },
-  { id: "u5b", unit: 5, lv: 2, titel: "Biscoff’s busy day",
-    text: "Biscoff has a busy day. At seven o’clock he is waking up. At half past seven he is eating breakfast. In the morning he is learning at school. In the afternoon he is doing his homework. Then he is playing games with Choc Noir. In the evening he is watching TV. At ten o’clock his cat is sleeping, and Biscoff too.",
+  { id: "u5b", unit: 5, lv: 2, titel: "Ben’s busy day",
+    text: "Ben has a busy day. At seven o’clock he is waking up. At half past seven he is eating breakfast. In the morning he is learning at school. In the afternoon he is doing his homework. Then he is playing games with his friend Max. In the evening he is watching TV. At ten o’clock his cat is sleeping, and Ben too.",
     fragen: [
-      { t: "mc", q: "When is Biscoff eating breakfast?", qde: "Wann frühstückt Biscoff?", a: ["at half past seven", "at noon", "at ten o’clock"], r: 0, beleg: "At half past seven he is eating breakfast." },
-      { t: "mc", q: "Who is playing games with Biscoff?", qde: "Wer spielt mit Biscoff Spiele?", a: ["Choc Noir", "his cat", "his teacher"], r: 0, beleg: "playing games with Choc Noir" },
-      { t: "rw", q: "In the evening Biscoff is reading.", qde: "Am Abend liest Biscoff.", r: false, beleg: "In the evening he is watching TV." },
+      { t: "mc", q: "When is Ben eating breakfast?", qde: "Wann frühstückt Ben?", a: ["at half past seven", "at noon", "at ten o’clock"], r: 0, beleg: "At half past seven he is eating breakfast." },
+      { t: "mc", q: "Who is playing games with Ben?", qde: "Wer spielt mit Ben Spiele?", a: ["his friend Max", "his cat", "his teacher"], r: 0, beleg: "playing games with his friend Max" },
+      { t: "rw", q: "In the evening Ben is reading.", qde: "Am Abend liest Ben.", r: false, beleg: "In the evening he is watching TV." },
       { t: "tap", q: "Tap the word for «Hausaufgaben».", qde: "Tippe das Wort für «Hausaufgaben» an.", wort: "homework" },
       { t: "order", q: "Put the sentences in the right order.", qde: "Bring die Sätze in die richtige Reihenfolge.", s: ["At seven o’clock he is waking up.", "In the afternoon he is doing his homework.", "In the evening he is watching TV."] }
     ] },
@@ -162,9 +162,9 @@ window.KnobelEnglischLesen = [
       { t: "order", q: "Put the sentences in the right order.", qde: "Bring die Sätze in die richtige Reihenfolge.", s: ["Three friends build houses.", "Then the wind comes.", "The friends go inside."] }
     ] },
   { id: "u6c", unit: 6, lv: 3, titel: "Where is the book?",
-    text: "Sweetheart looks for his book. Is it in the living room? No. The book is not on the armchair, and it is not behind the lamp. Is it in the bathroom, next to the bathtub? No. He goes up to the attic. There is an old wardrobe, a bookcase and a tent. The book is in front of the tent! “Here you are!” says Sweetheart.",
+    text: "Noah looks for his book. Is it in the living room? No. The book is not on the armchair, and it is not behind the lamp. Is it in the bathroom, next to the bathtub? No. He goes up to the attic. There is an old wardrobe, a bookcase and a tent. The book is in front of the tent! “Here you are!” says Noah.",
     fragen: [
-      { t: "mc", q: "What is Sweetheart looking for?", qde: "Was sucht Sweetheart?", a: ["his book", "his cat", "his lamp"], r: 0, beleg: "Sweetheart looks for his book." },
+      { t: "mc", q: "What is Noah looking for?", qde: "Was sucht Noah?", a: ["his book", "his cat", "his lamp"], r: 0, beleg: "Noah looks for his book." },
       { t: "rw", q: "The book is behind the lamp.", qde: "Das Buch ist hinter der Lampe.", r: false, beleg: "it is not behind the lamp" },
       { t: "mc", q: "Where is the book?", qde: "Wo ist das Buch?", a: ["in front of the tent", "in the bathtub", "on the armchair"], r: 0, beleg: "The book is in front of the tent!" },
       { t: "tap", q: "Tap the word for «Estrich».", qde: "Tippe das Wort für «Estrich» an.", wort: "attic" },
