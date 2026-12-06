@@ -4,7 +4,9 @@
    das neue gleich wie das letzte («vor 1»), oder auf höheren Stufen wie
    das vor zwei oder vor drei? Dann Leertaste «Kenn ich!». Sonst nichts
    drücken: Es geht von selbst weiter. (Inspiriert vom «n-back», kein Test.)
-   Links liegen die alten Beweisstücke verdeckt in einer Reihe; die Karte
+   Links liegen die alten Beweisstücke verdeckt auf einem Förderband: Bei
+   jedem neuen Beweisstück rutschen alle Karten einen Platz nach links (die
+   eben gezeigte dreht sich dabei um), das neue kommt von rechts. Die Karte
    «vor N» ist markiert, so sieht man, womit man vergleicht, ohne das
    Bild zu sehen. Nach einem Fehler wird diese Karte kurz aufgedeckt.
    Eine Aufgabe = eine Spur von 12–16 Beweisstücken (etwa 30 % gleiche).
@@ -132,6 +134,11 @@
       var antw = seq.map(function () { return null; });
       var i = -1, phase = "laden", ab = 0, meldung = null, aufdecken = false, fb = null, wartet = false;
       var hilfeText = "";
+      /* the belt: on every new item all cards slide one place to the left (the one that was
+         just shown turns face down on the way), the new one comes in from the right. The
+         clock for an item starts only when it has arrived. */
+      var SCHUB = api.ruhig ? 0 : 560, DECKEN = api.ruhig ? 0 : 280;
+      var schubAb = -1e9, deckAb = -1e9, vorherOffen = false;
 
       api.tasten(selbst ? { pfeile: "ud", leer: "Kenn ich!" } : { pfeile: false, leer: "Kenn ich!" });
 
@@ -141,25 +148,26 @@
         if (neuN) return k < n ? "Neu: Du vergleichst jetzt mit «vor " + n + "». Merk dir " + ZAHLWORT[n] + " Beweisstücke!" : k === n ? "Gleich wie die gelbe Karte «vor " + n + "»? Dann Leertaste." : "";
         if (!api.hilfe) return "";
         if (k < n) return k === 0 ? "Das ist das erste Beweisstück. Schau es gut an. Weiter: Leertaste." : "Noch eins zum Merken. Weiter: Leertaste.";
-        if (k === n) return "Das alte liegt jetzt verdeckt links: «vor " + n + "». Ist das neue gleich? Ja: Leertaste. Nein: Pfeil nach unten.";
+        if (k === n) return "Das alte ist nach links gerutscht und liegt verdeckt da: «vor " + n + "». Ist das neue gleich? Ja: Leertaste. Nein: Pfeil nach unten.";
         if (k === n + 1) return "Wieder: gleich wie " + (n === 1 ? "das letzte" : "vor " + ZAHLWORT[n]) + "? Ja: Leertaste. Nein: Pfeil nach unten.";
         return "Jetzt ohne Hilfe. Ja: Leertaste. Nein: Pfeil nach unten.";
       }
       function weiterZu() {
+        vorherOffen = phase === "zeigen" || phase === "warten" || phase === "fb";
         aufdecken = false; fb = null; wartet = false;
         i++;
         if (i >= total) { ende(); return; }
-        phase = selbst ? "warten" : "zeigen"; ab = api.jetzt();
+        phase = selbst ? "warten" : "zeigen"; ab = api.jetzt(); schubAb = ab;
         hilfeText = hilfeFuer(i);
         if (api.hilfe) api.sag(hilfeText);
         if (selbst) {
-          if (api.auto) api.warte(500, function () { if (phase === "warten") antwort(i < n ? true : (ziel[i] ? api.trifft() : !api.trifft())); });
+          if (api.auto) api.warte(500 + SCHUB, function () { if (phase === "warten") antwort(i < n ? true : (ziel[i] ? api.trifft() : !api.trifft())); });
           return;
         }
         var meinI = i;
-        if (api.auto && i >= n) { var drueck = ziel[i] ? api.trifft() : !api.trifft(); if (drueck) api.warte(p.zeigen * 0.5, function () { if (i === meinI) kennIch(); }); }
-        api.warte(p.zeigen, function () { if (i === meinI && phase === "zeigen") phase = "luecke"; });
-        api.warte(p.zeigen + p.luecke, function () { if (i === meinI) fensterEnde(); });
+        if (api.auto && i >= n) { var drueck = ziel[i] ? api.trifft() : !api.trifft(); if (drueck) api.warte(SCHUB + p.zeigen * 0.5, function () { if (i === meinI) kennIch(); }); }
+        api.warte(SCHUB + p.zeigen, function () { if (i === meinI && phase === "zeigen") { phase = "luecke"; deckAb = api.jetzt(); } });
+        api.warte(SCHUB + p.zeigen + p.luecke, function () { if (i === meinI) fensterEnde(); });
       }
       /* timed: the window of item i is over */
       function fensterEnde() {
@@ -295,6 +303,21 @@
       var TR = { w: 86, h: 116, y: 200, gap: 14 };
       var AKT = { x: 470, y: 128, w: 232, h: 270 };
       function trailX(k) { return AKT.x - 24 - TR.w - (k - 1) * (TR.w + TR.gap); }   // k = «vor k»
+      /* the box of place k on the belt: 0 = the table spot (face up: big; face down: a bit smaller) */
+      function platz(k, offen) {
+        if (k === 0) return offen ? AKT : { x: AKT.x + 20, y: AKT.y + 20, w: AKT.w - 40, h: AKT.h - 40 };
+        return { x: trailX(k), y: TR.y, w: TR.w, h: TR.h };
+      }
+      function mix(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, w: a.w + (b.w - a.w) * t, h: a.h + (b.h - a.h) * t }; }
+      /* a card in box b, face up or down, squeezed sideways by sx (for turning over) */
+      function malKarte(d, b, offen, sx, alpha) {
+        ctx.save();
+        if (alpha < 1) ctx.globalAlpha *= Math.max(0, alpha);
+        if (sx < 1) { var cx = b.x + b.w / 2; ctx.translate(cx, 0); ctx.scale(Math.max(0.02, sx), 1); ctx.translate(-cx, 0); }
+        if (offen) dingKarte(d, b.x, b.y, b.w, b.h, { fill: "#FFFFFF", name: b.w > 150, nameSize: 22 });
+        else rueckseite(b.x, b.y, b.w, b.h);
+        ctx.restore();
+      }
       function malen(ctx, now) {
         api.hintergrund(BUERO, 0.5);
         if (phase === "ende") { if (ergebnis && ergebnis.fehler) spurMalen(); else gutMalen(); return; }
@@ -303,17 +326,42 @@
         api.karte(24, 98, 752, 324, { fill: "#B97A45", radius: 22 });
         if (i < 0) return;
         api.text("Beweisstück " + Math.min(total, i + 1) + " von " + total, 44, 116, { size: 15, align: "left", farbe: PAPER });
-        /* the old ones, face down («vor 1» right next to the new one) */
+        /* the old ones, face down («vor 1» right next to the new one), on a belt that moves left */
         var zeigeAnz = Math.min(4, n + 2);
-        for (var k = 1; k <= zeigeAnz; k++) {
-          var x = trailX(k), idx = i - k, istN = k === n;
-          if (idx < 0) {
-            ctx.save(); ctx.setLineDash([10, 8]); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,246,225,0.6)"; api.rund(x, TR.y, TR.w, TR.h, 12); ctx.stroke(); ctx.restore();
-          } else if (istN && aufdecken) {
-            dingKarte(seq[idx], x - 10, TR.y - 14, TR.w + 20, TR.h + 28, { fill: "#FFFFFF", name: true, nameSize: 14, fokus: true });
-          } else rueckseite(x, TR.y, TR.w, TR.h, { fokus: istN });
+        var tS = SCHUB ? Math.max(0, Math.min(1, (now - schubAb) / SCHUB)) : 1, faehrt = tS < 1;
+        var e = tS < 0.5 ? 2 * tS * tS : 1 - 2 * (1 - tS) * (1 - tS);
+        var bandY = TR.y + TR.h + 6;
+        ctx.save();
+        api.rund(30, bandY, AKT.x + AKT.w - 30, 12, 6); ctx.fillStyle = "#5A311F"; ctx.fill(); ctx.clip();
+        var off = ((i + e) * (TR.w + TR.gap)) % 28;
+        ctx.strokeStyle = "rgba(233,199,155,0.6)"; ctx.lineWidth = 3;
+        for (var bx = AKT.x + AKT.w + 28 - off; bx > 20; bx -= 28) { ctx.beginPath(); ctx.moveTo(bx, bandY + 2); ctx.lineTo(bx - 6, bandY + 10); ctx.stroke(); }
+        ctx.restore();
+        var k;
+        for (k = 1; k <= zeigeAnz; k++) {
+          var x = trailX(k), istN = k === n;
+          if (i - k < 0 || faehrt) {     // an empty place (under the cards while they move)
+            ctx.save(); ctx.setLineDash([10, 8]); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,246,225," + (i - k < 0 ? 0.6 : 0.25) + ")"; api.rund(x, TR.y, TR.w, TR.h, 12); ctx.stroke(); ctx.restore();
+          }
           api.text("vor " + k, x + TR.w / 2, TR.y + TR.h + 34, { size: istN ? 22 : 16, font: istN ? "display" : "body", farbe: istN ? CHOC : PAPER, platte: istN ? "#FFE14A" : false });
         }
+        ctx.save(); api.rund(24, 98, 752, 324, 22); ctx.clip();
+        for (k = zeigeAnz + 1; k >= 1; k--) {
+          var idx = i - k;
+          if (idx < 0) continue;
+          if (!faehrt) {
+            if (k > zeigeAnz) continue;
+            if (k === n && aufdecken) dingKarte(seq[idx], trailX(k) - 10, TR.y - 14, TR.w + 20, TR.h + 28, { fill: "#FFFFFF", name: true, nameSize: 14, fokus: true });
+            else rueckseite(trailX(k), TR.y, TR.w, TR.h, { fokus: k === n });
+            continue;
+          }
+          /* sliding one place to the left; the one that was just shown turns over on the way */
+          var dreht = k === 1 && vorherOffen;
+          var b = mix(platz(k - 1, dreht), platz(k, false), e);
+          malKarte(seq[idx], b, dreht && e < 0.5, dreht ? Math.abs(1 - 2 * e) : 1, k > zeigeAnz ? 1 - e : 1);
+        }
+        if (faehrt) malKarte(seq[i], mix({ x: 800, y: AKT.y, w: AKT.w, h: AKT.h }, AKT, e), true, 1, 1);
+        ctx.restore();
         /* a dashed bow from «vor N» to the new one */
         var xa = trailX(n) + TR.w / 2, xb = AKT.x - 8;
         ctx.save(); ctx.setLineDash([9, 7]); ctx.lineWidth = 4; ctx.strokeStyle = "#FFE14A";
@@ -321,15 +369,17 @@
         if (n > 1) api.text("gleich?", (xa + xb) / 2, 122, { size: 17, font: "display", farbe: PAPER });
         /* the new one */
         var zeigen = phase === "zeigen" || phase === "warten" || phase === "fb";
-        if (zeigen) {
+        if (faehrt) { /* still coming in (drawn above) */ }
+        else if (zeigen) {
           var fill = fb === "treffer" || fb === "neu" ? "#DFF2C8" : fb ? "#FFF0C2" : "#FFFFFF";
-          var pop = api.ruhig ? 1 : Math.min(1, (now - ab) / 160);
-          var w = AKT.w * (0.9 + 0.1 * pop), h = AKT.h * (0.9 + 0.1 * pop);
-          dingKarte(seq[i], AKT.x + (AKT.w - w) / 2, AKT.y + (AKT.h - h) / 2, w, h, { fill: fill, name: true, nameSize: 22 });
+          dingKarte(seq[i], AKT.x, AKT.y, AKT.w, AKT.h, { fill: fill, name: true, nameSize: 22 });
           if (fb === "treffer" || fb === "neu") api.form("stern", AKT.x + AKT.w - 18, AKT.y + 18, 20, "#F2B632", { dicke: 3 });
           else if (fb) api.form("kreis", AKT.x + AKT.w - 18, AKT.y + 18, 16, "#FBE6AE", { dicke: 3 });
           if (i < n) api.text("Merk es dir!", AKT.x + AKT.w / 2, AKT.y - 2, { size: 17, font: "display", platte: true });
-        } else rueckseite(AKT.x + 20, AKT.y + 20, AKT.w - 40, AKT.h - 40);
+        } else {      // timed: the card turns face down where it is, then waits for the belt
+          var tD = DECKEN ? Math.max(0, Math.min(1, (now - deckAb) / DECKEN)) : 1;
+          malKarte(seq[i], mix(AKT, platz(0, false), tD), tD < 0.5, tD < 1 ? Math.abs(1 - 2 * tD) : 1, 1);
+        }
         /* the message line */
         var mz = meldung && now - meldung.ab < meldung.dauer ? meldung : null;
         if (mz) api.text(mz.text, 400, 450, { size: 22, font: "display", platte: mz.gut ? "#DFF2C8" : "#FFF0C2", max: 600 });
